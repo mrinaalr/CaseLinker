@@ -350,6 +350,35 @@ def _bulk_post(nq_paths, chunk_lines, post, count, release_lock) -> Dict[str, in
     return {"quads_sent": sent, "store_quads": after}
 
 
+def graph_load(
+    oxigraph_url: str,
+    nq_paths: List[Path],
+    *,
+    chunk_lines: int = 500_000,
+    retries: int = 4,
+    retry_wait_s: float = 20.0,
+    timeout_s: float = 1800.0,
+    client: Any = None,
+) -> Dict[str, int]:
+    """Load N-Quads into the Oxigraph at ``oxigraph_url``.
+
+    Does not write case graphs and does not choose a host of its own.
+    The store must be empty. ``graph`` is the call that writes files.
+    """
+    url = (oxigraph_url or "").strip()
+    if not url:
+        raise ValueError("graph_load requires an Oxigraph URL")
+    return bulk_load_nquads(
+        [Path(path) for path in nq_paths],
+        url,
+        chunk_lines=chunk_lines,
+        retries=retries,
+        retry_wait_s=retry_wait_s,
+        timeout_s=timeout_s,
+        client=client,
+    )
+
+
 def summarize_sources(ttl_by_id: Mapping[str, Path]) -> Dict[str, int]:
     counts: Dict[str, int] = {}
     for path in ttl_by_id.values():

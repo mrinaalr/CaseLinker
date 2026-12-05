@@ -40,8 +40,8 @@ from oxigraph_rebuild import (  # noqa: E402
     DEFAULT_NQ,
     GRAPH_ROOT,
     build_nquads,
-    bulk_load_nquads,
     canonical_ttl_paths,
+    graph_load,
 )
 
 
@@ -145,7 +145,7 @@ def main(argv=None) -> int:
         return 0
     paths = [args.output, *args.extra_nq, *([pacer_nq] if pacer_nq else [])]
     print(f"Bulk-loading {', '.join(p.name for p in paths)} → {args.oxigraph_url.rstrip('/')}/store", flush=True)
-    loaded = bulk_load_nquads(paths, args.oxigraph_url, chunk_lines=args.chunk_lines)
+    loaded = graph_load(args.oxigraph_url, paths, chunk_lines=args.chunk_lines)
     print(f"Oxigraph store loaded: {loaded['store_quads']} quads.", flush=True)
     if args.verify:
         if manifest is None:

@@ -175,6 +175,49 @@ def generate_graphs(
     }
 
 
+def _sqlite_storage(db_path: Path):
+    """Open the SQLite file at ``db_path``. Does not read ``DATABASE_URL``."""
+    layer = REPO_ROOT / "src" / "Storage Layer"
+    if str(layer) not in sys.path:
+        sys.path.insert(0, str(layer))
+    import storage as storage_mod
+
+    return storage_mod.CaseStorage(str(db_path))
+
+
+def graph(
+    case_ids: List[str],
+    out_dir: Path,
+    *,
+    storage: Any = None,
+    db_path: Optional[Path] = None,
+    validate_shacl: bool = True,
+    provenance: bool = True,
+    resume: bool = False,
+) -> Dict[str, Any]:
+    """Write case graphs and provenance sidecars under ``out_dir``.
+
+    Does not contact a triplestore and does not read ``DATABASE_URL``.
+    Pass ``storage``, or ``db_path`` for a SQLite file. Loading the files
+    into Oxigraph is ``graph_load``. The ``caselinker graph`` command calls
+    this function. It does not call ``main()``.
+    """
+    if out_dir is None or not str(out_dir).strip():
+        raise ValueError("graph() needs an output directory")
+    if storage is None:
+        if db_path is None:
+            raise ValueError("graph() needs storage or db_path")
+        storage = _sqlite_storage(Path(db_path))
+    return generate_graphs(
+        list(case_ids),
+        Path(out_dir),
+        validate_shacl=validate_shacl,
+        provenance=provenance,
+        resume=resume,
+        storage=storage,
+    )
+
+
 def generate_graph_for_ids(case_ids: List[str]) -> Dict[str, Any]:
     """
     Build a merged in-memory CAC ontology graph for specific case IDs.
