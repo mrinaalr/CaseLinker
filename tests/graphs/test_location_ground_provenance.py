@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
 
-from provenance_export import CL, build_provenance_graph  # noqa: E402
+from caselinker.graphs.provenance_export import CL, build_provenance_graph  # noqa: E402
 from rdflib import URIRef  # noqa: E402
 from rdflib.namespace import DCTERMS, RDFS  # noqa: E402
 

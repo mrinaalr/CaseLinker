@@ -23,9 +23,8 @@ EVIDENCE_DIR = ROOT / "ontology" / "platform_affordance_evidence"
 EVIDENCE = EVIDENCE_DIR / "platform_affordance_evidence.json"
 
 sys.path.insert(0, str(EVIDENCE_DIR))
-sys.path.insert(0, str(ROOT / "src" / "Processing Layer"))
 import platform_affordance_evidence as pae  # noqa: E402
-from field_assertions import people_mask as pm  # noqa: E402
+from caselinker.processing.field_assertions import people_mask as pm  # noqa: E402
 
 TEXT = ("United States Attorney John Doe announced the sentence.\n"
         "Investigators said Richard Roe used Grindr and Kik to send images to the victim.\n"

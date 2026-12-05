@@ -40,11 +40,13 @@ CaseLinker aims to address these challenges by serving as a tool for case analys
 
 CaseLinker follows a modular, layered architecture:
 
-1. **Ingestion Layer**: Handles PDF data sources with text extraction and validation
-2. **Processing Layer**: Extracts features, assigns comparison values, and fills case schema
-3. **Storage Layer**: PostgreSQL (production) / SQLite (local development) - Database-agnostic implementation
-4. **Clustering & Analysis Layer**: Case comparison, similarity detection, automated grouping, triage, and insights generation
-5. **Visualization Layer**: Tools-first web app (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
+1. **aggregate**: Collects each source's case records into one PDF and a provenance sidecar
+2. **extract**: Parses those PDFs and returns a table of source text
+3. **process**: Extracts features, assigns comparison values, and fills the case record
+4. **store**: PostgreSQL (production) / SQLite (local development)
+5. **analyze**: Case comparison, similarity detection, automated grouping, triage, and insights
+6. **graph**: Writes case graphs to a given directory and loads them into a given Oxigraph
+7. **visualize**: The site, the API, and the MCP tools (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
 
 ## Installation
 
@@ -140,19 +142,27 @@ You can process additional PDFs to add more cases to the database.
 
 ## Entry Points
 
-1. **`src/main.py`** - **CLI Tool for Processing PDFs**
+1. **`caselinker`** - **Layer commands**
+   - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
+   - `caselinker process path/to/file.pdf`
+   - `caselinker store cases.json --db /tmp/caselinker.db`
+   - `caselinker graph --db /tmp/caselinker.db --out-dir /tmp/graphs case_id`
+   - `caselinker graph-load --oxigraph-url http://127.0.0.1:7878 /tmp/graphs/case.nq`
+   - `caselinker graph` calls `graph()`. It does not call `graph_generate.main()`.
+
+2. **`src/main.py`** - **CLI Tool for Processing PDFs**
    - Processes PDF files to extract and store cases in the database
    - Run this when you want to add new cases from PDF files
    - Extracts text, identifies sources, splits cases, extracts features, and stores them
    - Pre-computes clusters after storing new cases
 
-2. **`run/main.py`** - **Main application**
+3. **`run/main.py`** - **Main application**
    - Starts the web server that serves the visualization interface and API
    - Run this to access the web interface and visualizations
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
 
-3. **`caselinker_mcp/server.py`** - **MCP server for agents and operators**
+4. **`caselinker_mcp/server.py`** - **MCP server for agents and operators**
    - **Local stdio:** **62 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
    - **Railway hosted MCP:** **47 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
@@ -263,7 +273,7 @@ Access the **Platform Harm Dashboard** via the [live demo](https://caselinker.up
 
 Access Search via the [live demo](https://caselinker.up.railway.app/search) or locally at http://localhost:8000/search
 
-Search provides a **facet decision tree** over the stored case corpus: the server builds a deterministic partition tree from structured facets (not a precomputed file on disk). The view uses **D3.js** (SVG) to render cohort nodes and edges. You can limit tree depth, **prune** which partition dimensions apply and optionally filter allowed values per facet (extracted feature), then **click any node** (branch or leaf) to list **case IDs** in that cohort for use elsewhere (e.g. single-case visualization, manual cross-case analysis). Small cohorts (fewer than three cases) have IDs gated behind a demo access key. See `src/Storage Layer/facet_tree.py` and `/api/facet-tree` for the partition order and semantics. How Search relates to SPARQL, Analysis, Graph, and MCP: **[search.md](search.md)**.
+Search provides a **facet decision tree** over the stored case corpus: the server builds a deterministic partition tree from structured facets (not a precomputed file on disk). The view uses **D3.js** (SVG) to render cohort nodes and edges. You can limit tree depth, **prune** which partition dimensions apply and optionally filter allowed values per facet (extracted feature), then **click any node** (branch or leaf) to list **case IDs** in that cohort for use elsewhere (e.g. single-case visualization, manual cross-case analysis). Small cohorts (fewer than three cases) have IDs gated behind a demo access key. See `src/storage/facet_tree.py` and `/api/facet-tree` for the partition order and semantics. How Search relates to SPARQL, Analysis, Graph, and MCP: **[search.md](search.md)**.
 
 
 ## Using Analysis
@@ -353,13 +363,13 @@ Full ontology documentation (vocabulary, pipeline, graph pools, Q1–Q3, PACER, 
 ```
 CaseLinker/
 ├── src/
-│   ├── Ingestion Layer/              # PDF extraction, source detection, ingest_file
-│   ├── Processing Layer/             # batching.py, processing.py, merge_processing.py
-│   │   ├── Pattern Processing Layer/ # Regex / rule-based feature extraction
-│   │   └── ML Processing Layer/      # NER, semantic concepts, content sanitization
-│   ├── Storage Layer/                # SQLite + PostgreSQL storage, facet_tree.py
-│   ├── Clustering & Analysis Layer/  # analysis.py, triage.py
-│   ├── Visualization Layer/          # Server-side viz helpers
+│   ├── ingestion/              # PDF extraction, source detection, ingest_file
+│   ├── processing/             # batching.py, processing.py, merge_processing.py
+│   │   ├── pattern/ # Regex / rule-based feature extraction
+│   │   └── ml/      # NER, semantic concepts, content sanitization
+│   ├── storage/                # SQLite + PostgreSQL storage, facet_tree.py
+│   ├── analysis/  # analysis.py, triage.py
+│   ├── visualization/          # Server-side viz helpers
 │   └── main.py                       # CLI: ingest PDFs → process → store
 ├── run/
 │   ├── main.py                       # FastAPI app: pages + REST API + /sparql + /resource
@@ -452,7 +462,7 @@ Stanza NER adds organizations and locations, and supplies person and number span
 ### **Field assertions and resolution**
 Regex, spaCy, Stanza, statute lookup, temporal tags, an optional LLM, and human overrides each write their own assertion. A span gate and `resolve_v3.0` decide what becomes a final; disagreements stay in review. MCP: `get_case_assertions`, `get_field_disagreements`.
 
-How the readers, the gate, and the resolver fit together in **[src/Processing Layer/README.md](<src/Processing Layer/README.md>)**.
+How the readers, the gate, and the resolver fit together in **[src/processing/README.md](<src/processing/README.md>)**.
 
 ### **Clustering & storage**
 - **Comparison values**: Normalized vectors (platforms, demographics, investigation, evidence, topics, severity, date) for similarity and pre-computed clusters

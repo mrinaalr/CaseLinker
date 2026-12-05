@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from assertion_store import write_case_assertions
+from caselinker.storage.assertion_store import write_case_assertions
 from caselinker_mcp import server
-from storage import CaseStorage
+from caselinker.storage.storage import CaseStorage
 
 FINAL_KEYS = ("imposed", "exposure", "supervised_release", "probation", "fine", "custody", "prior")
 

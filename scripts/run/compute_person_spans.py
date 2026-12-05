@@ -26,9 +26,8 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "src" / "Processing Layer" / "field_assertions"))
 
-import people_mask  # noqa: E402
+import caselinker.processing.field_assertions.people_mask as people_mask  # noqa: E402
 
 
 def text_sha256(text: str) -> str:

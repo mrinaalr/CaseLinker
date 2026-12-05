@@ -65,10 +65,8 @@ logger = logging.getLogger(__name__)
 
 _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
-_PATTERN_DIR = _REPO_ROOT / "src" / "Processing Layer" / "Pattern Processing Layer"
-if str(_PATTERN_DIR) not in sys.path:
-    sys.path.insert(0, str(_PATTERN_DIR))
-from platform_kinds import is_generic_platform_tag  # noqa: E402
+_PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
+from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
 _SHACL_NS = Namespace("http://www.w3.org/ns/shacl#")
@@ -279,16 +277,7 @@ _CASE_RAW_KEYS = frozenset({"id", "raw_data", "case_text", "source_url", "assert
 
 def _mask_case_people(case: Dict[str, Any]) -> Dict[str, Any]:
     """Copy of a case whose features carry no person names (graphs never hold them)."""
-    import importlib.util
-
-    if "people_mask" not in sys.modules:
-        path = Path(__file__).resolve().parents[2] / "src" / "Processing Layer" / "field_assertions" / "people_mask.py"
-        spec = importlib.util.spec_from_file_location("people_mask", path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["people_mask"] = mod
-        spec.loader.exec_module(mod)
-    pk = sys.modules["people_mask"]
+    import caselinker.processing.field_assertions.people_mask as pk
 
     raw = case.get("raw_data")
     if isinstance(raw, str):
@@ -1176,7 +1165,7 @@ class CaseToCAC:
             allow_infos=True,
             abort_on_first=False,
         )
-        from shacl_validation import classify_report
+        from caselinker.graphs.shacl_validation import classify_report
 
         buckets = classify_report(results_graph)
         summary = "\n".join(
@@ -1222,7 +1211,7 @@ class CaseToCAC:
         summary = self._graph_summary(graph)
         provenance_path = None
         try:
-            from provenance_export import export_stored_case
+            from caselinker.graphs.provenance_export import export_stored_case
 
             provenance_path = export_stored_case(
                 case_id, output_dir, storage, evidence_nodes=getattr(self, "evidence_nodes", None)
@@ -2120,20 +2109,14 @@ class CaseToCAC:
         ground_path = (
             Path(__file__).resolve().parents[2]
             / "src"
-            / "Processing Layer"
+            / "processing"
             / "agency_grounding.py"
         )
         if not ground_path.is_file():
             warnings.append("agency_grounding.py missing — agency grounds skipped")
             return []
         try:
-            spec = importlib.util.spec_from_file_location(
-                "agency_grounding", ground_path
-            )
-            mod = importlib.util.module_from_spec(spec)
-            assert spec.loader
-            sys.modules["agency_grounding"] = mod
-            spec.loader.exec_module(mod)
+            import caselinker.processing.agency_grounding as mod
             return mod.ground_case_agencies(
                 agencies_raw,
                 source=case.get("source"),
@@ -2154,18 +2137,10 @@ class CaseToCAC:
         import sys
         from pathlib import Path
 
-        proc = Path(__file__).resolve().parents[2] / "src" / "Processing Layer"
-        if str(proc) not in sys.path:
-            sys.path.insert(0, str(proc))
+        proc = Path(__file__).resolve().parents[2] / "src" / "processing"
         mod = sys.modules.get("agency_grounding")
         if mod is None:
-            spec = importlib.util.spec_from_file_location(
-                "agency_grounding", proc / "agency_grounding.py"
-            )
-            mod = importlib.util.module_from_spec(spec)
-            assert spec.loader
-            sys.modules["agency_grounding"] = mod
-            spec.loader.exec_module(mod)
+            import caselinker.processing.agency_grounding as mod
         return mod.ungrounded_agency_scope(agency_name, gnd, federal=federal)
 
     @staticmethod
@@ -2183,14 +2158,10 @@ class CaseToCAC:
         ground_path = (
             Path(__file__).resolve().parents[2]
             / "src"
-            / "Processing Layer"
+            / "processing"
             / "agency_grounding.py"
         )
-        spec = importlib.util.spec_from_file_location("agency_grounding", ground_path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["agency_grounding"] = mod
-        spec.loader.exec_module(mod)
+        import caselinker.processing.agency_grounding as mod
         return mod.readable_agency_slug(
             agency_name=agency_name,
             state_hint=str(state_hint or "") or None,
@@ -2293,14 +2264,10 @@ class CaseToCAC:
         ground_path = (
             Path(__file__).resolve().parents[2]
             / "src"
-            / "Processing Layer"
+            / "processing"
             / "location_grounding.py"
         )
-        spec = importlib.util.spec_from_file_location("location_grounding", ground_path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["location_grounding"] = mod
-        spec.loader.exec_module(mod)
+        import caselinker.processing.location_grounding as mod
         return mod.readable_location_slug(
             entity_name=entity_name,
             mention=entity_name,
@@ -2327,18 +2294,12 @@ class CaseToCAC:
         ground_path = (
             Path(__file__).resolve().parents[2]
             / "src"
-            / "Processing Layer"
+            / "processing"
             / "location_grounding.py"
         )
         if not ground_path.is_file():
             raise RuntimeError(f"location_grounding.py missing at {ground_path}")
-        spec = importlib.util.spec_from_file_location(
-            "location_grounding", ground_path
-        )
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["location_grounding"] = mod
-        spec.loader.exec_module(mod)
+        import caselinker.processing.location_grounding as mod
         case_text = ""
         raw = case.get("raw_data")
         if isinstance(raw, dict):
@@ -2406,13 +2367,10 @@ class CaseToCAC:
         gate_path = (
             Path(__file__).resolve().parents[2]
             / "src"
-            / "Processing Layer"
+            / "processing"
             / "agency_context_gate.py"
         )
-        spec = importlib.util.spec_from_file_location("agency_context_gate", gate_path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        spec.loader.exec_module(mod)
+        import caselinker.processing.agency_context_gate as mod
         is_state_doj_label = mod.is_state_doj_label
         pathway_bucket_for_label = mod.pathway_bucket_for_label
 
@@ -3046,9 +3004,7 @@ class CaseToCAC:
 
     @staticmethod
     def _storage_layer_dir() -> str:
-        storage_layer_dir = str(_REPO_ROOT / "src" / "Storage Layer")
-        if storage_layer_dir not in sys.path:
-            sys.path.insert(0, storage_layer_dir)
+        storage_layer_dir = str(_REPO_ROOT / "src" / "storage")
         return storage_layer_dir
 
     @staticmethod
@@ -3077,7 +3033,7 @@ class CaseToCAC:
             return None
         try:
             CaseToCAC._storage_layer_dir()
-            from storage import CaseStorage as SqliteCaseStorage  # type: ignore
+            from caselinker.storage.storage import CaseStorage as SqliteCaseStorage  # type: ignore
             return SqliteCaseStorage.read_only(str(db_path))   # export only reads: never write the corpus
         except Exception as exc:
             logger.warning("SQLite open failed (db=%s): %s", db_path, exc)
@@ -3091,7 +3047,7 @@ class CaseToCAC:
             return None
         try:
             CaseToCAC._storage_layer_dir()
-            from storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
+            from caselinker.storage.storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
             return PgCaseStorage()
         except Exception as exc:
             logger.warning("PostgreSQL open failed: %s", exc)

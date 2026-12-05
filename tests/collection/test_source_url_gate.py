@@ -6,11 +6,11 @@ import sqlite3
 import sys
 from pathlib import Path
 
-_PROC = Path(__file__).resolve().parents[2] / "src" / "Processing Layer"
+_PROC = Path(__file__).resolve().parents[2] / "src" / "processing"
 if str(_PROC) not in sys.path:
     sys.path.insert(0, str(_PROC))
 
-from source_url_gate import article_url_key, drop_obvious_duplicate_cases
+from caselinker.processing.source_url_gate import article_url_key, drop_obvious_duplicate_cases
 
 
 ARTICLE = "https://www.scag.gov/about-the-office/news/lexington-county-man-arrested/"

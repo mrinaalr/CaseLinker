@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 GAZ = ROOT / "data" / "gazetteer"
-PROC = ROOT / "src" / "Processing Layer" / "location_grounding.py"
+PROC = ROOT / "src" / "processing" / "location_grounding.py"
 
 
 def _load_mod():
@@ -83,7 +83,7 @@ def test_international_source_not_ungrounded_failure(lg):
 
 def test_mapper_mints_readable_state_iri_when_grounds_present():
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
-    from features_to_cac import BASE, CaseToCAC, GRAPH_DETERMINISTIC
+    from caselinker.graphs.features_to_cac import BASE, CaseToCAC, GRAPH_DETERMINISTIC
     from rdflib.namespace import DCTERMS, RDFS
 
     mapper = CaseToCAC()
@@ -138,6 +138,6 @@ def test_readable_slug_appends_geoid_on_collision(lg):
 
 def test_svicac_releases_default_to_california():
     # Silicon Valley ICAC: 49 of its 84 releases name San Jose or California, 1 names Virginia.
-    from location_grounding import source_default_state
+    from caselinker.processing.location_grounding import source_default_state
 
     assert source_default_state("SVICAC") == "CA"

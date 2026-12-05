@@ -426,8 +426,7 @@ def load_cases_from_pdf(
     except ImportError:
         sys.exit("pip install pdfplumber")
 
-    sys.path.insert(0, str(REPO_ROOT / "src" / "Processing Layer"))
-    from batching import case_batching  # noqa: WPS433
+    from caselinker.processing.batching import case_batching  # noqa: WPS433
 
     with pdfplumber.open(str(pdf_path)) as pdf:
         text = "\n".join((p.extract_text() or "") for p in pdf.pages)

@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-NER_DIR = REPO / "src" / "Processing Layer" / "ML Processing Layer"
+NER_DIR = REPO / "src" / "processing" / "ml"
 sys.path.insert(0, str(NER_DIR))
 
-from ner_extraction import stored_location  # noqa: E402
+from caselinker.processing.ml.ner_extraction import stored_location  # noqa: E402
 
 
 def test_district_span_keeps_the_state_that_follows_it():
@@ -36,7 +36,7 @@ def test_a_line_break_does_not_drop_the_state():
 
 def test_stanza_stores_each_district_with_its_state():
     import pytest
-    from ner_extraction import NERExtractor
+    from caselinker.processing.ml.ner_extraction import NERExtractor
 
     ner = NERExtractor()
     if ner.backend != "stanza" or not ner.stanza_pipeline:
@@ -58,7 +58,7 @@ def test_leading_the_is_not_part_of_the_stored_place():
 
 # --- organizations: county sheriff in a run-on partner list (#60) ---------------
 
-from ner_extraction import stored_organization  # noqa: E402
+from caselinker.processing.ml.ner_extraction import stored_organization  # noqa: E402
 
 NJ_LIST = (
     "Camden County\nProsecutor’s Office Camden County Sheriff’s Office Cape May County "

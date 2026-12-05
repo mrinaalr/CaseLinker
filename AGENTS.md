@@ -60,7 +60,7 @@ How the pipeline does this, so you can build on it rather than around it:
 - **Redaction.** Public callers get the full release text with people masked (`case_text_redacted`). Raw text
   goes only to localhost and trusted keys.
 
-The code lives in `src/Processing Layer/field_assertions/people_mask.py`. Any new outward path (endpoint, MCP
+The code lives in `src/processing/field_assertions/people_mask.py`. Any new outward path (endpoint, MCP
 tool, graph property, export, call to an external model) goes through it: `public_text`, `mask_admissions`,
 `mask_feature_strings`, `scrub_people`.
 

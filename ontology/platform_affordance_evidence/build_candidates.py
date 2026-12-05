@@ -7,12 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(_REPO_ROOT / "src/Processing Layer/Pattern Processing Layer"))
-from ai_extraction_patterns import (  # noqa: E402
-    AI_CSAM_IMPLIES_TOOL_RE,
-    AI_CSAM_TOPIC_RE,
-    GEN_AI_TOOL_RE,
-)
+from caselinker.processing.pattern.ai_extraction_patterns import AI_CSAM_IMPLIES_TOOL_RE, AI_CSAM_TOPIC_RE, GEN_AI_TOOL_RE  # noqa: E402
 
 DB = os.environ.get("CASELINKER_DB", "caselinker.db")
 OUT = "ontology/platform_affordance_evidence/candidates.json"

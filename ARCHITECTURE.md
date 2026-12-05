@@ -51,11 +51,11 @@ flowchart TD
     C2R["pacer/cases2records.py<br/>free RECAP first, paid PACER capped"]
   end
 
-  subgraph ING["Ingestion · src/Ingestion Layer"]
+  subgraph ING["Ingestion · src/ingestion"]
     TXT["PyMuPDF, pdfplumber fallback<br/>source detection · pt→en translation"]
   end
 
-  subgraph PROC["Processing · src/Processing Layer"]
+  subgraph PROC["Processing · src/processing"]
     BATCH["batching.py<br/>one case per Source: line"]
     FP["case_fingerprint.py<br/>content-locked case ids"]
     READERS["four readers<br/>patterns · dependency · NER · LLM"]
@@ -64,11 +64,11 @@ flowchart TD
     MERGE["merge_processing.py<br/>location and agency grounding"]
   end
 
-  subgraph STORE["Storage · src/Storage Layer"]
+  subgraph STORE["Storage · src/storage"]
     DB[("SQLite or PostgreSQL<br/>cases · assertions · resolutions<br/>review queue · provenance")]
   end
 
-  subgraph ANA["Analysis · src/Clustering & Analysis Layer"]
+  subgraph ANA["Analysis · src/analysis"]
     SIM["similarity clusters · triage · insights"]
     FACET["facet_tree.py"]
   end
@@ -155,23 +155,23 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 ## 4. Ingestion and batching
 
-**Ingestion** ([`src/Ingestion Layer/ingestion.py`](src/Ingestion%20Layer/ingestion.py)) takes a PDF path and returns a DataFrame row of `extracted_text`, `source`, `source_file`, `source_url`.
+**Ingestion** ([`src/ingestion/ingestion.py`](src/ingestion/ingestion.py)) takes a PDF path and returns a DataFrame row of `extracted_text`, `source`, `source_file`, `source_url`.
 
 - Text: PyMuPDF first; pdfplumber when PyMuPDF returns under 50 characters.
 - Source: `detect_source_from_content` from filename and content cues (AZICAC, NCMEC, state AG, DOJ, international feeds).
-- International feeds: [`international_text.py`](src/Ingestion%20Layer/international_text.py) translates Portuguese locally with a CTranslate2 model under `models/`; English feeds pass through. No translation API is ever called.
+- International feeds: [`international_text.py`](src/ingestion/international_text.py) translates Portuguese locally with a CTranslate2 model under `models/`; English feeds pass through. No translation API is ever called.
 
-**Batching** ([`src/Processing Layer/batching.py`](src/Processing%20Layer/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/Processing%20Layer/source_url_continuations.py).
+**Batching** ([`src/processing/batching.py`](src/processing/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/processing/source_url_continuations.py).
 
-**Identity.** The readable id stays `{org}_{year}_{NNN}`. [`case_fingerprint.py`](src/Processing%20Layer/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Three gates keep an article from being stored twice:
+**Identity.** The readable id stays `{org}_{year}_{NNN}`. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Three gates keep an article from being stored twice:
 
 | Gate | Where | Rule |
 |---|---|---|
 | Fingerprint | `case_batching` → `case_fingerprints` | Same normalized text already has an id → skip, report `duplicate_of` |
-| Canonical URL | [`source_url_gate.py`](src/Processing%20Layer/source_url_gate.py) | Same canonical URL already stored under another source → skip |
+| Canonical URL | [`source_url_gate.py`](src/processing/source_url_gate.py) | Same canonical URL already stored under another source → skip |
 | Novelty | [`src/main.py`](src/main.py) | DOJ compilations and NCMEC 2022–2024 near-duplicates by normalized text and similarity |
 
-**Provenance capture** ([`src/Storage Layer/provenance.py`](src/Storage%20Layer/provenance.py)) records `source_documents`, `source_document_versions` (sha256 of content, parser name and version) and one `extraction_runs` row per ingest, carrying the code revision, NER backend, LLM digest and rule set. Each case row links to both.
+**Provenance capture** ([`src/storage/provenance.py`](src/storage/provenance.py)) records `source_documents`, `source_document_versions` (sha256 of content, parser name and version) and one `extraction_runs` row per ingest, carrying the code revision, NER backend, LLM digest and rule set. Each case row links to both.
 
 Entry point: `python3 src/main.py <pdf…>` runs ingest → process → store → optional cluster precompute. [`scripts/run/ingest_all_pdfs.sh`](scripts/run/ingest_all_pdfs.sh) keeps models warm across every PDF in the repo root.
 
@@ -216,7 +216,7 @@ flowchart LR
 
 Fields with assertions today: `age`, `sentence`, `date`, `investigation_type` (CyberTip scope), `cybertip_reporter` (who filed the tip) and `prior_history` (earlier conviction, registration or supervision at the time, per masked defendant). Phase 4 corpus: 64,275 age, 36,798 date, 20,853 sentence, 4,885 investigation-type, 1,700 prior-history and 208 CyberTip-reporter assertions.
 
-### Resolution rules ([`resolution.py`](src/Processing%20Layer/field_assertions/resolution.py), rule set `resolve_v3.0`)
+### Resolution rules ([`resolution.py`](src/processing/field_assertions/resolution.py), rule set `resolve_v3.0`)
 
 1. Human wins.
 2. `unknown` is an abstention, never a competing role.
@@ -229,19 +229,19 @@ Fields with assertions today: `age`, `sentence`, `date`, `investigation_type` (C
 
 Statuses: `empty`, `resolved`, `agreed`, `partial`, `needs_review`, `disagreement`. Resolution never edits assertions, so [`scripts/run/reresolve_assertions.py`](scripts/run/reresolve_assertions.py) re-votes the corpus under a new rule set without re-extracting.
 
-### Span gate ([`span_gate.py`](src/Processing%20Layer/field_assertions/span_gate.py))
+### Span gate ([`span_gate.py`](src/processing/field_assertions/span_gate.py))
 
 Matching uses NFKC, casefold and straightened apostrophes; offsets always map back to the original string. An age span must be the age token in an age-shaped context. A sentence span must be a duration or dollar amount whose clause decides the kind (exposure overrides). Durations, counts and bare numbers are never ages.
 
-### What lands in the columns ([`merge_processing.py`](src/Processing%20Layer/merge_processing.py))
+### What lands in the columns ([`merge_processing.py`](src/processing/merge_processing.py))
 
 The columns the API and graphs read hold the settled vote only. Decoy, claimed, statutory and depicted ages stay out of `perpetrator_age` and victim ages. "Faces up to" and prior-case terms stay out of `prosecution_outcome.sentences`. CyberTip origin counts only when the tip is about this case, not a "report a tip" footer. `date_range` takes the publication day when the batch date was only a year. `prior_history` holds one record per masked defendant (`p1`, `p2`): earlier conviction, registration or supervision at the time.
 
-Pattern extraction ([`Pattern Processing Layer/pattern_processing.py`](src/Processing%20Layer/Pattern%20Processing%20Layer/pattern_processing.py)) still produces the wide feature set in one pass: platforms (named apps plus generic `online` / `chat` / `social media`), technology signals (investigation tooling, anonymization, P2P), topics (`production`, `possession`, `distribution`, `trafficking`, `csam`, `ai_csam`, `sextortion`, `hands_on` vs `online_only`, `family` vs `stranger`, `international`, `multi_state`, `project_safe_childhood`), severity indicators and phrases, victim count, relationship, prior record, charges and booking stage, evidence volume, investigation types, agencies, perpetrator admissions. Semantic concept scores from `all-MiniLM-L6-v2` ([`semantic_concepts.py`](src/Processing%20Layer/ML%20Processing%20Layer/semantic_concepts.py)) add `grooming` as a severity tag above 0.35 and otherwise stay as analysis features.
+Pattern extraction ([`pattern/pattern_processing.py`](src/processing/Pattern%20processing/pattern_processing.py)) still produces the wide feature set in one pass: platforms (named apps plus generic `online` / `chat` / `social media`), technology signals (investigation tooling, anonymization, P2P), topics (`production`, `possession`, `distribution`, `trafficking`, `csam`, `ai_csam`, `sextortion`, `hands_on` vs `online_only`, `family` vs `stranger`, `international`, `multi_state`, `project_safe_childhood`), severity indicators and phrases, victim count, relationship, prior record, charges and booking stage, evidence volume, investigation types, agencies, perpetrator admissions. Semantic concept scores from `all-MiniLM-L6-v2` ([`semantic_concepts.py`](src/processing/ML%20processing/semantic_concepts.py)) add `grooming` as a severity tag above 0.35 and otherwise stay as analysis features.
 
-### The LLM, used narrowly ([`llm_extraction.py`](src/Processing%20Layer/ML%20Processing%20Layer/llm_extraction.py))
+### The LLM, used narrowly ([`llm_extraction.py`](src/processing/ML%20processing/llm_extraction.py))
 
-Reads up to eight sentence windows, not the document. Returns a role from a fixed enum and an exact quote that must occur once in its window and cover the mention; quotes that fail the gate are dropped. Confidence 0.6 sits under the 0.7 line, so it can confirm or veto a deterministic family but never store a value by itself. Replies are cached by provider, model digest, prompt hash and parameters; transport errors and truncated output are never cached. [`scripts/run/llm_residue_pass.py`](scripts/run/llm_residue_pass.py) runs it as a resumable pass over stored open mentions and counts its finals and vetoes separately. [`scripts/run/propose_compiled_rule.py`](scripts/run/propose_compiled_rule.py) drafts a regex from reviewer-confirmed quotes; the draft runs only after a person commits it to `APPROVED` in [`compiled_rules.py`](src/Processing%20Layer/field_assertions/compiled_rules.py). None are approved.
+Reads up to eight sentence windows, not the document. Returns a role from a fixed enum and an exact quote that must occur once in its window and cover the mention; quotes that fail the gate are dropped. Confidence 0.6 sits under the 0.7 line, so it can confirm or veto a deterministic family but never store a value by itself. Replies are cached by provider, model digest, prompt hash and parameters; transport errors and truncated output are never cached. [`scripts/run/llm_residue_pass.py`](scripts/run/llm_residue_pass.py) runs it as a resumable pass over stored open mentions and counts its finals and vetoes separately. [`scripts/run/propose_compiled_rule.py`](scripts/run/propose_compiled_rule.py) drafts a regex from reviewer-confirmed quotes; the draft runs only after a person commits it to `APPROVED` in [`compiled_rules.py`](src/processing/field_assertions/compiled_rules.py). None are approved.
 
 ### Grounding (after the vote)
 
@@ -249,18 +249,18 @@ Witnesses settle what the text said. Grounding settles which real-world thing it
 
 | Linker | Authority | Output |
 |---|---|---|
-| [`location_grounding.py`](src/Processing%20Layer/location_grounding.py) | Pinned 2024 Census gazetteer (`data/gazetteer/`, `MANIFEST.json` checksums) | `location_grounds`: GEOID, state hint and its source. Hint priority: same sentence → trailing ", ST" → USAO district → case source |
-| [`agency_grounding.py`](src/Processing%20Layer/agency_grounding.py) | Pinned FBI CDE ORI registry plus a federal table (`data/agency_registry/`) | `agency_grounds`: ORI or federal id; `grounded`, `ambiguous`, `ungrounded`, `out_of_scope`, `out_of_registry` |
+| [`location_grounding.py`](src/processing/location_grounding.py) | Pinned 2024 Census gazetteer (`data/gazetteer/`, `MANIFEST.json` checksums) | `location_grounds`: GEOID, state hint and its source. Hint priority: same sentence → trailing ", ST" → USAO district → case source |
+| [`agency_grounding.py`](src/processing/agency_grounding.py) | Pinned FBI CDE ORI registry plus a federal table (`data/agency_registry/`) | `agency_grounds`: ORI or federal id; `grounded`, `ambiguous`, `ungrounded`, `out_of_scope`, `out_of_registry` |
 
-Grounded rows mint readable IRIs (`location/fips/{geoid}`, agency by ORI) in the CAC mapper, so the same county name in two states never shares a slug. Agency strings are normalized before grounding by [`agency_label_normalize.py`](src/Processing%20Layer/agency_label_normalize.py), [`agency_context_gate.py`](src/Processing%20Layer/agency_context_gate.py) and [`agency_possessive_repair.py`](src/Processing%20Layer/agency_possessive_repair.py). State police ground to their state's CDE record or, where CDE lists only local stations, one shared statewide node; an ungrounded place gets no `Location` node.
+Grounded rows mint readable IRIs (`location/fips/{geoid}`, agency by ORI) in the CAC mapper, so the same county name in two states never shares a slug. Agency strings are normalized before grounding by [`agency_label_normalize.py`](src/processing/agency_label_normalize.py), [`agency_context_gate.py`](src/processing/agency_context_gate.py) and [`agency_possessive_repair.py`](src/processing/agency_possessive_repair.py). State police ground to their state's CDE record or, where CDE lists only local stations, one shared statewide node; an ungrounded place gets no `Location` node.
 
 ### Document kinds
 
-[`detectors.py`](src/Processing%20Layer/field_assertions/detectors.py) registers detectors by kind. `press_release` is the live set. `pacer`, `investigative_note` and `cybertip` are accepted kinds with no detectors yet: register one function returning the same assertion dicts and the gate and resolver apply unchanged. `collect_assertions(..., trace=[])` records every candidate with the detector that raised it, kept or dropped; the return value is the same with or without it. `diagnose_case` and `run_gate` read it (§11).
+[`detectors.py`](src/processing/field_assertions/detectors.py) registers detectors by kind. `press_release` is the live set. `pacer`, `investigative_note` and `cybertip` are accepted kinds with no detectors yet: register one function returning the same assertion dicts and the gate and resolver apply unchanged. `collect_assertions(..., trace=[])` records every candidate with the detector that raised it, kept or dropped; the return value is the same with or without it. `diagnose_case` and `run_gate` read it (§11).
 
-Orchestration lives in [`processing.py`](src/Processing%20Layer/processing.py) `process_cases`: batch → pattern extract → MiniLM batch encode → Stanza bulk NER → spaCy pipe → `collect_assertions` → `resolve` → optional LLM round → merge → comparison values. Set `CASELINKER_PROFILE=1` for per-stage timings.
+Orchestration lives in [`processing.py`](src/processing/processing.py) `process_cases`: batch → pattern extract → MiniLM batch encode → Stanza bulk NER → spaCy pipe → `collect_assertions` → `resolve` → optional LLM round → merge → comparison values. Set `CASELINKER_PROFILE=1` for per-stage timings.
 
-Hand-off: [`src/Processing Layer/README.md`](src/Processing%20Layer/README.md).
+Hand-off: [`src/processing/README.md`](src/processing/README.md).
 
 ---
 
@@ -285,11 +285,11 @@ erDiagram
 |---|---|---|
 | `cases` | `store_case` | One row per case: `id`, `source`, `source_url`, `date_start/end`, counts, relationship, JSON arrays for `platforms_used`, `severity_indicators`, `case_topics` (indexed), `raw_data` (ingest blob with `case_text`), `extracted_features` (slim structured JSON), provenance links |
 | `victim_demographics`, `perpetrator_demographics`, `prosecution_outcomes` | `store_case` | Satellite rows for age ranges, regions, prior conviction, status, charges, sentences |
-| `field_assertions` | [`assertion_store.py`](src/Storage%20Layer/assertion_store.py) | One row per reader claim. Triggers reject UPDATE and DELETE on both databases |
+| `field_assertions` | [`assertion_store.py`](src/storage/assertion_store.py) | One row per reader claim. Triggers reject UPDATE and DELETE on both databases |
 | `field_resolutions` | same | One row per (run, case, field, rule set); re-resolution appends and the latest wins |
 | `review_queue` | same | Open items for `needs_review`, `disagreement`, `partial` |
-| `case_fingerprints` | [`fingerprint_store.py`](src/Storage%20Layer/fingerprint_store.py) | Fingerprint, normalization version, id |
-| `source_documents`, `source_document_versions`, `extraction_runs` | [`provenance.py`](src/Storage%20Layer/provenance.py) | Document identity, content hash, parser, run metadata |
+| `case_fingerprints` | [`fingerprint_store.py`](src/storage/fingerprint_store.py) | Fingerprint, normalization version, id |
+| `source_documents`, `source_document_versions`, `extraction_runs` | [`provenance.py`](src/storage/provenance.py) | Document identity, content hash, parser, run metadata |
 | `cluster_groups_slim`, `automated_analysis_slim`, `technology_revolver_slim` | precompute | Durable caches keyed by `case_count`, so a corpus change invalidates them |
 
 The case record as code sees it (`get_all_cases` merges `extracted_features` onto the row):
@@ -313,7 +313,7 @@ extracted_features:
 document_version_id, extraction_run_id
 ```
 
-**Two databases, one schema.** [`storage.py`](src/Storage%20Layer/storage.py) (SQLite) and [`storage_postgres.py`](src/Storage%20Layer/storage_postgres.py) (psycopg2 pool) both call `apply_*_schema` from the provenance, assertion and fingerprint modules. `DATABASE_URL` selects Postgres; `CASELINKER_DB` points SQLite elsewhere. [`test_storage_parity.py`](tests/storage/test_storage_parity.py) keeps them aligned.
+**Two databases, one schema.** [`storage.py`](src/storage/storage.py) (SQLite) and [`storage_postgres.py`](src/storage/storage_postgres.py) (psycopg2 pool) both call `apply_*_schema` from the provenance, assertion and fingerprint modules. `DATABASE_URL` selects Postgres; `CASELINKER_DB` points SQLite elsewhere. [`test_storage_parity.py`](tests/storage/test_storage_parity.py) keeps them aligned.
 
 **Reproduce the corpus.** `GET /api/corpus` streams every table as one JSON object (trusted key); [`scripts/run/import_corpus_from_api.py`](scripts/run/import_corpus_from_api.py) rebuilds a local SQLite from it. Or ingest PDFs yourself.
 
@@ -321,7 +321,7 @@ document_version_id, extraction_run_id
 
 ## 7. Analysis: clusters, triage, facets
 
-All of it lives in [`src/Clustering & Analysis Layer/`](src/Clustering%20%26%20Analysis%20Layer/) and [`src/Storage Layer/facet_tree.py`](src/Storage%20Layer/facet_tree.py).
+All of it lives in [`src/analysis/`](src/analysis/) and [`src/storage/facet_tree.py`](src/storage/facet_tree.py).
 
 **Similarity** (`calculate_case_similarity`): a weighted blend of per-dimension Jaccard and overlap scores, normalized by the weights present.
 
@@ -336,7 +336,7 @@ All of it lives in [`src/Clustering & Analysis Layer/`](src/Clustering%20%26%20A
 
 `group_similar_cases` unions pairs above 0.45 and curates groups with shared characteristics; `generate_automated_insights` adds platform, severity and topic distributions, repeat-offender and relationship patterns, and keyword extraction.
 
-**Triage.** `triage_cases` scores priority from weighted factors (severity indicators 0.35, victim count 0.30, case type, severity phrases, evidence volume 0.10, registered status) and normalizes to 5–10. [`train_triage_model.py`](scripts/run/train_triage_model.py) bins those scores into tiers and trains a random forest or decision tree on the tabular features; the bundle ships as `models/triage_bundle.joblib`. [`triage.py`](src/Clustering%20%26%20Analysis%20Layer/triage.py) runs the saved bundle over the live corpus and over pasted text in memory, never writing to the database. The model is accountable to the rules, not a parallel policy.
+**Triage.** `triage_cases` scores priority from weighted factors (severity indicators 0.35, victim count 0.30, case type, severity phrases, evidence volume 0.10, registered status) and normalizes to 5–10. [`train_triage_model.py`](scripts/run/train_triage_model.py) bins those scores into tiers and trains a random forest or decision tree on the tabular features; the bundle ships as `models/triage_bundle.joblib`. [`triage.py`](src/analysis/triage.py) runs the saved bundle over the live corpus and over pasted text in memory, never writing to the database. The model is accountable to the rules, not a parallel policy.
 
 **Facet tree.** A deterministic partition of the corpus over eleven dimensions in order: Topic → Severity → Platform → Investigation type → Source → Agency → Prosecution outcome → Location → Severity phrase → Perpetrator admission → Era. Each node carries a hashed `cohort_group_id`, a count with any-tag semantics and a facet signature. Cohorts under three cases hide their ids behind a demo key. Eras: 2010–2014, 2015–2018, 2019–2022, 2023–2026.
 
@@ -584,17 +584,17 @@ Phase 3 result on the holdout: sentence finals went from 19.6% wrong to 0.8%, an
 CaseLinker/
 ├── src/
 │   ├── main.py                        CLI: ingest → process → store → clusters
-│   ├── Ingestion Layer/               ingestion.py, international_text.py
-│   ├── Processing Layer/              processing.py (orchestration), batching.py, merge_processing.py,
+│   ├── ingestion/               ingestion.py, international_text.py
+│   ├── processing/              processing.py (orchestration), batching.py, merge_processing.py,
 │   │   │                              case_fingerprint.py, source_url_gate.py, *_grounding.py, agency_* gates
 │   │   ├── field_assertions/          assertions.py, span_gate.py, resolution.py, detectors.py, compiled_rules.py
-│   │   ├── Pattern Processing Layer/  regex extractors, assertion_patterns.py, statute_lookup.py, temporal_tags.py
-│   │   └── ML Processing Layer/       ner_extraction.py (Stanza), spacy_patterns.py, semantic_concepts.py,
+│   │   ├── pattern/  regex extractors, assertion_patterns.py, statute_lookup.py, temporal_tags.py
+│   │   └── ml/       ner_extraction.py (Stanza), spacy_patterns.py, semantic_concepts.py,
 │   │                                  llm_extraction.py, age_student.py, content_sanitization.py
-│   ├── Storage Layer/                 storage.py, storage_postgres.py, assertion_store.py, provenance.py,
+│   ├── storage/                 storage.py, storage_postgres.py, assertion_store.py, provenance.py,
 │   │                                  fingerprint_store.py, facet_tree.py, case_storage_utils.py
-│   ├── Clustering & Analysis Layer/   analysis.py, triage.py
-│   └── Visualization Layer/           server-side timeline and filter helpers
+│   ├── analysis/   analysis.py, triage.py
+│   └── visualization/           server-side timeline and filter helpers
 ├── run/                               main.py (FastAPI), sparql_proxy.py, deref.py, oxigraph_wake.py,
 │                                      sparql_rebuild_lock.py, redis_cache.py, corpus_export.py
 ├── caselinker_mcp/                    server.py, client.py, sparql_tool.py, facet_local.py,
@@ -634,7 +634,7 @@ CaseLinker/
 | Doc | Owns |
 |---|---|
 | [`README.md`](README.md) | Product overview, install, reports, page tour, full route list |
-| [`src/Processing Layer/README.md`](src/Processing%20Layer/README.md) | Readers, span gate, resolver rules, LLM and student passes, how to run extraction |
+| [`src/processing/README.md`](src/processing/README.md) | Readers, span gate, resolver rules, LLM and student passes, how to run extraction |
 | [`ontology/README.md`](ontology/README.md) | Vocabulary, pins, pools, graph pipeline, w3id, regeneration |
 | [`ontology/docs/SPARQL.md`](ontology/docs/SPARQL.md) | Public SPARQL protocol, named graphs, limits, errors, examples |
 | [`ontology/MAPPING_PLAN.md`](ontology/MAPPING_PLAN.md) | Feature-to-CAC mapping as implemented, generated from the mapper |

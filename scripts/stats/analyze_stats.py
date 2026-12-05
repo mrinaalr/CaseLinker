@@ -13,14 +13,13 @@ import json
 
 # Add paths
 project_root = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(project_root / "src" / "Storage Layer"))
 
 # Try PostgreSQL first, fallback to SQLite
 if os.getenv("DATABASE_URL"):
-    from storage_postgres import CaseStorage
+    from caselinker.storage.storage_postgres import CaseStorage
     storage = CaseStorage()
 else:
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     db_path = project_root / "caselinker.db"
     storage = CaseStorage(str(db_path))
 

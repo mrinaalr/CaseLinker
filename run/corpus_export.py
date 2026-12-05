@@ -64,7 +64,7 @@ def _open(storage: Any):
         conn = sqlite3.connect(db_path, check_same_thread=False)
         return conn, "sqlite", conn.close
 
-    from storage_postgres import get_connection, return_connection
+    from caselinker.storage.storage_postgres import get_connection, return_connection
 
     conn = get_connection()
 

@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-PROC = REPO / "src" / "Processing Layer"
-AI_PATTERNS = PROC / "Pattern Processing Layer" / "ai_extraction_patterns.py"
+PROC = REPO / "src" / "processing"
+AI_PATTERNS = PROC / "pattern" / "ai_extraction_patterns.py"
 MERGE = PROC / "merge_processing.py"
 
 

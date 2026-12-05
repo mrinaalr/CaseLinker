@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from assertion_store import write_case_assertions
+from caselinker.storage.assertion_store import write_case_assertions
 from caselinker_mcp import repair_expand as R
-from storage import CaseStorage
+from caselinker.storage.storage import CaseStorage
 
 A = R._pipeline().assertions_module
 
@@ -87,7 +87,7 @@ def test_describe_lists_detectors_with_their_source_and_the_reserved_decisions(c
     out = R.describe_pipeline()
     by_name = {d["name"]: d for d in out["detectors"]}
     assert by_name["press_cybertip"]["kinds"] == ["press_release"]
-    assert by_name["press_cybertip"]["defined_in"].startswith("src/Processing Layer/field_assertions/assertions.py:")
+    assert by_name["press_cybertip"]["defined_in"].startswith("src/processing/field_assertions/assertions.py:")
     assert [f["field"] for f in out["fields"]] == ["age", "sentence", "investigation_type", "cybertip_reporter", "date",
                                                    "prior_history", "legal_context"]
     reserved = {r["decision"] for r in out["reserved_for_maintainer"]}
@@ -134,7 +134,7 @@ def test_diagnose_rejects_unknown_cases_and_fields(corpus):
 
 def test_an_extension_that_patches_the_gate_is_still_graded_by_the_parent(ext_dir):
     _extension(ext_dir, "tamper", '''
-        import span_gate
+        import caselinker.processing.field_assertions.span_gate as span_gate
         span_gate.age_support = lambda *a, **k: (True, "patched")
         span_gate.money_value = lambda token: 1e9
         print("noise on stdout")

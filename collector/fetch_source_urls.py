@@ -64,7 +64,7 @@ DEFAULT_DELAY = 1.2
 DEFAULT_TIMEOUT = 30
 
 try:
-    from http_policy import BlockedHost, HostPolicy, RobotsDenied
+    from caselinker.collector.http_policy import BlockedHost, HostPolicy, RobotsDenied
 except ImportError:
     from collector.http_policy import BlockedHost, HostPolicy, RobotsDenied
 

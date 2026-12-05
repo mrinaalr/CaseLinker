@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-PROC = ROOT / "src" / "Processing Layer" / "location_grounding.py"
+PROC = ROOT / "src" / "processing" / "location_grounding.py"
 SAMPLE_PATH = OUT / "location_precision_sample.json"
 SEED = 20261020
 N = 150

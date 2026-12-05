@@ -4,7 +4,7 @@ Draft one compiled extraction rule from quotes a reviewer has already confirmed.
 
 The draft is validated against those quotes and written under
 config/compiled_rules/proposed/. It does not run. To make it run, commit the
-printed dict into APPROVED in src/Processing Layer/compiled_rules.py.
+printed dict into APPROVED in src/processing/compiled_rules.py.
 
 Examples:
   python3 scripts/run/propose_compiled_rule.py \\
@@ -27,18 +27,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PROC = ROOT / "src" / "Processing Layer"
+PROC = ROOT / "src" / "processing"
 LAYER = PROC / "field_assertions"
-ML = PROC / "ML Processing Layer"
+ML = PROC / "ml"
 for path in (LAYER, ML):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-import compiled_rules  # noqa: E402
+import caselinker.processing.field_assertions.compiled_rules as compiled_rules  # noqa: E402
 
 
 def _llm_generate(prompt: str) -> str:
-    import llm_extraction
+    import caselinker.processing.ml.llm_extraction as llm_extraction
 
     if not llm_extraction.llm_enabled():
         raise SystemExit("CASELINKER_LLM=1 is required for --from-llm")

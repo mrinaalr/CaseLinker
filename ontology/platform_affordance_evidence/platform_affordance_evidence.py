@@ -876,11 +876,8 @@ _QUOTED = re.compile(r'"(.+?)"')
 
 
 def _people_mask():
-    """The app's person-masking module (``src/Processing Layer/field_assertions/people_mask.py``)."""
-    layer = str(Path(__file__).resolve().parents[2] / "src" / "Processing Layer")
-    if layer not in sys.path:
-        sys.path.insert(0, layer)
-    from field_assertions import people_mask
+    """The app's person-masking module (``src/processing/field_assertions/people_mask.py``)."""
+    from caselinker.processing.field_assertions import people_mask
 
     return people_mask
 

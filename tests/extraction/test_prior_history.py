@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-PROC = REPO / "src" / "Processing Layer"
+PROC = REPO / "src" / "processing"
 
 
 def _load(name: str, path: Path):

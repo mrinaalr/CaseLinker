@@ -2,18 +2,10 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 from rdflib import Dataset, Literal, URIRef
 
-ROOT = Path(__file__).resolve().parents[2]
-ONTOLOGY = ROOT / "ontology"
-if str(ONTOLOGY / "pipeline") not in sys.path:
-    sys.path.insert(0, str(ONTOLOGY / "pipeline"))
-
-import features_to_cac  # noqa: E402
-import graph_generate  # noqa: E402
+import caselinker.graphs.features_to_cac as features_to_cac
+import caselinker.graphs.graph_generate as graph_generate
 
 
 class _Storage:
@@ -124,7 +116,7 @@ def test_flat_case_jsonld_and_dataset_jsonld_both_yield_nodes(tmp_path, monkeypa
     """Patterns reads the flat Phase 3 files and the older named-graph files."""
     import json
 
-    from merge_graph_cache import flatten_named_graphs
+    from caselinker.graphs.merge_graph_cache import flatten_named_graphs
 
     # The flat file as the exporter writes it, not a committed export that changes on regeneration.
     monkeypatch.setattr(features_to_cac, "CaseToCAC", _GoodMapper)

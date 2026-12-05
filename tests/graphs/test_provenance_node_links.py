@@ -13,14 +13,14 @@ import pytest
 from rdflib import Graph, URIRef
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("ontology/pipeline", "src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+for sub in ("ontology/pipeline", "src", "src/processing", "src/storage", "src/ingestion"):
     if str(REPO / sub) not in sys.path:
         sys.path.insert(0, str(REPO / sub))
 
 import graph_generate  # noqa: E402
-import processing  # noqa: E402
-from provenance_export import UCO_CORE, build_provenance_graph, evidence_coverage  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
+from caselinker.graphs.provenance_export import UCO_CORE, build_provenance_graph, evidence_coverage  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 BASE = "https://w3id.org/caselinker/resource/case/"
 P = "Publication date: 2024-05-02\nSource:\n"
@@ -126,7 +126,7 @@ def test_a_press_digest_mints_no_age_node_and_links_no_age(tmp_path):
     storage = _store(tmp_path, {"links_2024_005": TWO_OFFENDERS})
     case = storage.get_case("links_2024_005")
     case["press_digest_pollution"] = True
-    import features_to_cac
+    import caselinker.graphs.features_to_cac as features_to_cac
 
     mapper = features_to_cac.CaseToCAC()
     mapper.map_case(case)
@@ -135,7 +135,7 @@ def test_a_press_digest_mints_no_age_node_and_links_no_age(tmp_path):
 
 def test_a_resolution_without_recorded_winners_links_nothing_and_coverage_says_so(tmp_path):
     storage = _store(tmp_path, {"links_2024_006": TWO_OFFENDERS})
-    import features_to_cac
+    import caselinker.graphs.features_to_cac as features_to_cac
 
     mapper = features_to_cac.CaseToCAC()
     case_graph = features_to_cac.flatten_dataset(mapper.map_case(storage.get_case("links_2024_006"))[0])
@@ -152,7 +152,7 @@ def test_a_resolution_without_recorded_winners_links_nothing_and_coverage_says_s
 
 @pytest.mark.parametrize("case_id, text", [("links_2024_001", TWO_OFFENDERS), ("links_2024_002", SENTENCE_AND_RELEASE)])
 def test_linked_provenance_still_passes_its_own_shapes(tmp_path, case_id, text):
-    from provenance_export import validate_provenance
+    from caselinker.graphs.provenance_export import validate_provenance
 
     _result, out = _generate(tmp_path, {case_id: text})
     conforms, report = validate_provenance(Graph().parse(out / f"{case_id}.provenance.ttl", format="turtle"))
@@ -163,7 +163,7 @@ def test_the_case_node_object_edge_does_not_count_as_evidence():
     # The case node lists its CyberTip report with uco-core:object too. Only an
     # annotation pointing at the report is evidence for it.
     from rdflib import Graph, Literal, Namespace, RDF, URIRef
-    from provenance_export import evidence_coverage
+    from caselinker.graphs.provenance_export import evidence_coverage
 
     uco = Namespace("https://ontology.unifiedcyberontology.org/uco/core/")
     ncmec = Namespace("https://cacontology.projectvic.org/us/ncmec#")

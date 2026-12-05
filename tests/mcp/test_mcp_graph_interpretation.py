@@ -37,7 +37,7 @@ FLAT_NODES = [
 
 
 def _payload() -> dict:
-    from graph_utils import flat_nodes_to_nodes_edges
+    from caselinker.graphs.graph_utils import flat_nodes_to_nodes_edges
 
     flat = [dict(n) for n in FLAT_NODES]
     nodes, edges = flat_nodes_to_nodes_edges(flat)
@@ -55,11 +55,16 @@ def _payload() -> dict:
 
 @pytest.fixture(autouse=True)
 def _in_memory_graph_store(monkeypatch):
+    import sys
+
+    import caselinker.graphs as graphs
+
     monkeypatch.setattr(server, "_redis_available", False)
     monkeypatch.setattr(server, "_graph_store", {})
-    fake = types.ModuleType("graph_generate")
+    fake = types.ModuleType("caselinker.graphs.graph_generate")
     fake.generate_graph_for_ids = lambda ids: _payload()
-    monkeypatch.setitem(__import__("sys").modules, "graph_generate", fake)
+    monkeypatch.setitem(sys.modules, "caselinker.graphs.graph_generate", fake)
+    monkeypatch.setattr(graphs, "graph_generate", fake, raising=False)
 
 
 def _assert_cac_interpretation(resp: dict, kind: str) -> None:

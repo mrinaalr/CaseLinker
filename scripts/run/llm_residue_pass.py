@@ -22,11 +22,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer",
-            "src/Processing Layer/ML Processing Layer", "src/Processing Layer/field_assertions"):
+for sub in ("src", "src/processing", "src/storage", "src/ingestion",
+            "src/processing/ml", "src/processing/field_assertions"):
     sys.path.insert(0, str(REPO / sub))
 
-import processing  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
 import llm_extraction as LLM  # noqa: E402
 
 _COLUMNS = (
@@ -38,9 +38,9 @@ _COLUMNS = (
 
 def _storage():
     if os.getenv("DATABASE_URL"):
-        from storage_postgres import CaseStorage
+        from caselinker.storage.storage_postgres import CaseStorage
         return CaseStorage()
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     try:
         from config import DATABASE_PATH
     except ImportError:

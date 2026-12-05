@@ -51,13 +51,7 @@ ONTOLOGY_PACER = REPO_ROOT / "ontology" / "PACER"
 BULK_DIR = ONTOLOGY_PACER / "BULK_FOLDER"
 DEFAULT_ENV = REPO_ROOT / ".env"
 
-sys.path.insert(0, str(SCRIPT_DIR))
-from pacer_cost import (  # noqa: E402
-    append_cost_row,
-    append_cost_rows,
-    estimate_pacer_pdf_cost,
-    estimate_transcript_pacer_cost,
-)
+from caselinker.collector.pacer.pacer_cost import append_cost_row, append_cost_rows, estimate_pacer_pdf_cost, estimate_transcript_pacer_cost  # noqa: E402
 
 API_BASE = "https://www.courtlistener.com/api/rest/v4/"
 STORAGE_BASE = "https://storage.courtlistener.com/"
@@ -1129,9 +1123,7 @@ def _resolve_specs(args: argparse.Namespace) -> List[CaseSpec]:
     return [_spec_from_args(args)]
 
 
-def main() -> int:
-    _load_dotenv()
-
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Download RECAP/PDF court records from CourtListener for a federal case.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1200,7 +1192,13 @@ def main() -> int:
         default=os.environ.get("COURTLISTENER_API_TOKEN", ""),
         help="CourtListener API token (default: COURTLISTENER_API_TOKEN env)",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def main(argv=None) -> int:
+    _load_dotenv()
+    parser = build_parser()
+    args = parser.parse_args(argv)
 
     if not args.preset and not args.batch and not args.defendant:
         parser.error("Provide --preset, --batch recommended, or --defendant with --district")

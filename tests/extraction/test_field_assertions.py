@@ -18,11 +18,11 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
     if str(REPO / sub) not in sys.path:
         sys.path.insert(0, str(REPO / sub))
 
-import processing  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
 
 A = processing.assertions_module
 
@@ -737,7 +737,7 @@ def test_resolution_only_run_is_still_the_current_run():
     """Empty extractions store resolutions and no assertion rows. That run is current."""
     import sqlite3
 
-    from assertion_store import apply_assertion_schema, latest_run_id, read_case_assertions
+    from caselinker.storage.assertion_store import apply_assertion_schema, latest_run_id, read_case_assertions
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -761,7 +761,7 @@ def test_resolution_only_run_is_still_the_current_run():
 
 def test_postgres_assertion_ddl_casts_the_timestamp_default():
     """Postgres rejects DEFAULT CURRENT_TIMESTAMP on a TEXT column. SQLite accepts it."""
-    from assertion_store import apply_assertion_schema
+    from caselinker.storage.assertion_store import apply_assertion_schema
 
     class _Cursor:
         def __init__(self):
@@ -786,8 +786,8 @@ def test_postgres_assertion_ddl_casts_the_timestamp_default():
 
 
 def test_storage_round_trip_append_only_and_reresolve(tmp_path):
-    from storage import CaseStorage
-    from provenance import attach_ingest_provenance
+    from caselinker.storage.storage import CaseStorage
+    from caselinker.storage.provenance import attach_ingest_provenance
 
     case, _ = run(C325, "doj_safe_childhood_2025_325")
     storage = CaseStorage(str(tmp_path / "t.db"))
@@ -1400,7 +1400,7 @@ def test_both_readers_of_victim_ages_report_the_same_span():
 
     spec = importlib.util.spec_from_file_location(
         "content_sanitization_for_span",
-        Path(__file__).resolve().parents[2] / "src" / "Processing Layer" / "ML Processing Layer" / "content_sanitization.py",
+        Path(__file__).resolve().parents[2] / "src" / "processing" / "ml" / "content_sanitization.py",
     )
     sanitizer_mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sanitizer_mod)

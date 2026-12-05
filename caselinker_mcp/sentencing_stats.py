@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_SPAN_GATE = _REPO_ROOT / "src" / "Processing Layer" / "field_assertions" / "span_gate.py"
+_SPAN_GATE = _REPO_ROOT / "src" / "processing" / "field_assertions" / "span_gate.py"
 
 _spec = importlib.util.spec_from_file_location("caselinker_span_gate", _SPAN_GATE)
 sg = importlib.util.module_from_spec(_spec)

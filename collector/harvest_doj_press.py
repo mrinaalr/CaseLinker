@@ -102,10 +102,7 @@ EARLY_RE = re.compile(r"\barrest|\bindict|\bcharg(?:ed|es)\b", re.I)
 
 
 def _load_resolve_press_urls():
-    spec = importlib.util.spec_from_file_location("resolve_press_urls", HERE / "resolve_press_urls.py")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
+    import caselinker.collector.resolve_press_urls as mod
     return mod
 
 

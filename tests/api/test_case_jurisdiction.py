@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from caselinker_mcp import server
-from storage import CaseStorage
+from caselinker.storage.storage import CaseStorage
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "run") not in sys.path:

@@ -9,13 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from provenance import (
-    FetchedCapture,
-    attach_ingest_provenance,
-    load_provenance_sidecar,
-    write_provenance_sidecar,
-)
-from storage import CaseStorage
+from caselinker.storage.provenance import ( FetchedCapture, attach_ingest_provenance, load_provenance_sidecar, write_provenance_sidecar, )
+from caselinker.storage.storage import CaseStorage
 
 
 def _utc() -> datetime:

@@ -17,8 +17,8 @@ import requests
 from bs4 import BeautifulSoup
 
 try:
-    from case_release_filter import classify_release
-    from http_policy import BlockedHost, HostPolicy, RobotsDenied
+    from caselinker.collector.case_release_filter import classify_release
+    from caselinker.collector.http_policy import BlockedHost, HostPolicy, RobotsDenied
 except ImportError:
     from collector.case_release_filter import classify_release
     from collector.http_policy import BlockedHost, HostPolicy, RobotsDenied

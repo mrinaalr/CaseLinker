@@ -22,10 +22,10 @@ from pathlib import Path
 
 
 def _bootstrap_paths(repo_root: Path) -> None:
-    pattern = repo_root / "src" / "Processing Layer" / "Pattern Processing Layer"
-    processing = repo_root / "src" / "Processing Layer"
-    ingestion = repo_root / "src" / "Ingestion Layer"
-    storage = repo_root / "src" / "Storage Layer"
+    pattern = repo_root / "src" / "processing" / "pattern"
+    processing = repo_root / "src" / "processing"
+    ingestion = repo_root / "src" / "ingestion"
+    storage = repo_root / "src" / "storage"
     src = repo_root / "src"
     for p in (pattern, processing, ingestion, storage, src):
         s = str(p)

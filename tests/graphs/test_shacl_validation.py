@@ -15,11 +15,7 @@ ONTOLOGY = REPO / "ontology"
 if str(ONTOLOGY / "pipeline") not in sys.path:
     sys.path.insert(0, str(ONTOLOGY / "pipeline"))
 
-from features_to_cac import (  # noqa: E402
-    CaseToCAC,
-    get_core_shapes_path,
-    load_core_shapes_graph,
-)
+from caselinker.graphs.features_to_cac import CaseToCAC, get_core_shapes_path, load_core_shapes_graph  # noqa: E402
 
 CAC = Namespace("https://cacontology.projectvic.org#")
 pytest.importorskip("pyshacl")

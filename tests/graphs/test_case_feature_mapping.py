@@ -18,9 +18,9 @@ for sub in ("tests", "tests/graphs", "ontology/pipeline"):
         sys.path.insert(0, str(REPO / sub))
 
 import ontology_fixtures as FX  # noqa: E402
-from features_to_cac import CAC, CAC_LEGAL, CAC_UNDERCOVER, UCO_CORE, CaseToCAC  # noqa: E402
-from shacl_validation import full_validate  # noqa: E402
-from term_resolution import undeclared_terms  # noqa: E402
+from caselinker.graphs.features_to_cac import CAC, CAC_LEGAL, CAC_UNDERCOVER, UCO_CORE, CaseToCAC  # noqa: E402
+from caselinker.graphs.shacl_validation import full_validate  # noqa: E402
+from caselinker.graphs.term_resolution import undeclared_terms  # noqa: E402
 
 
 def _graph(case_id: str, **updates) -> Graph:

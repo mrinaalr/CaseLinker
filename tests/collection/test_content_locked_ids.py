@@ -8,23 +8,16 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-PROC = REPO / "src" / "Processing Layer"
-STORAGE = REPO / "src" / "Storage Layer"
+PROC = REPO / "src" / "processing"
+STORAGE = REPO / "src" / "storage"
 for entry in (PROC, STORAGE):
     if str(entry) not in sys.path:
         sys.path.insert(0, str(entry))
 
-from batching import case_batching  # noqa: E402
-from case_fingerprint import (  # noqa: E402
-    NORMALIZATION_VERSION,
-    FingerprintIndex,
-    FingerprintVersionMismatch,
-    assign_content_locked_ids,
-    fingerprint_case_text,
-    normalize_case_text,
-)
-from case_storage_utils import CaseIdCollision  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.processing.batching import case_batching  # noqa: E402
+from caselinker.processing.case_fingerprint import NORMALIZATION_VERSION, FingerprintIndex, FingerprintVersionMismatch, assign_content_locked_ids, fingerprint_case_text, normalize_case_text  # noqa: E402
+from caselinker.storage.case_storage_utils import CaseIdCollision  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 
 def _article(name: str, year: str = "2024") -> str:
@@ -255,7 +248,7 @@ def test_sqlite_stores_the_fingerprint_without_changing_the_case_id(tmp_path):
 
 def test_resolve_accepts_case_text_so_process_cases_can_pass_it():
     """Ingest calls resolve(..., text=case_text). That kwarg must exist on this branch."""
-    import processing
+    import caselinker.processing.processing as processing
 
     processing.assertions_module.resolve([], batch_date=None, text="a 40-year-old man")
 

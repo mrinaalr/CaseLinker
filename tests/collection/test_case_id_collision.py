@@ -10,12 +10,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-STORAGE = ROOT / "src" / "Storage Layer"
+STORAGE = ROOT / "src" / "storage"
 if str(STORAGE) not in sys.path:
     sys.path.insert(0, str(STORAGE))
 
-from case_storage_utils import CaseIdCollision  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.case_storage_utils import CaseIdCollision  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 
 def _case(case_id: str, source_file: str) -> dict:

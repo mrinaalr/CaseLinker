@@ -33,15 +33,14 @@ from typing import Any
 from urllib.parse import urlparse
 
 REPO = Path(__file__).resolve().parents[1]
-PROCESSING = REPO / "src" / "Processing Layer"
+PROCESSING = REPO / "src" / "processing"
 
 DEFAULT_NEAR_DUP = 0.88
 MIN_NOVEL_RATE = 0.95
 
 
 def _load_batching():
-    sys.path.insert(0, str(PROCESSING))
-    from batching import case_batching  # noqa: WPS433
+    from caselinker.processing.batching import case_batching  # noqa: WPS433
 
     return case_batching
 

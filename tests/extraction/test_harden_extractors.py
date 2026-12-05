@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PATTERN = ROOT / "src" / "Processing Layer" / "Pattern Processing Layer"
-for p in (ROOT / "src" / "Processing Layer", PATTERN):
+PATTERN = ROOT / "src" / "processing" / "pattern"
+for p in (ROOT / "src" / "processing", PATTERN):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
