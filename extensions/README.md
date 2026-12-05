@@ -13,6 +13,18 @@ Results live in those reports. Adopting an extension into ingest, or storing its
 | Extension | Field | Type | Kinds | Roles |
 |---|---|---|---|---|
 | [`restitution`](restitution/) | `restitution` | `money` | `press_release` | `ordered`, `exposure` |
+| [`search_warrant`](search_warrant/) | `search_warrant` | `literal` | `press_release` | `stated` |
+| [`device_seizure`](device_seizure/) | `device_seizure` | `literal` | `press_release` | `stated` |
+| [`forensic_exam`](forensic_exam/) | `forensic_exam` | `literal` | `press_release` | `stated` |
+| [`prison_term`](prison_term/) | `prison_term` | `duration` | `press_release` | `imposed` |
+| [`supervised_release`](supervised_release/) | `supervised_release` | `duration` | `press_release` | `imposed` |
+| [`lifetime_supervision`](lifetime_supervision/) | `lifetime_supervision` | `literal` | `press_release` | `imposed` |
+| [`fine_imposed`](fine_imposed/) | `fine_imposed` | `money` | `press_release` | `imposed` |
+| [`special_assessment`](special_assessment/) | `special_assessment` | `money` | `press_release` | `imposed` |
+| [`registration_ordered`](registration_ordered/) | `registration_ordered` | `literal` | `press_release` | `ordered` |
+| [`extradition`](extradition/) | `extradition` | `literal` | `press_release` | `stated` |
+| [`detention_pending`](detention_pending/) | `detention_pending` | `literal` | `press_release` | `stated` |
+| [`forfeiture_ordered`](forfeiture_ordered/) | `forfeiture_ordered` | `literal` | `press_release` | `ordered` |
 
 ## Contract
 
