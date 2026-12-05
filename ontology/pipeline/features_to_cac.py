@@ -232,6 +232,32 @@ def _case_bool_flag(case: Dict[str, Any], key: str) -> bool:
     return False
 
 
+def _evidence_volume_statement(volume: Any) -> Optional[str]:
+    """Counts only. Free text from the release is not copied onto the graph."""
+    if isinstance(volume, str):
+        try:
+            volume = json.loads(volume)
+        except (json.JSONDecodeError, TypeError):
+            return None
+    if not isinstance(volume, dict):
+        return None
+    parts: List[str] = []
+    for key in ("images", "videos", "messages"):
+        val = volume.get(key)
+        if isinstance(val, bool) or val is None:
+            continue
+        if isinstance(val, int) and val >= 0:
+            parts.append(f"{key}={val}")
+        elif isinstance(val, str) and val.strip().isdigit():
+            parts.append(f"{key}={int(val.strip())}")
+    storage = volume.get("storage_size")
+    if isinstance(storage, str):
+        matched = _EVIDENCE_STORAGE.fullmatch(storage.strip())
+        if matched:
+            parts.append(f"storage_size={matched.group(1)}{matched.group(2).upper()}")
+    return "; ".join(parts) if parts else None
+
+
 def _case_feature(case: Dict[str, Any], key: str, default: Any = None) -> Any:
     """Read a feature from a hoisted case dict (or extracted_features fallback)."""
     val = case.get(key)
@@ -572,6 +598,11 @@ PROSECUTION_STEP_MAP: Dict[str, URIRef] = {
     "convicted":      CAC_LEGAL.SentencingHearing,
     "sentenced":      CAC_LEGAL.SentencingHearing,
 }
+
+# A charge count that names a conspiracy. A multi-defendant case is not one.
+_CONSPIRACY_CHARGE = re.compile(r"\bconspiracy\b", re.IGNORECASE)
+_EVIDENCE_STORAGE = re.compile(r"(\d+(?:\.\d+)?)(TB|GB|MB)\Z", re.IGNORECASE)
+_THEME_TOKEN = re.compile(r"[a-z][a-z0-9_]*\Z")
 
 # Charge patterns → (CAC charge class, optional cluster tag for generic CriminalCharge).
 # First substring match wins — specific before generic.
@@ -1075,6 +1106,7 @@ class CaseToCAC:
         victim_uris, offender_uris = self.map_roles(det_g, case, inv_uri, warnings)
         self.map_perpetrator_admissions(det_g, case, inv_uri, warnings)
         self.map_prosecution(det_g, case, inv_uri, offender_uris, warnings)
+        self.map_case_annotations(det_g, case, inv_uri)
         agency_uris = self.map_agencies(det_g, case, inv_uri, warnings)
         self.map_locations(det_g, case, inv_uri, warnings)
         named_platform_uris += self.map_technology(det_g, case, inv_uri, warnings)
@@ -1733,6 +1765,42 @@ class CaseToCAC:
         g.add((age_uri, CAC_TEMPORAL.hasAgeInYears, Literal(Decimal(int(years)))))
 
     # ------------------------------------------------------------------
+    # Stored case facts that are not offense classes
+    # ------------------------------------------------------------------
+
+    def map_case_annotations(
+        self,
+        g: Graph,
+        case: Dict[str, Any],
+        inv_uri: URIRef,
+    ) -> None:
+        """Multi-defendant flag and evidence counts, as annotations on the case.
+
+        Neither is an offense. A multi-defendant case is not a conspiracy, and
+        evidence counts are not a production offense. Severity indicators are
+        CaseLinker's own rank and are not written here.
+        """
+        case_id = case.get("id", "unknown")
+        if _case_bool_flag(case, "multi_defendant_operation"):
+            ann = BASE[f"case/{case_id}/multi-defendant"]
+            g.add((ann, RDF.type, UCO_CORE.Annotation))
+            g.add((ann, UCO_CORE.object, inv_uri))
+            g.add((ann, RDFS.label, Literal("multi-defendant case")))
+            g.add((ann, UCO_CORE.statement, Literal("multi_defendant=true")))
+            g.add((ann, UCO_CORE.tag, Literal("multi_defendant")))
+            self._evidence("multi_defendant_operation", "multi_defendant", "true", ann)
+
+        statement = _evidence_volume_statement(_case_feature(case, "evidence_volume"))
+        if statement:
+            ann = BASE[f"case/{case_id}/evidence-volume"]
+            g.add((ann, RDF.type, UCO_CORE.Annotation))
+            g.add((ann, UCO_CORE.object, inv_uri))
+            g.add((ann, RDFS.label, Literal("evidence volume")))
+            g.add((ann, UCO_CORE.statement, Literal(statement)))
+            g.add((ann, UCO_CORE.tag, Literal("evidence_volume")))
+            self._evidence("evidence_volume", "evidence_volume", statement, ann)
+
+    # ------------------------------------------------------------------
     # Step 5b: Investigation type → operation node
     # ------------------------------------------------------------------
 
@@ -1844,6 +1912,7 @@ class CaseToCAC:
             g.add((inv_uri, CAC.hasStep, proceeding_uri))
 
         total_counts = 0
+        conspiracy_charges: List[URIRef] = []
         for i, charge in enumerate(charges_raw, start=1):
             if isinstance(charge, dict):
                 charge_str = str(charge.get("charge") or "")
@@ -1859,6 +1928,8 @@ class CaseToCAC:
             if charge_class != CAC_LEGAL.CriminalCharge:
                 g.add((charge_uri, RDF.type, CAC_LEGAL.CriminalCharge))
             g.add((charge_uri, RDFS.label, Literal(charge_str)))
+            if _CONSPIRACY_CHARGE.search(charge_str):
+                conspiracy_charges.append(charge_uri)
             if cluster in CONTACT_ABUSE_CLUSTERS:
                 g.add((charge_uri, DCTERMS.subject,
                        CONTACT_CLUSTER_EVENT_MAP.get(cluster, CAC.ChildSexualAbuseEvent)))
@@ -1868,6 +1939,15 @@ class CaseToCAC:
                 total_counts += max(int(count or 1), 1)
             except (TypeError, ValueError):
                 total_counts += 1
+
+        if conspiracy_charges:
+            # The charge stays a charge. The event is only that the count is a conspiracy.
+            evt_uri = BASE[f"case/{case_id}/event/conspiracy"]
+            g.add((evt_uri, RDF.type, CAC.ConspiracyToCommitCSA))
+            g.add((evt_uri, RDF.type, CAC_CORE.Event))
+            g.add((evt_uri, RDFS.label, Literal("conspiracy")))
+            g.add((inv_uri, CAC.hasStep, evt_uri))
+            self._evidence("charge", "conspiracy", "conspiracy", evt_uri)
 
         # CAC has no per-charge count; chargeCount is the proceeding's total.
         if proceeding_uri is not None and total_counts:
@@ -2538,6 +2618,12 @@ class CaseToCAC:
             if source_url:
                 g.add((adm_uri, DCTERMS.source, _source_url_term(str(source_url))))
             g.add((inv_uri, UCO_CORE.object, adm_uri))
+            for theme in record.get("themes") or []:
+                token = str(theme).strip()
+                if token == "other" or not _THEME_TOKEN.fullmatch(token):
+                    continue
+                g.add((adm_uri, UCO_CORE.tag, Literal(token)))
+                self._evidence("perpetrator_admission_themes", token, token, adm_uri)
 
             result_uri = BASE[f"case/{case_id}/admission/{index}/extraction-confidence"]
             g.add((result_uri, RDF.type, CAC_CORE.AssessmentResult))
