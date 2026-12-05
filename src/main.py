@@ -8,14 +8,9 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional, Sequence
 
 src_path = Path(__file__).parent
-sys.path.insert(0, str(src_path / "Ingestion Layer"))
-sys.path.insert(0, str(src_path / "Processing Layer"))
-sys.path.insert(0, str(src_path / "Storage Layer"))
-sys.path.insert(0, str(src_path / "Clustering & Analysis Layer"))
-sys.path.insert(0, str(src_path / "Visualization Layer"))
 
-from case_storage_utils import CaseIdCollision
-from processing import process_cases
+from caselinker.storage.case_storage_utils import CaseIdCollision
+from caselinker.processing.processing import process_cases
 import difflib
 import os
 import re
@@ -23,13 +18,13 @@ import re
 # Use PostgreSQL if DATABASE_URL is set, otherwise use SQLite
 if os.getenv("DATABASE_URL"):
     try:
-        from storage_postgres import CaseStorage
+        from caselinker.storage.storage_postgres import CaseStorage
         print("✅ Using PostgreSQL database for storage")
     except ImportError:
         print("⚠️  PostgreSQL storage not available, falling back to SQLite")
-        from storage import CaseStorage
+        from caselinker.storage.storage import CaseStorage
 else:
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     print("✅ Using SQLite database for storage")
 
 
@@ -84,10 +79,10 @@ def run_pipeline(file_paths: List[str]) -> Dict[str, int]:
     print("\n" + "="*60)
     print("Step 1: Ingesting PDF(s)...")
     print("="*60)
-    from ingestion import ingest_multiple_pdfs
+    from caselinker.ingestion.ingestion import ingest_multiple_pdfs
 
     if len(file_paths) == 1:
-        from ingestion import ingest_file
+        from caselinker.ingestion.ingestion import ingest_file
         df = ingest_file(file_paths[0], file_type='pdf')
         text = str(df.iloc[0].get('extracted_text', '') or '')
         source = str(df.iloc[0].get('source', 'unknown') or 'unknown')
@@ -166,7 +161,7 @@ def run_pipeline(file_paths: List[str]) -> Dict[str, int]:
         print("Skipping cluster pre-compute (SKIP_PRECOMPUTE_CLUSTERS is set).")
     else:
         try:
-            from analysis import run_automated_analysis
+            from caselinker.analysis.analysis import run_automated_analysis
             cluster_data = run_automated_analysis(all_stored_cases)
             if db_path:
                 storage = CaseStorage(db_path)  # SQLite
@@ -240,7 +235,7 @@ def store_cases(
     # by another source. Same-source repeats are a source-PDF problem.
     cases_to_store = cases
     try:
-        from source_url_gate import drop_obvious_duplicate_cases
+        from caselinker.processing.source_url_gate import drop_obvious_duplicate_cases
 
         cases_to_store, skipped = drop_obvious_duplicate_cases(
             cases,
@@ -263,8 +258,8 @@ def store_cases(
         cases_to_store = cases
 
     try:
-        import processing
-        from provenance import attach_ingest_provenance
+        import caselinker.processing.processing as processing
+        from caselinker.storage.provenance import attach_ingest_provenance
 
         attach_ingest_provenance(
             storage,
@@ -363,7 +358,7 @@ def _filter_incoming_cases_by_novelty(
         return incoming_cases
 
     try:
-        from analysis import calculate_case_similarity
+        from caselinker.analysis.analysis import calculate_case_similarity
     except Exception:
         calculate_case_similarity = None
 

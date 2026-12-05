@@ -34,13 +34,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "src" / "Processing Layer"))
-sys.path.insert(0, str(REPO / "src" / "Storage Layer"))
 
-from batching import case_batching  # noqa: E402
-from case_fingerprint import NORMALIZATION_VERSION  # noqa: E402
-from fingerprint_store import report_fingerprints, source_file_from_raw  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.processing.batching import case_batching  # noqa: E402
+from caselinker.processing.case_fingerprint import NORMALIZATION_VERSION  # noqa: E402
+from caselinker.storage.fingerprint_store import report_fingerprints, source_file_from_raw  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 
 def _local_host(url: str) -> None:
@@ -157,7 +155,7 @@ def prove_resplit(path: Path) -> None:
         if len(articles) < 2:
             print(f"{source}: not enough stored text to resplit")
             continue
-        from case_fingerprint import assign_content_locked_ids
+        from caselinker.processing.case_fingerprint import assign_content_locked_ids
 
         def _rows(ordered):
             return [
@@ -208,7 +206,7 @@ def main(argv=None) -> int:
     if args.postgres:
         _local_host(args.postgres)
         os.environ["DATABASE_URL"] = args.postgres
-        from storage_postgres import CaseStorage as PostgresStorage
+        from caselinker.storage.storage_postgres import CaseStorage as PostgresStorage
 
         report = PostgresStorage().backfill_fingerprints()
         print(f"postgres mapped={report['mapped']} ids_unchanged={report['ids_unchanged']}")

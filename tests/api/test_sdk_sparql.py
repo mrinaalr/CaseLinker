@@ -52,7 +52,16 @@ def _post(client, query: str):
 
 
 def test_sdk_post_returns_the_three_shapes_the_sdk_parses(monkeypatch):
+    from contextlib import asynccontextmanager
+
     module = load_app()
+    # /sparql does not use the MCP session. Starting that manager twice in one
+    # process raises, so this test does not run the app lifespan.
+    @asynccontextmanager
+    async def _no_lifespan(_application):
+        yield
+
+    monkeypatch.setattr(module.app.router, "lifespan_context", _no_lifespan)
     monkeypatch.setattr(module, "_OXIGRAPH_URL", "http://127.0.0.1:9")
     monkeypatch.setattr(module.httpx, "AsyncClient", _Client)
     _Client.calls = []

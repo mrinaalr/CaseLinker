@@ -25,9 +25,12 @@ class _SingleRowFrame:
 
 
 def _load_main(monkeypatch):
-    processing = types.ModuleType("processing")
+    import caselinker.processing
+
+    processing = types.ModuleType("caselinker.processing.processing")
     processing.process_cases = lambda _frame, fingerprint_index=None: [{"id": "other_2026_001"}]
-    monkeypatch.setitem(sys.modules, "processing", processing)
+    monkeypatch.setitem(sys.modules, "caselinker.processing.processing", processing)
+    monkeypatch.setattr(caselinker.processing, "processing", processing, raising=False)
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
     path = ROOT / "src" / "main.py"
@@ -50,7 +53,9 @@ def test_main_forwards_cli_paths_to_store_cases(monkeypatch):
         }
     )
 
-    ingestion = types.ModuleType("ingestion")
+    import caselinker.ingestion
+
+    ingestion = types.ModuleType("caselinker.ingestion.ingestion")
 
     def _ingest_file(_path, *, file_type):
         assert file_type == "pdf"
@@ -58,11 +63,15 @@ def test_main_forwards_cli_paths_to_store_cases(monkeypatch):
 
     ingestion.ingest_file = _ingest_file
     ingestion.ingest_multiple_pdfs = lambda _paths: frame
-    monkeypatch.setitem(sys.modules, "ingestion", ingestion)
+    monkeypatch.setitem(sys.modules, "caselinker.ingestion.ingestion", ingestion)
+    monkeypatch.setattr(caselinker.ingestion, "ingestion", ingestion, raising=False)
 
-    analysis = types.ModuleType("analysis")
+    import caselinker.analysis
+
+    analysis = types.ModuleType("caselinker.analysis.analysis")
     analysis.run_automated_analysis = lambda _cases: {}
-    monkeypatch.setitem(sys.modules, "analysis", analysis)
+    monkeypatch.setitem(sys.modules, "caselinker.analysis.analysis", analysis)
+    monkeypatch.setattr(caselinker.analysis, "analysis", analysis, raising=False)
 
     class _Index:
         pending_duplicates = []

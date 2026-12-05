@@ -20,10 +20,9 @@ from typing import Any, Iterable, List
 HERE = Path(__file__).resolve().parent
 ONTOLOGY = HERE.parent
 REPO = ONTOLOGY.parent
-sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "tests"))
 
-import features_to_cac as M  # noqa: E402
+import caselinker.graphs.features_to_cac as M  # noqa: E402
 
 OUT = ONTOLOGY / "MAPPING_PLAN.md"
 PREFIXES = [

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Corpus report CLI for location grounding.
 
-Canonical implementation: ``src/Processing Layer/location_grounding.py``
+Canonical implementation: ``src/processing/location_grounding.py``
 (wired into merge_processing + features_to_cac). This script only runs the
 batch report over local sqlite.
 """
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-MOD = ROOT / "src" / "Processing Layer" / "location_grounding.py"
+MOD = ROOT / "src" / "processing" / "location_grounding.py"
 
 
 def main() -> int:

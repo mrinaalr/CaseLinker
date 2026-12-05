@@ -44,18 +44,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-STORAGE_DIR = PROJECT_ROOT / "src" / "Storage Layer"
-PATTERN_DIR = PROJECT_ROOT / "src" / "Processing Layer" / "Pattern Processing Layer"
+STORAGE_DIR = PROJECT_ROOT / "src" / "storage"
+PATTERN_DIR = PROJECT_ROOT / "src" / "processing" / "pattern"
 sys.path.insert(0, str(STORAGE_DIR))
 sys.path.insert(0, str(PATTERN_DIR))
 
 if os.getenv("DATABASE_URL"):
-    from storage_postgres import CaseStorage  # type: ignore
+    from caselinker.storage.storage_postgres import CaseStorage  # type: ignore
 else:
-    from storage import CaseStorage  # type: ignore
+    from caselinker.storage.storage import CaseStorage  # type: ignore
 
 try:
-    from pattern_processing import PERP_AGE_MULTI_THRESHOLD  # type: ignore
+    from caselinker.processing.pattern.pattern_processing import PERP_AGE_MULTI_THRESHOLD  # type: ignore
 except ImportError:
     PERP_AGE_MULTI_THRESHOLD = 3
 

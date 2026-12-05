@@ -11,12 +11,7 @@ from rdflib.namespace import RDFS
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
 
-from features_to_cac import (  # noqa: E402
-    AZICAC_2011_006_FIXTURE,
-    BASE,
-    GRAPH_DETERMINISTIC,
-    CaseToCAC,
-)
+from caselinker.graphs.features_to_cac import AZICAC_2011_006_FIXTURE, BASE, GRAPH_DETERMINISTIC, CaseToCAC  # noqa: E402
 
 
 def test_agency_label_written_into_every_case_graph():

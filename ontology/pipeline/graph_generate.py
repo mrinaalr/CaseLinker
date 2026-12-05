@@ -28,7 +28,6 @@ _REJECTED_IRIS = (
     ("caselinker.up.railway.app/ns/provenance", "railway provenance IRI"),
 )
 
-sys.path.insert(0, str(ONTOLOGY / "pipeline"))
 
 
 def _open_export_storage(*, postgres_only: Optional[bool] = None) -> Tuple[Any, str]:
@@ -37,7 +36,7 @@ def _open_export_storage(*, postgres_only: Optional[bool] = None) -> Tuple[Any, 
     A local ``caselinker.db`` must not hide the production corpus while
     DATABASE_URL is set. Pass ``postgres_only=False`` to force SQLite.
     """
-    from features_to_cac import CaseToCAC  # noqa: E402
+    from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
 
     use_postgres = postgres_only if postgres_only is not None else bool(os.getenv("DATABASE_URL"))
     if use_postgres:
@@ -70,8 +69,8 @@ def generate_graphs(
     storage: Any = None,
     year_fixes: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    from features_to_cac import CaseToCAC, flatten_dataset, _write_serialized  # noqa: E402
-    from provenance_export import evidence_coverage, export_stored_case  # noqa: E402
+    from caselinker.graphs.features_to_cac import CaseToCAC, flatten_dataset, _write_serialized  # noqa: E402
+    from caselinker.graphs.provenance_export import evidence_coverage, export_stored_case  # noqa: E402
 
     out_dir.mkdir(parents=True, exist_ok=True)
     done_path = out_dir / "done.txt"
@@ -177,10 +176,7 @@ def generate_graphs(
 
 def _sqlite_storage(db_path: Path):
     """Open the SQLite file at ``db_path``. Does not read ``DATABASE_URL``."""
-    layer = REPO_ROOT / "src" / "Storage Layer"
-    if str(layer) not in sys.path:
-        sys.path.insert(0, str(layer))
-    import storage as storage_mod
+    import caselinker.storage.storage as storage_mod
 
     return storage_mod.CaseStorage(str(db_path))
 
@@ -233,9 +229,9 @@ def generate_graph_for_ids(case_ids: List[str]) -> Dict[str, Any]:
 
     import requests
 
-    from features_to_cac import CaseToCAC, _load_case_with_fallback  # noqa: E402
-    from graph_utils import flat_nodes_to_nodes_edges  # noqa: E402
-    from merge_graph_cache import merge_case_into_store  # noqa: E402
+    from caselinker.graphs.features_to_cac import CaseToCAC, _load_case_with_fallback  # noqa: E402
+    from caselinker.graphs.graph_utils import flat_nodes_to_nodes_edges  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import merge_case_into_store  # noqa: E402
 
     def _load_case(case_id: str) -> Tuple[Optional[Dict[str, Any]], str]:
         case, src = _load_case_with_fallback(case_id)
@@ -292,10 +288,10 @@ def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional
     """Case ids in storage order. Postgres when DATABASE_URL is set."""
     use_postgres = postgres_only if postgres_only is not None else bool(os.getenv("DATABASE_URL"))
     if use_postgres and db_path is None:
-        from features_to_cac import CaseToCAC  # noqa: E402
+        from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
 
         CaseToCAC._storage_layer_dir()
-        from storage_postgres import get_connection, return_connection  # type: ignore
+        from caselinker.storage.storage_postgres import get_connection, return_connection  # type: ignore
 
         conn = get_connection()
         try:

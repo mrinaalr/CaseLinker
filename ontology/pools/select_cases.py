@@ -36,7 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 ONTOLOGY = REPO_ROOT / "ontology"
 sys.path.insert(0, str(ONTOLOGY / "pipeline"))
 
-from noise_filter import NoiseFilter  # noqa: E402
+from caselinker.graphs.noise_filter import NoiseFilter  # noqa: E402
 
 TARGET = 200
 N_CASE_STUDIES = 20
@@ -432,7 +432,7 @@ def topup(
 
 
 def generate_graphs(case_ids: List[str]) -> None:
-    from features_to_cac import CaseToCAC, _load_case_with_fallback  # noqa: E402
+    from caselinker.graphs.features_to_cac import CaseToCAC, _load_case_with_fallback  # noqa: E402
     from rdflib import Graph
 
     GRAPH_DIR.mkdir(parents=True, exist_ok=True)

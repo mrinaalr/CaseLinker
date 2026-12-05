@@ -29,8 +29,6 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "src" / "Storage Layer"))
-sys.path.insert(0, str(REPO_ROOT / "src" / "Clustering & Analysis Layer"))
 
 try:
     import joblib
@@ -49,15 +47,15 @@ except ImportError as e:
 
 import pandas as pd  # noqa: E402
 
-from analysis import triage_cases  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.analysis.analysis import triage_cases  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 
 def get_case_storage(db_path: Optional[Path] = None) -> CaseStorage:
     """SQLite by default; PostgreSQL when DATABASE_URL is set (same as the FastAPI app)."""
     if os.getenv("DATABASE_URL"):
         try:
-            from storage_postgres import CaseStorage as PgCaseStorage
+            from caselinker.storage.storage_postgres import CaseStorage as PgCaseStorage
 
             return PgCaseStorage()
         except ImportError as e:

@@ -40,10 +40,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "src" / "Processing Layer" / "field_assertions"))
 
-import people_mask  # noqa: E402
-import resolution  # noqa: E402
+import caselinker.processing.field_assertions.people_mask as people_mask  # noqa: E402
+import caselinker.processing.field_assertions.resolution as resolution  # noqa: E402
 
 NAME_EXTRA_KEYS = tuple(people_mask.NAME_KEYS)
 

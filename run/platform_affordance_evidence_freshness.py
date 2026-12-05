@@ -82,7 +82,7 @@ def read_corpus_identity(connection: Any) -> dict[str, Any] | None:
 CODE_FILES = (
     "ontology/platform_affordance_evidence/build_candidates.py",
     "ontology/platform_affordance_evidence/platform_affordance_evidence.py",
-    "src/Processing Layer/Pattern Processing Layer/ai_extraction_patterns.py",
+    "src/processing/pattern/ai_extraction_patterns.py",
 )
 _REPO = Path(__file__).resolve().parents[1]
 

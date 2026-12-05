@@ -24,10 +24,10 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
     sys.path.insert(0, str(REPO / sub))
 
-import processing  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
 
 _COLUMNS = (
     "id", "source", "source_url", "date_range", "victim_count", "relationship_to_victim", "platforms_used",
@@ -38,9 +38,9 @@ _COLUMNS = (
 
 def _storage():
     if os.getenv("DATABASE_URL"):
-        from storage_postgres import CaseStorage
+        from caselinker.storage.storage_postgres import CaseStorage
         return CaseStorage()
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     try:
         from config import DATABASE_PATH
     except ImportError:
@@ -55,7 +55,7 @@ def _case_ids(storage) -> list[str]:
 def _new_human(stored, text, case_id):
     amod = processing.assertions_module
     mentions = amod.patterns.age_mentions(text)
-    from victim_age_overrides import load_victim_age_overrides
+    from caselinker.processing.victim_age_overrides import load_victim_age_overrides
 
     have = {(a["value"], a["role"], a["span_start"]) for a in stored if a["method"] == "human"}
     fresh = [amod.gate_assertion(text, a) for a in amod._human_assertions(text, case_id, mentions, load_victim_age_overrides())]

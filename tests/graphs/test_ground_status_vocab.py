@@ -24,7 +24,7 @@ def test_shapes_cover_ground_status():
 def test_ground_status_is_written_once_in_the_provenance_namespace():
     """The case graph no longer repeats grounding facts under resource/vocab/ (#57)."""
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
-    import features_to_cac as F
+    import caselinker.graphs.features_to_cac as F
 
     assert not hasattr(F, "CASELINKER_GROUND_STATUS")
     assert "resource/vocab" not in (ROOT / "ontology" / "pipeline" / "features_to_cac.py").read_text(encoding="utf-8")
@@ -32,7 +32,7 @@ def test_ground_status_is_written_once_in_the_provenance_namespace():
 
 def test_provenance_export_uses_ground_status():
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
-    from provenance_export import CL, build_provenance_graph
+    from caselinker.graphs.provenance_export import CL, build_provenance_graph
     from rdflib import URIRef
 
     g = build_provenance_graph(

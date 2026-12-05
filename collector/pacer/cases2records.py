@@ -51,13 +51,7 @@ ONTOLOGY_PACER = REPO_ROOT / "ontology" / "PACER"
 BULK_DIR = ONTOLOGY_PACER / "BULK_FOLDER"
 DEFAULT_ENV = REPO_ROOT / ".env"
 
-sys.path.insert(0, str(SCRIPT_DIR))
-from pacer_cost import (  # noqa: E402
-    append_cost_row,
-    append_cost_rows,
-    estimate_pacer_pdf_cost,
-    estimate_transcript_pacer_cost,
-)
+from caselinker.collector.pacer.pacer_cost import append_cost_row, append_cost_rows, estimate_pacer_pdf_cost, estimate_transcript_pacer_cost  # noqa: E402
 
 API_BASE = "https://www.courtlistener.com/api/rest/v4/"
 STORAGE_BASE = "https://storage.courtlistener.com/"

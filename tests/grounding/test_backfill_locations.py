@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-NER_DIR = REPO / "src" / "Processing Layer" / "ML Processing Layer"
+NER_DIR = REPO / "src" / "processing" / "ml"
 sys.path.insert(0, str(NER_DIR))
 
 _SCRIPT = REPO / "scripts" / "run" / "backfill_stored_locations.py"

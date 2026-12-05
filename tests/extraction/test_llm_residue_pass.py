@@ -7,11 +7,11 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Processing Layer/ML Processing Layer"):
+for sub in ("src", "src/processing", "src/storage", "src/processing/ml"):
     sys.path.insert(0, str(REPO / sub))
 
-import processing  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 _SPEC = importlib.util.spec_from_file_location(
     "llm_residue_pass", REPO / "scripts/run/llm_residue_pass.py"
@@ -103,7 +103,7 @@ def test_lvmpd_repeated_23_is_accepted_inside_its_window(monkeypatch, tmp_path):
         start = found + 2
     assert len(spans) == 3
     arrest = spans[:2]
-    import llm_extraction as LLM
+    import caselinker.processing.ml.llm_extraction as LLM
     resolutions = {
         "age": {"final_value": {
             "contested": {},

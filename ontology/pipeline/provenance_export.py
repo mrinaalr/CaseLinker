@@ -27,7 +27,7 @@ _ONTOLOGY = Path(__file__).resolve().parents[1]
 _REPO = _ONTOLOGY.parent
 _SHAPES = _ONTOLOGY / "caselinker-provenance-shapes.ttl"
 _COVERAGE_SHAPES = _ONTOLOGY / "caselinker-evidence-coverage-shapes.ttl"
-_STORAGE = _REPO / "src" / "Storage Layer"
+_STORAGE = _REPO / "src" / "storage"
 
 PROV = Namespace("http://www.w3.org/ns/prov#")
 OA = Namespace("http://www.w3.org/ns/oa#")
@@ -127,9 +127,7 @@ def _sentence_label(value: Any, role: str) -> str:
 def _months(text: str) -> Optional[float]:
     """Duration in months of a sentence string, or None. Same parser as extraction."""
     try:
-        if str(_REPO / "src" / "Processing Layer" / "field_assertions") not in sys.path:
-            sys.path.insert(0, str(_REPO / "src" / "Processing Layer" / "field_assertions"))
-        import span_gate as sg  # type: ignore
+        import caselinker.processing.field_assertions.span_gate as sg  # type: ignore
     except Exception:
         return None
     m = sg.DURATION_RE.search(sg.normalize_surface(text))
@@ -361,7 +359,7 @@ def _add_agency_grounds(
     grounds: List[Dict[str, Any]],
     districts: Iterable[str] = (),
 ) -> None:
-    from features_to_cac import usao_slug  # type: ignore
+    from caselinker.graphs.features_to_cac import usao_slug  # type: ignore
     for index, gnd in enumerate(grounds, start=1):
         if not isinstance(gnd, dict):
             continue
@@ -449,9 +447,7 @@ def export_stored_case(
     extraction activity, the case hop, and one resolution entity per field.
     """
     if storage is None:
-        if str(_ONTOLOGY / "pipeline") not in sys.path:
-            sys.path.insert(0, str(_ONTOLOGY / "pipeline"))
-        from features_to_cac import CaseToCAC  # type: ignore
+        from caselinker.graphs.features_to_cac import CaseToCAC  # type: ignore
 
         storage = CaseToCAC._storage_for_case(case_id)
     if storage is None:

@@ -40,11 +40,11 @@ CaseLinker aims to address these challenges by serving as a tool for case analys
 
 CaseLinker follows a modular, layered architecture:
 
-1. **Ingestion Layer**: Handles PDF data sources with text extraction and validation
-2. **Processing Layer**: Extracts features, assigns comparison values, and fills case schema
-3. **Storage Layer**: PostgreSQL (production) / SQLite (local development) - Database-agnostic implementation
-4. **Clustering & Analysis Layer**: Case comparison, similarity detection, automated grouping, triage, and insights generation
-5. **Visualization Layer**: Tools-first web app (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
+1. **ingestion**: Handles PDF data sources with text extraction and validation
+2. **processing**: Extracts features, assigns comparison values, and fills case schema
+3. **storage**: PostgreSQL (production) / SQLite (local development) - Database-agnostic implementation
+4. **analysis**: Case comparison, similarity detection, automated grouping, triage, and insights generation
+5. **visualization**: Tools-first web app (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
 
 ## Installation
 
@@ -263,7 +263,7 @@ Access the **Platform Harm Dashboard** via the [live demo](https://caselinker.up
 
 Access Search via the [live demo](https://caselinker.up.railway.app/search) or locally at http://localhost:8000/search
 
-Search provides a **facet decision tree** over the stored case corpus: the server builds a deterministic partition tree from structured facets (not a precomputed file on disk). The view uses **D3.js** (SVG) to render cohort nodes and edges. You can limit tree depth, **prune** which partition dimensions apply and optionally filter allowed values per facet (extracted feature), then **click any node** (branch or leaf) to list **case IDs** in that cohort for use elsewhere (e.g. single-case visualization, manual cross-case analysis). Small cohorts (fewer than three cases) have IDs gated behind a demo access key. See `src/Storage Layer/facet_tree.py` and `/api/facet-tree` for the partition order and semantics. How Search relates to SPARQL, Analysis, Graph, and MCP: **[search.md](search.md)**.
+Search provides a **facet decision tree** over the stored case corpus: the server builds a deterministic partition tree from structured facets (not a precomputed file on disk). The view uses **D3.js** (SVG) to render cohort nodes and edges. You can limit tree depth, **prune** which partition dimensions apply and optionally filter allowed values per facet (extracted feature), then **click any node** (branch or leaf) to list **case IDs** in that cohort for use elsewhere (e.g. single-case visualization, manual cross-case analysis). Small cohorts (fewer than three cases) have IDs gated behind a demo access key. See `src/storage/facet_tree.py` and `/api/facet-tree` for the partition order and semantics. How Search relates to SPARQL, Analysis, Graph, and MCP: **[search.md](search.md)**.
 
 
 ## Using Analysis
@@ -353,13 +353,13 @@ Full ontology documentation (vocabulary, pipeline, graph pools, Q1–Q3, PACER, 
 ```
 CaseLinker/
 ├── src/
-│   ├── Ingestion Layer/              # PDF extraction, source detection, ingest_file
-│   ├── Processing Layer/             # batching.py, processing.py, merge_processing.py
-│   │   ├── Pattern Processing Layer/ # Regex / rule-based feature extraction
-│   │   └── ML Processing Layer/      # NER, semantic concepts, content sanitization
-│   ├── Storage Layer/                # SQLite + PostgreSQL storage, facet_tree.py
-│   ├── Clustering & Analysis Layer/  # analysis.py, triage.py
-│   ├── Visualization Layer/          # Server-side viz helpers
+│   ├── ingestion/              # PDF extraction, source detection, ingest_file
+│   ├── processing/             # batching.py, processing.py, merge_processing.py
+│   │   ├── pattern/ # Regex / rule-based feature extraction
+│   │   └── ml/      # NER, semantic concepts, content sanitization
+│   ├── storage/                # SQLite + PostgreSQL storage, facet_tree.py
+│   ├── analysis/  # analysis.py, triage.py
+│   ├── visualization/          # Server-side viz helpers
 │   └── main.py                       # CLI: ingest PDFs → process → store
 ├── run/
 │   ├── main.py                       # FastAPI app: pages + REST API + /sparql + /resource
@@ -452,7 +452,7 @@ Stanza NER adds organizations and locations, and supplies person and number span
 ### **Field assertions and resolution**
 Regex, spaCy, Stanza, statute lookup, temporal tags, an optional LLM, and human overrides each write their own assertion. A span gate and `resolve_v3.0` decide what becomes a final; disagreements stay in review. MCP: `get_case_assertions`, `get_field_disagreements`.
 
-How the readers, the gate, and the resolver fit together in **[src/Processing Layer/README.md](<src/Processing Layer/README.md>)**.
+How the readers, the gate, and the resolver fit together in **[src/processing/README.md](<src/processing/README.md>)**.
 
 ### **Clustering & storage**
 - **Comparison values**: Normalized vectors (platforms, demographics, investigation, evidence, topics, severity, date) for similarity and pre-computed clusters

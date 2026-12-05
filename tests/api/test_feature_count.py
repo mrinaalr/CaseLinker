@@ -79,8 +79,7 @@ def test_nested_extracted_features_are_read_like_top_level():
 
 
 def test_boilerplate_roles_are_left_out_of_the_assertion_count(tmp_path):
-    sys.path.insert(0, str(ROOT / "src" / "Storage Layer"))
-    from assertion_store import count_assertion_feature_values
+    from caselinker.storage.assertion_store import count_assertion_feature_values
     conn = sqlite3.connect(tmp_path / "t.db")
     conn.executescript("""
         CREATE TABLE cases (id TEXT, extraction_run_id TEXT);

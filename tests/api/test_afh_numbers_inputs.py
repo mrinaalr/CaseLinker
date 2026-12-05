@@ -122,8 +122,7 @@ def test_cli_runs_other_inputs_with_the_flag_and_labels_them(tmp_path):
 # --- read-only inputs (Codex blocker: compute_numbers recreated a missing index) -----------
 
 def _index_missing_db(path):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "Storage Layer"))
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     CaseStorage(str(path))                                   # full schema, then drop one index
     con = sqlite3.connect(path)
     idx = [n for (n,) in con.execute("select name from sqlite_master where type='index' and name like 'idx_%'")]
@@ -135,7 +134,7 @@ def _index_missing_db(path):
 
 
 def test_numbers_storage_reads_without_writing_an_index_missing_db(ai, tmp_path):
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     db = _index_missing_db(tmp_path / "canary.db")
     before = ai.sha256_file(db)
     store = CaseStorage.read_only(str(db))
@@ -145,7 +144,7 @@ def test_numbers_storage_reads_without_writing_an_index_missing_db(ai, tmp_path)
 
 
 def test_read_only_storage_refuses_any_write(tmp_path):
-    from storage import CaseStorage, get_connection
+    from caselinker.storage.storage import CaseStorage, get_connection
     db = _index_missing_db(tmp_path / "canary.db")
     con = get_connection(CaseStorage.read_only(str(db)).db_path)
     with pytest.raises(sqlite3.OperationalError, match="readonly"):

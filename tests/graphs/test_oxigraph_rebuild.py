@@ -8,18 +8,8 @@ import pytest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ONTOLOGY = ROOT / "ontology"
-if str(ONTOLOGY / "pipeline") not in sys.path:
-    sys.path.insert(0, str(ONTOLOGY / "pipeline"))
 
-from oxigraph_rebuild import (  # noqa: E402
-    CASE_GRAPH_BASE,
-    build_nquads,
-    canonical_ttl_paths,
-    case_graph_iri,
-    pool_label_for_path,
-    provenance_graph_iri,
-)
+from caselinker.graphs.oxigraph_rebuild import CASE_GRAPH_BASE, build_nquads, canonical_ttl_paths, case_graph_iri, pool_label_for_path, provenance_graph_iri
 
 
 def _write_ttl(path: Path, subject: str, label: str) -> None:
@@ -208,7 +198,7 @@ def lock_env(monkeypatch, tmp_path):
 
 
 def test_bulk_load_uses_the_no_transaction_bulk_path_in_slices(tmp_path, lock_env):
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     store = _FakeOxigraph()
     cases = _nq(tmp_path / "cases.nq.gz", 25)
@@ -222,7 +212,7 @@ def test_bulk_load_uses_the_no_transaction_bulk_path_in_slices(tmp_path, lock_en
 
 
 def test_bulk_load_refuses_a_store_that_is_not_empty(tmp_path, lock_env):
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     store = _FakeOxigraph(start=7)
     with pytest.raises(RuntimeError, match="already holds 7 quads"):
@@ -231,7 +221,7 @@ def test_bulk_load_refuses_a_store_that_is_not_empty(tmp_path, lock_env):
 
 
 def test_bulk_load_reposts_a_failed_slice(tmp_path, lock_env):
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     store = _FakeOxigraph(fail_first_posts=1)
     out = bulk_load_nquads([_nq(tmp_path / "c.nq", 3)], "http://ox", retry_wait_s=0, client=store.client())
@@ -239,7 +229,7 @@ def test_bulk_load_reposts_a_failed_slice(tmp_path, lock_env):
 
 
 def test_bulk_load_fails_loudly_when_the_store_count_does_not_match(tmp_path, lock_env):
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     store = _FakeOxigraph(drop_lines=1)
     with pytest.raises(RuntimeError, match="holds 2 quads after loading 3 lines"):
@@ -270,7 +260,7 @@ def test_cli_skip_build_needs_an_existing_file_and_load_needs_a_url(tmp_path, mo
 
 
 def test_every_bulk_post_happens_under_the_rebuild_lock(tmp_path, lock_env):
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     store = _FakeOxigraph()
     seen = []
@@ -290,7 +280,7 @@ def test_every_bulk_post_happens_under_the_rebuild_lock(tmp_path, lock_env):
 
 
 def test_a_failed_load_keeps_the_lock_over_the_partial_store(tmp_path, lock_env):
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     class FailAfterFirst(_FakeOxigraph):
         def handler(self, request):
@@ -311,7 +301,7 @@ def test_a_failed_load_keeps_the_lock_over_the_partial_store(tmp_path, lock_env)
 def test_a_rejected_slice_is_not_retried_and_chunk_size_must_be_positive(tmp_path, lock_env):
     import httpx
 
-    from oxigraph_rebuild import bulk_load_nquads
+    from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
     calls = []
 

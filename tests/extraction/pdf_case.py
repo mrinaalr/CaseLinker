@@ -42,7 +42,7 @@ def missing_sample_pdfs() -> list[str]:
 def _people_mask():
     global _mask
     if _mask is None:
-        path = ROOT / "src" / "Processing Layer" / "field_assertions" / "people_mask.py"
+        path = ROOT / "src" / "processing" / "field_assertions" / "people_mask.py"
         spec = importlib.util.spec_from_file_location("pdf_case_people_mask", path)
         module = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
@@ -188,7 +188,7 @@ def _graph_mod():
     pipeline = ROOT / "ontology" / "pipeline"
     if str(pipeline) not in sys.path:
         sys.path.insert(0, str(pipeline))
-    import graph_generate
+    import caselinker.graphs.graph_generate as graph_generate
 
     return graph_generate
 
@@ -210,7 +210,7 @@ def run_once(tag: str) -> dict:
     src_main = _src_main()
     storage = src_main.CaseStorage(str(db))
     index = storage.load_fingerprint_index()
-    from ingestion import ingest_file
+    from caselinker.ingestion.ingestion import ingest_file
 
     by_pdf = {}
     cases = []

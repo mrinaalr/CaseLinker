@@ -21,7 +21,7 @@ from rdflib.namespace import DCTERMS, RDF
 ROOT = Path(__file__).resolve().parents[2]
 RUN = ROOT / "run"
 ONTOLOGY = ROOT / "ontology"
-PROC = ROOT / "src" / "Processing Layer"
+PROC = ROOT / "src" / "processing"
 CASE_ID = "doj_archives_2003_011"
 CASE_IRI = f"https://w3id.org/caselinker/resource/case/{CASE_ID}"
 PROV_IRI = CASE_IRI + "/provenance"
@@ -63,8 +63,8 @@ def _build_fixture() -> dict:
     """Ground, map, and write provenance the way a reload does."""
     if str(ONTOLOGY / "pipeline") not in sys.path:
         sys.path.insert(0, str(ONTOLOGY / "pipeline"))
-    from features_to_cac import CAC_MULTI, CaseToCAC, flatten_dataset
-    from provenance_export import build_provenance_graph
+    from caselinker.graphs.features_to_cac import CAC_MULTI, CaseToCAC, flatten_dataset
+    from caselinker.graphs.provenance_export import build_provenance_graph
 
     locations = _load_py("location_grounding", PROC / "location_grounding.py")
     agencies = _load_py("agency_grounding", PROC / "agency_grounding.py")
@@ -192,7 +192,7 @@ def test_provenance_html_title_names_the_case_not_first_assertion():
     sys.path.insert(0, str(RUN))
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
     import deref
-    from provenance_export import build_provenance_graph
+    from caselinker.graphs.provenance_export import build_provenance_graph
 
     # Fresh graph so labels/order match the exporter under test (not a stale TTL).
     graph = build_provenance_graph(

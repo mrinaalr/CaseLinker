@@ -35,7 +35,7 @@ _MAPPER = None
 def _init() -> None:
     global _MAPPER
     logging.disable(logging.WARNING)
-    from features_to_cac import CaseToCAC
+    from caselinker.graphs.features_to_cac import CaseToCAC
 
     _MAPPER = CaseToCAC()
 
@@ -45,13 +45,13 @@ def _db() -> Path:
 
 
 def _case(case_id: str):
-    from features_to_cac import CaseToCAC
+    from caselinker.graphs.features_to_cac import CaseToCAC
 
     return CaseToCAC._load_from_local_sqlite(case_id)
 
 
 def _terms(case_id: str):
-    from term_resolution import undeclared_terms
+    from caselinker.graphs.term_resolution import undeclared_terms
 
     graph, _ = _MAPPER.map_case(_case(case_id))
     return {k: sorted(v) for k, v in undeclared_terms(graph).items()}
@@ -102,8 +102,8 @@ def _grounding(case_id: str):
 
 
 def _shacl(case_id: str):
-    from features_to_cac import flatten_dataset
-    from shacl_validation import full_validate
+    from caselinker.graphs.features_to_cac import flatten_dataset
+    from caselinker.graphs.shacl_validation import full_validate
 
     graph, _ = _MAPPER.map_case(_case(case_id))
     return {b: dict(c) for b, c in full_validate(flatten_dataset(graph)).items()}

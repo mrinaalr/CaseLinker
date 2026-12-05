@@ -187,8 +187,7 @@ def _era_cell(cases: set, platforms: Dict[str, set], qualifies: bool) -> dict:
 
 
 def _mask_excerpt(text: str, spans) -> str:
-    sys.path.insert(0, str(REPO / "src" / "Processing Layer" / "field_assertions"))
-    from people_mask import mask_person_names, person_surnames, public_text, spans_for
+    from caselinker.processing.field_assertions.people_mask import mask_person_names, person_surnames, public_text, spans_for
     features = {"person_spans": spans} if spans else {}
     masked = public_text(text or "", spans_for(features, text or ""))
     masked = mask_person_names(masked, surnames=person_surnames(text or ""))[0]

@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 GAZ = ROOT / "data" / "gazetteer"
-PROC = ROOT / "src" / "Processing Layer" / "location_grounding.py"
+PROC = ROOT / "src" / "processing" / "location_grounding.py"
 
 
 def _load():

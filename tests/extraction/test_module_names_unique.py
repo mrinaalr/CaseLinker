@@ -1,11 +1,9 @@
-"""No two source folders that go on sys.path define the same module name.
+"""No two folders that still go on sys.path define the same module name.
 
-Tests and scripts insert these folders into sys.path in different orders. When two of
-them hold a module with the same name, `import <name>` returns whichever folder is
-first at that moment, and Python caches that answer for the rest of the process.
-`Pattern Processing Layer/processing.py` shadowed the `Processing Layer/processing.py`
-wrapper this way: a whole-suite run failed to collect six test files with
-"module 'processing' has no attribute 'assertions_module'".
+Layer code is imported as caselinker.* and those directories are not put on
+sys.path. The folders below are the ones a script still inserts, because they
+are not packages in the map (run helpers, the triage trainer, the AfH research
+tree, and the tests package).
 """
 
 from __future__ import annotations
@@ -15,30 +13,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Folders that code in this repo puts on sys.path.
+# Folders a script still inserts. Layer directories are caselinker packages.
 PATH_DIRS = (
-    "src",
-    "src/Processing Layer",
-    "src/Processing Layer/Pattern Processing Layer",
-    "src/Processing Layer/ML Processing Layer",
-    "src/Processing Layer/field_assertions",
-    "src/Storage Layer",
-    "src/Ingestion Layer",
-    "src/Clustering & Analysis Layer",
-    "src/Visualization Layer",
-    "ontology/pipeline",
-    "scripts/run",
     "run",
+    "scripts/run",
+    "ontology/platform_affordance_evidence/afh_manifest",
+    "tests",
 )
 
-ALLOWED = {
-    # run/main.py (the API) and src/main.py (the pipeline) are loaded by file path or
-    # with only one of the two folders on sys.path.
-    "main": {"src", "run"},
-    # Processing Layer/assertions.py is a shim that loads field_assertions/assertions.py,
-    # so either folder yields the same code.
-    "assertions": {"src/Processing Layer", "src/Processing Layer/field_assertions"},
-}
+ALLOWED = {}
 
 
 def _modules(folder: Path):
@@ -65,21 +48,21 @@ def test_processing_layer_package_imports():
     import importlib.util
     import sys
 
-    init = ROOT / "src/Processing Layer/__init__.py"
+    init = ROOT / "src/processing/__init__.py"
     spec = importlib.util.spec_from_file_location(
         "processing_layer_under_test", init, submodule_search_locations=[str(init.parent)]
     )
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
-    assert mod.extract_features.__module__ == "pattern_processing_layer.pattern_processing"
+    assert mod.extract_features.__module__ == "caselinker.processing.pattern.pattern_processing"
     assert callable(mod.MergeProcessing)
 
 
 def test_processing_resolves_to_the_wrapper_even_with_the_pattern_folder_first():
     import importlib.machinery
 
-    order = [str(ROOT / "src/Processing Layer/Pattern Processing Layer"), str(ROOT / "src/Processing Layer")]
+    order = [str(ROOT / "src/processing/pattern"), str(ROOT / "src/processing")]
     spec = importlib.machinery.PathFinder.find_spec("processing", order)
     assert spec is not None
-    assert Path(spec.origin) == ROOT / "src/Processing Layer/processing.py"
+    assert Path(spec.origin) == ROOT / "src/processing/processing.py"

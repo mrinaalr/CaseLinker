@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from caselinker_mcp import server
-from storage import CaseStorage
+from caselinker.storage.storage import CaseStorage
 
 CASES = (("t_tn_1", "Tennessee"), ("t_tn_2", "Tennessee"), ("t_wy_1", "Wyoming"))
 

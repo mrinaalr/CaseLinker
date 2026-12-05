@@ -7,12 +7,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STORAGE = ROOT / "src" / "Storage Layer"
+STORAGE = ROOT / "src" / "storage"
 if str(STORAGE) not in sys.path:
     sys.path.insert(0, str(STORAGE))
 
-from assertion_store import write_case_assertions  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.assertion_store import write_case_assertions  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 
 def _assertion(span_text: str, field: str = "age") -> dict:

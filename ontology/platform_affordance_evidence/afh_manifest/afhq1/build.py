@@ -100,7 +100,7 @@ def git_head() -> Dict[str, Any]:
     dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "ontology/platform_affordance_evidence/afh_manifest/afhq1",
                             "ontology/platform_affordance_evidence/afh_manifest/config", "ontology/platform_affordance_evidence/platform_affordance_evidence.py",
                             "ontology/platform_affordance_evidence/build_candidates.py",
-                            "src/Processing Layer/Pattern Processing Layer/temporal_tags.py"],
+                            "src/processing/pattern/temporal_tags.py"],
                            capture_output=True, text=True).stdout.strip()
     return {"commit": head, "code_dirty": bool(dirty)}
 
@@ -547,7 +547,7 @@ def build(log=print, public: bool = False) -> dict:
                     for n in ("platforms.yaml", "codebook.yaml")},
         "code_sha256": {str(p.relative_to(REPO)): sha_file(p) for p in code + [
             pl.EVIDENCE_DIR / "platform_affordance_evidence.py", pl.EVIDENCE_DIR / "build_candidates.py",
-            REPO / "src" / "Processing Layer" / "Pattern Processing Layer" / "temporal_tags.py"]},
+            REPO / "src" / "processing" / "pattern" / "temporal_tags.py"]},
         "outputs_sha256": {str(p.relative_to(OUT)): sha_file(p) for p in files},
     }
     dump("RUN_IDENTITY.json", identity)

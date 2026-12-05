@@ -1,4 +1,4 @@
-"""Put Storage Layer on sys.path the same way src/main.py does, and keep every test off production."""
+"""Put storage on sys.path the same way src/main.py does, and keep every test off production."""
 
 from __future__ import annotations
 
@@ -117,9 +117,6 @@ try:
     _redis.Redis.__init__ = _guarded_redis_init
 except ImportError:
     pass
-STORAGE = ROOT / "src" / "Storage Layer"
-if str(STORAGE) not in sys.path:
-    sys.path.insert(0, str(STORAGE))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 

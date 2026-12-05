@@ -36,13 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "ontology" / "pipeline"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from oxigraph_rebuild import (  # noqa: E402
-    DEFAULT_NQ,
-    GRAPH_ROOT,
-    build_nquads,
-    canonical_ttl_paths,
-    graph_load,
-)
+from caselinker.graphs.oxigraph_rebuild import DEFAULT_NQ, GRAPH_ROOT, build_nquads, canonical_ttl_paths, graph_load  # noqa: E402
 
 
 def parse_args(argv=None) -> argparse.Namespace:

@@ -16,7 +16,6 @@ from typing import Dict, Iterable, List
 
 from .snapshot import DATA, REPO, RESEARCH
 
-sys.path.insert(0, str(REPO / "src" / "Processing Layer" / "field_assertions"))
 
 REVIEWS = RESEARCH / "config" / "validation_reviews.csv"
 SAMPLE_PLAN = {
@@ -60,7 +59,7 @@ def sample_rows(records) -> List[Dict]:
 
 
 def masked(text: str, start: int, end: int) -> str:
-    from people_mask import mask_person_names, person_surnames
+    from caselinker.processing.field_assertions.people_mask import mask_person_names, person_surnames
     if start < 0:
         return "(no sentence: platform not found in capped text)"
     window = text[max(0, start - 160): end + 160].replace("\n", " ")
@@ -160,7 +159,7 @@ def _harm_row(r, item, h):
 
 def write_blind_sheet(rows: Iterable[Dict], texts: Dict[str, str], path: Path, question, window: int = 600) -> Path:
     """Masked passage around the platform sentence (marked >> <<), the question, no classifier verdict."""
-    from people_mask import mask_person_names, person_surnames
+    from caselinker.processing.field_assertions.people_mask import mask_person_names, person_surnames
     lines = ["# Blind review sheet (local only, people masked; do not copy names into answers)", ""]
     for i, r in enumerate(rows):
         a, b = _parse_span(r["span"])

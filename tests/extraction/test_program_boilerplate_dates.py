@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "temporal_tags", ROOT / "src" / "Processing Layer" / "Pattern Processing Layer" / "temporal_tags.py")
+    "temporal_tags", ROOT / "src" / "processing" / "pattern" / "temporal_tags.py")
 tt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tt)
 

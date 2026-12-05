@@ -26,7 +26,7 @@ SAMPLE_PATH = OUT / "location_precision_sample.json"
 JUDGE_PATH = OUT / "location_precision_judgments.json"
 REPORT_PATH = OUT / "location_precision_report.md"
 POLICY_PATH = OUT / "hint_source_policy.json"
-PROC = ROOT / "src" / "Processing Layer" / "location_grounding.py"
+PROC = ROOT / "src" / "processing" / "location_grounding.py"
 
 _NOT_A_PLACE = re.compile(
     r"(?i)\b(district of|southern district|northern district|eastern district|"

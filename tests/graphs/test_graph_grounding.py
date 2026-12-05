@@ -14,10 +14,7 @@ sys.path.insert(0, str(REPO / "ontology" / "pipeline"))
 sys.path.insert(0, str(REPO / "tests"))
 
 import ontology_fixtures as FX  # noqa: E402
-from features_to_cac import (  # noqa: E402
-    BASE, CAC, CAC_CORE, CAC_HOTLINES, CAC_LEGAL, CAC_NCMEC, CAC_PLATFORMS, CAC_REGISTRY,
-    CAC_TEMPORAL, GRAPH_NLP, UCO_CORE, CaseToCAC, flatten_dataset,
-)
+from caselinker.graphs.features_to_cac import BASE, CAC, CAC_CORE, CAC_HOTLINES, CAC_LEGAL, CAC_NCMEC, CAC_PLATFORMS, CAC_REGISTRY, CAC_TEMPORAL, GRAPH_NLP, UCO_CORE, CaseToCAC, flatten_dataset  # noqa: E402
 
 OBS = Namespace("https://ontology.unifiedcyberontology.org/uco/observable/")
 USA_FED = Namespace("https://cacontology.projectvic.org/usa-federal-law#")
@@ -194,7 +191,7 @@ def test_similarity_scores_are_assessments_not_events():
 
 def test_no_caselinker_shacl_violations_under_full_validation():
     pytest.importorskip("pyshacl")
-    from shacl_validation import full_validate
+    from caselinker.graphs.shacl_validation import full_validate
 
     for case in FX.CASES:
         buckets = full_validate(flatten_dataset(CaseToCAC().map_case(FX.case(case["id"]))[0]))

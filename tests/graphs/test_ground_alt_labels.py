@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
 
-from features_to_cac import BASE, CaseToCAC, GRAPH_DETERMINISTIC  # noqa: E402
+from caselinker.graphs.features_to_cac import BASE, CaseToCAC, GRAPH_DETERMINISTIC  # noqa: E402
 from rdflib.namespace import RDFS, SKOS  # noqa: E402
 
 

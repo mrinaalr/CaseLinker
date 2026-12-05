@@ -8,16 +8,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from provenance import (
-    DEFAULT_DOCUMENT_TYPE,
-    JINA_DOCUMENT_TYPE,
-    JINA_PARSER_NAME,
-    BUILD_PRESS_PDF_PARSER_NAME,
-    load_provenance_sidecar,
-    provenance_sidecar_path,
-    sha256_bytes,
-    write_provenance_sidecar,
-)
+from caselinker.storage.provenance import ( DEFAULT_DOCUMENT_TYPE, JINA_DOCUMENT_TYPE, JINA_PARSER_NAME, BUILD_PRESS_PDF_PARSER_NAME, load_provenance_sidecar, provenance_sidecar_path, sha256_bytes, write_provenance_sidecar, )
 
 
 def _load_build_press_pdf():

@@ -447,7 +447,7 @@ def flat_nodes_to_turtle(flat_nodes: List[Dict[str, Any]]) -> Tuple[str, int, in
     """
     from rdflib import Graph, URIRef
 
-    from features_to_cac import CaseToCAC  # noqa: E402
+    from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
 
     cleaned = [strip_flat_node_metadata(n) for n in flat_nodes if n.get("@id")]
     if not cleaned:

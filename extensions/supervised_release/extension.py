@@ -1,7 +1,7 @@
 """supervised_release: a term of supervised release stated as imposed. Rehearsal only."""
 import re
 
-import span_gate
+import caselinker.processing.field_assertions.span_gate as span_gate
 
 DOCUMENT_KINDS = ("press_release",)
 FIELDS = {"supervised_release": "duration"}

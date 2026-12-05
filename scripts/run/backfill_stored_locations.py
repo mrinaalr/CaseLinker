@@ -22,13 +22,13 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-NER_DIR = REPO / "src" / "Processing Layer" / "ML Processing Layer"
+NER_DIR = REPO / "src" / "processing" / "ml"
 ONTOLOGY = REPO / "ontology"
-for entry in (NER_DIR, ONTOLOGY / "pipeline", REPO / "src" / "Storage Layer"):
+for entry in (NER_DIR, ONTOLOGY / "pipeline", REPO / "src" / "storage"):
     if str(entry) not in sys.path:
         sys.path.insert(0, str(entry))
 
-from ner_extraction import stored_location  # noqa: E402
+from caselinker.processing.ml.ner_extraction import stored_location  # noqa: E402
 
 _BARE_DISTRICT = re.compile(
     r"^(?:the-)?(?:northern|southern|eastern|western|middle|central)-district$"
@@ -156,8 +156,8 @@ def apply_backfill(dest: Path) -> dict:
 
 def write_graphs(dest: Path, case_ids: list, out_dir: Path) -> dict:
     """Map changed cases from ``dest`` and count bare-district location IRIs."""
-    from features_to_cac import CaseToCAC, flatten_dataset
-    from storage import CaseStorage
+    from caselinker.graphs.features_to_cac import CaseToCAC, flatten_dataset
+    from caselinker.storage.storage import CaseStorage
 
     out_dir.mkdir(parents=True, exist_ok=True)
     storage = CaseStorage(db_path=str(dest))

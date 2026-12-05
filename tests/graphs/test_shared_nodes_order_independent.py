@@ -17,15 +17,7 @@ from rdflib.namespace import RDF, RDFS
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
 
-from features_to_cac import (  # noqa: E402
-    AZICAC_2011_006_FIXTURE,
-    BASE,
-    CAC_CORE,
-    CAC_PLATFORMS,
-    GRAPH_DETERMINISTIC,
-    GRAPH_NLP,
-    CaseToCAC,
-)
+from caselinker.graphs.features_to_cac import AZICAC_2011_006_FIXTURE, BASE, CAC_CORE, CAC_PLATFORMS, GRAPH_DETERMINISTIC, GRAPH_NLP, CaseToCAC  # noqa: E402
 
 SHARED = {
     "platforms_used": ["Mega.nz", "Signal"],
