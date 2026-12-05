@@ -1935,14 +1935,15 @@ def run_automated_analysis(all_cases: List[Dict[str, Any]]) -> Dict[str, Any]:
             - summary: Analysis summary statistics
     """
     import gc
+    from caselinker.contracts import require_analysis
 
     if not all_cases:
-        return {
+        return require_analysis({
             'case_groups': [],
             'triaged_cases': [],
             'insights': {'insights': [], 'patterns': [], 'trends': []},
             'summary': {'total_cases': 0}
-        }
+        })
     
     # 1. Group similar cases (using targeted clustering with predefined types)
     case_groups = group_similar_cases(all_cases, similarity_threshold=0.45)
@@ -1987,7 +1988,7 @@ def run_automated_analysis(all_cases: List[Dict[str, Any]]) -> Dict[str, Any]:
     del triaged_cases
     gc.collect()
     
-    return {
+    return require_analysis({
         'case_groups': slim_groups,
         'triaged_cases': slim_triaged,
         'insights': insights,
@@ -1998,4 +1999,4 @@ def run_automated_analysis(all_cases: List[Dict[str, Any]]) -> Dict[str, Any]:
             'high_priority_cases': high_priority,
             'average_priority': avg_priority
         }
-    }
+    })

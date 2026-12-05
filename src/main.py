@@ -80,6 +80,7 @@ def run_pipeline(file_paths: List[str]) -> Dict[str, int]:
     print("Step 1: Ingesting PDF(s)...")
     print("="*60)
     from caselinker.ingestion.ingestion import ingest_multiple_pdfs
+    from caselinker.pipeline import process_frame
 
     if len(file_paths) == 1:
         from caselinker.ingestion.ingestion import ingest_file
@@ -101,7 +102,7 @@ def run_pipeline(file_paths: List[str]) -> Dict[str, int]:
     db_path = get_database_path()
     fingerprint_storage = CaseStorage(db_path) if db_path else CaseStorage()
     fingerprint_index = fingerprint_storage.load_fingerprint_index()
-    cases = process_cases(df, fingerprint_index=fingerprint_index)
+    cases = process_frame(df, fingerprint_index=fingerprint_index)
     if fingerprint_index.pending_duplicates:
         print(
             f"✓ fingerprint gate: skipped {len(fingerprint_index.pending_duplicates)} "
@@ -225,6 +226,10 @@ def store_cases(
     Returns:
         Number of successfully stored cases
     """
+    from caselinker.contracts import require_stored_case
+
+    for case in cases:
+        require_stored_case(case)
     if db_path:
         storage = CaseStorage(db_path)  # SQLite
     else:

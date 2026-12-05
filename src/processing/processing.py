@@ -170,6 +170,9 @@ def process_cases(df, fingerprint_index=None):
     Returns:
         List of structured case dictionaries ready for storage
     """
+    from caselinker.contracts import require_ingestion_frame, require_stored_case
+
+    require_ingestion_frame(df)
     # NER: Stanza primary; transformers only when Stanza cannot load (see create_primary_ner_extractor)
     ner_extractor = None
     ner_backend = "none"
@@ -414,7 +417,7 @@ def process_cases(df, fingerprint_index=None):
         case_with_values['created_at'] = timestamp
         case_with_values['updated_at'] = timestamp
 
-        processed_cases.append(case_with_values)
+        processed_cases.append(require_stored_case(case_with_values))
 
     if profile and processed_cases:
         n = len(processed_cases)

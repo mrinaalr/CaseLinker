@@ -1123,9 +1123,7 @@ def _resolve_specs(args: argparse.Namespace) -> List[CaseSpec]:
     return [_spec_from_args(args)]
 
 
-def main() -> int:
-    _load_dotenv()
-
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Download RECAP/PDF court records from CourtListener for a federal case.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1194,7 +1192,13 @@ def main() -> int:
         default=os.environ.get("COURTLISTENER_API_TOKEN", ""),
         help="CourtListener API token (default: COURTLISTENER_API_TOKEN env)",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def main(argv=None) -> int:
+    _load_dotenv()
+    parser = build_parser()
+    args = parser.parse_args(argv)
 
     if not args.preset and not args.batch and not args.defendant:
         parser.error("Provide --preset, --batch recommended, or --defendant with --district")

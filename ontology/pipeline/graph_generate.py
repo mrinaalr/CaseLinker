@@ -97,6 +97,10 @@ def generate_graphs(
             continue
         try:
             case = storage.get_case(cid)
+            if case is not None:
+                from caselinker.contracts import require_graph_case
+
+                require_graph_case(case)
             if case is None:
                 skipped.append({"case_id": cid, "reason": "not in DB"})
                 continue
@@ -204,14 +208,16 @@ def graph(
         if db_path is None:
             raise ValueError("graph() needs storage or db_path")
         storage = _sqlite_storage(Path(db_path))
-    return generate_graphs(
+    from caselinker.contracts import require_graph_result
+
+    return require_graph_result(generate_graphs(
         list(case_ids),
         Path(out_dir),
         validate_shacl=validate_shacl,
         provenance=provenance,
         resume=resume,
         storage=storage,
-    )
+    ))
 
 
 def generate_graph_for_ids(case_ids: List[str]) -> Dict[str, Any]:
