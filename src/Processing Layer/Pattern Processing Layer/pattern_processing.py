@@ -10,7 +10,9 @@ Design Ideas from Architecture:
   - id, source, date_range
   - Case Context (anonymized): victim_count, case_demographics
   - Perpetrator Context (anonymized): perpetrator_count, perpetrator_demographics, relationship_to_victim, previous_conviction
-  - Technology & Methods: platforms_used (column; includes Gen AI tool); investigation_technology,
+  - Technology & Methods: platforms_used (alphabetical set, not a pathway); platform_events
+    and platform_transitions (first mention, and moves the text states);
+    investigation_technology,
     anonymization_network, p2p_clients (in extracted_features JSON)
   - Content Classification: case_topics includes ``ai_csam`` (AI-generated / synthetic CSAM product),
     ``sextortion`` (regex: sextort*, sexual extortion, related blackmail/threat phrasing),
@@ -622,6 +624,10 @@ def extract_features(raw_case: Dict[str, Any]) -> Dict[str, Any]:
         if _AI_CSAM_IMPLIES_TOOL_RE.search(case_text) or _GEN_AI_TOOL_RE.search(case_text):
             platforms.append("Gen AI")
     features["platforms_used"] = sorted(set(platforms))
+    # Mention order and stated moves. The set above stays alphabetical for filters.
+    _pathway = extract_platform_pathway(case_text)
+    features["platform_events"] = _pathway["platform_events"]
+    features["platform_transitions"] = _pathway["transitions"]
     features["case_topics"] = topics
 
     return features
@@ -1843,15 +1849,55 @@ def mask_agency_social_footers(text: str) -> str:
     return text
 
 
+def _pathway_lexicon() -> Dict[str, Any]:
+    return {
+        "specs": _PLATFORM_SPECS,
+        "footer_patterns": _AGENCY_SOCIAL_FOOTER_RES,
+        "mega_strict": _MEGA_STRICT_RE,
+        "mega_name": _MEGA_NAME_RE,
+        "mega_context": _MEGA_CONTEXT_RE,
+    }
+
+
+def extract_platform_pathway(case_text: str) -> Dict[str, Any]:
+    """First mentions and stated moves. Does not change ``platforms_used``."""
+    from platform_pathways import analyze_platform_pathway
+
+    return analyze_platform_pathway(case_text or "", **_pathway_lexicon())
+
+
+def public_platform_transitions(
+    case_id: str,
+    case_text: str,
+    platforms_used: Any,
+    spans: Iterable,
+) -> Dict[str, Any]:
+    """Read-time view for one case. Excerpts are masked. The stored set is not reordered."""
+    from platform_pathways import case_transition_view
+
+    return case_transition_view(
+        case_id, case_text or "", platforms_used, spans, **_pathway_lexicon(),
+    )
+
+
+def public_platform_transition_cohort(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Stated edges for a case list. Co-occurrence adds no edge."""
+    from platform_pathways import cohort_transition_view
+
+    return cohort_transition_view(cases, **_pathway_lexicon())
+
+
 def extract_platforms(case: Dict[str, Any]) -> List[str]:
     """
     Extract platforms and online methods used (contact / distribution surfaces).
 
     Named brands and early-era chat surfaces map to stable labels for ``platforms_used``.
-    Generic ``online`` / ``internet`` / ``chat`` / ``social media`` stay in that list. They are
-    tags, not named apps: rankings, event channels, and app queries leave them out.
-    They are last so a specific hit wins visually in the same list. Agency "follow us"
-    footers are masked first (#21).
+    The return value is a sorted set: it is not narrative order and it is not a pathway.
+    Stated moves live in ``platform_transitions``; first-mention order lives in
+    ``platform_events``. Generic ``online`` / ``internet`` / ``chat`` / ``social media``
+    stay in this list. They are tags, not named apps: rankings, event channels, and app
+    queries leave them out. They are last so a specific hit wins visually in the same
+    list. Agency "follow us" footers are masked first (#21).
     """
     case_text = case.get("case_text", "")
     if not case_text:

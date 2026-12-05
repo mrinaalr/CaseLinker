@@ -1,6 +1,6 @@
 # CaseLinker MCP tool registry
 
-**Local: 62 tools. Railway hosted: 47 tools** (eight collector WRITE tools, two local-disk duplicate tools and five repair-and-expand tools omitted). Count `@mcp.tool()` decorators in `server.py` (WRITE tools register only when `collector_disk_write_enabled()` is true; `find_ingested_duplicates` and `verify_duplicate_pdf_pages` register only when not on Railway).
+**Local: 63 tools. Railway hosted: 48 tools** (eight collector WRITE tools, two local-disk duplicate tools and five repair-and-expand tools omitted). Count `@mcp.tool()` decorators in `server.py` (WRITE tools register only when `collector_disk_write_enabled()` is true; `find_ingested_duplicates` and `verify_duplicate_pdf_pages` register only when not on Railway).
 
 Authoritative implementation: `caselinker_mcp/server.py`. This file is the human-readable catalog for docs and agent hosts.
 
@@ -8,7 +8,7 @@ Authoritative implementation: `caselinker_mcp/server.py`. This file is the human
 
 | Backend | Count | Notes |
 |---------|------:|-------|
-| REST API wrappers | **31** | Proxy to `GET`/`POST /api/*` |
+| REST API wrappers | **32** | Proxy to `GET`/`POST /api/*` |
 | MCP-only (corpus graphs) | **8** | `tree_traversal`, `list_sources`, `case2cac`, four graph tools, `export_case_graph_ttl` |
 | MCP-only (SPARQL) | **1** | `sparql_query` — live `/sparql`, local Oxigraph, or local `.nq` |
 | MCP-only (free public records) | **4** | DOJ press search + CourtListener/RECAP (`public_records.py`) |
@@ -17,10 +17,10 @@ Authoritative implementation: `caselinker_mcp/server.py`. This file is the human
 | MCP-only (local duplicate audit) | **2** | `find_ingested_duplicates`, `verify_duplicate_pdf_pages` — local disk, read-only |
 | MCP-only (local DB analysis) | **2** | `get_sentencing_stats`, `filter_cases_by_jurisdiction` — read the local DB |
 | MCP-only (repair and expand) | **5** | `describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate` — **local MCP only**; see `README.md` → *Repair and expand* |
-| **Total (local)** | **62** | |
-| **Total (Railway)** | **47** | WRITE, local-disk duplicate and repair-and-expand tools absent |
+| **Total (local)** | **63** | |
+| **Total (Railway)** | **48** | WRITE, local-disk duplicate and repair-and-expand tools absent |
 
-There are **34** REST `/api/*` routes in `run/main.py`. **31** have MCP tools; four are intentionally excluded from MCP (admin/write/index): `POST /api/cache/clear`, `POST /api/case-studies/notes/{id}`, `POST /api/ontology/cache/warm`, `GET /api`.
+Four routes are intentionally excluded from MCP (admin/write/index): `POST /api/cache/clear`, `POST /api/case-studies/notes/{id}`, `POST /api/ontology/cache/warm`, `GET /api`. `get_platform_transitions` covers both `GET /api/cases/{case_id}/platform-transitions` and `POST /api/platform-transitions`.
 
 `POST /api/llm/chat` exposes an internal `query_cases_database` function-calling tool to the LLM; that helper is **not** a separate MCP tool. MCP clients use `llm_chat` instead.
 
@@ -30,9 +30,9 @@ No MCP resources (`@mcp.resource`) or prompts (`@mcp.prompt`) are registered.
 
 | Category | Local | Railway | Meaning |
 |----------|------:|--------:|---------|
-| Public (trusted key irrelevant) | **56** | **41** | Same behavior with or without trusted key |
+| Public (trusted key irrelevant) | **57** | **42** | Same behavior with or without trusted key |
 | Trusted-key sensitive | **6** | **6** | Blocked or reduced without trusted key |
-| **Total** | **62** | **47** | |
+| **Total** | **63** | **48** | |
 
 Corpus REST tools do **not** mutate the CaseLinker database. Collector WRITE tools create files on disk (JSON, url-lists, PDFs) under `collector_output/` or `collector/sources/` **on the MCP host**. They do **not** auto-ingest into sqlite. On Railway they are not registered (ephemeral FS).
 
@@ -108,6 +108,7 @@ Trusted key does **not** change behavior (still subject to normal slowapi / publ
 | `get_case_graph_manifest` | `GET /api/ontology/cases` | Graph coverage metadata |
 | `get_case_studies` | `GET /api/case-studies` | Era-based narratives |
 | `platform_affordance_evidence` | `GET /api/platform-affordance-evidence` | Platform affordance evidence cohort index or per-platform evidence |
+| `get_platform_transitions` | `GET /api/cases/{case_id}/platform-transitions` and `POST /api/platform-transitions` | Stated platform moves only. `platforms_used` is an alphabetical set. `platform_events` is first-mention order, not a pathway. Co-occurrence is not an edge. Excerpts are people-masked. `interpretation_kind` `stated_platform_transitions` |
 | `list_sources` | (static) | Source catalog |
 | `case2cac` | MCP-only | On-demand CAC graph of given IDs → `graph_id` (finds no new cases) |
 | `graph_get_neighbors` | MCP-only | One-hop neighbors in session graph (not conduct similarity) |
