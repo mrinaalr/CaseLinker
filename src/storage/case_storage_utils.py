@@ -117,6 +117,9 @@ EXTRACTED_FEATURE_FIELDS = (
     "anonymization_network",
     "p2p_clients",
     "offense_technology",
+    # First-mention order and stated moves. Not a pathway, and not the filter set.
+    "platform_events",
+    "platform_transitions",
 )
 
 

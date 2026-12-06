@@ -28,6 +28,10 @@ except ImportError:  # pragma: no cover - numpy is optional
 
 
 
+class SemanticModelError(RuntimeError):
+    """Semantic scoring was requested and the model did not load."""
+
+
 class ConceptScore:
     """Score for a single semantic concept."""
 
@@ -281,11 +285,9 @@ class SemanticConcepts:
 
                 self.model = SentenceTransformer("all-MiniLM-L6-v2")
             except Exception as exc:  # pragma: no cover - defensive
-                warnings.warn(
-                    f"SemanticConcepts: failed to load semantic model via "
-                    f"sentence-transformers: {exc}"
-                )
-                self.model = None
+                raise SemanticModelError(
+                    "semantic model failed to load: " + str(exc)
+                ) from exc
 
         if self.model is None or np is None:
             warnings.warn(
