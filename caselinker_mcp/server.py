@@ -482,8 +482,10 @@ async def get_case(case_id: str) -> dict[str, Any]:
     Public responses omit raw_data unless CASELINKER_KEY is a trusted key on the server.
     prosecution_outcome.sentences is a flat list of strings that mixes imposed terms with
     statutory maximums, supervised release, probation and fines: do not average it. Use
-    get_sentencing_stats for imposed terms. jurisdiction (federal / state / unknown) and
+    get_sentencing_stats for imposed terms.     jurisdiction (federal / state / unknown) and
     jurisdiction_basis are derived at read time from prosecutor and court wording.
+    platforms_used is an alphabetical set, not a pathway. Stated moves are
+    get_platform_transitions.
     Example case_id values: 'azicac_2011_001', 'doj_ceos_2020_042' (format varies by source).
     """
     try:
@@ -491,6 +493,63 @@ async def get_case(case_id: str) -> dict[str, Any]:
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_case failed")
+        return {"error": str(e)}
+
+
+@mcp.tool()
+async def get_platform_transitions(
+    case_id: str = "",
+    case_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Stated platform moves only. Mention order and co-occurrence are not pathways.
+
+    Pass case_id for one release: platform_events (first mention of each named
+    platform, with a role only when the sentence states contact, distribution,
+    storage, or detection), transitions (a stated move), and platforms_used
+    (the stored alphabetical set). Pass case_ids (max 500) for a cohort graph
+    of those stated edges. If both are set, case_id is used. This does not
+    scan the corpus and does not infer a move because two platforms appear
+    in the same release.
+
+    Computed from case text on the API, so existing rows work without a
+    re-extract. Excerpts are people-masked. online, internet, chat, social
+    media, and webcam are not events.
+
+    interpretation_kind is "stated_platform_transitions".
+    """
+    try:
+        one = (case_id or "").strip()
+        if one:
+            result = await api_get(f"/api/cases/{one}/platform-transitions")
+            return result if isinstance(result, dict) else {"data": result}
+        ids: list[str] = []
+        seen: set[str] = set()
+        for cid in case_ids or []:
+            cid = (cid or "").strip()
+            if cid and cid not in seen:
+                seen.add(cid)
+                ids.append(cid)
+        if not ids:
+            return {
+                "error": (
+                    "Pass case_id or case_ids. This tool does not scan the corpus "
+                    "and does not treat co-occurrence as a pathway."
+                ),
+                "interpretation_kind": "stated_platform_transitions",
+            }
+        if len(ids) > 500:
+            return {
+                "error": f"Too many case_ids ({len(ids)}); max 500.",
+                "n_requested": len(ids),
+            }
+        result = await api_post(
+            "/api/platform-transitions",
+            {"case_ids": ids},
+            timeout=BULK_TIMEOUT,
+        )
+        return result if isinstance(result, dict) else {"data": result}
+    except Exception as e:
+        logger.exception("get_platform_transitions failed")
         return {"error": str(e)}
 
 

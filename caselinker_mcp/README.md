@@ -2,7 +2,7 @@
 
 The CaseLinker MCP (Model Context Protocol) server exposes structured tools to agents and AI Applications (Cursor, Claude Desktop, and other MCP clients). Tools include corpus search and analysis, knowledge graphs, triage, free court records search (via CourtListener), and the **collector suite** (press PDFs and free RECAP downloads).
 
-- **31** tools wrap the CaseLinker REST API
+- **32** tools wrap the CaseLinker REST API
 - **8** are MCP-only corpus / graph helpers
 - **1** SPARQL tool (`sparql_query`) — live `/sparql`, local Oxigraph, or local `.nq`
 - **4** search free public court and DOJ press records
@@ -12,8 +12,8 @@ The CaseLinker MCP (Model Context Protocol) server exposes structured tools to a
 - **2** local-DB analysis tools (`get_sentencing_stats`, `filter_cases_by_jurisdiction`)
 - **5** repair and expand tools (`describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate`) — local MCP only, see [Repair and expand](#repair-and-expand)
 
-**Local stdio / local FastAPI mount:** **62 tools** (full READ + WRITE).
-**Railway hosted MCP:** **47 tools** (collector WRITE, local-disk duplicate and repair-and-expand tools omitted).
+**Local stdio / local FastAPI mount:** **63 tools** (full READ + WRITE).
+**Railway hosted MCP:** **48 tools** (collector WRITE, local-disk duplicate and repair-and-expand tools omitted).
 
 Corpus and analysis tools are read-only against the database. Collector WRITE tools write local JSON/PDFs only; they do not ingest into sqlite.
 
@@ -64,8 +64,8 @@ Set `CASELINKER_KEY` to a value listed in `CASELINKER_TRUSTED_KEYS` on Railway o
 
 ## Tool tiers
 
-**56 public** + **6 trusted-key sensitive** = **62 tools** on local MCP.
-On Railway hosted MCP the eight collector WRITE tools, the two local-disk duplicate tools and the five repair-and-expand tools are omitted → **41 public** + **6 trusted** = **47 tools**.
+**57 public** + **6 trusted-key sensitive** = **63 tools** on local MCP.
+On Railway hosted MCP the eight collector WRITE tools, the two local-disk duplicate tools and the five repair-and-expand tools are omitted → **42 public** + **6 trusted** = **48 tools**.
 
 ### Public tier
 
@@ -78,6 +78,7 @@ Trusted key does **not** change behavior. Includes corpus search, analysis, onto
 - Ontology (pre-merged): `get_knowledge_graph`, `get_case_graph_manifest`
 - Reference: `get_case_studies`, `list_sources`
 - Platform affordance evidence: `platform_affordance_evidence` (historical platform-harm snapshot cohorts)
+- Stated platform moves: `get_platform_transitions` (not the alphabetical `platforms_used` set, and not co-occurrence)
 
 `platform_affordance_evidence` uses a precomputed index, not a live database cohort. Every successful index and platform-filtered response includes top-level `freshness` alongside the original `_meta`. `generated_at`, `cases_processed`, `db_gaps` and `text_cap` describe the recorded build. `live_case_count` and `coverage_pct` are filled from the database this process serves. `stale` is false only when the snapshot recorded `corpus_case_count` and `extraction_run_fingerprint` and both still match that database. Equal case counts alone do not establish freshness. `require_fresh=true` returns an error when the snapshot is stale, `db_gaps` is above the warning threshold, or coverage is under 95%. `coverage_status: reported_gaps` still does not treat zero gaps as proof of completeness.
 
@@ -127,7 +128,7 @@ Fill in `CASELINKER_KEY` locally only if you need bulk export, full case narrati
 
 ## Hosted (Railway)
 
-CaseLinker exposes **two HTTP transports** on Railway (pick one in your MCP client config). Hosted MCP is **47 tools**: corpus + READ collector/public-records. Collector **WRITE** tools are not registered here — run local stdio MCP or the `collector/` CLI to write PDFs on your machine.
+CaseLinker exposes **two HTTP transports** on Railway (pick one in your MCP client config). Hosted MCP is **48 tools**: corpus + READ collector/public-records. Collector **WRITE** tools are not registered here — run local stdio MCP or the `collector/` CLI to write PDFs on your machine.
 
 | Transport | Client URL | How messages flow |
 |-----------|------------|-------------------|
@@ -341,11 +342,11 @@ For a standalone SSE process (not via Railway mount), set `MCP_TRANSPORT=sse` an
 
 ## Tools
 
-**62 tools locally / 47 on Railway.** See [`tool_registry.md`](tool_registry.md) for the authoritative list. Summary by tier:
+**63 tools locally / 48 on Railway.** See [`tool_registry.md`](tool_registry.md) for the authoritative list. Summary by tier:
 
 | Tier | Local | Railway | Examples |
 |------|------:|--------:|----------|
-| Public (trusted key irrelevant) | 56 | 41 | `get_cases_page`, `verify_duplicate_pdf_pages`; WRITE only local |
+| Public (trusted key irrelevant) | 57 | 42 | `get_cases_page`, `get_platform_transitions`; WRITE only local |
 | Trusted-key sensitive | 6 | 6 | `get_all_cases`, `get_lifecycle_cases`, `get_trajectory_analysis`, `get_case`, `get_case_assertions`, `llm_chat` |
 
 Authoritative implementation: `@mcp.tool()` definitions in `server.py`. Tool docstrings there remain the source of parameter and behavior detail.
