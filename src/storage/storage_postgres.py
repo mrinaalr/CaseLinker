@@ -1102,8 +1102,9 @@ class CaseStorage:
                 ordered_unique.append(cid)
         if not ordered_unique:
             return []
+        conn = get_connection()
+        cursor = None
         try:
-            conn = get_connection()
             cursor = conn.cursor(cursor_factory=RealDictCursor)
             placeholders = ",".join(["%s"] * len(ordered_unique))
             if include_raw_data:
@@ -1132,8 +1133,6 @@ class CaseStorage:
                 )
             rows = list(cursor.fetchall())
             if not rows:
-                cursor.close()
-                return_connection(conn)
                 return []
             found_ids = [row["id"] for row in rows]
             ph2 = ",".join(["%s"] * len(found_ids))
@@ -1158,8 +1157,6 @@ class CaseStorage:
             for row in cursor.fetchall():
                 case_id = row["case_id"]
                 prosecution_data.setdefault(case_id, []).append(dict(row))
-            cursor.close()
-            return_connection(conn)
             cases: List[Dict[str, Any]] = []
             for row in rows:
                 case_dict = dict(row)
@@ -1199,15 +1196,12 @@ class CaseStorage:
                 cases.append(case_dict)
             id_to_case = {c["id"]: c for c in cases}
             return [id_to_case[i] for i in ordered_unique if i in id_to_case]
-        except Exception as e:
-            print(f"❌ Error get_cases_by_ids: {e}")
-            if "conn" in locals():
-                try:
+        finally:
+            try:
+                if cursor is not None:
                     cursor.close()
-                    return_connection(conn)
-                except Exception:
-                    pass
-            return []
+            finally:
+                return_connection(conn)
 
     def get_ontology_lookup_rows(self) -> List[Dict[str, Any]]:
         """
@@ -1277,8 +1271,9 @@ class CaseStorage:
         """Page through cases without raw_data (same dict shape as get_all_cases(include_raw_data=False))."""
         offset = max(0, int(offset))
         limit = max(1, min(int(limit), 500))
+        conn = get_connection()
+        cursor = None
         try:
-            conn = get_connection()
             cursor = conn.cursor(cursor_factory=RealDictCursor)
             cursor.execute(
                 """
@@ -1295,8 +1290,6 @@ class CaseStorage:
             )
             rows = list(cursor.fetchall())
             if not rows:
-                cursor.close()
-                return_connection(conn)
                 return []
             case_ids = [row["id"] for row in rows]
             placeholders = ",".join(["%s"] * len(case_ids))
@@ -1321,8 +1314,6 @@ class CaseStorage:
             for row in cursor.fetchall():
                 cid = row["case_id"]
                 prosecution_data.setdefault(cid, []).append(dict(row))
-            cursor.close()
-            return_connection(conn)
             cases: List[Dict[str, Any]] = []
             for row in rows:
                 case_dict = dict(row)
@@ -1358,16 +1349,13 @@ class CaseStorage:
                 )
                 cases.append(case_dict)
             return cases
-        except Exception as e:
-            print(f"❌ Error get_cases_slim_chunk: {e}")
-            if "conn" in locals():
-                try:
+        finally:
+            try:
+                if cursor is not None:
                     cursor.close()
-                    return_connection(conn)
-                except Exception:
-                    pass
-            return []
-    
+            finally:
+                return_connection(conn)
+
     def search_cases(self, query: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Search cases based on criteria."""
         try:
