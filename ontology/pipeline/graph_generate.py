@@ -166,7 +166,11 @@ def generate_graphs(
                 flush=True,
             )
 
-    return {
+    ready = list(generated)
+    for row in skipped:
+        if row.get("reason") == "already in done.txt":
+            ready.append(row["case_id"])
+    result = {
         "generated": generated,
         "skipped": skipped,
         "failed": failed,
@@ -175,7 +179,25 @@ def generate_graphs(
         "shacl_fail": shacl_fail,
         "coverage_gaps": coverage_gaps,
         "out_dir": str(out_dir),
+        "nquads": write_load_file(out_dir, ready),
     }
+    return result
+
+
+def write_load_file(out_dir: Path, case_ids: List[str]) -> str:
+    """Write the N-Quads file ``graph-load`` posts. Empty when no Turtle exists."""
+    from caselinker.graphs.oxigraph_rebuild import build_nquads
+
+    ttl_by_id = {}
+    for case_id in case_ids:
+        path = Path(out_dir) / f"{case_id}.ttl"
+        if path.is_file():
+            ttl_by_id[case_id] = path
+    if not ttl_by_id:
+        return ""
+    destination = Path(out_dir) / "caselinker.nq"
+    build_nquads(ttl_by_id, destination)
+    return str(destination)
 
 
 def _sqlite_storage(db_path: Path):

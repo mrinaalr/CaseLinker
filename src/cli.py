@@ -18,6 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     process = commands.add_parser("process", help="Read one PDF and print the case ids")
     process.add_argument("pdf")
+    process.add_argument("--out", default="", help="Write the case records as JSON for store")
 
     store = commands.add_parser("store", help="Write a JSON list of cases into the named database")
     store.add_argument("cases_json")
@@ -54,9 +55,16 @@ def main(argv=None) -> int:
         from caselinker.pipeline import process
 
         cases = process(args.pdf)
+        if args.out:
+            Path(args.out).write_text(
+                json.dumps(cases, ensure_ascii=False),
+                encoding="utf-8",
+            )
         print(len(cases))
         for case in cases:
             print(case.get("id"))
+        if args.out:
+            print(args.out)
         return 0
     if args.command == "store":
         from caselinker.pipeline import store
@@ -69,6 +77,8 @@ def main(argv=None) -> int:
 
         result = graph(args.case_ids, Path(args.out_dir), db_path=Path(args.db))
         print(len(result["generated"]))
+        if result.get("nquads"):
+            print(result["nquads"])
         return 0
     if args.command == "graph-load":
         from caselinker.graphs.oxigraph_rebuild import graph_load
