@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 
@@ -18,6 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     process = commands.add_parser("process", help="Read one PDF and print the case ids")
     process.add_argument("pdf")
+    process.add_argument("--out", default="", help="Write the case records as JSON for store")
 
     store = commands.add_parser("store", help="Write a JSON list of cases into the named database")
     store.add_argument("cases_json")
@@ -39,6 +41,31 @@ def build_parser() -> argparse.ArgumentParser:
     review.add_argument("--approve", type=int, default=None)
     review.add_argument("--reject", type=int, default=None)
     review.add_argument("--out-dir", default="")
+
+    analyze = commands.add_parser("analyze", help="Read-only schema, analysis, SQL, or SPARQL as JSON")
+    modes = analyze.add_subparsers(dest="analyze_command", required=True)
+
+    schema = modes.add_parser("schema", help="SQLite tables and columns, and Oxigraph classes when given")
+    schema.add_argument("--db", required=True)
+    schema.add_argument("--oxigraph-url", default="")
+
+    auto = modes.add_parser("auto", help="Automated analysis, or tag threading with --tags category:tag")
+    auto.add_argument("--db", required=True)
+    auto.add_argument("--tags", action="append", default=[])
+
+    sql = modes.add_parser("sql", help="One read-only SELECT")
+    sql.add_argument("--db", required=True)
+    sql.add_argument("query", nargs="?", default="")
+    sql.add_argument("--file", default="")
+
+    sparql = modes.add_parser("sparql", help="One SELECT or ASK against an Oxigraph")
+    sparql.add_argument("--oxigraph-url", required=True)
+    sparql.add_argument("query", nargs="?", default="")
+    sparql.add_argument("--file", default="")
+
+    serve = commands.add_parser("serve", help="API on 127.0.0.1:8000 with an empty local database")
+    serve.add_argument("--db", default="", help="SQLite file to create or open. Default: ~/.caselinker/serve.db")
+    serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -54,9 +81,16 @@ def main(argv=None) -> int:
         from caselinker.pipeline import process
 
         cases = process(args.pdf)
+        if args.out:
+            Path(args.out).write_text(
+                json.dumps(cases, ensure_ascii=False),
+                encoding="utf-8",
+            )
         print(len(cases))
         for case in cases:
             print(case.get("id"))
+        if args.out:
+            print(args.out)
         return 0
     if args.command == "store":
         from caselinker.pipeline import store
@@ -69,6 +103,8 @@ def main(argv=None) -> int:
 
         result = graph(args.case_ids, Path(args.out_dir), db_path=Path(args.db))
         print(len(result["generated"]))
+        if result.get("nquads"):
+            print(result["nquads"])
         return 0
     if args.command == "graph-load":
         from caselinker.graphs.oxigraph_rebuild import graph_load
@@ -80,7 +116,47 @@ def main(argv=None) -> int:
         return _propose(args.url)
     if args.command == "review":
         return _review(args)
+    if args.command == "analyze":
+        return _analyze(args)
+    if args.command == "serve":
+        from caselinker.serve import serve
+
+        return serve(port=args.port, db_path=args.db)
     raise AssertionError(args.command)
+
+
+def _analyze(args) -> int:
+    from caselinker.analyze import AnalyzeFailure, auto, read_query, schema, sparql_query, sql_query
+
+    try:
+        if args.analyze_command == "schema":
+            payload = schema(args.db, args.oxigraph_url)
+        elif args.analyze_command == "auto":
+            payload = auto(args.db, args.tags or [])
+        elif args.analyze_command == "sql":
+            query = _query_text(args.query, args.file)
+            payload = sql_query(args.db, query)
+        elif args.analyze_command == "sparql":
+            query = _query_text(args.query, args.file)
+            payload = sparql_query(args.oxigraph_url, query)
+        else:
+            raise AnalyzeFailure("Unknown analyze mode.")
+    except AnalyzeFailure as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    json.dump(payload, sys.stdout, default=str)
+    sys.stdout.write("\n")
+    return 0
+
+
+def _query_text(query: str, file_path: str) -> str:
+    from caselinker.analyze import AnalyzeFailure, read_query
+
+    if query == "-":
+        if file_path:
+            raise AnalyzeFailure("Pass a query or --file, not both.")
+        return sys.stdin.read()
+    return read_query(query, file_path)
 
 
 def _propose(url: str) -> int:

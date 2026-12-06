@@ -7,6 +7,47 @@ from pathlib import Path
 import pytest
 
 
+def test_process_writes_the_json_store_reads(monkeypatch, tmp_path, capsys):
+    import json
+
+    import caselinker.cli as cli
+    import caselinker.pipeline as pipeline
+
+    def process(pdf, fingerprint_index=None):
+        assert pdf == "release.pdf"
+        return [{"id": "aa_2020_001", "source": "EXAMPLE"}]
+
+    monkeypatch.setattr(pipeline, "process", process)
+    out = tmp_path / "cases.json"
+    code = cli.main(["process", "release.pdf", "--out", str(out)])
+    captured = capsys.readouterr()
+    assert code == 0
+    assert json.loads(out.read_text(encoding="utf-8")) == [{"id": "aa_2020_001", "source": "EXAMPLE"}]
+    assert "aa_2020_001" in captured.out
+    assert str(out) in captured.out
+
+
+def test_graph_command_prints_the_nquads_path(monkeypatch, capsys):
+    import caselinker.cli as cli
+    import caselinker.graphs.graph_generate as generate
+
+    def graph(case_ids, out_dir, *, db_path, **kwargs):
+        return {
+            "generated": ["aa_2020_001"],
+            "skipped": [],
+            "failed": [],
+            "out_dir": str(out_dir),
+            "nquads": str(out_dir / "caselinker.nq"),
+        }
+
+    monkeypatch.setattr(generate, "graph", graph)
+    monkeypatch.setattr(generate, "main", lambda: (_ for _ in ()).throw(AssertionError("main")))
+    code = cli.main(["graph", "--db", "/tmp/cases.db", "--out-dir", "/tmp/graphs", "aa_2020_001"])
+    captured = capsys.readouterr()
+    assert code == 0
+    assert captured.out.splitlines() == ["1", "/tmp/graphs/caselinker.nq"]
+
+
 def test_graph_command_calls_graph_and_not_main(monkeypatch):
     import caselinker.cli as cli
     import caselinker.graphs.graph_generate as generate

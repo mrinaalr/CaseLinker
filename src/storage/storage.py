@@ -905,11 +905,10 @@ class CaseStorage:
                 ordered_unique.append(cid)
         if not ordered_unique:
             return []
+        if not Path(_file_of(self.db_path)).exists():
+            raise FileNotFoundError("Case database is unavailable")
+        conn = get_connection(self.db_path)
         try:
-            db_path_obj = Path(_file_of(self.db_path))
-            if not db_path_obj.exists():
-                return []
-            conn = get_connection(self.db_path)
             cursor = conn.cursor()
             placeholders = ",".join(["?"] * len(ordered_unique))
             if include_raw_data:
@@ -939,7 +938,6 @@ class CaseStorage:
             columns = [desc[0] for desc in cursor.description]
             rows = cursor.fetchall()
             if not rows:
-                conn.close()
                 return []
             found_ids = [row[0] for row in rows]
             ph2 = ",".join(["?"] * len(found_ids))
@@ -970,7 +968,6 @@ class CaseStorage:
                 rec = dict(zip(prosecution_cols, row))
                 cid = rec["case_id"]
                 prosecution_data.setdefault(cid, []).append(rec)
-            conn.close()
             cases: List[Dict[str, Any]] = []
             for row in rows:
                 case_dict = dict(zip(columns, row))
@@ -1010,9 +1007,8 @@ class CaseStorage:
                 cases.append(case_dict)
             id_to_case = {c["id"]: c for c in cases}
             return [id_to_case[i] for i in ordered_unique if i in id_to_case]
-        except Exception as e:
-            print(f"❌ Error get_cases_by_ids: {e}")
-            return []
+        finally:
+            conn.close()
 
     def get_ontology_lookup_rows(self) -> List[Dict[str, Any]]:
         """
@@ -1078,11 +1074,10 @@ class CaseStorage:
         """Page through cases without raw_data."""
         offset = max(0, int(offset))
         limit = max(1, min(int(limit), 500))
+        if not Path(_file_of(self.db_path)).exists():
+            raise FileNotFoundError("Case database is unavailable")
+        conn = get_connection(self.db_path)
         try:
-            db_path_obj = Path(_file_of(self.db_path))
-            if not db_path_obj.exists():
-                return []
-            conn = get_connection(self.db_path)
             cursor = conn.cursor()
             cursor.execute(
                 """
@@ -1100,7 +1095,6 @@ class CaseStorage:
             columns = [desc[0] for desc in cursor.description]
             rows = cursor.fetchall()
             if not rows:
-                conn.close()
                 return []
             case_ids = [dict(zip(columns, row))["id"] for row in rows]
             ph = ",".join(["?"] * len(case_ids))
@@ -1131,7 +1125,6 @@ class CaseStorage:
                 rec = dict(zip(prosecution_cols, row))
                 cid = rec["case_id"]
                 prosecution_data.setdefault(cid, []).append(rec)
-            conn.close()
             cases: List[Dict[str, Any]] = []
             for row in rows:
                 case_dict = dict(zip(columns, row))
@@ -1167,10 +1160,9 @@ class CaseStorage:
                 )
                 cases.append(case_dict)
             return cases
-        except Exception as e:
-            print(f"❌ Error get_cases_slim_chunk: {e}")
-            return []
-    
+        finally:
+            conn.close()
+
     def search_cases(self, query: Dict[str, Any]) -> List[Dict[str, Any]]:
         """
         Search cases based on criteria.
