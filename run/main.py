@@ -51,6 +51,10 @@ try:
 except ImportError:
     pass
 
+# caselinker serve sets this so a checkout .env cannot point the local API at a hosted database.
+if os.getenv("CASELINKER_SERVE") == "1":
+    os.environ.pop("DATABASE_URL", None)
+
 # Partner API keys for exempting GET /api/cases/{case_id} from the public daily export cap.
 _trusted_raw = set(os.environ.get("CASELINKER_TRUSTED_KEYS", "").split(",")) - {""}
 CASELINKER_TRUSTED_KEYS: set = {k.strip() for k in _trusted_raw if k.strip()}
@@ -579,7 +583,12 @@ async def log_requests(request: Request, call_next):
     return response
 
 # Initialize storage
-if os.getenv("DATABASE_URL"):
+if os.getenv("CASELINKER_SERVE") == "1" and os.getenv("CASELINKER_SERVE_DB", "").strip():
+    from caselinker.serve import serve_database_path
+
+    db_path = serve_database_path()
+    storage = CaseStorage(str(db_path))
+elif os.getenv("DATABASE_URL"):
     # PostgreSQL - use DATABASE_URL directly
     storage = CaseStorage()
     db_path = None  # PostgreSQL doesn't use file path

@@ -69,7 +69,21 @@ caselinker analyze auto --db cases.db
 caselinker analyze sql --db cases.db "SELECT COUNT(*) AS n FROM cases"
 ```
 
-`analyze` prints JSON and does not write the database. `sparql` needs the Oxigraph URL (`caselinker analyze sparql --oxigraph-url http://127.0.0.1:7878 'SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }'`). Add `caselinker[web]` for the site and API, or `caselinker[mcp]` for the agent tools.
+`analyze` prints JSON and does not write the database. `sparql` needs the Oxigraph URL (`caselinker analyze sparql --oxigraph-url http://127.0.0.1:7878 'SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }'`).
+
+```bash
+pip install 'caselinker[web]'
+caselinker serve
+```
+
+`serve` listens on 127.0.0.1:8000 and opens `~/.caselinker/serve.db`, which starts empty. It does not read this checkout's database or a hosted one. Railway still starts `run/main.py` with `HOST` and `PORT`.
+
+```bash
+pip install 'caselinker[mcp]'
+caselinker-mcp
+```
+
+`caselinker-mcp` calls `http://127.0.0.1:8000` unless `CASELINKER_API_URL` is set. Set that to `https://caselinker.up.railway.app` to use the hosted site.
 
 ### Option 3: Local Setup (Works Out of the Box)
 

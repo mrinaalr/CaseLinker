@@ -62,6 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     sparql.add_argument("--oxigraph-url", required=True)
     sparql.add_argument("query", nargs="?", default="")
     sparql.add_argument("--file", default="")
+
+    serve = commands.add_parser("serve", help="API on 127.0.0.1:8000 with an empty local database")
+    serve.add_argument("--db", default="", help="SQLite file to create or open. Default: ~/.caselinker/serve.db")
+    serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -114,6 +118,10 @@ def main(argv=None) -> int:
         return _review(args)
     if args.command == "analyze":
         return _analyze(args)
+    if args.command == "serve":
+        from caselinker.serve import serve
+
+        return serve(port=args.port, db_path=args.db)
     raise AssertionError(args.command)
 
 
