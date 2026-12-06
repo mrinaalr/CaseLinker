@@ -42,6 +42,8 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from caselinker.storage.case_storage_utils import investigation_types_for_case
+
 # (column / case dict key, short label for display)
 FacetStep = Tuple[str, str]
 
@@ -168,13 +170,25 @@ def enrich_cases_with_era_period(cases: List[Dict[str, Any]]) -> None:
             c["prosecution_outcome"] = [status_label]
 
 
+def _field_tags(case: Dict[str, Any], field_key: str) -> List[str]:
+    """Tags used for membership. Investigation type uses the full list.
+
+    The tree still places the case on one branch, from the primary
+    ``investigation_type``. A case that is both undercover and a CyberTip
+    stays on the undercover branch and still counts as a CyberTip.
+    """
+    if field_key == "investigation_type":
+        return investigation_types_for_case(case)
+    return _as_str_list(case.get(field_key))
+
+
 def case_has_field_value(case: Dict[str, Any], field_key: str, value: str) -> bool:
     """
     Whether ``case`` belongs on the branch ``(field_key, value)``.
     Non-∅: ``value`` appears in the case's list for ``field_key`` (any position).
     ∅: the case has no tags for that field.
     """
-    vals = _as_str_list(case.get(field_key))
+    vals = _field_tags(case, field_key)
     if not vals:
         return value == EMPTY_BUCKET
     if value == EMPTY_BUCKET:
@@ -244,7 +258,7 @@ def filter_cases_by_constraints(
     for c in cases:
         ok = True
         for field_key, allowed in active.items():
-            vals = _as_str_list(c.get(field_key))
+            vals = _field_tags(c, field_key)
             if not vals:
                 if EMPTY_BUCKET not in allowed:
                     ok = False
@@ -295,7 +309,7 @@ def distinct_field_values(
     """
     seen: set[str] = set()
     for c in cases:
-        vals = _as_str_list(c.get(field_key))
+        vals = _field_tags(c, field_key)
         if not vals:
             seen.add(EMPTY_BUCKET)
         else:
