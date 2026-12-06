@@ -422,4 +422,5 @@ Mapping the 3 fictional fixture cases of `tests/ontology_fixtures.py` (a full ca
 | `uco-core:name` | 12 |
 | `uco-core:object` | 11 |
 | `uco-core:source` | 6 |
+| `uco-core:tag` | 1 |
 | `uco-core:target` | 6 |

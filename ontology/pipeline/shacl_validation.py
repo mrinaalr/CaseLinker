@@ -33,8 +33,10 @@ from typing import Dict, List, Tuple
 from rdflib import Graph, Namespace, RDF
 from rdflib.plugins.sparql import prepareQuery
 
+from caselinker.resources import packaged_dir
+
 _THIS_DIR = Path(__file__).resolve().parents[1]  # ontology/
-VENDOR = _THIS_DIR / "vendor"
+VENDOR = packaged_dir("caselinker.graphs.vendor", _THIS_DIR / "vendor")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
 # Shapes that require a value no press release states. Keyed by message prefix.

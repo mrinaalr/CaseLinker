@@ -136,19 +136,16 @@ class MLModelManager:
             return None
         
         try:
-            import spacy
-            
-            # Try to load English model
-            try:
-                nlp = spacy.load("en_core_web_sm")
-            except OSError:
-                warnings.warn("spaCy English model not found. Run: python -m spacy download en_core_web_sm")
-                self.model_status['ner'] = False
-                return None
-            
+            from caselinker.processing.ml.spacy_patterns import load_spacy_model
+
+            nlp = load_spacy_model("en_core_web_sm")
             self.models['ner'] = nlp
             self.model_status['ner'] = True
             return nlp
+        except OSError:
+            warnings.warn("spaCy English model not found. Run: python -m spacy download en_core_web_sm")
+            self.model_status['ner'] = False
+            return None
         except Exception as e:
             warnings.warn(f"Failed to load NER model: {e}")
             self.model_status['ner'] = False

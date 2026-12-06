@@ -5891,6 +5891,80 @@ async def dereference_resource(path: str, request: Request):
     return Response(deref.serialize_graph(graph, media), media_type=f"{media}; charset=utf-8")
 
 
+def _proposals_enabled():
+    from caselinker.proposals import enabled
+
+    if not enabled():
+        raise HTTPException(status_code=404, detail="Proposals are not enabled.")
+
+
+def _proposals_admin(request: Request) -> None:
+    from caselinker.proposals import admin_token
+
+    expected = admin_token()
+    supplied = request.headers.get("x-proposals-token", "")
+    if not expected or supplied != expected:
+        raise HTTPException(status_code=403, detail="Review token required.")
+
+
+@app.post("/api/proposals")
+@limiter.limit("10/hour")
+async def create_proposal(request: Request):
+    """Accept a URL and a CaseLinker signature. Does not fetch the URL."""
+    _proposals_enabled()
+    raw = await request.body()
+    if len(raw) > 8192:
+        raise HTTPException(status_code=413, detail="Proposal is larger than 8192 bytes.")
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Proposal must be JSON.")
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Proposal must be an object.")
+    from caselinker.proposals import ALLOWED_KEYS, insert_proposal
+
+    extra = set(payload) - ALLOWED_KEYS
+    if extra or any(key not in payload for key in ALLOWED_KEYS - {"signer"}):
+        raise HTTPException(status_code=400, detail="Proposal fields are not the signature record.")
+    subject = str(payload.get("subject") or "")
+    from caselinker.gate import screen_url
+
+    reason = screen_url(subject)
+    if reason:
+        raise HTTPException(status_code=400, detail=reason)
+    try:
+        proposal_id = insert_proposal(payload, request.client.host if request.client else "")
+    except OverflowError:
+        raise HTTPException(status_code=429, detail="Review queue is full.")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    return {"id": proposal_id, "status": "pending"}
+
+
+@app.get("/api/proposals")
+async def list_proposals(request: Request):
+    _proposals_enabled()
+    _proposals_admin(request)
+    from caselinker.proposals import list_pending
+
+    return list_pending()
+
+
+@app.post("/api/proposals/{proposal_id}/decision")
+async def decide_proposal(proposal_id: int, request: Request):
+    _proposals_enabled()
+    _proposals_admin(request)
+    body = await request.json()
+    decision = str((body or {}).get("decision") or "")
+    if decision not in {"approve", "reject"}:
+        raise HTTPException(status_code=400, detail="Decision must be approve or reject.")
+    from caselinker.proposals import decide
+
+    if not decide(proposal_id, decision):
+        raise HTTPException(status_code=404, detail="Proposal not found.")
+    return {"id": proposal_id, "decision": decision}
+
+
 # MCP mounts: legacy SSE at /mcp/sse + Streamable HTTP at /mcp-http
 try:
     if str(_REPO_ROOT) not in sys.path:

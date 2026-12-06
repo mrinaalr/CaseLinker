@@ -71,16 +71,26 @@ _nlp = None
 _nlp_error: Optional[str] = None
 
 
+def load_spacy_model(name: str = "en_core_web_sm", **kwargs):
+    """Load a spaCy model, downloading it once when it is not installed yet."""
+    import spacy
+    try:
+        return spacy.load(name, **kwargs)
+    except OSError:
+        from spacy.cli import download
+
+        download(name)
+        return spacy.load(name, **kwargs)
+
+
 def load_spacy():
     """Process-wide spaCy pipeline, or None (with the reason in ``spacy_status``)."""
     global _nlp, _nlp_error
     if _nlp is not None or _nlp_error is not None:
         return _nlp
     try:
-        import spacy
-
-        _nlp = spacy.load(DEFAULT_MODEL, exclude=["ner"])
-    except Exception as exc:  # model or library missing
+        _nlp = load_spacy_model(DEFAULT_MODEL, exclude=["ner"])
+    except Exception as exc:  # library missing, or the download failed
         _nlp_error = f"{type(exc).__name__}: {exc}"
         _nlp = None
     return _nlp

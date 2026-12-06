@@ -23,8 +23,11 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import DCTERMS, XSD
 
-_ONTOLOGY = Path(__file__).resolve().parents[1]
-_REPO = _ONTOLOGY.parent
+from caselinker.resources import packaged_dir
+
+_ONTOLOGY_FALLBACK = Path(__file__).resolve().parents[1]
+_ONTOLOGY = packaged_dir("caselinker.ontology", _ONTOLOGY_FALLBACK)
+_REPO = _ONTOLOGY_FALLBACK.parent
 _SHAPES = _ONTOLOGY / "caselinker-provenance-shapes.ttl"
 _COVERAGE_SHAPES = _ONTOLOGY / "caselinker-evidence-coverage-shapes.ttl"
 _STORAGE = _REPO / "src" / "storage"

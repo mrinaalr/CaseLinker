@@ -46,6 +46,37 @@ def test_paid_pacer_stays_off_unless_requested():
     assert paid.charge_pacer is True
 
 
+def test_propose_says_when_the_server_is_not_open(monkeypatch, capsys):
+    import httpx
+
+    import caselinker.cli as cli
+    from caselinker.gate import Attestation
+
+    attestation = Attestation(
+        subject="https://www.justice.gov/example",
+        source_digest="a" * 64,
+        graph_digest="b" * 64,
+        caselinker_version="0.5.0",
+        model_versions={},
+        python="3.12",
+        signature="c" * 64,
+    )
+
+    def attest(url, corpus_db=None, signer=None):
+        return attestation
+
+    class Response:
+        status_code = 404
+
+    monkeypatch.setattr("caselinker.gate.attest", attest)
+    monkeypatch.setattr(httpx, "post", lambda *args, **kwargs: Response())
+    code = cli.main(["propose", "https://www.justice.gov/example"])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == "Proposals are not open on this server yet.\n"
+    assert captured.err == ""
+
+
 def test_aggregate_command_does_not_name_pacer(monkeypatch, tmp_path):
     import caselinker.cli as cli
     import caselinker.pipeline as pipeline

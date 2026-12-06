@@ -17,9 +17,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from caselinker.resources import packaged_dir
+
 ROOT = Path(__file__).resolve().parents[2]
 REG_DIR = Path(
-    os.environ.get("CASELINKER_AGENCY_REGISTRY_DIR", "") or (ROOT / "data" / "agency_registry")
+    os.environ.get("CASELINKER_AGENCY_REGISTRY_DIR", "")
+    or packaged_dir("caselinker.data.agency_registry", ROOT / "data" / "agency_registry")
 )
 MANIFEST_NAME = "MANIFEST.json"
 

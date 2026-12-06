@@ -35,8 +35,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from caselinker.resources import packaged_dir
+
 ROOT = Path(__file__).resolve().parents[2]
-GAZ_DIR = Path(os.environ.get("CASELINKER_GAZETTEER_DIR", "") or (ROOT / "data" / "gazetteer"))
+GAZ_DIR = Path(
+    os.environ.get("CASELINKER_GAZETTEER_DIR", "")
+    or packaged_dir("caselinker.data.gazetteer", ROOT / "data" / "gazetteer")
+)
 OUT_DIR = ROOT / "scripts" / "explore" / "_grounding_out"
 MANIFEST_NAME = "MANIFEST.json"
 _HINT_POLICY_PATH = ROOT / "scripts" / "verify" / "extraction" / "hint_source_policy.json"
