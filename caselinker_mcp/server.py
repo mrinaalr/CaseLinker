@@ -915,15 +915,18 @@ async def get_knowledge_graph(pool: str = "compare") -> dict[str, Any]:
     pool options:
       - "compare": stratified compare pool (universe subset)
       - "all": big_bang pool merged
-      - "universe": full corpus graph pool
+      - "universe": graph_output/universe/ pool
       - "analysis": bridge-dense ~1000 case pool
 
     Nodes represent cases, entities, and ontology classes; edges encode relationships.
     """
     try:
-        pool_val = pool.strip().lower() if pool else "compare"
+        pool_val = (pool or "").strip().lower() or "compare"
         if pool_val not in ("compare", "all", "universe", "analysis"):
-            pool_val = "compare"
+            return {"error": (
+                "Merged pools are compare, all, universe, and analysis. "
+                "The full staging catalog is available at /api/ontology/cases?pool=full."
+            )}
         result = await api_get("/api/ontology/merged", params={"pool": pool_val})
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
