@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AfH numbers, end to end. On the frozen inputs in ../SNAPSHOT.md this reproduces AfH 2.0. Run from the repo root.
 #   bash ontology/platform_affordance_evidence/afh_manifest/numbers/run_all.sh
-# Needs .venv (requirements.txt) and .venv-afh (requirements-afh.txt, BiCM). Read-only on the DB.
+# Needs .venv (requirements.txt) and .venv-afh (pip install -e '.[afh]', BiCM). Read-only on the DB.
 #   bash .../run_all.sh --other-inputs   # any other DB / PACER release; numbers will not match AfH 2.0
 set -euo pipefail
 case "${1:-}" in

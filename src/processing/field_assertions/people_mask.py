@@ -93,7 +93,13 @@ def pseudonymize(assertions: Iterable[Dict]) -> List[Dict]:
 # ---------------------------------------------------------------------------
 
 PERSON_MASK = "[PERSON]"
-_GAZETTEER = Path(__file__).resolve().parents[3] / "data" / "gazetteer"
+
+
+def _gazetteer_dir() -> Path:
+    from caselinker.resources import packaged_dir
+
+    fallback = Path(__file__).resolve().parents[3] / "data" / "gazetteer"
+    return packaged_dir("caselinker.data.gazetteer", fallback)
 
 # A run of capitalized tokens, initials allowed ("D.P.", "K."), optional suffix.
 _RUN = re.compile(
@@ -141,7 +147,7 @@ def _places() -> Set[str]:
     for fname, col in (("2024_Gaz_state_national.txt", 2), ("2024_Gaz_counties_national.txt", 3),
                        ("2024_Gaz_place_national.txt", 3)):
         try:
-            lines = (_GAZETTEER / fname).read_text(encoding="utf-8", errors="ignore").splitlines()[1:]
+            lines = (_gazetteer_dir() / fname).read_text(encoding="utf-8", errors="ignore").splitlines()[1:]
         except OSError:
             continue
         for line in lines:

@@ -5,9 +5,61 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "caselinker"
 version = "0.5.0"
+description = "Turn public ICAC case reports into cited case records and knowledge graphs."
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mrinaal Ramachandran" }]
+dependencies = [
+  "pandas==3.0.3",
+  "numpy==2.4.6",
+  "tqdm==4.67.3",
+  "pdfplumber==0.11.9",
+  "pymupdf==1.28.2",
+  "pypdf==6.21.4",
+  "reportlab==4.4.10",
+  "requests==2.34.2",
+  "beautifulsoup4==4.14.3",
+  "rdflib==7.6.0",
+  "pyshacl==0.31.0",
+  "httpx>=0.27.0",
+  "psycopg2-binary==2.9.11",
+  "joblib==1.5.3",
+  "orjson==3.11.7",
+  "spacy==3.8.11",
+  "stanza==1.12.2",
+  "sentence-transformers==5.6.0",
+  "transformers==5.26.0",
+  "torch==2.13.0",
+  "ctranslate2==4.8.2",
+  "sentencepiece==0.2.2",
+]
+
+[project.optional-dependencies]
+web = [
+  "fastapi==0.133.0",
+  "uvicorn==0.40.0",
+  "pydantic==2.12.5",
+  "slowapi==0.1.9",
+  "redis==7.3.0",
+  "python-dotenv==1.2.2",
+  "python-json-logger==4.0.0",
+  "orjson==3.11.7",
+]
+mcp = [
+  "mcp>=2.0.0,<3",
+]
+afh = [
+  "bicm==3.5.0",
+]
 
 [project.scripts]
 caselinker = "caselinker.cli:main"
+
+[project.urls]
+Repository = "https://github.com/mrinaalr/CaseLinker"
+"Live demo" = "https://caselinker.up.railway.app"
 
 [tool.setuptools]
 packages = [
@@ -22,10 +74,42 @@ packages = [
   "caselinker.visualization",
   "caselinker.collector",
   "caselinker.collector.pacer",
+  "caselinker.collector.sources",
   "caselinker.graphs",
+  "caselinker.graphs.vendor",
+  "caselinker.graphs.vendor.w3c",
+  "caselinker.data",
+  "caselinker.data.gazetteer",
+  "caselinker.data.agency_registry",
+  "caselinker.ontology",
 ]
 
 [tool.setuptools.package-dir]
 caselinker = "src"
 "caselinker.collector" = "collector"
 "caselinker.graphs" = "ontology/pipeline"
+"caselinker.graphs.vendor" = "ontology/vendor"
+"caselinker.data" = "data"
+"caselinker.data.gazetteer" = "data/gazetteer"
+"caselinker.data.agency_registry" = "data/agency_registry"
+"caselinker.ontology" = "ontology"
+
+[tool.setuptools.package-data]
+"caselinker.processing" = ["README.md"]
+"caselinker.collector" = ["*.md", "sources/*.txt", "sources/*.json"]
+"caselinker.data.gazetteer" = ["*.txt", "*.json"]
+"caselinker.data.agency_registry" = ["*.json"]
+"caselinker.ontology" = [
+  "caselinker-provenance.ttl",
+  "caselinker-provenance-shapes.ttl",
+  "caselinker-evidence-coverage-shapes.ttl",
+]
+"caselinker.graphs.vendor" = ["**/*.ttl", "**/*.jsonld", "**/*.md", "**/*.json", "**/LICENSE", "**/LICENSE.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = '--import-mode=prepend -m "not live"'
+markers = [
+  "needs_spacy: this test calls the spaCy model and skips when that model is not available",
+  "live: hits the production /sparql endpoint; opt-in only (pytest -m live with CASELINKER_SPARQL_LIVE=1), never in the default suite",
+]

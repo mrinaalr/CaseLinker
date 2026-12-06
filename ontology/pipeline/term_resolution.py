@@ -20,9 +20,12 @@ from rdflib import Graph, Literal, URIRef
 
 from rdflib.namespace import DCTERMS, OWL, PROV, RDF, RDFS, SKOS, XSD
 
+from caselinker.resources import packaged_dir
+
 _THIS_DIR = Path(__file__).resolve().parents[1]  # ontology/
-VENDOR_DIR = _THIS_DIR / "vendor"
-PROVENANCE_VOCAB = _THIS_DIR / "caselinker-provenance.ttl"
+VENDOR_DIR = packaged_dir("caselinker.graphs.vendor", _THIS_DIR / "vendor")
+_ONTOLOGY = packaged_dir("caselinker.ontology", _THIS_DIR)
+PROVENANCE_VOCAB = _ONTOLOGY / "caselinker-provenance.ttl"
 
 _W3C_CLOSED = (RDF, RDFS, OWL, XSD, PROV, DCTERMS, SKOS)
 # rdf:langString / rdf:PlainLiteral are datatypes RDF itself defines.

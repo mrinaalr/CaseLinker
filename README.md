@@ -1,5 +1,7 @@
 # CaseLinker
 
+[![PyPI](https://img.shields.io/pypi/v/caselinker?color=red&style=flat)](https://pypi.org/project/caselinker/)
+
 **CaseLinker** is a project designed to group and visualize **statistical** and **contextual** information from cases involving Internet Crimes Against Children.
 
 ## Live Demo
@@ -7,16 +9,13 @@
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
 The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **10,802 case reports**, **231,988 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+
 ## Technical Reports
 
 - **Report #1: [CaseLinker: An Open-Source System for Cross-Case Analysis of Internet Crimes Against Children Reports](https://arxiv.org/pdf/2603.18020)** - Initial technical report documenting the prototype architecture, deterministic extraction pipeline, and evaluation baseline on 47 cases.
-
 - **Report #2: [Interpretable ML Approaches for Analyzing Internet Crimes Against Children Reports](https://mrinaalr.github.io/website/CaseLinker-%20Interpretable%20ML%20Approaches%20for%20Analyzing%20Internet%20Crimes%20Against%20Children%20Reports.pdf)** - Second report covering NER integration, dataset expansion to 207 cases, and emerging patterns from the expanded dataset including the distributed network of 215 law enforcement organizations.
-
 - **Report #3: [5 Sources, 500 Cases, and Scaling Considerations](https://mrinaalr.github.io/website/Scaling.pdf)** - Third report covering the addition of 3 new sources, facet-tree search, and data utility.
-
 - **Report #4: [Framework for Retrospective Analysis and Case Studies of Internet Crimes Against Children Across U.S. Task Forces](https://mrinaalr.github.io/website/Framework.pdf)** - Fourth report establishing a replicable and extensible case study methodology: four-era framework (2010-2026), stratified sampling across eras, a five-dimension case study structure, and the legal and ethical grounding for the analysis.
-
 - **Report #5: [Painting the Landscape of Internet Crimes Against Children with Interpretive Tooling](https://mrinaalr.github.io/website/PaintingTheLandscapeOfInternetCrimesAgainstChildrenWithInterpretiveTooling.html)** - Fifth and final report: a ten-page visual briefing on sixteen years of U.S. ICAC enforcement, presenting the extraction and analysis framework, 20 case studies across four eras, and aggregate findings across 5,000+ cases.
 
 ## Motivation
@@ -24,7 +23,7 @@ The live release includes all features and a processed case corpus from publicly
 This project was motivated by challenges I encountered with understanding ICAC cases, including:
 
 - **Fragmented data sources**: Cases are scattered across numerous organizations, states, and agencies
-- **Cross-case analysis**: Identifying patterns, similarities, and connections between cases becomes challenging without a unified system, even when cases share common characteristics such as abuse patterns, platforms, or perpetrator demographics
+- Cross-case analysis: Identifying patterns, similarities, and connections between cases becomes challenging without a unified system, even when cases share common characteristics such as offense patterns, platforms, and offender demographics
 - **Limitations in trend analysis**: Analyzing the evolution of online exploitation, the mediums in which it occurs, and recurring case topics
 - **Manual review limits**: The difficulty of reviewing thousands of case reports, retaining relevant details, and drawing meaningful inferences across them
 
@@ -32,32 +31,44 @@ CaseLinker aims to address these challenges by serving as a tool for case analys
 
 ## Emphasis
 
-- **Feature extraction**: Robust extraction of information from cases and explainability for clusters and analysis
-- **Clustering and linking**: Cases based on shared characteristics such as victim context, platforms used, and law enforcement actions
-- **Visualization**: With particular attention to tasteful presentation of case content, and pattern analysis across investigations
+- **Robust feature extraction** from case narratives, with explainability for clusters and analysis
+- **Clustering and linking** cases based on shared characteristics such as victim context, platforms used, and law enforcement actions
+- **Visualization**, with particular attention to tasteful presentation of case content, and pattern analysis across investigations
 
 ## System Architecture
 
 CaseLinker follows a modular, layered architecture:
 
-1. **aggregate**: Collects each source's case records into one PDF and a provenance sidecar
-2. **extract**: Parses those PDFs and returns a table of source text
-3. **process**: Extracts features, assigns comparison values, and fills the case record
-4. **store**: PostgreSQL (production) / SQLite (local development)
-5. **analyze**: Case comparison, similarity detection, automated grouping, triage, and insights
-6. **graph**: Writes case graphs to a given directory and loads them into a given Oxigraph
-7. **visualize**: The site, the API, and the MCP tools (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
+1. **Aggregate**: Collects each source's records into one PDF and a provenance sidecar
+2. **Structure**: Turns those PDFs into case records and graphs
+   - **extract**: Parses the PDFs and returns a table of source text
+   - **process**: Extracts features, assigns comparison values, and fills the case schema
+   - **store**: PostgreSQL (production) / SQLite (local development)
+   - **graph**: Writes each case as a CASE/UCO/CAC graph and loads the corpus into Oxigraph
+3. **Analyze**: Case comparison, similarity detection, automated grouping, triage, and insights
+4. **Visualize**: The site, API, and MCP tools (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
 
 ## Installation
 
 ### Option 1: Use Live Demo (Recommended for Quick Testing)
 
 **No installation required.** Visit the live deployment:
+
 - **Live Application**: [https://caselinker.up.railway.app](https://caselinker.up.railway.app)
 
 The live version includes all features and a processed case corpus. Created for quick testing and demonstrations.
 
-### Option 2: Local Setup (Works Out of the Box)
+### Option 2: Install the Pipeline
+
+```bash
+pip install caselinker
+
+caselinker process report.pdf
+```
+
+Add `caselinker[web]` for the site and API, or `caselinker[mcp]` for the agent tools.
+
+### Option 3: Local Setup (Works Out of the Box)
 
 ```bash
 # Clone the repository
@@ -75,6 +86,7 @@ python3 run/main.py
 ```
 
 Then open your browser to:
+
 - **Home**: http://localhost:8000/
 - **Analysis** (question → SPARQL → answers → evidence): http://localhost:8000/analysis
 - **Graph** (load, compare and query case graphs): http://localhost:8000/patterns
@@ -88,13 +100,12 @@ Then open your browser to:
 - **Crash course**: http://localhost:8000/crash-course
 - **API documentation**: http://localhost:8000/docs
 
-
 **Database:**
-- **Production (Railway)**: PostgreSQL with encrypted connections and managed backups
-- **Local Development**: SQLite (`caselinker.db`) - created automatically when 
-running locally, initially empty
 
-**What a fresh clone includes** (works with an empty DB):
+- **Production (Railway)**: PostgreSQL with encrypted connections and managed backups
+- **Local Development**: SQLite (`caselinker.db`) - created automatically when running locally, initially empty
+
+### **What a fresh clone includes** (works with an empty DB):
 
 | Included | Path | Local use |
 |-------|------|-----------|
@@ -102,7 +113,6 @@ running locally, initially empty
 | PACER court-record graphs (CASE/UCO/CAC, emitted with the CASE-UCO SDK) | `state_machines/data/<release>/` | `/sparql`, `/api/ontology/pacer` |
 | Documented trajectories and AfH sets | `state_machines/data/<release>/` | `/lifecycle`, `/api/lifecycle/analysis` |
 | Triage model bundle | `models/triage_bundle.joblib` | `/api/triage-live`, `/api/triage-model-corpus` |
-
 
 **Reproduce the local corpus DB** (two options):
 
@@ -139,38 +149,37 @@ You can process additional PDFs to add more cases to the database.
 
 **Please proceed with awareness of the sensitive nature of the material and use the project responsibly for research, academic, or authorized analytical purposes.**
 
-
 ## Entry Points
 
-1. **`caselinker`** - **Layer commands**
-   - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
-   - `caselinker process path/to/file.pdf`
-   - `caselinker store cases.json --db /tmp/caselinker.db`
-   - `caselinker graph --db /tmp/caselinker.db --out-dir /tmp/graphs case_id`
-   - `caselinker graph-load --oxigraph-url http://127.0.0.1:7878 /tmp/graphs/case.nq`
-   - `caselinker graph` calls `graph()`. It does not call `graph_generate.main()`.
-
-2. **`src/main.py`** - **CLI Tool for Processing PDFs**
+1. `src/main.py` - **CLI Tool for Processing PDFs**
    - Processes PDF files to extract and store cases in the database
    - Run this when you want to add new cases from PDF files
    - Extracts text, identifies sources, splits cases, extracts features, and stores them
    - Pre-computes clusters after storing new cases
-
-3. **`run/main.py`** - **Main application**
+2. `run/main.py` - **Main application**
    - Starts the web server that serves the visualization interface and API
    - Run this to access the web interface and visualizations
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
-
-4. **`caselinker_mcp/server.py`** - **MCP server for agents and operators**
+3. `caselinker_mcp/server.py` - **MCP server for agents and operators**
    - **Local stdio:** **62 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
    - **Railway hosted MCP:** **47 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
+4. `caselinker` - **Layer commands**
+   - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
+   - `caselinker process path/to/file.pdf`
+   - `caselinker store cases.json --db cases.db`
+   - `caselinker graph --db cases.db --out-dir graphs case_id`
+   - `caselinker graph-load --oxigraph-url http://127.0.0.1:7878 graphs/case.nq`
+   - `caselinker propose <url>`
+   - `caselinker review`
 
 **Typical use case:**
+
 1. First, populate the database with processed PDFs or request a trusted API key
 2. Then, start the web server with `run/main.py` to view and analyze cases
 3. Optionally, connect an MCP client (Cursor, Claude Desktop, or any MCP-compatible host) via **stdio**, **SSE**, or **Streamable HTTP**
+4. Finally, add cases upstream with `caselinker propose <url>` (see [Adding Cases](#adding-cases))
 
 ## Process Your Own PDF Files
 
@@ -202,11 +211,11 @@ flowchart LR
   P --> D["src/main.py<br/>→ database"]
 ```
 
-For federal cases, court documents can be collected after a press hit with `collector/PACER/cases2records.py` (free CourtListener / RECAP first, paid PACER if unavailable). Outputs stay local under `collector_output/` and never auto-ingest.
+For federal cases, court documents can be collected after a press hit with `collector/PACER/cases2records.py` (free CourtListener / RECAP first, paid PACER with `--charge-pacer` only). Outputs stay local under `collector_output/` and never auto-ingest.
 
 > Agents can orchestrate the same steps (`harvest_doj_press_topic`, `resolve_press_urls`, `build_press_pdf`, `search_courtlistener`, …) over MCP.
 
-Full workflow and flags: **[collector/README.md](collector/README.md)** / **[PRESS_RELEASE_COLLECTION.md](collector/PRESS_RELEASE_COLLECTION.md)**.
+Full workflow and flags: **[collector/README.md](https://github.com/mrinaalr/CaseLinker/blob/main/collector/README.md)** / **[PRESS_RELEASE_COLLECTION.md](https://github.com/mrinaalr/CaseLinker/blob/main/collector/PRESS_RELEASE_COLLECTION.md)**.
 
 ### Extracting Cases
 
@@ -219,21 +228,26 @@ The system will:
 5. Pre-compute clusters for fast visualization
 
 **Single PDF:**
+
 ```bash
 source .venv/bin/activate
+
 python3 src/main.py "path/to/your/file.pdf"
 ```
 
 **Multiple PDFs:**
+
 ```bash
 python3 src/main.py "2011 Cases and Arrests – AZICAC.ORG.pdf" "2020 Reports" "2024-media-coverage-cybertipline-success-stories.pdf"
 ```
 
 **All PDFs under the repo** (e.g. after a fresh DB wipe):
+
 ```bash
 ./scripts/run/ingest_all_pdfs.sh
 
 # Skip NCMEC/DOJ on first pass if you want state feeds first:
+
 ./scripts/run/ingest_all_pdfs.sh --no-aggregate
 ```
 
@@ -268,13 +282,11 @@ Access the **Platform Harm Dashboard** via the [live demo](https://caselinker.up
   - **Case Evidence** → expandable quotes from `platform_affordance_evidence.json`; links to Audit for full case review
 - **Filters**: search by platform name; narrow by evidence tier
 
-
 ## Using Search
 
 Access Search via the [live demo](https://caselinker.up.railway.app/search) or locally at http://localhost:8000/search
 
-Search provides a **facet decision tree** over the stored case corpus: the server builds a deterministic partition tree from structured facets (not a precomputed file on disk). The view uses **D3.js** (SVG) to render cohort nodes and edges. You can limit tree depth, **prune** which partition dimensions apply and optionally filter allowed values per facet (extracted feature), then **click any node** (branch or leaf) to list **case IDs** in that cohort for use elsewhere (e.g. single-case visualization, manual cross-case analysis). Small cohorts (fewer than three cases) have IDs gated behind a demo access key. See `src/storage/facet_tree.py` and `/api/facet-tree` for the partition order and semantics. How Search relates to SPARQL, Analysis, Graph, and MCP: **[search.md](search.md)**.
-
+Search provides a **facet decision tree** over the stored case corpus: the server builds a deterministic partition tree from structured facets (not a precomputed file on disk). The view uses **D3.js** (SVG) to render cohort nodes and edges. You can limit tree depth, **prune** which partition dimensions apply and optionally filter allowed values per facet (extracted feature), then **click any node** (branch or leaf) to list **case IDs** in that cohort for use elsewhere (e.g. single-case visualization, manual cross-case analysis). Small cohorts (fewer than three cases) have IDs gated behind a demo access key. See `src/storage/facet_tree.py` and `/api/facet-tree` for the partition order and semantics. How Search relates to SPARQL, Analysis, Graph, and MCP: **[search.md](https://github.com/mrinaalr/CaseLinker/blob/main/search.md)**.
 
 ## Using Analysis
 
@@ -282,22 +294,20 @@ Navigate to [analysis](https://caselinker.up.railway.app/analysis) on the live d
 
 **Question → SPARQL over graph store → answers, with the passages behind them.** Pick a question or write one. A template writes the SPARQL; when no template matches, a language model drafts it and CaseLinker confirms it is read-only before it runs. The query runs against the Oxigraph DB and the answer comes back as a table of cases and values. Clicking a case id opens the passages that support each value. The SPARQL is always shown and editable, and **Open in Graph** draws the matching cases in the Graph viewer.
 
-
 ## Ontology & Graphs ([local](http://localhost:8000/patterns) · [live](https://caselinker.up.railway.app/patterns))
 
 To answer ***relational*** and ***analytical*** questions at corpus scale, enforcement narratives cannot stay only in relational tables and regex-derived tags. They must be expressed in a **structured, graph-interoperable** format so patterns can be queried, validated, and compared across cases. The [ontology pipeline](#pipeline-flow) maps extracted features from each case narrative onto a standard investigation vocabulary, building validated knowledge graphs as a mechanism for cross-case analysis.
 
+### **What is an ontology:**
 
-### **What is an ontology:** 
 The [CAC Ontology](https://github.com/Project-VIC-International/CAC-Ontology) (Crimes Against Children Ontology) is a formal vocabulary developed to model the entities of a child-exploitation investigation as typed, related objects: platforms, victims, offenders, investigations, and outcomes. CAC is shepherded by [Project VIC International](https://www.projectvic.org/) and is built on the Linux Foundation's [Cyber Domain Ontology](https://cyberdomainontology.org/) stack ([UCO](https://unifiedcyberontology.org/) and [CASE](https://caseontology.org/)). CaseLinker case data is aligned to this vocabulary so graphs can be shared, validated, and queried with the same tools used in forensic and intelligence workflows.
 
 The ontology and graph interface let us ask deeper questions into ICAC issues, beyond statistical counting and surface-level analysis. Three explored and published questions over the corpus are on [platform harm analysis](https://caselinker.up.railway.app/patterns/questions/q01), [exploitation lifecycles](https://caselinker.up.railway.app/patterns/questions/q02), and [kill-chain interventions](https://caselinker.up.railway.app/patterns/questions/q03).
 
+### **How CaseLinker uses ontologies:**
 
-### **How CaseLinker uses ontologies:** 
 A deterministic mapping layer translates each case's extracted features into CAC entities and relationships, emits per-case RDF graphs, validates them, and merges conformant graphs into a queryable knowledge graph.
 
-<a id="pipeline-flow"></a>
 **Pipeline flow**:
 
 1. **CaseLinker case features** — already extracted (platforms, topics, investigation signals, prosecution outcomes).
@@ -306,17 +316,17 @@ A deterministic mapping layer translates each case's extracted features into CAC
 4. **SHACL validation** — only conformant press-release case graphs enter the merged corpus.
 5. **SPARQL-queryable corpus** — canonical per-case graphs are loaded into Oxigraph (named graph per case; union default graph) and served at `GET|POST /sparql`.
 
-The live store holds **10,802** press-release case graphs (`…/resource/case/{case_id}`) and, once it is rebuilt with `--pacer-release`, an evidence graph per released PACER case and, where the case has any, a trajectory and an observation graph (`urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and `:observations`; see [state_machines/graphs](state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
+The live store holds **10,802** press-release case graphs (`…/resource/case/{case_id}`) and, once it is rebuilt with `--pacer-release`, an evidence graph per released PACER case and, where the case has any, a trajectory and an observation graph (`urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and `:observations`; see [state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
 
 > **[Graph Interface](https://caselinker.up.railway.app/patterns)**: browse and compare case graphs, look up by CAC class / platform / agency, open PACER investigations, and explore CaseLinker data.
 
-
 ### **Persistent IRIs (w3id)**
 
-Case, platform, agency, location, and provenance IRIs use `https://w3id.org/caselinker/…`. Those URLs **303** to the live app and keep the path (`/resource/…`, `/ns/provenance`). The app returns HTML for browsers, or Turtle / JSON-LD when `Accept` asks for them. The registered Apache rules are [`ontology/w3id-caselinker.htaccess`](ontology/w3id-caselinker.htaccess) (details in [`ontology/README.md`](ontology/README.md#w3idorg)).
+Case, platform, agency, location, and provenance IRIs use `https://w3id.org/caselinker/…`. Those URLs **303** to the live app and keep the path (`/resource/…`, `/ns/provenance`). The app returns HTML for browsers, or Turtle / JSON-LD when `Accept` asks for them. The registered Apache rules are [`ontology/w3id-caselinker.htaccess`](https://github.com/mrinaalr/CaseLinker/blob/main/ontology/w3id-caselinker.htaccess) (details in [`ontology/README.md`](https://github.com/mrinaalr/CaseLinker/blob/main/ontology/README.md#w3idorg)).
 
-### **Public SPARQL** 
-(`GET|POST /sparql`) — SPARQL 1.1 Query only (`SELECT`, `CONSTRUCT`, `ASK`, `DESCRIBE`). No auth. Update and `SERVICE` are rejected. Rate limit is **30/minute** per IP. If a query has no outer `LIMIT`, the proxy injects **1000**; outer `LIMIT` above **10,000** is rejected. Each case is named graph `https://w3id.org/caselinker/resource/case/{case_id}`. Its provenance graph is `https://w3id.org/caselinker/resource/case/{case_id}/provenance`. Default-graph patterns see the union. Request formats, namespaces, errors, and more examples: **[ontology/docs/SPARQL.md](ontology/docs/SPARQL.md)**.
+### **Public SPARQL**
+
+(`GET|POST /sparql`) — SPARQL 1.1 Query only (`SELECT`, `CONSTRUCT`, `ASK`, `DESCRIBE`). No auth. Update and `SERVICE` are rejected. Rate limit is **30/minute** per IP. If a query has no outer `LIMIT`, the proxy injects **1000**; outer `LIMIT` above **10,000** is rejected. Each case is named graph `https://w3id.org/caselinker/resource/case/{case_id}`. Its provenance graph is `https://w3id.org/caselinker/resource/case/{case_id}/provenance`. Default-graph patterns see the union. Request formats, namespaces, errors, and more examples: **[ontology/docs/SPARQL.md](https://github.com/mrinaalr/CaseLinker/blob/main/ontology/docs/SPARQL.md)**.
 
 ```bash
 curl -sS -X POST 'https://caselinker.up.railway.app/sparql' \
@@ -336,21 +346,21 @@ LIMIT 8
 SPARQL
 ```
 
-Full ontology documentation (vocabulary, pipeline, graph pools, Q1–Q3, PACER, code map): **[ontology/README.md](ontology/README.md)**. Court-record evidence, trajectories and the AfH model: **[state_machines/README.md](state_machines/README.md)**.
+Full ontology documentation (vocabulary, pipeline, graph pools, Q1–Q3, PACER, code map): **[ontology/README.md](https://github.com/mrinaalr/CaseLinker/blob/main/ontology/README.md)**. Court-record evidence, trajectories and the AfH model: **[state_machines/README.md](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/README.md)**.
 
 **References**
+
 - [CAC Ontology repository](https://github.com/Project-VIC-International/CAC-Ontology)
 - [CASE/UCO SDK with CAC bindings](https://github.com/vulnmaster/CASE-UCO-SDK)
 - [CASE](https://github.com/casework/CASE)
 - [UCO](https://github.com/ucoProject/UCO)
 - [Project VIC International](https://projectvic.org/)
 
-
 ## Other Features
 
 - **Sources Tab**: View data sources and access original case reports
 - **Tag-based analysis**: Cases matching selected tags, with per-tag counts (`/api/return-tagged-cases`)
-- **Triage**: Rule-based tiers plus a supervised classifier; pasted text is scored without being saved ([triage.md](triage.md))
+- **Triage**: Rule-based tiers plus a supervised classifier; pasted text is scored without being saved ([triage.md](https://github.com/mrinaalr/CaseLinker/blob/main/triage.md))
 - **Clusters**: Pre-computed similarity groups (`/api/cluster-groups`)
 - **Stats**: Coverage over the dataset, case distributions and geography (`/api/stats-detailed`, `/api/location-stats`)
 - **Automated analysis**: Similarity groups, priority-ranked cases, corpus insights and patterns (`/api/automated-analysis`)
@@ -363,13 +373,17 @@ Full ontology documentation (vocabulary, pipeline, graph pools, Q1–Q3, PACER, 
 ```
 CaseLinker/
 ├── src/
-│   ├── ingestion/              # PDF extraction, source detection, ingest_file
-│   ├── processing/             # batching.py, processing.py, merge_processing.py
-│   │   ├── pattern/ # Regex / rule-based feature extraction
-│   │   └── ml/      # NER, semantic concepts, content sanitization
-│   ├── storage/                # SQLite + PostgreSQL storage, facet_tree.py
-│   ├── analysis/  # analysis.py, triage.py
-│   ├── visualization/          # Server-side viz helpers
+│   ├── ingestion/                    # PDF extraction, source detection, ingest_file
+│   ├── processing/                   # batching.py, processing.py, merge_processing.py
+│   │   ├── pattern/                  # Regex / rule-based feature extraction
+│   │   └── ml/                       # NER, semantic concepts, content sanitization
+│   ├── storage/                      # SQLite + PostgreSQL storage, facet_tree.py
+│   ├── analysis/                     # analysis.py, triage.py
+│   ├── visualization/                # Server-side viz helpers
+│   ├── cli.py                        # caselinker command
+│   ├── contracts.py                  # Required keys at each layer handoff
+│   ├── gate.py                       # Bounce gate + CaseLinker signature
+│   ├── pipeline.py                   # aggregate, process, store, graph as functions
 │   └── main.py                       # CLI: ingest PDFs → process → store
 ├── run/
 │   ├── main.py                       # FastAPI app: pages + REST API + /sparql + /resource
@@ -423,6 +437,7 @@ CaseLinker/
 ├── extensions/                       # Rehearsal-only readers for run_gate (restitution/)
 ├── models/                           # triage_bundle.joblib (optional; /api/triage-live)
 ├── data/                             # case_studies.json (served by /api/case-studies)
+├── pyproject.toml                    # caselinker package (pip install caselinker)
 ├── setup.sh
 ├── requirements.txt                  # Core deps
 ├── requirements-sdk.txt              # Heavy local stack: NER/ML, translation, CASE-UCO SDK
@@ -432,6 +447,7 @@ CaseLinker/
 ├── search.md                         # Search / facets vs SPARQL / MCP discovery map
 ├── Procfile                          # Railway / Heroku start command
 └── ARCHITECTURE.md                   # System map: layers, data flow, diagrams, hand-off docs
+
 ```
 
 ## Case Schema & Feature Extraction
@@ -457,14 +473,17 @@ Each case includes structured features extracted from case narratives:
 - **Severity phrases**: dangerous, stated, told, continue, attacked, out_of_control, attracted — used in priority scoring
 
 ### **ML enrichment**
+
 Stanza NER adds organizations and locations, and supplies person and number spans for age resolution. A spaCy dependency parse records which noun an age hangs on. Semantic sentence scoring stores concept scores; grooming may add a severity tag, and a strong possession score may add the possession topic. Production, AI-CSAM, and sextortion stay regex-only. Most concept scores are kept for analysis. An optional local LLM (`CASELINKER_LLM=1`, Ollama `qwen3:8b`) sharpens what the rules leave open, adjudicating matters the deterministic layers could not settle.
 
 ### **Field assertions and resolution**
+
 Regex, spaCy, Stanza, statute lookup, temporal tags, an optional LLM, and human overrides each write their own assertion. A span gate and `resolve_v3.0` decide what becomes a final; disagreements stay in review. MCP: `get_case_assertions`, `get_field_disagreements`.
 
-How the readers, the gate, and the resolver fit together in **[src/processing/README.md](<src/processing/README.md>)**.
+How the readers, the gate, and the resolver fit together in **[src/processing/README.md](https://github.com/mrinaalr/CaseLinker/blob/main/src/processing/README.md)**.
 
 ### **Clustering & storage**
+
 - **Comparison values**: Normalized vectors (platforms, demographics, investigation, evidence, topics, severity, date) for similarity and pre-computed clusters
 - **Agency pathways**: Federal vs state/local splits where inferable from narrative context
 - **Preserved data**: Raw narrative, source organization, source URL when present, source publication date from formatted PDFs, timestamps
@@ -504,7 +523,7 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - `GET /ontology/graph_output/{case_id}.jsonld|.ttl` — staging (full corpus); also `{pool}/{case_id}…` for universe/big_bang/analysis
 - `GET /ontology/platform-affordance-evidence/*`, `/ontology/q2/*`, `/ontology/q3/*`, `/ontology/question_data/*` — platform affordance evidence and Q2–Q3 evidence JSON
 - `GET /ontology/q_results.json` — aggregated question results when present
-- `GET|POST /sparql` — SPARQL 1.1 over CASE/UCO/CAC graphs (public, 30/min; [SPARQL.md](ontology/docs/SPARQL.md))
+- `GET|POST /sparql` — SPARQL 1.1 over CASE/UCO/CAC graphs (public, 30/min; [SPARQL.md](https://github.com/mrinaalr/CaseLinker/blob/main/ontology/docs/SPARQL.md))
 - `GET /mcp/sse` — MCP SSE transport (requires `Authorization: Bearer <MCP_ACCESS_KEY>`)
 - `GET|POST /mcp-http/` — MCP Streamable HTTP transport (same auth)
 - `GET /api/triage-eval` - Stratified train/test metrics on live cases (same pipeline as `scripts/verify/test_triage.py`)
@@ -514,6 +533,7 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - `GET /api/case-studies` - Case study content document (eras, studies, default form URL)
 - `GET /api/case-studies/notes/{case_id}` - Community notes for a study id
 - `POST /api/case-studies/notes/{case_id}` - Append a community note (rate limited)
+- `POST /api/proposals` - Proposal intake: URL + signature only, no files (off unless `PROPOSALS_ENABLED`; reviewed, never auto-approved)
 - `GET /audit` - Data audit page for reviewing extracted features case-by-case
 - `GET /api/automated-analysis` - Run automated analysis (case grouping, triage, insights)
 - `POST /api/return-tagged-cases` - Get cases matching selected tags (intersection logic)
@@ -529,12 +549,9 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - `GET /api` - API info root; `GET /healthz` - health check
 - `GET /docs` - Interactive API documentation
 
-
-
-
 ## Technology Stack
 
-- **Backend**: Python 3, FastAPI, Uvicorn
+- **Backend**: Python 3.12+, FastAPI, Uvicorn
 - **Data Processing**: Pandas, NumPy
 - **PDF Processing**: PyMuPDF (primary), pdfplumber (layout fallback)
 - **Database**: PostgreSQL (production) / SQLite (local development)
@@ -548,17 +565,27 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - **Ontology & Graphs**: RDFLib, pySHACL, Oxigraph (SPARQL)
 - **Caching**: in-process memory, optional Redis (`REDIS_URL`) on production
 - **Agents**: MCP server (`mcp` 2.x) over stdio, SSE, and Streamable HTTP
-- **Architecture**: Modular 5-layer design
+- **Architecture**: Modular 7-layer pipeline
 
 ## Deployment
 
 CaseLinker can be deployed to cloud platforms for public access. The app includes a `Procfile` for deployment to Railway, Heroku, and similar platforms. The SPARQL proxy reads `OXIGRAPH_URL` (private Oxigraph base URL). After regenerating case graphs, reload the store with `python3 scripts/oxigraph/rebuild_oxigraph.py` (wholesale overwrite, not incremental). Optional Redis (`REDIS_URL`) backs the server caches (facet trees, merged graphs, source aggregates); without it the app caches in memory.
 
-
 ## Sources and Ethics
+
 - **No Sensitive Data**: This system contains cases from publicly available sources (ICAC Task Forces Cases and Arrests, NCMEC CyberTipline Success Stories, DOJ CEOS Press Releases, and State Attorneys General's Office Press Releases). These reports are publicly available, summarize investigations, arrests, and case details, and are redacted for public release. All data was already in the public domain. This project received a determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not contain private or identifiable information under federal regulations [45 CFR 46.102(e)(1), (4)].
-- **See `/sources` page for full disclaimer regarding data usage**
+- **See** `/sources` **page for full disclaimer regarding data usage**
+
+## Adding Cases
+
+```bash
+caselinker propose <url>
+```
+
+- **Local**: CaseLinker fetches the public case report, builds the case graph on your machine, and signs it.
+- **Bounce gate**: Only public, relevant, valid cases pass. Everything else bounces with a named reason.
+- **Verified**: CaseLinker rebuilds the case from the same URL and checks the signature, and every case is reviewed before it joins the corpus.
 
 ## Contributing
 
-Roadmap, conventions and how to send a change: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+Anyone can contribute to CaseLinker. The roadmap, conventions, and how to send a change are in **[CONTRIBUTING.md](https://github.com/mrinaalr/CaseLinker/blob/main/CONTRIBUTING.md)**.

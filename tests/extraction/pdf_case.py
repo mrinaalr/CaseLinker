@@ -6,12 +6,10 @@ import hashlib
 import importlib.util
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
-from rdflib import Graph, Literal
-from rdflib.compare import to_canonical_graph
+from caselinker.graph_canonical import canonical_graph
 
 ROOT = Path(__file__).resolve().parents[2]
 PDFS = ("SACSO_ICAC_All.pdf", "IADCI_ICAC_All.pdf", "LVMPD_ICAC_All.pdf")
@@ -28,10 +26,6 @@ SORT_KEYS = {
     "severity_vector",
     "severity_phrases",
 }
-_CLOCK = re.compile(
-    r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?"
-)
-_RUN = re.compile(r"run_[0-9a-f]{32}")
 _mask = None
 
 
@@ -123,24 +117,6 @@ def _sort_gate_logs(case: dict) -> dict:
 
 def redact_case(case: dict) -> dict:
     return _sort_gate_logs(redact(case, banned_fragments(case)))
-
-
-def canonical_graph(turtle: str) -> str:
-    """Sorted N-Triples. Clock literals and the per-run id are frozen."""
-    turtle = _RUN.sub("RUN", turtle)
-    graph = Graph()
-    graph.parse(data=turtle, format="turtle")
-    frozen = Graph()
-    for subject, predicate, obj in graph:
-        if isinstance(obj, Literal) and _CLOCK.search(str(obj)):
-            obj = Literal("TIME")
-        frozen.add((subject, predicate, obj))
-    canonical = to_canonical_graph(frozen)
-    text = canonical.serialize(format="nt")
-    if isinstance(text, bytes):
-        text = text.decode("utf-8")
-    lines = sorted(line.strip() for line in text.splitlines() if line.strip())
-    return "\n".join(lines) + "\n"
 
 
 def assert_no_span_text(payload: str, cases: list[dict]) -> None:

@@ -67,10 +67,11 @@ _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
 _PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
 from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
+from caselinker.resources import packaged_dir  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
 _SHACL_NS = Namespace("http://www.w3.org/ns/shacl#")
-_VENDOR_DIR = _THIS_DIR / "vendor"
+_VENDOR_DIR = packaged_dir("caselinker.graphs.vendor", _THIS_DIR / "vendor")
 _CORE_SHAPES_FILENAME = "cacontology-core-shapes.ttl"
 
 
@@ -2102,19 +2103,6 @@ class CaseToCAC:
         agencies_raw: List[Any],
         warnings: List[str],
     ) -> List[Dict[str, Any]]:
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "processing"
-            / "agency_grounding.py"
-        )
-        if not ground_path.is_file():
-            warnings.append("agency_grounding.py missing — agency grounds skipped")
-            return []
         try:
             import caselinker.processing.agency_grounding as mod
             return mod.ground_case_agencies(
@@ -2133,14 +2121,7 @@ class CaseToCAC:
     def _ungrounded_agency_scope(
         self, agency_name: str, gnd: Dict[str, Any], *, federal: bool
     ) -> str:
-        import importlib.util
-        import sys
-        from pathlib import Path
-
-        proc = Path(__file__).resolve().parents[2] / "src" / "processing"
-        mod = sys.modules.get("agency_grounding")
-        if mod is None:
-            import caselinker.processing.agency_grounding as mod
+        import caselinker.processing.agency_grounding as mod
         return mod.ungrounded_agency_scope(agency_name, gnd, federal=federal)
 
     @staticmethod
@@ -2151,16 +2132,6 @@ class CaseToCAC:
         ori: Any,
         used: set,
     ) -> str:
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "processing"
-            / "agency_grounding.py"
-        )
         import caselinker.processing.agency_grounding as mod
         return mod.readable_agency_slug(
             agency_name=agency_name,
@@ -2257,16 +2228,6 @@ class CaseToCAC:
         fips: str,
         used: set,
     ) -> str:
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "processing"
-            / "location_grounding.py"
-        )
         import caselinker.processing.location_grounding as mod
         return mod.readable_location_slug(
             entity_name=entity_name,
@@ -2287,18 +2248,6 @@ class CaseToCAC:
 
         Requires the pinned gazetteer — raises (does not silently slug).
         """
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "processing"
-            / "location_grounding.py"
-        )
-        if not ground_path.is_file():
-            raise RuntimeError(f"location_grounding.py missing at {ground_path}")
         import caselinker.processing.location_grounding as mod
         case_text = ""
         raw = case.get("raw_data")
@@ -2361,15 +2310,6 @@ class CaseToCAC:
         self, name: str, source: Optional[str] = None, case_text: str = ""
     ) -> Tuple[str, URIRef]:
         """Return (slug, CAC agency class URI) for an agency name string."""
-        import importlib.util
-        from pathlib import Path
-
-        gate_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "processing"
-            / "agency_context_gate.py"
-        )
         import caselinker.processing.agency_context_gate as mod
         is_state_doj_label = mod.is_state_doj_label
         pathway_bucket_for_label = mod.pathway_bucket_for_label

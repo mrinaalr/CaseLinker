@@ -1,4 +1,4 @@
-"""Collect the co-occurrence (BiCM) runs into cooccurrence.json. Run with the requirements-afh.txt venv after
+"""Collect the co-occurrence (BiCM) runs into cooccurrence.json. Run with the [afh] extra venv after
 build_variants.py and bicm_run.py."""
 import json
 import sys

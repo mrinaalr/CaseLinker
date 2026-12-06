@@ -177,7 +177,13 @@ def stored_organization(text: str, start: int, end: int) -> str:
 
 @lru_cache(maxsize=1)
 def _gazetteer_county_names() -> frozenset:
-    path = Path(__file__).resolve().parents[3] / "data" / "gazetteer" / "2024_Gaz_counties_national.txt"
+    from caselinker.resources import packaged_dir
+
+    root = packaged_dir(
+        "caselinker.data.gazetteer",
+        Path(__file__).resolve().parents[3] / "data" / "gazetteer",
+    )
+    path = root / "2024_Gaz_counties_national.txt"
     if not path.is_file():
         return frozenset()
     names = set()
