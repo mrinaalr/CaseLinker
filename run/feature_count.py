@@ -134,6 +134,8 @@ EXCLUDED: Dict[str, str] = {
     "perpetrator_admissions": "quoted spans behind perpetrator_admission_themes (the labels are counted)",
     "investigation_technology": ("program boilerplate: one flag value ('CyberTipline'); in 745 of 1,810 frozen-corpus cases its "
                                  "only mention is a report-to-the-CyberTipline line, and the stored value cannot tell the two apart"),
+    "platform_events": "first-mention order behind platforms_used; the set is counted, and this list is not a pathway",
+    "platform_transitions": "stated moves between platforms already counted in platforms_used; co-occurrence is not an edge",
 }
 
 

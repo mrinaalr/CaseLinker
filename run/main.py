@@ -51,6 +51,10 @@ try:
 except ImportError:
     pass
 
+# caselinker serve sets this so a checkout .env cannot point the local API at a hosted database.
+if os.getenv("CASELINKER_SERVE") == "1":
+    os.environ.pop("DATABASE_URL", None)
+
 # Partner API keys for exempting GET /api/cases/{case_id} from the public daily export cap.
 _trusted_raw = set(os.environ.get("CASELINKER_TRUSTED_KEYS", "").split(",")) - {""}
 CASELINKER_TRUSTED_KEYS: set = {k.strip() for k in _trusted_raw if k.strip()}
@@ -543,6 +547,12 @@ class CaseIdsBody(BaseModel):
     ids: List[str] = Field(..., min_length=1)
 
 
+class PlatformTransitionsBody(BaseModel):
+    """Case ids whose stated platform moves should be read from the release text."""
+
+    case_ids: List[str] = Field(..., min_length=1, max_length=500)
+
+
 class LlmChatBody(BaseModel):
     """Public LLM assistant: natural language plus optional read-only SQL on ``cases``."""
 
@@ -579,7 +589,12 @@ async def log_requests(request: Request, call_next):
     return response
 
 # Initialize storage
-if os.getenv("DATABASE_URL"):
+if os.getenv("CASELINKER_SERVE") == "1" and os.getenv("CASELINKER_SERVE_DB", "").strip():
+    from caselinker.serve import serve_database_path
+
+    db_path = serve_database_path()
+    storage = CaseStorage(str(db_path))
+elif os.getenv("DATABASE_URL"):
     # PostgreSQL - use DATABASE_URL directly
     storage = CaseStorage()
     db_path = None  # PostgreSQL doesn't use file path
@@ -912,7 +927,7 @@ def _nl_system_prompt(dialect_label: str) -> str:
 Answer directly in plain language; avoid repetitive disclaimers unless the user asks for legal advice.
 For any count, filter, or aggregate from stored cases, call query_cases_database once with a single SELECT on table cases only. Never invent numbers.
 
-Table cases (TEXT unless noted): id, source, source_url, date_start, date_end, victim_count (int), perpetrator_count (int), relationship_to_victim, platforms_used, severity_indicators, case_topics, tags, notes, extracted_features. JSON arrays live as text—use LIKE or ILIKE (Postgres). extracted_features may be used in WHERE to filter but cannot be selected. Name columns (no SELECT *). Source text and person names are never available; do not try to name people.
+Table cases (TEXT unless noted): id, source, source_url, date_start, date_end, victim_count (int), perpetrator_count (int), relationship_to_victim, platforms_used, severity_indicators, case_topics, tags, notes, extracted_features. JSON arrays live as text—use LIKE or ILIKE (Postgres). extracted_features may be used in WHERE to filter but cannot be selected. Name columns (no SELECT *). Source text and person names are never available; do not try to name people. platforms_used is an alphabetical set, not the order platforms were used and not a pathway. Stated moves are not in that column.
 
 Tool SQL: one SELECT, must include FROM cases; no comments or multi-statement; server adds LIMIT 100.
 
@@ -1847,8 +1862,8 @@ def cases_summaries_chunk(
             "count": len(slice_cases),
             "summaries": [_case_summary_slim(c) for c in slice_cases],
         }
-    except Exception:
-        return {"offset": offset, "limit": limit, "count": 0, "summaries": []}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Case summaries unavailable") from exc
     finally:
         _CASES_SUMMARIES_CHUNK_SEM.release()
 
@@ -1948,8 +1963,8 @@ def cases_summaries_by_ids(request: Request, body: CaseIdsBody):
     try:
         cases = storage.get_cases_by_ids(ids, include_raw_data=False)
         return {"summaries": [_case_summary_slim(c) for c in cases]}
-    except Exception:
-        return {"summaries": []}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Case summaries unavailable") from exc
 
 
 @app.get("/api/case-count")
@@ -2367,6 +2382,81 @@ def get_case_assertions(request: Request, case_id: str, field: Optional[str] = N
             (a.get("extras") or {}).pop("quote", None)
     if not _is_local_request(request):
         _strip_person_names(out)
+    return out
+
+
+def _spans_for_transition_excerpt(case: Dict[str, Any], text: str):
+    """Person offsets for a transition excerpt. Empty stored spans still get a fresh read."""
+    extracted = case.get("extracted_features") if isinstance(case.get("extracted_features"), dict) else {}
+    stored = extracted.get("person_spans") if isinstance(extracted, dict) else None
+    if isinstance(stored, list) and stored:
+        return stored
+    return people_mask.person_spans(text)
+
+
+def _platform_transition_case(case: Dict[str, Any]) -> Dict[str, Any]:
+    from caselinker.processing.pattern.pattern_processing import public_platform_transitions
+
+    text = _extract_case_text_value(case)
+    return public_platform_transitions(
+        str(case.get("id") or ""),
+        text,
+        case.get("platforms_used"),
+        _spans_for_transition_excerpt(case, text),
+    )
+
+
+@app.get("/api/cases/{case_id}/platform-transitions")
+@limiter.limit("60/minute")
+def get_platform_transitions(request: Request, case_id: str):
+    """Stated platform moves in one release.
+
+    Computed from case text at read time, so stored rows do not need a backfill.
+    platforms_used in the response is the stored alphabetical set. platform_events
+    is first-mention order and is not a pathway. Co-occurrence is not a transition.
+    Excerpts are people-masked for every caller.
+    """
+    case = storage.get_case(case_id)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    return _platform_transition_case(case)
+
+
+@app.post("/api/platform-transitions")
+@limiter.limit("30/minute")
+def post_platform_transitions(request: Request, body: PlatformTransitionsBody):
+    """Stated platform moves for a cohort. Co-occurrence does not become an edge.
+
+    Cap 500 case ids. Computed from case text. Excerpts are people-masked.
+    """
+    ids = []
+    seen = set()
+    for cid in body.case_ids:
+        cid = (cid or "").strip()
+        if cid and cid not in seen:
+            seen.add(cid)
+            ids.append(cid)
+    if not ids:
+        raise HTTPException(status_code=400, detail="Provide at least one case_id")
+    from caselinker.processing.pattern.pattern_processing import public_platform_transition_cohort
+
+    found = storage.get_cases_by_ids(ids, include_raw_data=True)
+    by_id = {c.get("id"): c for c in found if isinstance(c, dict)}
+    cases = []
+    for cid in ids:
+        case = by_id.get(cid)
+        if not case:
+            continue
+        text = _extract_case_text_value(case)
+        cases.append({
+            "id": cid,
+            "case_text": text,
+            "platforms_used": case.get("platforms_used"),
+            "spans": _spans_for_transition_excerpt(case, text),
+        })
+    out = public_platform_transition_cohort(cases)
+    out["n_requested"] = len(ids)
+    out["missing"] = [cid for cid in ids if cid not in by_id]
     return out
 
 

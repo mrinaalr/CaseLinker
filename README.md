@@ -23,7 +23,7 @@ The live release includes all features and a processed case corpus from publicly
 This project was motivated by challenges I encountered with understanding ICAC cases, including:
 
 - **Fragmented data sources**: Cases are scattered across numerous organizations, states, and agencies
-- Cross-case analysis: Identifying patterns, similarities, and connections between cases becomes challenging without a unified system, even when cases share common characteristics such as offense patterns, platforms, and offender demographics
+- **Cross-case analysis**: Identifying patterns, similarities, and connections between cases becomes challenging without a unified system, even when cases share common characteristics such as offense patterns, platforms, and offender demographics
 - **Limitations in trend analysis**: Analyzing the evolution of online exploitation, the mediums in which it occurs, and recurring case topics
 - **Manual review limits**: The difficulty of reviewing thousands of case reports, retaining relevant details, and drawing meaningful inferences across them
 
@@ -64,9 +64,26 @@ The live version includes all features and a processed case corpus. Created for 
 pip install caselinker
 
 caselinker process report.pdf
+caselinker analyze schema --db cases.db
+caselinker analyze auto --db cases.db
+caselinker analyze sql --db cases.db "SELECT COUNT(*) AS n FROM cases"
 ```
 
-Add `caselinker[web]` for the site and API, or `caselinker[mcp]` for the agent tools.
+`analyze` prints JSON and does not write the database. `sparql` needs the Oxigraph URL (`caselinker analyze sparql --oxigraph-url http://127.0.0.1:7878 'SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }'`).
+
+```bash
+pip install 'caselinker[web]'
+caselinker serve
+```
+
+`serve` listens on 127.0.0.1:8000 and opens `~/.caselinker/serve.db`, which starts empty. It does not read this checkout's database or a hosted one. Railway still starts `run/main.py` with `HOST` and `PORT`.
+
+```bash
+pip install 'caselinker[mcp]'
+caselinker-mcp
+```
+
+`caselinker-mcp` calls `http://127.0.0.1:8000` unless `CASELINKER_API_URL` is set. Set that to `https://caselinker.up.railway.app` to use the hosted site.
 
 ### Option 3: Local Setup (Works Out of the Box)
 
@@ -125,7 +142,7 @@ python3 scripts/run/import_corpus_from_api.py
 python3 run/main.py
 ```
 
-2. **PDF ingest** (build from public data you collect; see **Process Your Own PDF Files** below):
+2. **PDF ingest** (build from public data you collect; see [Process Your Own PDF Files](#process-your-own-pdf-files) below):
 
 ```bash
 source .venv/bin/activate
@@ -162,8 +179,8 @@ You can process additional PDFs to add more cases to the database.
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
 3. `caselinker_mcp/server.py` - **MCP server for agents and operators**
-   - **Local stdio:** **62 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
-   - **Railway hosted MCP:** **47 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
+   - **Local stdio:** **63 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
+   - **Railway hosted MCP:** **48 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
 4. `caselinker` - **Layer commands**
    - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
