@@ -304,7 +304,7 @@ def analyze_platform_pathway(
 
 def masked_excerpt(text: str, start: int, end: int, spans: Iterable) -> str:
     """People-masked slice. Offsets stay; the name does not leave this function's caller."""
-    from field_assertions import people_mask
+    from caselinker.processing.field_assertions import people_mask
 
     text = text or ""
     start = max(0, min(start, len(text)))
