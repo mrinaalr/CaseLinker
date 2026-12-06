@@ -39,6 +39,10 @@ def build_parser() -> argparse.ArgumentParser:
     review.add_argument("--approve", type=int, default=None)
     review.add_argument("--reject", type=int, default=None)
     review.add_argument("--out-dir", default="")
+
+    serve = commands.add_parser("serve", help="API on 127.0.0.1:8000 with an empty local database")
+    serve.add_argument("--db", default="", help="SQLite file to create or open. Default: ~/.caselinker/serve.db")
+    serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -80,6 +84,10 @@ def main(argv=None) -> int:
         return _propose(args.url)
     if args.command == "review":
         return _review(args)
+    if args.command == "serve":
+        from caselinker.serve import serve
+
+        return serve(port=args.port, db_path=args.db)
     raise AssertionError(args.command)
 
 
