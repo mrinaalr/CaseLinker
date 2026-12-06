@@ -1847,8 +1847,8 @@ def cases_summaries_chunk(
             "count": len(slice_cases),
             "summaries": [_case_summary_slim(c) for c in slice_cases],
         }
-    except Exception:
-        return {"offset": offset, "limit": limit, "count": 0, "summaries": []}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Case summaries unavailable") from exc
     finally:
         _CASES_SUMMARIES_CHUNK_SEM.release()
 
@@ -1948,8 +1948,8 @@ def cases_summaries_by_ids(request: Request, body: CaseIdsBody):
     try:
         cases = storage.get_cases_by_ids(ids, include_raw_data=False)
         return {"summaries": [_case_summary_slim(c) for c in cases]}
-    except Exception:
-        return {"summaries": []}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Case summaries unavailable") from exc
 
 
 @app.get("/api/case-count")
