@@ -72,7 +72,7 @@ def main(argv=None) -> int:
         failed = result["failed"]
         for failure in failed:
             print(f"FAIL {failure['case_id']}")
-            return 1 if failed else 0
+        return 1 if failed else 0
     if args.command == "graph-load":
         from caselinker.graphs.oxigraph_rebuild import graph_load
 

@@ -52,6 +52,30 @@ def test_graph_command_exits_1_when_a_case_fails(monkeypatch, capsys):
     assert "FAIL bb_2020_002" in captured.out
 
 
+def test_graph_command_prints_every_failed_id(monkeypatch, capsys):
+    import caselinker.cli as cli
+    import caselinker.graphs.graph_generate as generate
+
+    def graph(case_ids, out_dir, *, db_path, **kwargs):
+        return {
+            "generated": ["aa_2020_001"],
+            "skipped": [],
+            "failed": [
+                {"case_id": "bb_2020_002", "reason": "case SHACL failed: example"},
+                {"case_id": "cc_2020_003", "reason": "case SHACL failed: example"},
+            ],
+            "out_dir": str(out_dir),
+        }
+
+    monkeypatch.setattr(generate, "graph", graph)
+    code = cli.main(
+        ["graph", "--db", "/tmp/cases.db", "--out-dir", "/tmp/graphs", "aa_2020_001", "bb_2020_002", "cc_2020_003"]
+    )
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out.splitlines() == ["1", "FAIL bb_2020_002", "FAIL cc_2020_003"]
+
+
 def test_graph_command_exits_0_and_prints_no_failures_when_all_cases_pass(monkeypatch, capsys):
     import caselinker.cli as cli
     import caselinker.graphs.graph_generate as generate
