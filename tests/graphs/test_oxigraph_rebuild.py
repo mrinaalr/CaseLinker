@@ -21,6 +21,23 @@ def _write_ttl(path: Path, subject: str, label: str) -> None:
     )
 
 
+def test_write_load_file_turns_case_turtle_into_nquads(tmp_path: Path):
+    from caselinker.graphs.graph_generate import write_load_file
+    from caselinker.graphs.oxigraph_rebuild import case_graph_iri
+
+    case_id = "aa_2020_001"
+    _write_ttl(
+        tmp_path / f"{case_id}.ttl",
+        f"https://w3id.org/caselinker/resource/case/{case_id}",
+        "case",
+    )
+    path = write_load_file(tmp_path, [case_id, "missing_2020_001"])
+    text = Path(path).read_text(encoding="utf-8")
+    assert Path(path).name == "caselinker.nq"
+    assert str(case_graph_iri(case_id)) in text
+    assert write_load_file(tmp_path, ["missing_2020_001"]) == ""
+
+
 def test_canonical_priority_universe_over_staging_big_bang_analysis(tmp_path: Path):
     shared = "case_shared"
     _write_ttl(tmp_path / "universe" / f"{shared}.ttl", "http://ex.org/u", "universe")
