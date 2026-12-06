@@ -64,9 +64,12 @@ The live version includes all features and a processed case corpus. Created for 
 pip install caselinker
 
 caselinker process report.pdf
+caselinker analyze schema --db cases.db
+caselinker analyze auto --db cases.db
+caselinker analyze sql --db cases.db "SELECT COUNT(*) AS n FROM cases"
 ```
 
-Add `caselinker[web]` for the site and API, or `caselinker[mcp]` for the agent tools.
+`analyze` prints JSON and does not write the database. `sparql` needs the Oxigraph URL (`caselinker analyze sparql --oxigraph-url http://127.0.0.1:7878 'SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }'`). Add `caselinker[web]` for the site and API, or `caselinker[mcp]` for the agent tools.
 
 ### Option 3: Local Setup (Works Out of the Box)
 
