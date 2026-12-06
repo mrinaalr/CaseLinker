@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer"):
+for sub in ("src", "src/processing"):
     if str(ROOT / sub) not in sys.path:
         sys.path.insert(0, str(ROOT / sub))
 
-import processing  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
 
 P = processing.assertions_module.patterns
 R = processing.assertions_module.resolution

@@ -81,7 +81,7 @@ def get_case_count(storage_instance=None) -> int:
             return count
         else:
             # Fallback: create storage instance
-            from storage import CaseStorage
+            from caselinker.storage.storage import CaseStorage
             from config import DATABASE_PATH
             from pathlib import Path
             

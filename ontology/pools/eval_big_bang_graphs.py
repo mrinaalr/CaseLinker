@@ -80,7 +80,7 @@ def wipe_graph_output() -> int:
 
 
 def flatten_graph_nodes(json_ld: Any) -> List[Dict[str, Any]]:
-    from merge_graph_cache import flatten_named_graphs  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import flatten_named_graphs  # noqa: E402
 
     return flatten_named_graphs(json_ld)
 
@@ -199,7 +199,7 @@ def median(vals: List[float]) -> float:
 
 
 def generate_graphs(ids: List[str]) -> Dict[str, Any]:
-    from features_to_cac import CaseToCAC, _load_case_with_fallback  # noqa: E402
+    from caselinker.graphs.features_to_cac import CaseToCAC, _load_case_with_fallback  # noqa: E402
     from rdflib import Graph
 
     GRAPH_DIR.mkdir(parents=True, exist_ok=True)
@@ -282,7 +282,7 @@ def build_and_analyze_merge(
     seed_ids: Set[str],
     graph_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    from merge_graph_cache import build_merged_flat, graph_manifest, save_merged_payload  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import build_merged_flat, graph_manifest, save_merged_payload  # noqa: E402
 
     gdir = graph_dir or GRAPH_DIR
     flat = build_merged_flat(case_ids, graph_dir=gdir)

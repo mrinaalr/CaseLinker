@@ -23,15 +23,14 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src" / "Storage Layer"))
 
 
 def _load_storage():
     if os.getenv("DATABASE_URL"):
-        from storage_postgres import CaseStorage  # type: ignore
+        from caselinker.storage.storage_postgres import CaseStorage  # type: ignore
 
         return CaseStorage()
-    from storage import CaseStorage  # type: ignore
+    from caselinker.storage.storage import CaseStorage  # type: ignore
 
     db_path = PROJECT_ROOT / "caselinker.db"
     return CaseStorage(str(db_path))

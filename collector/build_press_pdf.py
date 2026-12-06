@@ -30,24 +30,9 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-_STORAGE_LAYER = Path(__file__).resolve().parents[1] / "src" / "Storage Layer"
-if str(_STORAGE_LAYER) not in sys.path:
-    sys.path.insert(0, str(_STORAGE_LAYER))
+_STORAGE_LAYER = Path(__file__).resolve().parents[1] / "src" / "storage"
 try:
-    from provenance import (
-        DEFAULT_DOCUMENT_TYPE,
-        JINA_DOCUMENT_TYPE,
-        JINA_PARSER_NAME,
-        BUILD_PRESS_PDF_PARSER_NAME,
-        FetchedCapture,
-        date_to_utc_midnight,
-        load_provenance_sidecar,
-        mime_type_from_header,
-        parse_http_datetime,
-        provenance_sidecar_path,
-        utcnow,
-        write_provenance_sidecar,
-    )
+    from caselinker.storage.provenance import ( DEFAULT_DOCUMENT_TYPE, JINA_DOCUMENT_TYPE, JINA_PARSER_NAME, BUILD_PRESS_PDF_PARSER_NAME, FetchedCapture, date_to_utc_midnight, load_provenance_sidecar, mime_type_from_header, parse_http_datetime, provenance_sidecar_path, utcnow, write_provenance_sidecar, )
 
     _PROVENANCE_AVAILABLE = True
 except Exception:
@@ -363,7 +348,7 @@ def resolve_publication_date(soup: BeautifulSoup, url: str, body: str) -> date |
 
 
 try:
-    from http_policy import COLLECTOR_UA, BlockedHost, HostPolicy, RobotsDenied
+    from caselinker.collector.http_policy import COLLECTOR_UA, BlockedHost, HostPolicy, RobotsDenied
 except ImportError:
     from collector.http_policy import COLLECTOR_UA, BlockedHost, HostPolicy, RobotsDenied
 

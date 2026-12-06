@@ -65,14 +65,13 @@ logger = logging.getLogger(__name__)
 
 _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
-_PATTERN_DIR = _REPO_ROOT / "src" / "Processing Layer" / "Pattern Processing Layer"
-if str(_PATTERN_DIR) not in sys.path:
-    sys.path.insert(0, str(_PATTERN_DIR))
-from platform_kinds import is_generic_platform_tag  # noqa: E402
+_PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
+from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
+from caselinker.resources import packaged_dir  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
 _SHACL_NS = Namespace("http://www.w3.org/ns/shacl#")
-_VENDOR_DIR = _THIS_DIR / "vendor"
+_VENDOR_DIR = packaged_dir("caselinker.graphs.vendor", _THIS_DIR / "vendor")
 _CORE_SHAPES_FILENAME = "cacontology-core-shapes.ttl"
 
 
@@ -232,6 +231,32 @@ def _case_bool_flag(case: Dict[str, Any], key: str) -> bool:
     return False
 
 
+def _evidence_volume_statement(volume: Any) -> Optional[str]:
+    """Counts only. Free text from the release is not copied onto the graph."""
+    if isinstance(volume, str):
+        try:
+            volume = json.loads(volume)
+        except (json.JSONDecodeError, TypeError):
+            return None
+    if not isinstance(volume, dict):
+        return None
+    parts: List[str] = []
+    for key in ("images", "videos", "messages"):
+        val = volume.get(key)
+        if isinstance(val, bool) or val is None:
+            continue
+        if isinstance(val, int) and val >= 0:
+            parts.append(f"{key}={val}")
+        elif isinstance(val, str) and val.strip().isdigit():
+            parts.append(f"{key}={int(val.strip())}")
+    storage = volume.get("storage_size")
+    if isinstance(storage, str):
+        matched = _EVIDENCE_STORAGE.fullmatch(storage.strip())
+        if matched:
+            parts.append(f"storage_size={matched.group(1)}{matched.group(2).upper()}")
+    return "; ".join(parts) if parts else None
+
+
 def _case_feature(case: Dict[str, Any], key: str, default: Any = None) -> Any:
     """Read a feature from a hoisted case dict (or extracted_features fallback)."""
     val = case.get(key)
@@ -253,16 +278,7 @@ _CASE_RAW_KEYS = frozenset({"id", "raw_data", "case_text", "source_url", "assert
 
 def _mask_case_people(case: Dict[str, Any]) -> Dict[str, Any]:
     """Copy of a case whose features carry no person names (graphs never hold them)."""
-    import importlib.util
-
-    if "people_mask" not in sys.modules:
-        path = Path(__file__).resolve().parents[2] / "src" / "Processing Layer" / "field_assertions" / "people_mask.py"
-        spec = importlib.util.spec_from_file_location("people_mask", path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["people_mask"] = mod
-        spec.loader.exec_module(mod)
-    pk = sys.modules["people_mask"]
+    import caselinker.processing.field_assertions.people_mask as pk
 
     raw = case.get("raw_data")
     if isinstance(raw, str):
@@ -572,6 +588,11 @@ PROSECUTION_STEP_MAP: Dict[str, URIRef] = {
     "convicted":      CAC_LEGAL.SentencingHearing,
     "sentenced":      CAC_LEGAL.SentencingHearing,
 }
+
+# A charge count that names a conspiracy. A multi-defendant case is not one.
+_CONSPIRACY_CHARGE = re.compile(r"\bconspiracy\b", re.IGNORECASE)
+_EVIDENCE_STORAGE = re.compile(r"(\d+(?:\.\d+)?)(TB|GB|MB)\Z", re.IGNORECASE)
+_THEME_TOKEN = re.compile(r"[a-z][a-z0-9_]*\Z")
 
 # Charge patterns → (CAC charge class, optional cluster tag for generic CriminalCharge).
 # First substring match wins — specific before generic.
@@ -1075,6 +1096,7 @@ class CaseToCAC:
         victim_uris, offender_uris = self.map_roles(det_g, case, inv_uri, warnings)
         self.map_perpetrator_admissions(det_g, case, inv_uri, warnings)
         self.map_prosecution(det_g, case, inv_uri, offender_uris, warnings)
+        self.map_case_annotations(det_g, case, inv_uri)
         agency_uris = self.map_agencies(det_g, case, inv_uri, warnings)
         self.map_locations(det_g, case, inv_uri, warnings)
         named_platform_uris += self.map_technology(det_g, case, inv_uri, warnings)
@@ -1144,7 +1166,7 @@ class CaseToCAC:
             allow_infos=True,
             abort_on_first=False,
         )
-        from shacl_validation import classify_report
+        from caselinker.graphs.shacl_validation import classify_report
 
         buckets = classify_report(results_graph)
         summary = "\n".join(
@@ -1190,7 +1212,7 @@ class CaseToCAC:
         summary = self._graph_summary(graph)
         provenance_path = None
         try:
-            from provenance_export import export_stored_case
+            from caselinker.graphs.provenance_export import export_stored_case
 
             provenance_path = export_stored_case(
                 case_id, output_dir, storage, evidence_nodes=getattr(self, "evidence_nodes", None)
@@ -1733,6 +1755,42 @@ class CaseToCAC:
         g.add((age_uri, CAC_TEMPORAL.hasAgeInYears, Literal(Decimal(int(years)))))
 
     # ------------------------------------------------------------------
+    # Stored case facts that are not offense classes
+    # ------------------------------------------------------------------
+
+    def map_case_annotations(
+        self,
+        g: Graph,
+        case: Dict[str, Any],
+        inv_uri: URIRef,
+    ) -> None:
+        """Multi-defendant flag and evidence counts, as annotations on the case.
+
+        Neither is an offense. A multi-defendant case is not a conspiracy, and
+        evidence counts are not a production offense. Severity indicators are
+        CaseLinker's own rank and are not written here.
+        """
+        case_id = case.get("id", "unknown")
+        if _case_bool_flag(case, "multi_defendant_operation"):
+            ann = BASE[f"case/{case_id}/multi-defendant"]
+            g.add((ann, RDF.type, UCO_CORE.Annotation))
+            g.add((ann, UCO_CORE.object, inv_uri))
+            g.add((ann, RDFS.label, Literal("multi-defendant case")))
+            g.add((ann, UCO_CORE.statement, Literal("multi_defendant=true")))
+            g.add((ann, UCO_CORE.tag, Literal("multi_defendant")))
+            self._evidence("multi_defendant_operation", "multi_defendant", "true", ann)
+
+        statement = _evidence_volume_statement(_case_feature(case, "evidence_volume"))
+        if statement:
+            ann = BASE[f"case/{case_id}/evidence-volume"]
+            g.add((ann, RDF.type, UCO_CORE.Annotation))
+            g.add((ann, UCO_CORE.object, inv_uri))
+            g.add((ann, RDFS.label, Literal("evidence volume")))
+            g.add((ann, UCO_CORE.statement, Literal(statement)))
+            g.add((ann, UCO_CORE.tag, Literal("evidence_volume")))
+            self._evidence("evidence_volume", "evidence_volume", statement, ann)
+
+    # ------------------------------------------------------------------
     # Step 5b: Investigation type → operation node
     # ------------------------------------------------------------------
 
@@ -1844,6 +1902,7 @@ class CaseToCAC:
             g.add((inv_uri, CAC.hasStep, proceeding_uri))
 
         total_counts = 0
+        conspiracy_charges: List[URIRef] = []
         for i, charge in enumerate(charges_raw, start=1):
             if isinstance(charge, dict):
                 charge_str = str(charge.get("charge") or "")
@@ -1859,6 +1918,8 @@ class CaseToCAC:
             if charge_class != CAC_LEGAL.CriminalCharge:
                 g.add((charge_uri, RDF.type, CAC_LEGAL.CriminalCharge))
             g.add((charge_uri, RDFS.label, Literal(charge_str)))
+            if _CONSPIRACY_CHARGE.search(charge_str):
+                conspiracy_charges.append(charge_uri)
             if cluster in CONTACT_ABUSE_CLUSTERS:
                 g.add((charge_uri, DCTERMS.subject,
                        CONTACT_CLUSTER_EVENT_MAP.get(cluster, CAC.ChildSexualAbuseEvent)))
@@ -1868,6 +1929,15 @@ class CaseToCAC:
                 total_counts += max(int(count or 1), 1)
             except (TypeError, ValueError):
                 total_counts += 1
+
+        if conspiracy_charges:
+            # The charge stays a charge. The event is only that the count is a conspiracy.
+            evt_uri = BASE[f"case/{case_id}/event/conspiracy"]
+            g.add((evt_uri, RDF.type, CAC.ConspiracyToCommitCSA))
+            g.add((evt_uri, RDF.type, CAC_CORE.Event))
+            g.add((evt_uri, RDFS.label, Literal("conspiracy")))
+            g.add((inv_uri, CAC.hasStep, evt_uri))
+            self._evidence("charge", "conspiracy", "conspiracy", evt_uri)
 
         # CAC has no per-charge count; chargeCount is the proceeding's total.
         if proceeding_uri is not None and total_counts:
@@ -2033,27 +2103,8 @@ class CaseToCAC:
         agencies_raw: List[Any],
         warnings: List[str],
     ) -> List[Dict[str, Any]]:
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "Processing Layer"
-            / "agency_grounding.py"
-        )
-        if not ground_path.is_file():
-            warnings.append("agency_grounding.py missing — agency grounds skipped")
-            return []
         try:
-            spec = importlib.util.spec_from_file_location(
-                "agency_grounding", ground_path
-            )
-            mod = importlib.util.module_from_spec(spec)
-            assert spec.loader
-            sys.modules["agency_grounding"] = mod
-            spec.loader.exec_module(mod)
+            import caselinker.processing.agency_grounding as mod
             return mod.ground_case_agencies(
                 agencies_raw,
                 source=case.get("source"),
@@ -2070,22 +2121,7 @@ class CaseToCAC:
     def _ungrounded_agency_scope(
         self, agency_name: str, gnd: Dict[str, Any], *, federal: bool
     ) -> str:
-        import importlib.util
-        import sys
-        from pathlib import Path
-
-        proc = Path(__file__).resolve().parents[2] / "src" / "Processing Layer"
-        if str(proc) not in sys.path:
-            sys.path.insert(0, str(proc))
-        mod = sys.modules.get("agency_grounding")
-        if mod is None:
-            spec = importlib.util.spec_from_file_location(
-                "agency_grounding", proc / "agency_grounding.py"
-            )
-            mod = importlib.util.module_from_spec(spec)
-            assert spec.loader
-            sys.modules["agency_grounding"] = mod
-            spec.loader.exec_module(mod)
+        import caselinker.processing.agency_grounding as mod
         return mod.ungrounded_agency_scope(agency_name, gnd, federal=federal)
 
     @staticmethod
@@ -2096,21 +2132,7 @@ class CaseToCAC:
         ori: Any,
         used: set,
     ) -> str:
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "Processing Layer"
-            / "agency_grounding.py"
-        )
-        spec = importlib.util.spec_from_file_location("agency_grounding", ground_path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["agency_grounding"] = mod
-        spec.loader.exec_module(mod)
+        import caselinker.processing.agency_grounding as mod
         return mod.readable_agency_slug(
             agency_name=agency_name,
             state_hint=str(state_hint or "") or None,
@@ -2206,21 +2228,7 @@ class CaseToCAC:
         fips: str,
         used: set,
     ) -> str:
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "Processing Layer"
-            / "location_grounding.py"
-        )
-        spec = importlib.util.spec_from_file_location("location_grounding", ground_path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["location_grounding"] = mod
-        spec.loader.exec_module(mod)
+        import caselinker.processing.location_grounding as mod
         return mod.readable_location_slug(
             entity_name=entity_name,
             mention=entity_name,
@@ -2240,25 +2248,7 @@ class CaseToCAC:
 
         Requires the pinned gazetteer — raises (does not silently slug).
         """
-        from pathlib import Path
-        import importlib.util
-        import sys
-
-        ground_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "Processing Layer"
-            / "location_grounding.py"
-        )
-        if not ground_path.is_file():
-            raise RuntimeError(f"location_grounding.py missing at {ground_path}")
-        spec = importlib.util.spec_from_file_location(
-            "location_grounding", ground_path
-        )
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        sys.modules["location_grounding"] = mod
-        spec.loader.exec_module(mod)
+        import caselinker.processing.location_grounding as mod
         case_text = ""
         raw = case.get("raw_data")
         if isinstance(raw, dict):
@@ -2320,19 +2310,7 @@ class CaseToCAC:
         self, name: str, source: Optional[str] = None, case_text: str = ""
     ) -> Tuple[str, URIRef]:
         """Return (slug, CAC agency class URI) for an agency name string."""
-        import importlib.util
-        from pathlib import Path
-
-        gate_path = (
-            Path(__file__).resolve().parents[2]
-            / "src"
-            / "Processing Layer"
-            / "agency_context_gate.py"
-        )
-        spec = importlib.util.spec_from_file_location("agency_context_gate", gate_path)
-        mod = importlib.util.module_from_spec(spec)
-        assert spec.loader
-        spec.loader.exec_module(mod)
+        import caselinker.processing.agency_context_gate as mod
         is_state_doj_label = mod.is_state_doj_label
         pathway_bucket_for_label = mod.pathway_bucket_for_label
 
@@ -2538,6 +2516,12 @@ class CaseToCAC:
             if source_url:
                 g.add((adm_uri, DCTERMS.source, _source_url_term(str(source_url))))
             g.add((inv_uri, UCO_CORE.object, adm_uri))
+            for theme in record.get("themes") or []:
+                token = str(theme).strip()
+                if token == "other" or not _THEME_TOKEN.fullmatch(token):
+                    continue
+                g.add((adm_uri, UCO_CORE.tag, Literal(token)))
+                self._evidence("perpetrator_admission_themes", token, token, adm_uri)
 
             result_uri = BASE[f"case/{case_id}/admission/{index}/extraction-confidence"]
             g.add((result_uri, RDF.type, CAC_CORE.AssessmentResult))
@@ -2960,9 +2944,7 @@ class CaseToCAC:
 
     @staticmethod
     def _storage_layer_dir() -> str:
-        storage_layer_dir = str(_REPO_ROOT / "src" / "Storage Layer")
-        if storage_layer_dir not in sys.path:
-            sys.path.insert(0, storage_layer_dir)
+        storage_layer_dir = str(_REPO_ROOT / "src" / "storage")
         return storage_layer_dir
 
     @staticmethod
@@ -2991,7 +2973,7 @@ class CaseToCAC:
             return None
         try:
             CaseToCAC._storage_layer_dir()
-            from storage import CaseStorage as SqliteCaseStorage  # type: ignore
+            from caselinker.storage.storage import CaseStorage as SqliteCaseStorage  # type: ignore
             return SqliteCaseStorage.read_only(str(db_path))   # export only reads: never write the corpus
         except Exception as exc:
             logger.warning("SQLite open failed (db=%s): %s", db_path, exc)
@@ -3005,7 +2987,7 @@ class CaseToCAC:
             return None
         try:
             CaseToCAC._storage_layer_dir()
-            from storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
+            from caselinker.storage.storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
             return PgCaseStorage()
         except Exception as exc:
             logger.warning("PostgreSQL open failed: %s", exc)

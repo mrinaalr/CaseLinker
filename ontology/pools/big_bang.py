@@ -71,13 +71,13 @@ from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ONTOLOGY = REPO_ROOT / "ontology"
 GRAPH_DIR = ONTOLOGY / "graph_output"
-PATTERN_LAYER = REPO_ROOT / "src/Processing Layer/Pattern Processing Layer"
+PATTERN_LAYER = REPO_ROOT / "src/processing/pattern"
 
 sys.path.insert(0, str(ONTOLOGY / "pipeline"))
 sys.path.insert(0, str(PATTERN_LAYER))
 
-from ai_extraction_patterns import AI_CSAM_TOPIC_RE, GEN_AI_TOOL_RE  # noqa: E402
-from noise_filter import NoiseFilter  # noqa: E402
+from caselinker.processing.pattern.ai_extraction_patterns import AI_CSAM_TOPIC_RE, GEN_AI_TOOL_RE  # noqa: E402
+from caselinker.graphs.noise_filter import NoiseFilter  # noqa: E402
 from select_cases import (  # noqa: E402
     parse_ef,
     parse_list,

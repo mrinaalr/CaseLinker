@@ -52,8 +52,8 @@ fi
 export SKIP_PRECOMPUTE_CLUSTERS="${SKIP_PRECOMPUTE_CLUSTERS:-1}"
 
 # Pattern layer modules (ai_extraction_patterns, etc.) live beside pattern_processing.py
-PATTERN_LAYER="$REPO_ROOT/src/Processing Layer/Pattern Processing Layer"
-export PYTHONPATH="$PATTERN_LAYER:$REPO_ROOT/src/Processing Layer:$REPO_ROOT/src/Ingestion Layer:$REPO_ROOT/src/Storage Layer:$REPO_ROOT/src:$PYTHONPATH"
+PATTERN_LAYER="$REPO_ROOT/src/processing/pattern"
+export PYTHONPATH="$PATTERN_LAYER:$REPO_ROOT/src/processing:$REPO_ROOT/src/ingestion:$REPO_ROOT/src/storage:$REPO_ROOT/src:$PYTHONPATH"
 
 # Write one path per line (sorted) to stdout — repo root *.pdf only.
 filtered_sorted_pdf_paths() {

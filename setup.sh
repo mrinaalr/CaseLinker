@@ -95,6 +95,10 @@ if [ "${1:-}" != "--core" ]; then
 fi
 
 echo ""
+echo "Installing the package in place (editable; requirements.txt already installed it for Railway)..."
+"$VPY" -m pip install -e . --no-deps --quiet
+
+echo ""
 echo "============================================================"
 echo "✓ Setup Complete!"
 echo "============================================================"

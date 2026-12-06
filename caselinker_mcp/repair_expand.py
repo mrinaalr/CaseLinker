@@ -141,12 +141,12 @@ def _pipeline():
     """
     global _pipeline_module
     if _pipeline_module is None:
-        for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+        for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
             path = str(_REPO_ROOT / sub)
             if path not in sys.path:
                 sys.path.insert(0, path)
         spec = importlib.util.spec_from_file_location(
-            "caselinker_processing", _REPO_ROOT / "src" / "Processing Layer" / "processing.py"
+            "caselinker_processing", _REPO_ROOT / "src" / "processing" / "processing.py"
         )
         module = importlib.util.module_from_spec(spec)
         assert spec.loader
@@ -426,14 +426,14 @@ def rehearse_extension(name: str, docs: Sequence[Dict[str, Any]], timeout: float
 _LAYERS = (
     ("collection", "collector", "ordinary",
      "a listing, URL file or harvest: the collector tools write PDFs, nothing is ingested"),
-    ("ingestion", "src/Ingestion Layer/ingestion.py", "ordinary",
-     "a new source is a branch in detect_source_from_content, a split rule in src/Processing Layer/batching.py, "
+    ("ingestion", "src/ingestion/ingestion.py", "ordinary",
+     "a new source is a branch in detect_source_from_content, a split rule in src/processing/batching.py, "
      "a state in location_grounding.SOURCE_TO_STATE, a card in visualization/sources.html and a test "
      "(tests/collection/test_new_agency_sources.py is the pattern); profile_new_source shows which of these a file still needs"),
-    ("extraction", "src/Processing Layer/field_assertions", "ordinary",
+    ("extraction", "src/processing/field_assertions", "ordinary",
      "a compiled rule (one regex) or a detector registered for a document kind; both are proposed, "
      "measured by run_gate and admitted by a commit"),
-    ("storage", "src/Storage Layer", "maintainer",
+    ("storage", "src/storage", "maintainer",
      "cases columns and every write to the corpus"),
     ("knowledge graphs", "ontology/pipeline/features_to_cac.py", "maintainer",
      "the mapping to CAC, UCO and CASE terms and the pinned ontology versions"),
@@ -465,7 +465,7 @@ def _corpus_summary() -> Dict[str, Any]:
         con = _connect()
     except FileNotFoundError as exc:
         return {"available": False, "reason": str(exc)}
-    import assertion_store
+    import caselinker.storage.assertion_store as assertion_store
 
     with closing(con):
         cur = con.cursor()
@@ -515,7 +515,7 @@ def describe_pipeline() -> Dict[str, Any]:
                        "gate": _where(amod.gate_assertion)},
         "compiled_rules": {"approved": [r["id"] for r in amod.compiled_rules.APPROVED],
                            "admit_by": "committing the rule into APPROVED in "
-                                       "src/Processing Layer/field_assertions/compiled_rules.py"},
+                                       "src/processing/field_assertions/compiled_rules.py"},
         "extensions": {"dir": "extensions", "value_types": list(VALUE_TYPES), "found": _list_extensions(),
                        "runs_in": "rehearsal only: profile_new_source and run_gate; ingest never loads one"},
         "gate": {"version": GATE_VERSION, "base_ref": BASE_REF, "grader": list(GRADER), "tests": list(TEST_TIER),
@@ -524,7 +524,7 @@ def describe_pipeline() -> Dict[str, Any]:
             {"decision": "a new document kind", "today": list(dets.DOCUMENT_KINDS)},
             {"decision": "a new stored field or a change to what one means",
              "today": core + [f["field"] for f in legacy if f["field"] not in core]},
-            {"decision": "cases table columns", "today": corpus.get("domain_columns") or "see src/Storage Layer/storage.py"},
+            {"decision": "cases table columns", "today": corpus.get("domain_columns") or "see src/storage/storage.py"},
             {"decision": "ontology mapping and pinned versions", "today": _ontology_pins()},
             {"decision": "any write to the corpus, the graphs or the SPARQL store", "today": "none of these tools write"},
         ],
@@ -708,7 +708,7 @@ def diagnose_case(case_id: str, field: str = "", use_spacy: bool = False, full: 
     """
     case_id = (case_id or "").strip()
     amod = _pipeline().assertions_module
-    import assertion_store
+    import caselinker.storage.assertion_store as assertion_store
 
     core = _core_fields(amod)
     if field and field not in core:
@@ -810,7 +810,7 @@ def _split_source(path: Path) -> Tuple[str, List[Dict[str, Any]]]:
     """Text -> source -> cases, the way ingest does it, with nothing stored."""
     pipeline = _pipeline()
     spec = importlib.util.spec_from_file_location(
-        "caselinker_ingestion", _REPO_ROOT / "src" / "Ingestion Layer" / "ingestion.py"
+        "caselinker_ingestion", _REPO_ROOT / "src" / "ingestion" / "ingestion.py"
     )
     ingestion = sys.modules.get("caselinker_ingestion")
     if ingestion is None:
@@ -911,7 +911,7 @@ def profile_new_source(path: str, doc_kind: str = "press_release", extension: st
         out["source_note"] = ("no source matched; a new source needs a detect_source_from_content branch "
                               "(describe_pipeline lists the other places it touches)")
     try:
-        import case_fingerprint
+        import caselinker.processing.case_fingerprint as case_fingerprint
 
         with closing(_connect()) as con:
             known = {row[0] for row in con.execute("SELECT fingerprint FROM case_fingerprints")}
@@ -1164,7 +1164,7 @@ def _frozen_sample(docs: List[Dict], n: int, named: Optional[Sequence[str]]) -> 
 
 def _impact_on_stored(amod: Any, cursor: Any, added: Dict[str, List[Dict]]) -> Dict[str, Any]:
     """Stored assertions with and without the proposal's, resolved the way reresolve_assertions.py does."""
-    import assertion_store
+    import caselinker.storage.assertion_store as assertion_store
 
     changes, transitions, stale = [], Counter(), 0
     for case_id in sorted(added):
@@ -1394,7 +1394,7 @@ def run_gate(rule: Optional[Dict[str, Any]] = None, extension: str = "", case_id
     out["seconds"] = round(time.perf_counter() - started, 1)
     if proposal is not None and out["passed"]:
         out["to_admit"] = ("commit checks.proposal.approved_entry into APPROVED in "
-                           "src/Processing Layer/field_assertions/compiled_rules.py; stored cases change only after "
+                           "src/processing/field_assertions/compiled_rules.py; stored cases change only after "
                            "a re-extraction or a re-resolve the maintainer runs")
     out.update(interpretation_kind="regression_evidence", interpretation_note=INTERPRETATION["regression_evidence"],
                tool_kind="READ", write=False)

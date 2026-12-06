@@ -11,11 +11,11 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
     if str(REPO / sub) not in sys.path:
         sys.path.insert(0, str(REPO / sub))
 
-import processing  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
 
 PP = processing.assertions_module.patterns._pp
 

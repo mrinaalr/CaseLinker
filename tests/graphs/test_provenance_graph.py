@@ -12,16 +12,8 @@ REPO = Path(__file__).resolve().parents[2]
 ONTOLOGY = REPO / "ontology"
 sys.path.insert(0, str(ONTOLOGY / "pipeline"))
 
-from features_to_cac import AZICAC_2011_006_FIXTURE, CaseToCAC  # noqa: E402
-from provenance_export import (  # noqa: E402
-    CAC_CORE,
-    CL,
-    OA,
-    PROV,
-    build_provenance_graph,
-    graph_uses_case_roles,
-    validate_provenance,
-)
+from caselinker.graphs.features_to_cac import AZICAC_2011_006_FIXTURE, CaseToCAC  # noqa: E402
+from caselinker.graphs.provenance_export import CAC_CORE, CL, OA, PROV, build_provenance_graph, graph_uses_case_roles, validate_provenance  # noqa: E402
 
 pytest.importorskip("pyshacl")
 
@@ -174,7 +166,7 @@ def test_w3id_resolution_without_a_rule_set_fails():
 def test_assertion_without_role_is_labeled_field_value_not_unknown():
     from rdflib import RDFS
 
-    from provenance_export import assertion_label
+    from caselinker.graphs.provenance_export import assertion_label
 
     assert assertion_label({"field": "age", "value": 42}) == "age 42"
     assert assertion_label({"field": "age", "value": 42, "role": "perpetrator"}) == "age 42 · perpetrator"
@@ -364,7 +356,7 @@ def mapper_has(types, local: str) -> bool:
 
 
 def test_resolution_is_derived_only_from_the_assertions_it_used():
-    from provenance_export import PROV, build_provenance_graph
+    from caselinker.graphs.provenance_export import PROV, build_provenance_graph
     from rdflib import URIRef
 
     def a(row_id, value, role, start):

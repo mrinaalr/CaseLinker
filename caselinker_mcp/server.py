@@ -447,7 +447,7 @@ def _graph_put(graph_id: str, stored: dict[str, Any]) -> None:
 
 
 def _store_graph_payload(payload: dict[str, Any]) -> str:
-    from graph_utils import build_adjacency  # noqa: E402
+    from caselinker.graphs.graph_utils import build_adjacency  # noqa: E402
 
     graph_id = str(uuid.uuid4())
     nodes = payload.get("nodes") or []
@@ -1086,12 +1086,8 @@ async def case2cac(case_ids: list[str]) -> dict[str, Any]:
     "cac_concept_graph".
     """
     try:
-        from graph_generate import generate_graph_for_ids  # noqa: E402
-        from graph_utils import (  # noqa: E402
-            INTERPRETATION_GRAPH,
-            build_graph_summary,
-            interpretation_fields,
-        )
+        from caselinker.graphs.graph_generate import generate_graph_for_ids  # noqa: E402
+        from caselinker.graphs.graph_utils import INTERPRETATION_GRAPH, build_graph_summary, interpretation_fields  # noqa: E402
 
         ids = [cid.strip() for cid in case_ids if cid and cid.strip()][:1000]
         if not ids:
@@ -1151,11 +1147,7 @@ async def graph_get_neighbors(graph_id: str, node_id: str) -> dict[str, Any]:
     similarity. Response carries interpretation_kind "cac_graph_adjacency".
     """
     try:
-        from graph_utils import (  # noqa: E402
-            INTERPRETATION_NEIGHBORS,
-            enrich_neighbors,
-            interpretation_fields,
-        )
+        from caselinker.graphs.graph_utils import INTERPRETATION_NEIGHBORS, enrich_neighbors, interpretation_fields  # noqa: E402
 
         graph = _graph_get(graph_id)
         if not graph:
@@ -1185,7 +1177,7 @@ async def graph_find_cases_by_concept(graph_id: str, concept: str) -> dict[str, 
     "cac_concept_match".
     """
     try:
-        from graph_utils import find_cases_by_concept  # noqa: E402
+        from caselinker.graphs.graph_utils import find_cases_by_concept  # noqa: E402
 
         graph = _graph_get(graph_id)
         if not graph:
@@ -1207,7 +1199,7 @@ async def graph_summarize(graph_id: str) -> dict[str, Any]:
     "cac_concept_cooccurrence".
     """
     try:
-        from graph_utils import summarize_graph  # noqa: E402
+        from caselinker.graphs.graph_utils import summarize_graph  # noqa: E402
 
         graph = _graph_get(graph_id)
         if not graph:
@@ -1230,7 +1222,7 @@ async def graph_compare_cohorts(graph_id_a: str, graph_id_b: str) -> dict[str, A
     "interpretation" string and adds interpretation_kind "cac_concept_overlap".
     """
     try:
-        from graph_utils import compare_graphs  # noqa: E402
+        from caselinker.graphs.graph_utils import compare_graphs  # noqa: E402
 
         graph_a = _graph_get(graph_id_a)
         graph_b = _graph_get(graph_id_b)
@@ -1257,7 +1249,7 @@ async def export_case_graph_ttl(
     {case_id}.ttl under ontology/graph_output/{pool}/ for Patterns graph explorer.
     """
     try:
-        from graph_utils import flat_nodes_to_exports  # noqa: E402
+        from caselinker.graphs.graph_utils import flat_nodes_to_exports  # noqa: E402
 
         stored = _graph_get(graph_id)
         if not stored:

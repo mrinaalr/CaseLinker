@@ -7,24 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from provenance import (
-    CANONICALIZATION_VERSION,
-    DEFAULT_DOCUMENT_TYPE,
-    JINA_DOCUMENT_TYPE,
-    JINA_PARSER_NAME,
-    FetchedCapture,
-    SourceDocument,
-    SourceDocumentVersion,
-    canonicalize_url,
-    document_id_for,
-    models_from_sidecar_row,
-    provenance_sidecar_path,
-    sha256_bytes,
-    source_id_for_url,
-    storage_key_for,
-    version_id_for,
-    write_provenance_sidecar,
-)
+from caselinker.storage.provenance import ( CANONICALIZATION_VERSION, DEFAULT_DOCUMENT_TYPE, JINA_DOCUMENT_TYPE, JINA_PARSER_NAME, FetchedCapture, SourceDocument, SourceDocumentVersion, canonicalize_url, document_id_for, models_from_sidecar_row, provenance_sidecar_path, sha256_bytes, source_id_for_url, storage_key_for, version_id_for, write_provenance_sidecar, )
 
 
 def _utc(year=2026, month=8, day=22, hour=12) -> datetime:

@@ -6,18 +6,8 @@ Fixtures follow the wording of live releases, cited by case_id, with no real nam
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
-    path = str(REPO / sub)
-    if path not in sys.path:
-        sys.path.insert(0, path)
-
-import processing  # noqa: E402
-
-pp = processing.pattern_processing
+import caselinker.processing.pattern.pattern_processing as pp
 
 # doj_safe_childhood_2024_050
 STATED_SNAP_TG = (

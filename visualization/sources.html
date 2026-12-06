@@ -16,7 +16,15 @@
         .src-note { margin: -4px 0 14px; }
         .src-toolbar { margin-bottom: 18px; justify-content: space-between; }
         .src-toolbar__left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
-        .src-toolbar .cl-input { max-width: 340px; }
+        .src-find { position: relative; flex: 1 1 320px; max-width: 520px; min-width: 0; background: var(--surface); border-radius: 8px; }
+        .src-find .cl-input { width: 100%; max-width: none; background: transparent; position: relative; z-index: 1; }
+        .src-find__ghost {
+            position: absolute; inset: 0; z-index: 0; display: flex; align-items: center;
+            padding: 9px 12px; border: 1px solid transparent; border-radius: 8px;
+            font-size: 14px; line-height: normal; white-space: pre; overflow: hidden; pointer-events: none;
+        }
+        .src-find__typed { color: transparent; }
+        .src-find__rest { color: var(--ink-4); }
         .src-toolbar .cl-select { width: auto; min-width: 180px; }
         .src-toolbar__status { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -68,7 +76,11 @@
 
         <div class="cl-toolbar src-toolbar">
             <div class="src-toolbar__left">
-                <input class="cl-input" type="search" id="src-filter" placeholder="Filter by source name…" aria-label="Filter sources by name" autocomplete="off">
+                <div class="src-find">
+                    <div class="src-find__ghost" id="src-ghost" aria-hidden="true"><span class="src-find__typed" id="src-ghost-typed"></span><span class="src-find__rest" id="src-ghost-rest"></span></div>
+                    <input class="cl-input" type="text" role="searchbox" id="src-filter" placeholder="Find a source…" aria-label="Find a source" aria-autocomplete="inline" aria-controls="source-list" aria-describedby="src-suggest-live" autocomplete="off" spellcheck="false">
+                </div>
+                <span class="cl-sr" id="src-suggest-live"></span>
             </div>
             <div class="src-toolbar__status" id="src-status">Loading case summaries…</div>
         </div>
@@ -78,6 +90,7 @@
         </div>
     </div>
 
+    <script src="/viz-assets/sources-search.js?v=1"></script>
     <script>
         // Load sources from Cases file and API
         async function loadSources() {
@@ -1138,6 +1151,7 @@
                 ['Wisconsin Department of Justice', ['WI DOJ']],
                 ['Department of Internal Affairs', ['NZ DIA']]
             ];
+            sourceMatch = SOURCE_MATCH;
 
             // Combine the aggregate rows for a list of source keys.
             function sumKeys(stats, keys) {
@@ -1222,7 +1236,8 @@
         const srcEsc = (s) => String(s == null ? '' : s)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const srcFmt = (n) => (typeof n === 'number' && Number.isFinite(n)) ? n.toLocaleString('en-US') : String(n);
-        const srcState = { sources: [], options: {}, typesReady: false };
+        const srcState = { sources: [], options: {}, typesReady: false, completion: null };
+        let sourceMatch = [];
         const yearSpan = (min, max) => min == null ? null : (min === max ? `${min}` : `${min}-${max}`);
 
         function srcHost(url) {
@@ -1246,10 +1261,7 @@
                 sel.appendChild(opt);
             });
             srcState.typesReady = true;
-            const rerender = () => renderSourceCards();
-            sel.addEventListener('change', rerender);
-            const filter = document.getElementById('src-filter');
-            if (filter) filter.addEventListener('input', rerender);
+            sel.addEventListener('change', () => renderSourceCards());
         }
 
         function srcUpdateStats(sources, pending, totalCasesHint, error) {
@@ -1322,26 +1334,32 @@
             if (sources.length === 0) {
                 container.innerHTML = '<div class="cl-empty">No sources found.</div>';
                 srcUpdateStatus(0, 0, pending, totalCasesHint, options.error);
+                srcPaintGhost('', null);
                 return;
             }
 
-            const q = (document.getElementById('src-filter')?.value || '').trim().toLowerCase();
+            const q = document.getElementById('src-filter')?.value || '';
             const typeKey = (document.getElementById('src-type')?.value || '').trim().toLowerCase();
+            const search = window.CaseLinkerSourceSearch;
 
-            // Original registry order while counts are pending; by case count (desc, stable) once they arrive.
+            // Original registry order while counts are pending; by case count once they arrive.
+            // A query reorders by how close the name, short label, site, or description is.
             let ordered = sources.map((s, i) => ({ s, i }));
-            if (!pending) {
+            if (q.trim() && search) {
+                ordered = ordered.filter(o => search.rank(o.s, q, sourceMatch) != null);
                 ordered.sort((a, b) => {
-                    const ca = a.s.caseCount || 0;
-                    const cb = b.s.caseCount || 0;
-                    return (cb - ca) || (a.i - b.i);
+                    const byRank = search.rank(a.s, q, sourceMatch) - search.rank(b.s, q, sourceMatch);
+                    if (byRank) return byRank;
+                    return ((b.s.caseCount || 0) - (a.s.caseCount || 0)) || (a.i - b.i);
                 });
+            } else if (!pending) {
+                ordered.sort((a, b) => ((b.s.caseCount || 0) - (a.s.caseCount || 0)) || (a.i - b.i));
             }
             const visible = ordered.map(o => o.s).filter(source => {
-                if (q && !String(source.name || '').toLowerCase().includes(q)) return false;
                 if (typeKey && String(source.type || '').trim().toLowerCase() !== typeKey) return false;
                 return true;
             });
+            srcPaintGhost(q, visible[0] || null);
 
             srcUpdateStatus(visible.length, sources.length, pending, totalCasesHint, options.error);
 
@@ -1404,6 +1422,34 @@
         }
 
 
+        function srcPaintGhost(query, top) {
+            const typedEl = document.getElementById('src-ghost-typed');
+            const restEl = document.getElementById('src-ghost-rest');
+            const live = document.getElementById('src-suggest-live');
+            const search = window.CaseLinkerSourceSearch;
+            const c = search ? search.completion(top, query) : null;
+            srcState.completion = c && c.rest ? c : null;
+            if (typedEl) typedEl.textContent = srcState.completion ? c.typed : '';
+            if (restEl) restEl.textContent = srcState.completion ? c.rest : '';
+            if (live) live.textContent = srcState.completion ? `Tab to complete ${c.fill}` : '';
+        }
+
+        function srcBindFind() {
+            const filter = document.getElementById('src-filter');
+            if (!filter || filter.dataset.bound) return;
+            filter.dataset.bound = '1';
+            filter.addEventListener('input', () => renderSourceCards());
+            filter.addEventListener('keydown', (e) => {
+                if (e.key !== 'Tab' || e.shiftKey) return;
+                const c = srcState.completion;
+                if (!c || !c.rest) return;
+                e.preventDefault();
+                filter.value = c.fill;
+                renderSourceCards();
+            });
+        }
+
+        srcBindFind();
         loadSources();
     </script>
     

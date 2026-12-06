@@ -10,10 +10,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src" / "Storage Layer"))
+from caselinker.storage.storage import CaseStorage
 
-from storage import CaseStorage  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
 
 MOVE = (
     "He met people on Snapchat, and Corin Ashcombe, 41, moved the conversations to Telegram."

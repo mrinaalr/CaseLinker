@@ -30,9 +30,8 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_PATH = REPO_ROOT / "ontology" / "PACER" / "pacer_cases.json"
 
-sys.path.insert(0, str(REPO_ROOT / "src" / "Storage Layer"))
 
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 # Press-release sources that describe federal prosecutions (strong PACER signal).
 FEDERAL_SOURCES: frozenset[str] = frozenset(

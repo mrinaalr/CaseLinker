@@ -186,7 +186,7 @@ def test_emitted_terms_are_declared_upstream_or_in_the_extension(tmp_path):
     from pathlib import Path
     from rdflib import RDF, URIRef
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ontology" / "pipeline"))
-    from term_resolution import graph_terms, declared_terms, parse_jsonld
+    from caselinker.graphs.term_resolution import graph_terms, declared_terms, parse_jsonld
     ext = rdflib.Graph().parse(EXTENSION / "caselinker-trajectory.ttl", format="turtle")
     known = declared_terms() | {str(s) for s in ext.subjects(RDF.type, None) if isinstance(s, URIRef)}
     bundle, _ = F.build()

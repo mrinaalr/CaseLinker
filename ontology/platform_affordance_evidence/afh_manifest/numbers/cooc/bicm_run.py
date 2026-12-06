@@ -1,6 +1,7 @@
 """BiCM validated projection of Q1 cases x named platforms onto platforms (section 10).
 
-  <venv with requirements-afh.txt>/bin/python ontology/platform_affordance_evidence/afh_manifest/numbers/cooc/bicm_run.py
+  .venv-afh/bin/python ontology/platform_affordance_evidence/afh_manifest/numbers/cooc/bicm_run.py
+  (that venv is: python3 -m venv .venv-afh && .venv-afh/bin/pip install -e '.[afh]')
 
 Model: Bipartite Configuration Model (Saracco et al. 2015), maximum-entropy null that preserves the
 expected degree of every case and every platform; fitted with `bicm` (solve_tool).

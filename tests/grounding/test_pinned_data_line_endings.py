@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PROC = ROOT / "src" / "Processing Layer"
+PROC = ROOT / "src" / "processing"
 PINNED_DIRS = ("data/gazetteer", "data/agency_registry")
 
 

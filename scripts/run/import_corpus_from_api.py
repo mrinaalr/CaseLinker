@@ -26,11 +26,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src" / "Storage Layer"))
 sys.path.insert(0, str(ROOT / "run"))
 
 from corpus_export import CORPUS_TABLES  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 ALLOWED_TABLES = set(CORPUS_TABLES)
 AUTO_INCREMENT_TABLES = (

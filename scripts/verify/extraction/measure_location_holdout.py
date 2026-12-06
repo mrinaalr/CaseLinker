@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 HOLDOUT = OUT / "location_precision_holdout.json"
 REPORT = OUT / "location_precision_holdout_report.md"
-PROC = ROOT / "src" / "Processing Layer" / "location_grounding.py"
+PROC = ROOT / "src" / "processing" / "location_grounding.py"
 
 _NOT_A_PLACE = re.compile(
     r"(?i)\b(district of|southern district|northern district|eastern district|"

@@ -12,14 +12,14 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("tests", "tests/graphs", "ontology/pipeline", "src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+for sub in ("tests", "tests/graphs", "ontology/pipeline", "src", "src/processing", "src/storage", "src/ingestion"):
     if str(REPO / sub) not in sys.path:
         sys.path.insert(0, str(REPO / sub))
 
 import ontology_fixtures as FX  # noqa: E402
-from features_to_cac import CAC_REGISTRY, UCO_CORE, CaseToCAC  # noqa: E402
-from shacl_validation import full_validate  # noqa: E402
-from term_resolution import undeclared_terms  # noqa: E402
+from caselinker.graphs.features_to_cac import CAC_REGISTRY, UCO_CORE, CaseToCAC  # noqa: E402
+from caselinker.graphs.shacl_validation import full_validate  # noqa: E402
+from caselinker.graphs.term_resolution import undeclared_terms  # noqa: E402
 
 BASE = "https://w3id.org/caselinker/resource/case/"
 

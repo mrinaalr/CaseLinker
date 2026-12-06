@@ -2,11 +2,11 @@
 
 Thanks for being here. CaseLinker turns public and collected data into structured, linkable knowledge for ICAC research, and it gets better when more people work on it. From typo fixes, to new tests, to proposals for whole new phases, every contribution makes CaseLinker better!
 
-This file is everything you need to get started. For the day-to-day working process (conventions, tooling, agent workflows), see [AGENTS.md](AGENTS.md).
+This file is everything you need to get started. For the day-to-day working process (conventions, tooling, agent workflows), see [AGENTS.md](https://github.com/mrinaalr/CaseLinker/blob/main/AGENTS.md).
 
 ## Where to start
 
-1. **Read the [README](README.md)** for what CaseLinker does and how to run it.
+1. **Read the [README](https://github.com/mrinaalr/CaseLinker/blob/main/README.md)** for what CaseLinker does and how to run it.
 2. **Pick something** from the roadmap below, or open an issue describing what you want to work on.
 3. **Consider saying hello in the issue** before starting anything large, so nobody duplicates effort.
 
@@ -15,11 +15,12 @@ This file is everything you need to get started. For the day-to-day working proc
 
 ## Roadmap: where help is wanted
 
-Phase 5 measures how faithfully CaseLinker's extracted fields and graphs represent their source records.
+Phase 5 prepares CaseLinker for its 1.0 release. Its milestones:
 
 - **Data fidelity**: defining what a faithful extraction is, and detecting where output drifts from source
-- **Extraction benchmarking**: building reproducible benchmarks so changes to extraction can be compared on evidence
+- **Extraction benchmarking** ([#53](https://github.com/mrinaalr/CaseLinker/issues/53)): building reproducible benchmarks so changes to extraction can be compared on evidence
 - **Reporting**: making fidelity results easy to read and track over time
+- **Record linking** ([#114](https://github.com/mrinaalr/CaseLinker/issues/114)): connecting separate records of the same proceeding, across sources and procedural stages, with every source record and case id preserved
 - **Graph validation loop**: checking generated graphs against source material, surfacing disagreements, and feeding the results back into processing
 - **Stable case ids**: freezing the case-id map so ids no longer move when cases are re-ingested
 
@@ -46,6 +47,6 @@ The roadmap is a compass, and a rough one at that. Ideas within CaseLinker are w
 
 CaseLinker is built for one challenge: collecting and analyzing public and collected data for ICAC research. The same architecture should be able to adapt well beyond it. The processing layer is where domain knowledge lives, so a fork can retune it for other fields, such as financial investigation, or be used to turn PDFs relating to business operations into interoperable knowledge graphs.
 
-CaseNoesis is where we are exploring this more general direction: a broader extraction layer on the same ingestion, storage, analysis, and agent pipeline. If you want to turn your own data into graphs, the CASE-UCO SDK is a good place to start.
+CaseNoesis is where we are exploring this more general direction: a broader extraction layer on the same ingestion, storage, analysis, and agent pipeline. If you want to turn your own data into graphs, `pip install caselinker` and the CASE-UCO SDK are good places to start.
 
 Forks are welcome and encouraged. Keep domain-specific work in your fork, and send improvements that help CaseLinker's ICAC research upstream. If you build something interesting, tell us about it!

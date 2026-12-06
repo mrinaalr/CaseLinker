@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 REG = ROOT / "data" / "agency_registry"
-PROC = ROOT / "src" / "Processing Layer" / "agency_grounding.py"
+PROC = ROOT / "src" / "processing" / "agency_grounding.py"
 
 
 def _load():
@@ -103,7 +103,7 @@ def test_soft_prefix_no_longer_maps_jersey_state_to_jersey_city(ag):
 
 def test_mapper_mints_readable_agency_iri():
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
-    from features_to_cac import BASE, CaseToCAC, GRAPH_DETERMINISTIC
+    from caselinker.graphs.features_to_cac import BASE, CaseToCAC, GRAPH_DETERMINISTIC
     from rdflib.namespace import DCTERMS, RDFS
 
     mapper = CaseToCAC()
@@ -142,7 +142,7 @@ def test_mapper_mints_readable_agency_iri():
 
 def _agency_iris(case_id, source, mention, ground):
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
-    from features_to_cac import CAC_MULTI, CaseToCAC, GRAPH_DETERMINISTIC
+    from caselinker.graphs.features_to_cac import CAC_MULTI, CaseToCAC, GRAPH_DETERMINISTIC
 
     case = {
         "id": case_id, "source": source, "agencies_involved": [mention],

@@ -10,13 +10,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-for sub in ("src/Ingestion Layer", "src/Processing Layer"):
+for sub in ("src/ingestion", "src/processing"):
     if str(ROOT / sub) not in sys.path:
         sys.path.insert(0, str(ROOT / sub))
 
-from batching import case_batching  # noqa: E402
-from ingestion import detect_source_from_content  # noqa: E402
-from location_grounding import SOURCE_TO_STATE  # noqa: E402
+from caselinker.processing.batching import case_batching  # noqa: E402
+from caselinker.ingestion.ingestion import detect_source_from_content  # noqa: E402
+from caselinker.processing.location_grounding import SOURCE_TO_STATE  # noqa: E402
 
 SOURCES = [
     # label, pdf name, id prefix, state, release url stem, sources.html display name

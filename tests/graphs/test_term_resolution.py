@@ -13,14 +13,9 @@ sys.path.insert(0, str(REPO / "ontology" / "pipeline"))
 sys.path.insert(0, str(REPO / "tests"))
 
 import ontology_fixtures as FX  # noqa: E402
-from features_to_cac import CaseToCAC  # noqa: E402
-from provenance_export import build_provenance_graph  # noqa: E402
-from term_resolution import (  # noqa: E402
-    declared_terms,
-    parse_jsonld,
-    undeclared_terms,
-    upstream_dangling,
-)
+from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
+from caselinker.graphs.provenance_export import build_provenance_graph  # noqa: E402
+from caselinker.graphs.term_resolution import declared_terms, parse_jsonld, undeclared_terms, upstream_dangling  # noqa: E402
 
 EX = Namespace("https://example.org/not-an-ontology#")
 

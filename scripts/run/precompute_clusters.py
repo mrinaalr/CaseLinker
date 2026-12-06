@@ -39,16 +39,12 @@ def main() -> int:
     args = ap.parse_args()
 
     os.chdir(ROOT)
-    sys.path.insert(0, str(ROOT / "src" / "Storage Layer"))
-    sys.path.insert(0, str(ROOT / "src" / "Processing Layer"))
-    sys.path.insert(0, str(ROOT / "src" / "Processing Layer" / "Pattern Processing Layer"))
-    sys.path.insert(0, str(ROOT / "src" / "Clustering & Analysis Layer"))
     sys.path.insert(0, str(ROOT / "src"))
     sys.path.insert(0, str(ROOT / "run"))
 
     # Load cases: prefer --db sqlite, else Postgres via DATABASE_URL
     if args.db and args.db.is_file():
-        from storage import CaseStorage as LocalStorage
+        from caselinker.storage.storage import CaseStorage as LocalStorage
 
         print(f"Loading cases from local sqlite {args.db}…", flush=True)
         local = LocalStorage(str(args.db))
@@ -57,7 +53,7 @@ def main() -> int:
         if not os.environ.get("DATABASE_URL"):
             print("Set DATABASE_URL or pass --db caselinker.db", file=sys.stderr)
             return 1
-        from storage_postgres import CaseStorage as PgStorage
+        from caselinker.storage.storage_postgres import CaseStorage as PgStorage
 
         print("Loading cases from Postgres…", flush=True)
         cases = PgStorage().get_all_cases(include_raw_data=False)
@@ -71,11 +67,11 @@ def main() -> int:
     if not os.environ.get("DATABASE_URL"):
         print("DATABASE_URL required to persist slim payloads", file=sys.stderr)
         return 1
-    from storage_postgres import CaseStorage as PgStorage
+    from caselinker.storage.storage_postgres import CaseStorage as PgStorage
 
     pg = PgStorage()
 
-    from analysis import run_automated_analysis
+    from caselinker.analysis.analysis import run_automated_analysis
 
     t0 = time.perf_counter()
     print("Running automated analysis (clusters)…", flush=True)

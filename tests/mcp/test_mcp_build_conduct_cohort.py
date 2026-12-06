@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from caselinker_mcp import server
-from storage import CaseStorage
+from caselinker.storage.storage import CaseStorage
 
 LOCATIONS = {"c1": "Tennessee", "c2": "Tennessee", "c3": "Wyoming", "c4": "TENNESSEE"}
 TAGGED = ["c1", "c2", "c3", "c4"]

@@ -36,9 +36,8 @@ from pathlib import Path
 from typing import Dict, Set
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO / "src" / "Processing Layer" / "field_assertions"), str(REPO / "src" / "Storage Layer")]
 
-import people_mask as PK  # noqa: E402
+import caselinker.processing.field_assertions.people_mask as PK  # noqa: E402
 
 
 def case_people(db: sqlite3.Connection) -> Dict[str, Set[str]]:
@@ -87,7 +86,7 @@ def scan_api(db_path: str, people: Dict[str, Set[str]], case_ids, report: Counte
     main = importlib.util.module_from_spec(spec)
     sys.modules["caselinker_scan_main"] = main
     spec.loader.exec_module(main)
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     from fastapi.testclient import TestClient
 
     main.storage = CaseStorage(db_path)

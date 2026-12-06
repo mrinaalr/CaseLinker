@@ -12,12 +12,7 @@ for p in (str(RUN), str(ONTOLOGY / "pipeline")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from cohort_sparql import (  # noqa: E402
-    CASE_GRAPH_BASE,
-    MAX_COHORT_GRAPHS,
-    build_cohort_case_query,
-    normalize_case_ids,
-)
+from caselinker.graphs.cohort_sparql import CASE_GRAPH_BASE, MAX_COHORT_GRAPHS, build_cohort_case_query, normalize_case_ids  # noqa: E402
 from sparql_proxy import prepare_sparql_query  # noqa: E402
 
 

@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tests" / "extraction"))
 
 from test_field_assertions import A, run  # noqa: E402
 
-import people_mask as PK  # noqa: E402  (on sys.path via processing)
+import caselinker.processing.field_assertions.people_mask as PK  # noqa: E402  (on sys.path via processing)
 
 # Shapes the readers latch onto: appositive, "N-year-old Name", a judge's suffix,
 # father/son suffixes, a sentencing subject.
@@ -170,7 +170,7 @@ def test_public_case_payload_serves_redacted_text_only():
 
 def test_case_graph_holds_no_person_names():
     sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
-    import features_to_cac as F
+    import caselinker.graphs.features_to_cac as F
     case = {"id": "graph_no_names", "source": "TEST", "case_text": RELEASE,
             "perpetrator_admissions": [dict(ADMISSION)], "organizations": ["Rowan Quinn Brambleton"],
             "extracted_features": {"perpetrator_admissions": [dict(ADMISSION)]}}

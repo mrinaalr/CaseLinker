@@ -48,7 +48,7 @@ def _digest(value: Any) -> str:
 
 
 def _rule_candidates(root: Path, payload: Dict) -> Dict:
-    field_layer = root / "src" / "Processing Layer" / "field_assertions"
+    field_layer = root / "src" / "processing" / "field_assertions"
     compiled_rules = _load("caselinker_compiled_rules", field_layer / "compiled_rules.py")
     rule = payload["rule"]
     # Validation compiles and runs the proposed regex, so it runs here too, never in the parent.
@@ -64,9 +64,9 @@ def _rule_candidates(root: Path, payload: Dict) -> Dict:
 
 
 def _extension_candidates(root: Path, payload: Dict) -> Dict:
-    field_layer = root / "src" / "Processing Layer" / "field_assertions"
+    field_layer = root / "src" / "processing" / "field_assertions"
     sys.path.insert(0, str(field_layer))
-    import detectors  # the real registry: an unknown kind or a duplicate name fails here as it would in core
+    import caselinker.processing.field_assertions.detectors as detectors  # the real registry: an unknown kind or a duplicate name fails here as it would in core
 
     path = Path(payload["extension"])
     ext = _load(f"caselinker_extension_{path.parent.name}", path)
@@ -101,9 +101,9 @@ def _replay(root: Path, payload: Dict) -> Dict:
     Default: no spaCy, no NER, no human file. With ``full``, Stanza NER and spaCy run as at
     ingest, and NER output reaches the assertions and the merge (agencies, locations, …).
     """
-    for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+    for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
         sys.path.insert(0, str(root / sub))
-    processing = _load("caselinker_processing", root / "src" / "Processing Layer" / "processing.py")
+    processing = _load("caselinker_processing", root / "src" / "processing" / "processing.py")
     amod = processing.assertions_module
     merger = processing.MergeProcessing()
     full = bool(payload.get("full"))

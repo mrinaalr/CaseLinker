@@ -22,15 +22,9 @@ from statistics import mean, median
 from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "src" / "Storage Layer"))
 
-from facet_tree import (  # noqa: E402
-    DEFAULT_FACET_ORDER,
-    build_facet_tree,
-    count_nodes,
-    primary_bucket,
-)
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.facet_tree import DEFAULT_FACET_ORDER, build_facet_tree, count_nodes, primary_bucket  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 
 def _json_list(val: Any) -> List[Any]:

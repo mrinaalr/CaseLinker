@@ -37,11 +37,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 if str(_RUN_DIR) not in sys.path:
     sys.path.insert(0, str(_RUN_DIR))
-sys.path.insert(0, str(_REPO_ROOT / "src" / "Storage Layer"))
-sys.path.insert(0, str(_REPO_ROOT / "src" / "Clustering & Analysis Layer"))
-sys.path.insert(0, str(_REPO_ROOT / "src" / "Visualization Layer"))
-# Processing Layer (the processing.py wrapper and its siblings).
-sys.path.insert(0, str(_REPO_ROOT / "src" / "Processing Layer"))
+# processing (the processing.py wrapper and its siblings).
 sys.path.insert(0, str(_REPO_ROOT / "scripts" / "run"))
 
 # Load .env from repo root and run/ (optional) so GROQ_API_KEY, GEMINI_API_KEY, DATABASE_URL, etc. work locally without export.
@@ -62,13 +58,13 @@ CASELINKER_TRUSTED_KEYS: set = {k.strip() for k in _trusted_raw if k.strip()}
 # Use PostgreSQL if DATABASE_URL is set, otherwise use SQLite
 if os.getenv("DATABASE_URL"):
     try:
-        from storage_postgres import CaseStorage
+        from caselinker.storage.storage_postgres import CaseStorage
         print("✅ Using PostgreSQL database")
     except ImportError:
         print("⚠️  PostgreSQL storage not available, falling back to SQLite")
-        from storage import CaseStorage
+        from caselinker.storage.storage import CaseStorage
 else:
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     print("✅ Using SQLite database (local development)")
 from case_jurisdiction import derive_jurisdiction
 from corpus_export import iter_corpus_json
@@ -77,23 +73,11 @@ from platform_affordance_evidence_freshness import (
     require_fresh_block,
     with_snapshot_freshness,
 )
-from facet_tree import (
-    DEFAULT_FACET_ORDER,
-    ERA_PERIOD_BUCKETS,
-    build_facet_tree,
-    cohort_members_for_path,
-    count_nodes,
-    distinct_field_values,
-    enrich_cases_with_era_period,
-    facet_order_subset,
-    filter_cases_by_constraints,
-    infer_case_year,
-    max_tree_depth,
-)
-from case_storage_utils import investigation_types_for_case
-from field_assertions import people_mask
-from agency_label_normalize import distinct_named_agencies
-from analysis import tag_threader, return_tagged_cases, run_automated_analysis
+from caselinker.storage.facet_tree import ( DEFAULT_FACET_ORDER, ERA_PERIOD_BUCKETS, build_facet_tree, cohort_members_for_path, count_nodes, distinct_field_values, enrich_cases_with_era_period, facet_order_subset, filter_cases_by_constraints, infer_case_year, max_tree_depth, )
+from caselinker.storage.case_storage_utils import investigation_types_for_case
+from caselinker.processing.field_assertions import people_mask
+from caselinker.processing.agency_label_normalize import distinct_named_agencies
+from caselinker.analysis.analysis import tag_threader, return_tagged_cases, run_automated_analysis
 # Import Redis cache helper
 try:
     from redis_cache import (
@@ -119,10 +103,7 @@ from sparql_proxy import (
     prepare_sparql_query,
     sparql_cors_allow_origin,
 )
-_ontology_pipeline = str(_REPO_ROOT / "ontology" / "pipeline")
-if _ontology_pipeline not in sys.path:
-    sys.path.append(_ontology_pipeline)
-from cohort_sparql import build_cohort_case_query
+from caselinker.graphs.cohort_sparql import build_cohort_case_query
 from sparql_rebuild_lock import rebuild_in_progress
 from oxigraph_wake import (
     aquery_once_then_retry,
@@ -877,7 +858,7 @@ def _nl_execute_cases_select(sql: str, *, use_postgres: bool, sqlite_path: str) 
     if use_postgres:
         from psycopg2.extras import RealDictCursor
 
-        from storage_postgres import get_connection, return_connection
+        from caselinker.storage.storage_postgres import get_connection, return_connection
 
         conn = get_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
@@ -1186,7 +1167,7 @@ def _triage_saved_bundle_corpus_live(constraints: Dict[str, List[str]]) -> Dict[
     triage_corpus_predictions.json is read.
     """
     try:
-        from triage import build_corpus_predictions_payload, default_bundle_path, load_triage_bundle
+        from caselinker.analysis.triage import build_corpus_predictions_payload, default_bundle_path, load_triage_bundle
     except ImportError as e:
         logger.warning("triage live corpus: import failed: %s", e)
         return {
@@ -2259,10 +2240,8 @@ _technology_revolver_cache_snippet_ver = None
 
 def _is_generic_platform_tag(label: object) -> bool:
     """online, internet, social media, chat: extracted tags, not named platforms."""
-    kinds = _REPO_ROOT / "src" / "Processing Layer" / "Pattern Processing Layer"
-    if str(kinds) not in sys.path:
-        sys.path.insert(0, str(kinds))
-    from platform_kinds import is_generic_platform_tag
+    kinds = _REPO_ROOT / "src" / "processing" / "pattern"
+    from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag
     return is_generic_platform_tag(label)
 
 
@@ -2407,10 +2386,10 @@ def _spans_for_transition_excerpt(case: Dict[str, Any], text: str):
 
 
 def _platform_transition_case(case: Dict[str, Any]) -> Dict[str, Any]:
-    import processing
+    from caselinker.processing.pattern.pattern_processing import public_platform_transitions
 
     text = _extract_case_text_value(case)
-    return processing.pattern_processing.public_platform_transitions(
+    return public_platform_transitions(
         str(case.get("id") or ""),
         text,
         case.get("platforms_used"),
@@ -2450,7 +2429,7 @@ def post_platform_transitions(request: Request, body: PlatformTransitionsBody):
             ids.append(cid)
     if not ids:
         raise HTTPException(status_code=400, detail="Provide at least one case_id")
-    import processing
+    from caselinker.processing.pattern.pattern_processing import public_platform_transition_cohort
 
     found = storage.get_cases_by_ids(ids, include_raw_data=True)
     by_id = {c.get("id"): c for c in found if isinstance(c, dict)}
@@ -2466,7 +2445,7 @@ def post_platform_transitions(request: Request, body: PlatformTransitionsBody):
             "platforms_used": case.get("platforms_used"),
             "spans": _spans_for_transition_excerpt(case, text),
         })
-    out = processing.pattern_processing.public_platform_transition_cohort(cases)
+    out = public_platform_transition_cohort(cases)
     out["n_requested"] = len(ids)
     out["missing"] = [cid for cid in ids if cid not in by_id]
     return out
@@ -3568,7 +3547,7 @@ def _technology_revolver_payload_dict(
         "generic_tags": generic_tags or [],
         "bucket_keys": list(_TECH_REVOLVER_BUCKETS),
         "extraction_code_hook": (
-            "src/Processing Layer/Pattern Processing Layer/pattern_processing.py — "
+            "src/processing/pattern/pattern_processing.py — "
             "extract_platforms() (column platforms_used) and extract_technology_signals() "
             "(investigation_technology, anonymization_network, p2p_clients in extracted_features)."
         ),
@@ -3704,7 +3683,7 @@ def get_technology_revolver(request: Request):
             "generic_tags": [],
             "bucket_keys": list(_TECH_REVOLVER_BUCKETS),
             "extraction_code_hook": (
-                "src/Processing Layer/Pattern Processing Layer/pattern_processing.py — "
+                "src/processing/pattern/pattern_processing.py — "
                 "extract_platforms() / extract_technology_signals()"
             ),
             "coverage_note": None,
@@ -4425,7 +4404,7 @@ def api_triage_live(body: LiveTriageRequest):
         raise HTTPException(status_code=400, detail="raw text is required")
 
     try:
-        from triage import run_live_triage
+        from caselinker.analysis.triage import run_live_triage
     except ImportError as e:
         raise HTTPException(status_code=503, detail=f"Live triage unavailable: {e}") from e
 
@@ -4477,12 +4456,12 @@ def _live_platform_affordance_corpus() -> Optional[Dict[str, Any]]:
     pooled = False
     try:
         if os.getenv("DATABASE_URL"):
-            from storage_postgres import get_connection, return_connection
+            from caselinker.storage.storage_postgres import get_connection, return_connection
 
             conn = get_connection()
             pooled = True
             return read_live_identity(conn)
-        from storage import get_connection
+        from caselinker.storage.storage import get_connection
 
         conn = get_connection(str(storage.db_path))
         return read_live_identity(conn)
@@ -4493,7 +4472,7 @@ def _live_platform_affordance_corpus() -> Optional[Dict[str, Any]]:
         if conn is not None:
             try:
                 if pooled:
-                    from storage_postgres import return_connection
+                    from caselinker.storage.storage_postgres import return_connection
 
                     return_connection(conn)
                 else:
@@ -4983,9 +4962,7 @@ def api_ontology_cases(
             headers={"Cache-Control": "public, max-age=3600"},
         )
 
-    if str(_ontology_dir / "pipeline") not in sys.path:
-        sys.path.insert(0, str(_ontology_dir / "pipeline"))
-    from merge_graph_cache import graph_dir_for_pool, graph_manifest  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import graph_dir_for_pool, graph_manifest  # noqa: E402
 
     staging_total = _staging_graph_count()
     universe_total = _universe_graph_count()
@@ -5236,9 +5213,7 @@ def api_ontology_merged(
         return out
 
     ontology_dir = Path(__file__).resolve().parent.parent / "ontology"
-    if str(ontology_dir / "pipeline") not in sys.path:
-        sys.path.insert(0, str(ontology_dir / "pipeline"))
-    from merge_graph_cache import get_or_build_merged  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import get_or_build_merged  # noqa: E402
 
     try:
         payload = get_or_build_merged(
@@ -5379,9 +5354,7 @@ def _ontology_merged_for_lookup(pool_norm: str) -> Dict[str, Any]:
     mem = _ontology_merged_mem.get(merge_pool)
     if isinstance(mem, dict) and mem.get("flat_nodes") is not None:
         return mem
-    if str(_ontology_dir / "pipeline") not in sys.path:
-        sys.path.insert(0, str(_ontology_dir / "pipeline"))
-    from merge_graph_cache import get_or_build_merged  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import get_or_build_merged  # noqa: E402
     payload = get_or_build_merged(
         merge_pool,
         redis_get=get_cached,
@@ -5615,9 +5588,7 @@ def api_ontology_cache_warm(
     """Rebuild merged graph disk/redis caches (run after batch graph generation)."""
     global _ontology_feature_rows_mem, _ontology_feature_rows_count
     ontology_dir = Path(__file__).resolve().parent.parent / "ontology"
-    if str(ontology_dir / "pipeline") not in sys.path:
-        sys.path.insert(0, str(ontology_dir / "pipeline"))
-    from merge_graph_cache import get_or_build_merged, warm_all_caches  # noqa: E402
+    from caselinker.graphs.merge_graph_cache import get_or_build_merged, warm_all_caches  # noqa: E402
 
     _ontology_catalog_mem.clear()
     _ontology_merged_mem.clear()
@@ -5999,6 +5970,80 @@ async def dereference_resource(path: str, request: Request):
             deref.render_html(graph, focus=iri, referencing_cases=cases)
         )
     return Response(deref.serialize_graph(graph, media), media_type=f"{media}; charset=utf-8")
+
+
+def _proposals_enabled():
+    from caselinker.proposals import enabled
+
+    if not enabled():
+        raise HTTPException(status_code=404, detail="Proposals are not enabled.")
+
+
+def _proposals_admin(request: Request) -> None:
+    from caselinker.proposals import admin_token
+
+    expected = admin_token()
+    supplied = request.headers.get("x-proposals-token", "")
+    if not expected or supplied != expected:
+        raise HTTPException(status_code=403, detail="Review token required.")
+
+
+@app.post("/api/proposals")
+@limiter.limit("10/hour")
+async def create_proposal(request: Request):
+    """Accept a URL and a CaseLinker signature. Does not fetch the URL."""
+    _proposals_enabled()
+    raw = await request.body()
+    if len(raw) > 8192:
+        raise HTTPException(status_code=413, detail="Proposal is larger than 8192 bytes.")
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Proposal must be JSON.")
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Proposal must be an object.")
+    from caselinker.proposals import ALLOWED_KEYS, insert_proposal
+
+    extra = set(payload) - ALLOWED_KEYS
+    if extra or any(key not in payload for key in ALLOWED_KEYS - {"signer"}):
+        raise HTTPException(status_code=400, detail="Proposal fields are not the signature record.")
+    subject = str(payload.get("subject") or "")
+    from caselinker.gate import screen_url
+
+    reason = screen_url(subject)
+    if reason:
+        raise HTTPException(status_code=400, detail=reason)
+    try:
+        proposal_id = insert_proposal(payload, request.client.host if request.client else "")
+    except OverflowError:
+        raise HTTPException(status_code=429, detail="Review queue is full.")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    return {"id": proposal_id, "status": "pending"}
+
+
+@app.get("/api/proposals")
+async def list_proposals(request: Request):
+    _proposals_enabled()
+    _proposals_admin(request)
+    from caselinker.proposals import list_pending
+
+    return list_pending()
+
+
+@app.post("/api/proposals/{proposal_id}/decision")
+async def decide_proposal(proposal_id: int, request: Request):
+    _proposals_enabled()
+    _proposals_admin(request)
+    body = await request.json()
+    decision = str((body or {}).get("decision") or "")
+    if decision not in {"approve", "reject"}:
+        raise HTTPException(status_code=400, detail="Decision must be approve or reject.")
+    from caselinker.proposals import decide
+
+    if not decide(proposal_id, decision):
+        raise HTTPException(status_code=404, detail="Proposal not found.")
+    return {"id": proposal_id, "decision": decision}
 
 
 # MCP mounts: legacy SSE at /mcp/sse + Streamable HTTP at /mcp-http

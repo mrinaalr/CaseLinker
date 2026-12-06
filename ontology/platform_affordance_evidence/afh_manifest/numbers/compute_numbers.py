@@ -21,7 +21,7 @@ AFH = REPO / "ontology" / "platform_affordance_evidence" / "afh_manifest"
 sys.path.insert(0, str(AFH))
 sys.path.insert(0, str(REPO / "run"))
 sys.path.insert(0, str(REPO))
-for sub in ("src/Storage Layer", "src/Processing Layer", "src/Processing Layer/Pattern Processing Layer", "src"):
+for sub in ("src/storage", "src/processing", "src/processing/pattern", "src"):
     sys.path.insert(0, str(REPO / sub))
 
 DB = AI.DB
@@ -47,8 +47,8 @@ out["inputs"] = {
 # run/main.py builds a writable CaseStorage at import. Every read here is SQLite mode=ro.
 # The cover describes the collected corpus (AFH_DB_COLLECTED): records, features, sources, agencies and task
 # forces count every collected record. Every later section reads the analysis DB (`db`, exclusions applied).
-from storage import CaseStorage  # noqa: E402
-from agency_label_normalize import distinct_named_agencies  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
+from caselinker.processing.agency_label_normalize import distinct_named_agencies  # noqa: E402
 from feature_count import source_count_key  # noqa: E402
 store = CaseStorage.read_only(str(AI.COLLECTED))
 cases = store.get_all_cases(include_raw_data=False)

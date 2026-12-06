@@ -18,7 +18,7 @@ _spec.loader.exec_module(mod)
 
 _analysis_spec = importlib.util.spec_from_file_location(
     "cluster_analysis",
-    ROOT / "src" / "Clustering & Analysis Layer" / "analysis.py",
+    ROOT / "src" / "analysis" / "analysis.py",
 )
 analysis = importlib.util.module_from_spec(_analysis_spec)
 _analysis_spec.loader.exec_module(analysis)

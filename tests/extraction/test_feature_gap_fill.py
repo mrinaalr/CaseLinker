@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-PROC = REPO / "src" / "Processing Layer"
-PATTERN = PROC / "Pattern Processing Layer"
+PROC = REPO / "src" / "processing"
+PATTERN = PROC / "pattern"
 AI_PATTERNS = PATTERN / "ai_extraction_patterns.py"
 PROCESSING = PATTERN / "pattern_processing.py"
 NORMALIZE = PROC / "agency_label_normalize.py"

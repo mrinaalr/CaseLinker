@@ -68,8 +68,8 @@ def _case_text(raw) -> str:
 
 def main() -> int:
     prior = _prior_ids()
-    lg = _load(ROOT / "src" / "Processing Layer" / "location_grounding.py", "location_grounding")
-    ag = _load(ROOT / "src" / "Processing Layer" / "agency_grounding.py", "agency_grounding")
+    lg = _load(ROOT / "src" / "processing" / "location_grounding.py", "location_grounding")
+    ag = _load(ROOT / "src" / "processing" / "agency_grounding.py", "agency_grounding")
     conn = sqlite3.connect(f"file:{ROOT / 'caselinker.db'}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(

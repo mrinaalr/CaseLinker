@@ -191,7 +191,7 @@ def test_observation_graph_uses_existing_terms_and_claims_no_use(tmp_path):
     ob = serialize(observation_graph(bundle, tied))
     assert validation_report(serialize(evidence_graph(bundle)), ob)["violations"] == []
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ontology" / "pipeline"))
-    from term_resolution import declared_terms, graph_terms, parse_jsonld
+    from caselinker.graphs.term_resolution import declared_terms, graph_terms, parse_jsonld
     ext = rdflib.Graph().parse(EXTENSION / "caselinker-trajectory.ttl", format="turtle")
     known = declared_terms() | {str(s) for s in ext.subjects(RDF.type, None) if isinstance(s, URIRef)}
     path = tmp_path / "ob.jsonld"

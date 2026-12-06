@@ -14,14 +14,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-STORAGE = ROOT / "src" / "Storage Layer"
+STORAGE = ROOT / "src" / "storage"
 for entry in (str(STORAGE), str(ROOT / "run"), str(ROOT / "scripts" / "run")):
     if entry not in sys.path:
         sys.path.insert(0, entry)
 
 import import_corpus_from_api as importer  # noqa: E402
 from corpus_export import iter_corpus_json  # noqa: E402
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 ASSERTION_ID = 424242
 RUN_ID = "run_fixture0001"

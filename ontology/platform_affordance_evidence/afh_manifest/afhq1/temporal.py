@@ -14,7 +14,7 @@ from typing import Any, Dict
 
 from .snapshot import REPO
 
-_PL = REPO / "src" / "Processing Layer"
+_PL = REPO / "src" / "processing"
 
 
 @lru_cache(maxsize=1)
@@ -23,7 +23,7 @@ def tagger():
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
     spec = importlib.util.spec_from_file_location(
-        "afh_temporal_tags", _PL / "Pattern Processing Layer" / "temporal_tags.py")
+        "afh_temporal_tags", _PL / "pattern" / "temporal_tags.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

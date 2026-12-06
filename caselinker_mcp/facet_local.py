@@ -10,23 +10,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_STORAGE_LAYER = _REPO_ROOT / "src" / "Storage Layer"
+_STORAGE_LAYER = _REPO_ROOT / "src" / "storage"
 if str(_STORAGE_LAYER) not in sys.path:
     sys.path.insert(0, str(_STORAGE_LAYER))
 
-from facet_tree import (  # noqa: E402
-    DEFAULT_FACET_ORDER,
-    FacetTreeNode,
-    build_facet_tree,
-    cohort_members_for_path,
-    count_nodes,
-    distinct_field_values,
-    enrich_cases_with_era_period,
-    facet_order_subset,
-    filter_cases_by_constraints,
-    max_tree_depth,
-)
-from storage import CaseStorage  # noqa: E402
+from caselinker.storage.facet_tree import DEFAULT_FACET_ORDER, FacetTreeNode, build_facet_tree, cohort_members_for_path, count_nodes, distinct_field_values, enrich_cases_with_era_period, facet_order_subset, filter_cases_by_constraints, max_tree_depth  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 PACER_CASES_JSON = _REPO_ROOT / "ontology" / "PACER" / "pacer_cases.json"
 

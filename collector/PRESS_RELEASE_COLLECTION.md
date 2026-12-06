@@ -185,12 +185,9 @@ Put working lists under `collector/sources/<agency>_<topic>_urls.txt` (create `s
 ```bash
 cd collector
 python3 - <<'PY'
-import importlib.util, subprocess
-from pathlib import Path
+import subprocess
 
-spec = importlib.util.spec_from_file_location("build_press_pdf", "build_press_pdf.py")
-mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
+import caselinker.collector.build_press_pdf as mod
 
 url = "https://www.example.gov/one-article/"
 html = subprocess.run(

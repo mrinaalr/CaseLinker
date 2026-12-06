@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 REG = ROOT / "data" / "agency_registry"
-PROC = ROOT / "src" / "Processing Layer" / "agency_grounding.py"
+PROC = ROOT / "src" / "processing" / "agency_grounding.py"
 
 
 def _load():

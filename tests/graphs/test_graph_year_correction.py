@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
 
 @pytest.mark.skipif(not DB.is_file(), reason="caselinker.db is local-only")
 def test_graph_dates_follow_the_year_corrections(tmp_path, monkeypatch):
-    import graph_generate as gg
+    import caselinker.graphs.graph_generate as gg
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(gg, "_load_dotenv", lambda: None)
     assert gg.main(["--sqlite", "--out", str(tmp_path), "--no-resume", "--no-provenance",

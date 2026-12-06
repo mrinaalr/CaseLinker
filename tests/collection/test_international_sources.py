@@ -4,14 +4,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INGEST = ROOT / "src" / "Ingestion Layer"
-PROC = ROOT / "src" / "Processing Layer"
+INGEST = ROOT / "src" / "ingestion"
+PROC = ROOT / "src" / "processing"
 for p in (INGEST, PROC):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from batching import case_batching  # noqa: E402
-from ingestion import detect_source_from_content  # noqa: E402
+from caselinker.processing.batching import case_batching  # noqa: E402
+from caselinker.ingestion.ingestion import detect_source_from_content  # noqa: E402
 
 
 def test_doj_ai_csam_file_mints_its_own_prefix():

@@ -17,7 +17,7 @@ TRAIN_PATH = OUT / "agency_precision_sample.json"
 HOLDOUT_PATH = OUT / "agency_precision_holdout.json"
 JUDGE_PATH = OUT / "agency_precision_judgments.json"
 REPORT_PATH = OUT / "agency_precision_report.md"
-PROC = ROOT / "src" / "Processing Layer" / "agency_grounding.py"
+PROC = ROOT / "src" / "processing" / "agency_grounding.py"
 
 
 def _load():

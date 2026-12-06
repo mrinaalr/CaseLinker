@@ -15,12 +15,12 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-for sub in ("src", "src/Processing Layer", "src/Storage Layer", "src/Ingestion Layer"):
+for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
     if str(REPO / sub) not in sys.path:
         sys.path.insert(0, str(REPO / sub))
 
-import processing  # noqa: E402
-from case_storage_utils import EXTRACTED_FEATURE_FIELDS  # noqa: E402
+import caselinker.processing.processing as processing  # noqa: E402
+from caselinker.storage.case_storage_utils import EXTRACTED_FEATURE_FIELDS  # noqa: E402
 
 LOCAL_URL = "postgresql://127.0.0.1:5432/caselinker_parity"   # default; local_pg may start its own on another port
 MARKERS = ("railway", "rlwy.net", "proxy.rlwy")
@@ -131,7 +131,7 @@ def exercise(storage) -> dict:
 
 
 def _sqlite(tmp_path: Path):
-    from storage import CaseStorage
+    from caselinker.storage.storage import CaseStorage
     return CaseStorage(str(tmp_path / "parity.db"))
 
 
@@ -148,7 +148,7 @@ def _postgres(server: str, monkeypatch):
     cur.close()
     admin.close()
     monkeypatch.setenv("DATABASE_URL", url)   # restored after the test; never leaks to later tests
-    import storage_postgres
+    import caselinker.storage.storage_postgres as storage_postgres
     storage_postgres._pool = None
     storage = storage_postgres.CaseStorage()
     conn = storage_postgres.get_connection()
