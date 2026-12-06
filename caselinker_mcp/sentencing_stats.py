@@ -359,6 +359,8 @@ def summarize(results: Dict[str, Dict[str, Any]], by_jurisdiction: bool = False)
 def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = True) -> Dict[str, Any]:
     """Load only the requested cases from the local DB and summarize (MCP-local)."""
     from caselinker_mcp.facet_local import CaseStorage, _db_path
+    from caselinker.storage.assertion_store import read_case_assertions
+    from caselinker.storage.storage import get_connection
 
     ids = list(dict.fromkeys(c.strip() for c in case_ids if c and c.strip()))
     db = _db_path()
@@ -367,13 +369,22 @@ def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = Tr
     storage = CaseStorage(str(db))
     cases = {c["id"]: c for c in storage.get_cases_by_ids(ids, include_raw_data=True) or []}
     results: Dict[str, Dict[str, Any]] = {}
-    for cid in ids:
-        case = cases.get(cid)
-        if case is None:
-            results[cid] = classify_case(None, None)
-            continue
-        got = storage.get_case_assertions(cid, field="sentence")
-        results[cid] = classify_case(case, (got.get("resolutions") or {}).get("sentence"), got.get("assertions") or [])
-        if by_jurisdiction:
-            results[cid].update(cj.derive_jurisdiction(case))
+    # One connection for the whole list: `get_case_assertions` opens and closes one
+    # per call, so this loop used to open up to 1,000 of them (#150). The reader
+    # already takes a cursor and already applies the current-run rule, so reading
+    # it through one cursor returns what the per-id reads returned.
+    conn = get_connection(storage.db_path)
+    try:
+        cursor = conn.cursor()
+        for cid in ids:
+            case = cases.get(cid)
+            if case is None:
+                results[cid] = classify_case(None, None)
+                continue
+            got = read_case_assertions(cursor, cid, field="sentence", dialect="sqlite")
+            results[cid] = classify_case(case, (got.get("resolutions") or {}).get("sentence"), got.get("assertions") or [])
+            if by_jurisdiction:
+                results[cid].update(cj.derive_jurisdiction(case))
+    finally:
+        conn.close()
     return summarize(results, by_jurisdiction=by_jurisdiction)
