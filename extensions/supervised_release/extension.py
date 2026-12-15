@@ -1,4 +1,9 @@
-"""supervised_release: a term of supervised release stated as imposed. Rehearsal only."""
+"""supervised_release: a term of supervised release stated as imposed.
+
+Admitted as the supervised_release field. The pipeline keeps a duration only when
+it is the supervised-release term, and it also keeps a lifetime term. This file
+is the rehearsal copy.
+"""
 import re
 
 import caselinker.processing.field_assertions.span_gate as span_gate

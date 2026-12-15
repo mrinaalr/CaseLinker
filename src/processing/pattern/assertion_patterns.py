@@ -1095,3 +1095,134 @@ def legal_context_span_supports(span: str, role: str, value) -> bool:
         m = _OPERATION_RE.fullmatch(span)
         return bool(m) and m.group("name") == value
     return False
+
+
+# ---------------------------------------------------------------------------
+# Investigative steps and imposed supervised release (#106)
+# The span is the phrase or the device noun, never the words around it.
+# ---------------------------------------------------------------------------
+
+_SEARCH_WARRANT_RE = re.compile(r"\bsearch warrants?\b", re.IGNORECASE)
+_FORENSIC_EXAM_RE = re.compile(
+    r"\bforensic(?:al)?\s+(?:examinations?|exams?|analyses|analysis|imaging)\b",
+    re.IGNORECASE,
+)
+_DEVICE_NOUN = r"computers?|laptops?|phones?|cellphones?|cell phones?|devices?|hard drives?|tablets?"
+_DEVICE_NOUN_RE = re.compile(rf"\b(?:{_DEVICE_NOUN})\b", re.IGNORECASE)
+_DEVICE_SEIZURE_RE = re.compile(
+    rf"\b(?:seized|confiscated)(?:\s+\w+){{0,4}}\s+(?:{_DEVICE_NOUN})\b"
+    rf"|\b(?:{_DEVICE_NOUN})(?:\s+\w+){{0,4}}\s+(?:was|were)\s+(?:seized|confiscated)\b",
+    re.IGNORECASE,
+)
+_SR_LIFE_RE = re.compile(
+    r"\blifetime supervised release\b|\bsupervised release for life\b|\blife term of supervised release\b",
+    re.IGNORECASE,
+)
+# The duration has to be the supervised-release term. A prison term earlier in
+# the same sentence ("5 years in prison and 10 years of supervised release") is not one.
+_SR_AFTER_RE = re.compile(
+    r"^(?:['’]s)?(?:\s+(?:of|on))?\s+supervised release\b|^(?:\s+term\s+of)\s+supervised release\b",
+    re.IGNORECASE,
+)
+_SR_BEFORE_RE = re.compile(
+    r"\bsupervised release\s+(?:of|for|term\s+of)\s+$",
+    re.IGNORECASE,
+)
+_SR_NOT_IMPOSED_RE = re.compile(
+    r"\b(?:faces?|facing|up to|carries|carry|carrying|maximum)\b",
+    re.IGNORECASE,
+)
+_STEP_SPAN_MAX = 80
+
+
+def _sr_not_imposed(text: str, start: int) -> bool:
+    return _SR_NOT_IMPOSED_RE.search(text[max(0, start - 50):start]) is not None
+
+
+def _sr_attached(text: str, start: int, end: int) -> bool:
+    after = sg.normalize_surface(text[end:end + 40])
+    before = sg.normalize_surface(text[max(0, start - 40):start])
+    return bool(_SR_AFTER_RE.match(after) or _SR_BEFORE_RE.search(before))
+
+
+def investigative_step_assertions(text: str) -> List[Dict]:
+    """Search warrant, device seizure, and forensic exam the release states.
+
+    Values are tokens (``search_warrant``, ``forensic_exam``) or a device noun
+    from a closed list. The device span is that noun, so a name between
+    "seized" and the noun is not the stored value.
+    """
+    out: List[Dict] = []
+    for m in _SEARCH_WARRANT_RE.finditer(text):
+        if m.end() - m.start() <= _STEP_SPAN_MAX:
+            out.append(_raw("investigative_steps", "search_warrant", "stated", m.start(), m.end(), 0.8))
+    for m in _FORENSIC_EXAM_RE.finditer(text):
+        if m.end() - m.start() <= _STEP_SPAN_MAX:
+            out.append(_raw("investigative_steps", "forensic_exam", "stated", m.start(), m.end(), 0.8))
+    seen = set()
+    for m in _DEVICE_SEIZURE_RE.finditer(text):
+        if m.end() - m.start() > _STEP_SPAN_MAX:
+            continue
+        for noun in _DEVICE_NOUN_RE.finditer(text[m.start():m.end()]):
+            s, e = m.start() + noun.start(), m.start() + noun.end()
+            if (s, e) in seen:
+                continue
+            seen.add((s, e))
+            out.append(_raw("investigative_steps", text[s:e].strip().lower(), "device", s, e, 0.75))
+    return out
+
+
+def investigative_step_span_supports(text: str, start: int, end: int, role: str, value) -> bool:
+    if start is None or end is None or not (0 <= start < end <= len(text)) or end - start > _STEP_SPAN_MAX:
+        return False
+    span = text[start:end].strip()
+    if role == "stated" and value == "search_warrant":
+        return _SEARCH_WARRANT_RE.fullmatch(span) is not None
+    if role == "stated" and value == "forensic_exam":
+        return _FORENSIC_EXAM_RE.fullmatch(span) is not None
+    if role == "device":
+        if _DEVICE_NOUN_RE.fullmatch(span) is None or span.lower() != str(value or "").strip().lower():
+            return False
+        return any(
+            m.start() <= start and end <= m.end() and m.end() - m.start() <= _STEP_SPAN_MAX
+            for m in _DEVICE_SEIZURE_RE.finditer(text)
+        )
+    return False
+
+
+def supervised_release_assertions(text: str) -> List[Dict]:
+    """Imposed supervised-release terms. Statutory ceilings ("faces", "up to", "maximum") stay out.
+
+    A lifetime phrase is the term ``life``. A numbered term is kept only when
+    the duration itself is the supervised-release term.
+    """
+    out: List[Dict] = []
+    for m in _SR_LIFE_RE.finditer(text):
+        if m.end() - m.start() > _STEP_SPAN_MAX or _sr_not_imposed(text, m.start()):
+            continue
+        out.append(_raw("supervised_release", "life", "imposed", m.start(), m.end(), 0.8))
+    for m in sg.DURATION_RE.finditer(text):
+        if _sr_not_imposed(text, m.start()):
+            continue
+        if not _sr_attached(text, m.start(), m.end()):
+            continue
+        span = text[m.start():m.end()]
+        if sg.DURATION_RE.fullmatch(span.strip()) is None:
+            continue
+        value = re.sub(r"\s+", " ", sg.normalize_surface(span)).strip()
+        out.append(_raw("supervised_release", value, "imposed", m.start(), m.end(), 0.75))
+    return out
+
+
+def supervised_release_span_supports(text: str, start: int, end: int, value) -> bool:
+    if start is None or end is None or not (0 <= start < end <= len(text)) or end - start > _STEP_SPAN_MAX:
+        return False
+    if _sr_not_imposed(text, start):
+        return False
+    span = text[start:end].strip()
+    if value == "life":
+        return _SR_LIFE_RE.fullmatch(span) is not None
+    if not _sr_attached(text, start, end) or sg.DURATION_RE.fullmatch(span) is None:
+        return False
+    norm = re.sub(r"\s+", " ", sg.normalize_surface(span)).strip()
+    return norm == str(value or "").strip()

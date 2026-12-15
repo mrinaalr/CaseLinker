@@ -168,6 +168,8 @@ def evidence_targets(
             ok = role == n_role
         elif field == "legal_context":
             ok = role == n_role and _norm(value) == _norm(n_value)
+        elif field in ("investigative_steps", "supervised_release"):
+            ok = role == n_role and _norm(value) == _norm(n_value)
         else:
             ok = False
         if ok and node not in out:

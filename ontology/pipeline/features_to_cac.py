@@ -155,6 +155,7 @@ CAC_UNDERCOVER = Namespace("https://cacontology.projectvic.org/undercover#")
 CAC_HOTLINES = Namespace("https://cacontology.projectvic.org/hotlines#")
 CAC_TEMPORAL = Namespace("https://cacontology.projectvic.org/temporal#")
 CAC_REGISTRY = Namespace("https://cacontology.projectvic.org/sex-offender-registry#")
+CAC_PHYSICAL = Namespace("https://cacontology.projectvic.org/physical#")
 
 # Every term below is declared in ontology/vendor (tests/graphs/test_term_resolution.py).
 # CaseLinker mints no vocabulary of its own in case graphs; grounding and
@@ -303,6 +304,14 @@ def _mask_case_people(case: Dict[str, Any]) -> Dict[str, Any]:
 
 # Statuses after which the accused is convicted: a guilty plea, a verdict or a sentence.
 _CONVICTED_STATUSES = frozenset({"pleaded_guilty", "pled_guilty", "convicted", "sentenced"})
+
+
+def _supervised_term_already_mapped(term: str, labels: List[str]) -> bool:
+    """True when a sentence node already carries this imposed supervised-release term."""
+    low = term.lower()
+    if low == "life":
+        return any("supervis" in label and re.search(r"\blife", label) for label in labels)
+    return any("supervis" in label and re.search(rf"\b{re.escape(low)}\b", label) for label in labels)
 
 
 def _prosecution_record(case: Dict[str, Any]) -> Dict[str, Any]:
@@ -1096,6 +1105,7 @@ class CaseToCAC:
         victim_uris, offender_uris = self.map_roles(det_g, case, inv_uri, warnings)
         self.map_perpetrator_admissions(det_g, case, inv_uri, warnings)
         self.map_prosecution(det_g, case, inv_uri, offender_uris, warnings)
+        self.map_stated_steps(det_g, case, inv_uri, offender_uris)
         self.map_case_annotations(det_g, case, inv_uri)
         agency_uris = self.map_agencies(det_g, case, inv_uri, warnings)
         self.map_locations(det_g, case, inv_uri, warnings)
@@ -1974,6 +1984,86 @@ class CaseToCAC:
         elif has_jail and proceeding_uri is not None:
             g.add((proceeding_uri, RDFS.comment,
                    Literal(f"Pretrial detention facility: {jail_str}")))
+
+    def map_stated_steps(
+        self,
+        g: Graph,
+        case: Dict[str, Any],
+        inv_uri: URIRef,
+        offender_uris: List[URIRef],
+    ) -> None:
+        """Search warrant, device seizure, forensic exam, and imposed supervised release.
+
+        A search warrant and a forensic exam are ``cac-core:InvestigativeAction``
+        steps. The spine says to use that class for a search-warrant execution
+        or a forensic examination. ``cacontology-case:SearchWarrant`` is the
+        warrant paperwork, and ``ForensicAcquisitionAction`` is a write-blocked
+        copy with a tool and a forensic image. A release states neither.
+
+        A device seizure is ``cacontology-physical:EvidenceSeizure``. An imposed
+        supervised-release term is ``cacontology-legal-outcomes:SupervisedRelease``.
+        A term already written as a sentence node is not written again.
+        """
+        case_id = case.get("id", "unknown")
+        steps = _case_feature(case, "investigative_steps") or {}
+        if isinstance(steps, dict):
+            if steps.get("search_warrant"):
+                self._stated_action(
+                    g, inv_uri, BASE[f"case/{case_id}/step/search-warrant"],
+                    "search warrant", "investigative_steps", "stated", "search_warrant",
+                )
+            if steps.get("forensic_exam"):
+                self._stated_action(
+                    g, inv_uri, BASE[f"case/{case_id}/step/forensic-exam"],
+                    "forensic examination", "investigative_steps", "stated", "forensic_exam",
+                )
+            for device in steps.get("devices") or []:
+                noun = str(device).strip().lower()
+                if not noun:
+                    continue
+                uri = BASE[f"case/{case_id}/step/device-seizure/{_slug(noun)}"]
+                self._evidence("investigative_steps", "device", noun, uri)
+                g.add((uri, RDF.type, CAC_PHYSICAL.EvidenceSeizure))
+                g.add((uri, RDF.type, CAC_CORE.InvestigativeAction))
+                g.add((uri, RDF.type, CAC_CORE.Event))
+                g.add((uri, RDFS.label, Literal(noun)))
+                g.add((inv_uri, CAC.hasStep, uri))
+
+        release = _case_feature(case, "supervised_release") or {}
+        terms = release.get("terms") if isinstance(release, dict) else None
+        if not terms:
+            return
+        proceeding = BASE[f"case/{case_id}/legal-proceeding"]
+        if (proceeding, RDF.type, CAC_LEGAL.LegalProceeding) not in g:
+            g.add((proceeding, RDF.type, CAC_LEGAL.LegalProceeding))
+            g.add((proceeding, RDF.type, CAC_CORE.LegalEvent))
+            g.add((proceeding, RDF.type, CAC_CORE.Event))
+            g.add((inv_uri, CAC.hasStep, proceeding))
+        already = []
+        for sent in g.objects(proceeding, CAC_LEGAL.resultsSentence):
+            if (sent, RDF.type, CAC_LEGAL.SupervisedRelease) in g:
+                already.append(str(g.value(sent, RDFS.label) or "").lower())
+        n = 0
+        for term in terms:
+            label = str(term).strip()
+            if not label or _supervised_term_already_mapped(label, already):
+                continue
+            n += 1
+            uri = BASE[f"case/{case_id}/supervised-release/{n}"]
+            self._evidence("supervised_release", "imposed", label, uri)
+            g.add((uri, RDF.type, CAC_LEGAL.SupervisedRelease))
+            g.add((uri, RDF.type, CAC_LEGAL.CriminalSentence))
+            g.add((uri, RDFS.label, Literal(label)))
+            g.add((proceeding, CAC_LEGAL.resultsSentence, uri))
+            if len(offender_uris) == 1:
+                g.add((uri, CAC_CORE.assesses, offender_uris[0]))
+
+    def _stated_action(self, g, inv_uri, uri, label, field, role, value) -> None:
+        self._evidence(field, role, value, uri)
+        g.add((uri, RDF.type, CAC_CORE.InvestigativeAction))
+        g.add((uri, RDF.type, CAC_CORE.Event))
+        g.add((uri, RDFS.label, Literal(label)))
+        g.add((inv_uri, CAC.hasStep, uri))
 
     # ------------------------------------------------------------------
     # Step 7: Agencies
@@ -2911,6 +3001,7 @@ class CaseToCAC:
         g.bind("cacontology-multi", CAC_MULTI)
         g.bind("cacontology-usa-federal", CAC_USA_FEDERAL)
         g.bind("cacontology-undercover", CAC_UNDERCOVER)
+        g.bind("cacontology-physical", CAC_PHYSICAL)
         g.bind("uco-action", UCO_ACTION)
         g.bind("uco-core", UCO_CORE)
         g.bind("uco-identity", UCO_IDENTITY)

@@ -1,4 +1,8 @@
-"""device_seizure: a device the release says was seized. Rehearsal only until the maintainer admits it."""
+"""device_seizure: a device the release says was seized.
+
+Admitted as investigative_steps.device_seizure. The stored span is the device noun.
+This file is the rehearsal copy.
+"""
 import re
 
 DOCUMENT_KINDS = ("press_release",)

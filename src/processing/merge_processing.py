@@ -262,6 +262,8 @@ class MergeProcessing:
         merged = self._apply_resolved_dates(merged, resolutions.get("date") or {})
         merged = self._apply_resolved_prior_history(merged, resolutions.get("prior_history") or {})
         merged = self._apply_resolved_legal_context(merged, resolutions.get("legal_context") or {})
+        merged = self._apply_resolved_investigative_steps(merged, resolutions.get("investigative_steps") or {})
+        merged = self._apply_resolved_supervised_release(merged, resolutions.get("supervised_release") or {})
 
         # Where the people are, never who: offsets every public surface redacts from.
         pk = _assertions().people_mask
@@ -418,6 +420,22 @@ class MergeProcessing:
             merged["legal_context"] = res["final_value"]
         else:
             merged.pop("legal_context", None)
+        return merged
+
+    def _apply_resolved_investigative_steps(self, merged: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, Any]:
+        """Search warrant, device seizure, and forensic exam the release states."""
+        if isinstance(res.get("final_value"), dict):
+            merged["investigative_steps"] = res["final_value"]
+        else:
+            merged.pop("investigative_steps", None)
+        return merged
+
+    def _apply_resolved_supervised_release(self, merged: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, Any]:
+        """Imposed supervised-release terms, including a lifetime term."""
+        if isinstance(res.get("final_value"), dict):
+            merged["supervised_release"] = res["final_value"]
+        else:
+            merged.pop("supervised_release", None)
         return merged
 
     def _apply_resolved_cybertip_reporter(self, merged: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, Any]:

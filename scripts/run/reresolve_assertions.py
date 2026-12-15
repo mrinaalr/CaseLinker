@@ -63,7 +63,8 @@ def _new_human(stored, text, case_id):
 
 
 # Detectors added or widened after a case's run; their assertions are appended to that run.
-_NEW_DETECTORS = ("cybertip_reporter", "investigation_type", "prior_history", "legal_context")
+_NEW_DETECTORS = ("cybertip_reporter", "investigation_type", "prior_history", "legal_context",
+                  "investigative_steps", "supervised_release")
 
 
 def _year(stored):
@@ -90,6 +91,8 @@ def _new_detected(stored, text):
     # a raw name is never stored. A re-extract attributes each record to its defendant.
     fresh += [amod.gate_assertion(text, a) for a in amod.patterns.prior_history_assertions(text, _year(stored))]
     fresh += [amod.gate_assertion(text, a) for a in amod.patterns.legal_context_assertions(text)]
+    fresh += [amod.gate_assertion(text, a) for a in amod.patterns.investigative_step_assertions(text)]
+    fresh += [amod.gate_assertion(text, a) for a in amod.patterns.supervised_release_assertions(text)]
     for a in fresh:
         if a["field"] == "prior_history":
             (a.get("extras") or {}).pop("defendant_entity", None)
@@ -111,6 +114,8 @@ def _rederive_case(case: dict, assertions: list, resolutions: dict) -> dict:
     merger._apply_resolved_dates(rebuilt, resolutions.get("date") or {})
     merger._apply_resolved_prior_history(rebuilt, resolutions.get("prior_history") or {})
     merger._apply_resolved_legal_context(rebuilt, resolutions.get("legal_context") or {})
+    merger._apply_resolved_investigative_steps(rebuilt, resolutions.get("investigative_steps") or {})
+    merger._apply_resolved_supervised_release(rebuilt, resolutions.get("supervised_release") or {})
     rebuilt.pop("assertions", None)
     rebuilt.pop("resolutions", None)
     return processing.assign_comparison_values(rebuilt)

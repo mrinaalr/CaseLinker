@@ -730,6 +730,33 @@ def resolve_legal_context(assertions: List[Dict]) -> Dict:
     return _result(field, "resolved", final, "named_in_text", hits)
 
 
+def resolve_investigative_steps(assertions: List[Dict]) -> Dict:
+    """Whether the release states a search warrant, a device seizure, or a forensic exam."""
+    field = "investigative_steps"
+    hits = [a for a in assertions if a.get("field") == field and a.get("span_ok")]
+    if not hits:
+        return _result(field, "empty", None, "no_assertions")
+    devices = sorted({str(a["value"]) for a in hits if a.get("role") == "device"})
+    final = {
+        "search_warrant": any(a.get("value") == "search_warrant" for a in hits),
+        "device_seizure": bool(devices),
+        "forensic_exam": any(a.get("value") == "forensic_exam" for a in hits),
+    }
+    if devices:
+        final["devices"] = devices
+    return _result(field, "resolved", final, "stated_steps", hits)
+
+
+def resolve_supervised_release(assertions: List[Dict]) -> Dict:
+    """Imposed supervised-release terms. ``life`` is a lifetime term."""
+    field = "supervised_release"
+    hits = [a for a in assertions if a.get("field") == field and a.get("span_ok")]
+    if not hits:
+        return _result(field, "empty", None, "no_assertions")
+    terms = sorted({str(a["value"]) for a in hits if a.get("value")})
+    return _result(field, "resolved", {"terms": terms, "life": "life" in terms}, "imposed_terms", hits)
+
+
 def resolve_case(
     assertions: List[Dict],
     *,
@@ -749,6 +776,8 @@ def resolve_case(
         "prior_history": resolve_prior_history(
             assertions, perp_keys, ((age.get("final_value") or {}).get("perpetrator_entities") or [])),
         "legal_context": resolve_legal_context(assertions),
+        "investigative_steps": resolve_investigative_steps(assertions),
+        "supervised_release": resolve_supervised_release(assertions),
     }
 
 

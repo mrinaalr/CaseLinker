@@ -120,6 +120,8 @@ EXTRACTED_FEATURE_FIELDS = (
     # First-mention order and stated moves. Not a pathway, and not the filter set.
     "platform_events",
     "platform_transitions",
+    "investigative_steps",
+    "supervised_release",
 )
 
 

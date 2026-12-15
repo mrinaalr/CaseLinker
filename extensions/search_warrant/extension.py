@@ -1,4 +1,7 @@
-"""search_warrant: a stated search warrant. Rehearsal only until the maintainer admits it."""
+"""search_warrant: a stated search warrant.
+
+Admitted as investigative_steps.search_warrant. This file is the rehearsal copy.
+"""
 import re
 
 DOCUMENT_KINDS = ("press_release",)

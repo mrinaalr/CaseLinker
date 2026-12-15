@@ -1,4 +1,7 @@
-"""forensic_exam: a forensic examination the release states. Rehearsal only until the maintainer admits it."""
+"""forensic_exam: a forensic examination the release states.
+
+Admitted as investigative_steps.forensic_exam. This file is the rehearsal copy.
+"""
 import re
 
 DOCUMENT_KINDS = ("press_release",)

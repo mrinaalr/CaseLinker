@@ -10,6 +10,8 @@ Extensions allow CaseLinker to read new fields. Developers and agents can propos
 
 Results live in those reports. Adopting an extension into ingest, or storing its field, is a maintainer decision.
 
+`search_warrant`, `device_seizure`, and `forensic_exam` are stored as `investigative_steps`. Imposed `supervised_release` terms, including a lifetime term, are stored as `supervised_release`. The copies under `extensions/` are the rehearsal that those readers were measured with. Ingest uses the detectors in `src/processing/pattern/assertion_patterns.py`.
+
 | Extension | Field | Type | Kinds | Roles |
 |---|---|---|---|---|
 | [`restitution`](restitution/) | `restitution` | `money` | `press_release` | `ordered`, `exposure` |

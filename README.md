@@ -8,7 +8,7 @@
 
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
-The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **10,802 case reports**, **231,988 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **10,802 case reports**, **239,657 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 
 ## Technical Reports
 
@@ -39,12 +39,12 @@ CaseLinker aims to address these challenges by serving as a tool for case analys
 
 CaseLinker follows a modular, layered architecture:
 
-1. **Aggregate**: Collects each source's records into one PDF and a provenance sidecar
-2. **Structure**: Turns those PDFs into case records and graphs
-   - **extract**: Parses the PDFs and returns a table of source text
-   - **process**: Extracts features, assigns comparison values, and fills the case schema
+1. **Aggregate**: Collect each source's records into one PDF and a provenance sidecar
+2. **Structure**: Turn those PDFs into case records and graphs
+   - **extract**: Parse the PDFs and return a table of source text
+   - **process**: Extract features, assign comparison values, and fill the case schema
    - **store**: PostgreSQL (production) / SQLite (local development)
-   - **graph**: Writes each case as a CASE/UCO/CAC graph and loads the corpus into Oxigraph
+   - **graph**: Write each case as a CASE/UCO/CAC graph and load the corpus into Oxigraph
 3. **Analyze**: Case comparison, similarity detection, automated grouping, triage, and insights
 4. **Visualize**: The site, API, and MCP tools (Analysis, Graph, Explore, State machines, Affordances, Search, Audit, Sources)
 
@@ -142,7 +142,7 @@ python3 scripts/run/import_corpus_from_api.py
 python3 run/main.py
 ```
 
-2. **PDF ingest** (build from public data you collect; see [Process Your Own PDF Files](#process-your-own-pdf-files) below):
+2. **PDF ingest** (build from public data you collect; see [Process Your Own Data](#process-your-own-data) below):
 
 ```bash
 source .venv/bin/activate
@@ -179,8 +179,8 @@ You can process additional PDFs to add more cases to the database.
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
 3. `caselinker_mcp/server.py` - **MCP server for agents and operators**
-   - **Local stdio:** **63 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
-   - **Railway hosted MCP:** **48 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
+   - **Local stdio:** **62 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
+   - **Railway hosted MCP:** **47 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
 4. `caselinker` - **Layer commands**
    - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
@@ -196,9 +196,9 @@ You can process additional PDFs to add more cases to the database.
 1. First, populate the database with processed PDFs or request a trusted API key
 2. Then, start the web server with `run/main.py` to view and analyze cases
 3. Optionally, connect an MCP client (Cursor, Claude Desktop, or any MCP-compatible host) via **stdio**, **SSE**, or **Streamable HTTP**
-4. Finally, add cases upstream with `caselinker propose <url>` (see [Adding Cases](#adding-cases))
+4. Optionally, propose public case reports upstream with `caselinker propose <url>` (see [Adding Cases](#adding-cases))
 
-## Process Your Own PDF Files
+## Process Your Own Data
 
 **The local database starts empty.** To populate CaseLinker with cases, collect PDFs, then run them through the extractor.
 
@@ -285,6 +285,18 @@ flowchart LR
   RES --> PG["Provenance graph<br/>attribution for every value"]
 ```
 
+> [!NOTE]
+>
+> ### Your own data source
+
+**CaseLinker can ingest any PDF, including non-public records and documents that are not press releases.** A local run of [Extracting Cases](#extracting-cases) (on your machine) can read your own file, extract features, and write them to a local SQLite database. Search and MCP can run locally, and records in the database can be mapped to ontology-aligned graphs and loaded into Oxigraph for local SPARQL queries. CaseLinker's Railway deployment serves the public site and the *public* corpus.
+
+You may turn a privately held source into a standardized CaseLinker PDF with `collector/build_press_pdf.py`. The script was written for DOJ News API records and website pages, and writes PDFs that are batched and ingested in this format: title, publication date, source line, and body. You can rework it so an API, private spreadsheet, or case file still comes out in a standard format.
+
+The code is modular by design, and each layer can be extended on its own ([System Architecture](#system-architecture)). The extraction pipeline is designed for press releases, so it may be less accurate or leave values unknown on other documents. To tune it against your own records, you may rewrite scripts and work with an agent using **[AGENTS.md](https://github.com/mrinaalr/CaseLinker/blob/main/AGENTS.md)** and the five local **[repair and expand](https://github.com/mrinaalr/CaseLinker/blob/main/caselinker_mcp/README.md#repair-and-expand)** MCP tools (which propose new fields as extensions and evaluate extraction locally). 
+
+For a fork or a pipeline of your own, see [Forking and extending CaseLinker](https://github.com/mrinaalr/CaseLinker/blob/main/CONTRIBUTING.md#forking-and-extending-caselinker).
+
 ## Using the Visualizations
 
 Access the **Platform Harm Dashboard** via the [live demo](https://caselinker.up.railway.app/visualization) or locally at http://localhost:8000/visualization.
@@ -313,7 +325,7 @@ Navigate to [analysis](https://caselinker.up.railway.app/analysis) on the live d
 
 ## Ontology & Graphs ([local](http://localhost:8000/patterns) · [live](https://caselinker.up.railway.app/patterns))
 
-To answer ***relational*** and ***analytical*** questions at corpus scale, enforcement narratives cannot stay only in relational tables and regex-derived tags. They must be expressed in a **structured, graph-interoperable** format so patterns can be queried, validated, and compared across cases. The [ontology pipeline](#pipeline-flow) maps extracted features from each case narrative onto a standard investigation vocabulary, building validated knowledge graphs as a mechanism for cross-case analysis.
+To answer ***relational*** and ***analytical*** questions at corpus scale, enforcement narratives need a representation that makes relationships between entities explicit, rather than relying solely on tabular features and regex-derived tags. Expressing case data in a **structured, graph-interoperable** format supports validation, querying, and comparison across cases. The [ontology pipeline](#pipeline-flow) maps extracted features from each case narrative onto a standard investigation vocabulary, building validated knowledge graphs as a mechanism for cross-case analysis.
 
 ### **What is an ontology:**
 
@@ -324,6 +336,8 @@ The ontology and graph interface let us ask deeper questions into ICAC issues, b
 ### **How CaseLinker uses ontologies:**
 
 A deterministic mapping layer translates each case's extracted features into CAC entities and relationships, emits per-case RDF graphs, validates them, and merges conformant graphs into a queryable knowledge graph.
+
+<a id="pipeline-flow"></a>
 
 **Pipeline flow**:
 
@@ -582,7 +596,7 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - **Ontology & Graphs**: RDFLib, pySHACL, Oxigraph (SPARQL)
 - **Caching**: in-process memory, optional Redis (`REDIS_URL`) on production
 - **Agents**: MCP server (`mcp` 2.x) over stdio, SSE, and Streamable HTTP
-- **Architecture**: Modular 7-layer pipeline
+- **Architecture**: Modular 4-layer pipeline
 
 ## Deployment
 
@@ -590,7 +604,7 @@ CaseLinker can be deployed to cloud platforms for public access. The app include
 
 ## Sources and Ethics
 
-- **No Sensitive Data**: This system contains cases from publicly available sources (ICAC Task Forces Cases and Arrests, NCMEC CyberTipline Success Stories, DOJ CEOS Press Releases, and State Attorneys General's Office Press Releases). These reports are publicly available, summarize investigations, arrests, and case details, and are redacted for public release. All data was already in the public domain. This project received a determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not contain private or identifiable information under federal regulations [45 CFR 46.102(e)(1), (4)].
+- **Public Data Only**: CaseLinker's corpus contains cases from publicly available sources (ICAC Task Forces Cases and Arrests, NCMEC CyberTipline Success Stories, DOJ CEOS Press Releases, and State Attorneys General's Office Press Releases). These reports are publicly available, summarize investigations, arrests, and case details, and are redacted for public release. All data was already in the public domain. This project received a determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not contain identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 - **See** `/sources` **page for full disclaimer regarding data usage**
 
 ## Adding Cases

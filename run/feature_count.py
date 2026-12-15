@@ -37,7 +37,7 @@ def source_count_key(source: str) -> str:
     return SOURCE_COUNT_FAMILY.get(source, source)
 
 ASSERTED_FIELDS = ("age", "date", "sentence", "investigation_type", "legal_context", "prior_history",
-                   "cybertip_reporter")
+                   "cybertip_reporter", "investigative_steps", "supervised_release")
 EXCLUDED_ROLES = {
     "program_boilerplate": "dates about the program (e.g. when ICAC was founded), not the case",
     "boilerplate": "investigation types lifted from program or PSA text, not the case",
@@ -55,6 +55,8 @@ ASSERTED_COPIES = {
     "previous_conviction": "prior_history assertions",
     "perpetrator_registered_sex_offender": "prior_history assertions (registered_offender)",
     "cybertip_reporter": "cybertip_reporter assertions",
+    "investigative_steps": "investigative_steps assertions",
+    "supervised_release": "supervised_release assertions",
 }
 
 

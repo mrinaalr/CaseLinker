@@ -94,6 +94,12 @@ def gate_assertion(text: str, a: Dict) -> Dict:
         elif field == "legal_context":
             ok = patterns.legal_context_span_supports(text[s:e], a.get("role"), a.get("value"))
             reason = "legal_context_named_in_span" if ok else "span_does_not_name_value"
+        elif field == "investigative_steps":
+            ok = patterns.investigative_step_span_supports(text, s, e, a.get("role"), a.get("value"))
+            reason = "investigative_step" if ok else "span_does_not_state_step"
+        elif field == "supervised_release":
+            ok = patterns.supervised_release_span_supports(text, s, e, a.get("value"))
+            reason = "imposed_supervised_release" if ok else "not_an_imposed_supervised_release_term"
 
     extras["gate_reason"] = reason
     out["extras"] = extras
@@ -192,6 +198,14 @@ def _press_legal_context(ctx: detectors.DetectorContext) -> List[Dict]:
     return patterns.legal_context_assertions(ctx.text)
 
 
+def _press_investigative_steps(ctx: detectors.DetectorContext) -> List[Dict]:
+    return patterns.investigative_step_assertions(ctx.text)
+
+
+def _press_supervised_release(ctx: detectors.DetectorContext) -> List[Dict]:
+    return patterns.supervised_release_assertions(ctx.text)
+
+
 def _press_statute(ctx: detectors.DetectorContext) -> List[Dict]:
     gated = [gate_assertion(ctx.text, a) for a in ctx.sentence_raw if a.get("role") != "custody"]
     durations = [a for a in gated if a["span_ok"]]
@@ -249,6 +263,8 @@ def _register_builtin_detectors() -> None:
     detectors.register_detector("press_cybertip_reporter", press, _press_cybertip_reporter, order=41)
     detectors.register_detector("press_prior_history", press, _press_prior_history, order=42)
     detectors.register_detector("press_legal_context", press, _press_legal_context, order=43)
+    detectors.register_detector("press_investigative_steps", press, _press_investigative_steps, order=44)
+    detectors.register_detector("press_supervised_release", press, _press_supervised_release, order=45)
     detectors.register_detector("press_statute", press, _press_statute, order=50)
     detectors.register_detector("press_temporal", press, _press_temporal, order=60)
     detectors.register_detector("press_spacy", press, _press_spacy, order=70)
