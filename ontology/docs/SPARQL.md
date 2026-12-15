@@ -204,7 +204,7 @@ FastAPI policy errors use `{"detail": "<message>"}`. Rate-limit uses `{"error": 
 | `405` | SPARQL Update (`INSERT`/`DELETE`/`LOAD`/`CLEAR`/`DROP`, `application/sparql-update`, `update=` parameter) |
 | `429` | Rate limit. Body: `{"error":"Rate limit exceeded: 30 per 1 minute"}`. Retry in the current 60s window. (`X-RateLimit-*` / `Retry-After` are not emitted.) |
 | `503` | Store unset, rebuild lock held, or Oxigraph unreachable. Rebuild message: `SPARQL store is being rebuilt. Retry shortly.` |
-| `504` | Query exceeded 32s |
+| `504` | Query exceeded 32s, or the store cancelled it after starting the response (the 200 body would not parse as SPARQL Results JSON). Narrow the query, for example with `GRAPH ?case { … }`. |
 
 ## Example queries
 

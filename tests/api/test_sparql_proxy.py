@@ -203,3 +203,19 @@ def test_sparql_cors_blocks_foreign_browser_origin():
         == "https://caselinker.up.railway.app"
     )
     assert sparql_cors_allow_origin("http://localhost:8000") == "http://localhost:8000"
+
+
+def test_truncated_200_sparql_json_is_504_and_valid_body_passes_through():
+    from sparql_proxy import check_sparql_json_body
+
+    media = "application/sparql-results+json"
+    truncated = b'{"head":{"vars":["platform"]},"results":{"bindings":[The SPARQL operation has been cancelled\n'
+    with pytest.raises(SparqlRejected) as exc:
+        check_sparql_json_body(200, media, truncated)
+    assert exc.value.status_code == 504
+    assert "cancelled" in exc.value.detail
+
+    valid = b'{"head":{"vars":["s"]},"results":{"bindings":[]}}'
+    assert check_sparql_json_body(200, media + "; charset=utf-8", valid) is None
+    # Non-200 and non-JSON bodies are not this check's business.
+    assert check_sparql_json_body(400, "text/plain", b"bad query") is None
