@@ -5,12 +5,12 @@
 | At a glance | |
 |---|---|
 | Corpus | **10,802** case reports from **76** public sources, 2002–2026: ICAC task forces, state attorneys general, state police, NCMEC, DOJ, federal and international agencies |
-| Extracted | **231,988** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
-| Graphs | 10,802 CAC/UCO case graphs + 10,802 provenance graphs in a public SPARQL store, plus the PACER dataset's court-record graphs (81 named graphs for 30 cases) |
+| Extracted | **239,657** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
+| Graphs | 10,802 case graphs + 10,802 provenance graphs, 82 PACER graphs for 30 cases, and the pacer-v2 release graph: **21,687** named graphs, **6,791,383** quads |
 | Lifecycles | Federal court records coded as evidence, read as documented trajectories; a separate theory layer implements the AfH transition-system model they can be checked against |
 | Analysis | Platform harm (Q1 affordance → misuse → harm evidence), similarity clusters and automated insights, rule and model triage, 11-dimension facet cohorts |
 | Agents | 63 MCP tools locally, 48 hosted, over stdio, SSE and Streamable HTTP |
-| Code | ~47k lines of Python, ~31k lines of HTML/JS, 61 test files (421 tests) |
+| Code | ~127k lines of Python, ~17k lines of site HTML/CSS/JS, 164 test modules (1,333 test functions) |
 
 ## Contents
 
@@ -85,7 +85,7 @@ flowchart TD
   end
 
   subgraph SERVE["Serving · run/ · caselinker_mcp/"]
-    API["FastAPI<br/>18 pages · REST · /sparql · /resource"]
+    API["FastAPI<br/>14 pages · REST · /sparql · /resource"]
     MCP["MCP server · 63 local / 48 hosted"]
   end
 
