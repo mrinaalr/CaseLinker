@@ -5393,10 +5393,12 @@ def _ontology_class_case_ids_via_sparql(
         "PREFIX dcterms: <http://purl.org/dc/terms/>\n"
         "PREFIX cac: <https://cacontology.projectvic.org#>\n"
         "SELECT DISTINCT ?id WHERE {\n"
-        "  ?inv a cac:CACInvestigation ;\n"
-        "       dcterms:identifier ?id .\n"
-        "  ?s a ?type .\n"
-        f'  FILTER(STRENDS(STR(?type), "#{local}") || STRENDS(STR(?type), "/{local}"))\n'
+        "  GRAPH ?g {\n"
+        "    ?inv a cac:CACInvestigation ;\n"
+        "         dcterms:identifier ?id .\n"
+        "    ?s a ?type .\n"
+        f'    FILTER(STRENDS(STR(?type), "#{local}") || STRENDS(STR(?type), "/{local}"))\n'
+        "  }\n"
         f"}} LIMIT {int(limit)}\n"
     )
 
