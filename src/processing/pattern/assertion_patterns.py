@@ -604,10 +604,11 @@ _TIP_BOILERPLATE = re.compile(
     re.IGNORECASE,
 )
 _TIP_CASE_ACTION = re.compile(
-    r"\breceiv(?:ed|ing)\b|\b(?:was|were)\s+(?:generated|submitted|sent|made|forwarded|referred|filed)\b|\bsubmitted\s+by\b"
+    r"\breceiv(?:ed|ing)\b|\b(?:was|were)\s+(?:generated|submitted|sent|made|forwarded|referred|filed|reported)\b|\bsubmitted\s+by\b"
     r"|\bgenerated\s+by\b|\bfrom\s+(?:the\s+)?(?:NCMEC|National\s+Center|Facebook|Google|Snapchat|Kik|Instagram|Microsoft|Dropbox"
     r"|Discord|Twitter|Yahoo|Tumblr|TikTok|Meta|Verizon|Apple|Synchronoss|Imgur|Reddit|Omegle|a\s+social\s+media|an?\s+online|an?\s+electronic)\b"
-    r"|\bregarding\b|\brelated\s+to\b|\binvolving\b|\bassociated\s+with\b|\bin\s+connection\s+with\b|\bled\s+(?:to|investigators)\b"
+    r"|\bregarding\b|\brelated\s+to\b|\binvolving\b|\bassociated\s+with\b|\bin\s+connection\s+with\b"
+    r"|\b(?:led|leads)\s+(?:to|them|investigators|law\s+enforcement|detectives|officers|authorities|police)\b"
     r"|\bprompted\b|\binitiated\b|\bbegan\b|\bstarted\b|\bafter\s+(?:a|an|the)\b|\breported\s+(?:that|to\s+NCMEC)\b"
     r"|\bthrough\s+(?:a|an|the|multiple|several)?\s*cyber\s*tip|\bcame\s+to\s+the\s+attention\b|\bstemm(?:ed|ing)\s+from\b"
     r"|\bbased\s+(?:on|upon)\b|\bresulted?\s+from\b|\bin\s+regards?\s+to\b|\bfrom\s+(?:a|an|the)\s+cyber\s*tip"

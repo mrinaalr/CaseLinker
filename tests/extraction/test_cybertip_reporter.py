@@ -140,6 +140,15 @@ def _scope(text):
     "The charges stem from a 2023 CyberTip.",                                        # ncmec_2024_665
     "Officers received a tip from the National Center for Missing and Exploited Children.",   # ncmec_2025_110
     "The case began with a report from the National Center for Missing & Exploited Children (NCMEC).",  # la_ag_2026_020
+    "Cybertips were reported to the National Center for Missing and Exploited Children about an account.",
+    "Agents searched the home after multiple CyberTipline were reported to the National Center for Missing and Exploited Children.",
+    "A CyberTip was reported to local authorities.",
+    "A cyber tip led law enforcement to Ashcombe.",
+    "Detectives said a cyber tip led them to the account.",
+    "A CyberTip leads police to Ashcombe.",
+    "Cyber tips led detectives to the account.",
+    "A cyber tip led authorities to the address.",
+    "A CyberTip led officers to the address.",
 ])
 def test_case_tips_the_reader_missed_are_case_actions(text):
     assert "case_action" in _scope(text), _scope(text)
