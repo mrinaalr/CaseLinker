@@ -5,7 +5,7 @@ Public SPARQL 1.1 Query endpoint over the CaseLinker CASE/UCO/CAC case graphs. M
 **Endpoint:** [`https://caselinker.up.railway.app/sparql`](https://caselinker.up.railway.app/sparql)  
 **Protocol:** SPARQL 1.1 Query only (`SELECT`, `CONSTRUCT`, `ASK`, `DESCRIBE`)  
 **OpenAPI:** [`/docs`](https://caselinker.up.railway.app/docs) (route `GET|POST /sparql`)  
-**MCP:** [CASE/UCO SDK v1.25.0](https://github.com/vulnmaster/CASE-UCO-SDK/releases/tag/v1.25.0) `execute_sparql_query` defaults to this URL.
+**MCP:** CaseLinker `sparql_query` (`backend=live`) and [CASE/UCO SDK v1.25.0](https://github.com/vulnmaster/CASE-UCO-SDK/releases/tag/v1.25.0) `execute_sparql_query` both call this URL.
 
 No `MCP_ACCESS_KEY`. SPARQL Update and `SERVICE` federation are rejected.
 

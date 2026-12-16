@@ -155,11 +155,11 @@ Rebuild tables: `python3 ontology/platform_affordance_evidence/platform_affordan
 
 ## MCP (on-demand cohorts)
 
-CaseLinker’s own MCP does not execute SPARQL. It builds **session** CAC graphs from case IDs:
+`sparql_query` runs SPARQL 1.1 Query against the published store, a local Oxigraph, or a local `.nq` file. Session CAC graphs are a separate path, built from case IDs:
 
 `filter_cases_by_tags` / `get_cohort_members` → `case2cac` → `graph_summarize` / `graph_compare_cohorts` → `export_case_graph_ttl` (optional write into `graph_output/analysis/`).
 
-See [`caselinker_mcp/README.md`](../caselinker_mcp/README.md). To run SPARQL against the **published** store, use curl or the CASE/UCO SDK tool `execute_sparql_query` ([docs/SPARQL.md](docs/SPARQL.md)).
+See [`caselinker_mcp/README.md`](../caselinker_mcp/README.md). curl and the CASE/UCO SDK tool `execute_sparql_query` also query the published store ([docs/SPARQL.md](docs/SPARQL.md)).
 
 ## Regenerate locally
 

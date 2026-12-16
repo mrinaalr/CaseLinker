@@ -178,7 +178,7 @@ Public tier only (no trusted key): omit `CaseLinker-Key` from `headers`.
 `MCP_ACCESS_KEY` is separate from `CASELINKER_KEY` / `CaseLinker-Key`:
 
 - **`MCP_ACCESS_KEY`**: who may connect to the MCP server (`Authorization: Bearer …`); required for SSE and Streamable HTTP
-- **`CASELINKER_KEY` env** (stdio) or **`CaseLinker-Key` header** (SSE / Streamable HTTP): forwarded on REST calls; affects the five trusted-key-sensitive tools (see `tool_registry.md`)
+- **`CASELINKER_KEY` env** (stdio) or **`CaseLinker-Key` header** (SSE / Streamable HTTP): forwarded on REST calls; affects the six trusted-key-sensitive tools (see `tool_registry.md`)
 
 Per-user trusted access over HTTP: pass `CaseLinker-Key` in `mcp.json` `headers` (works for SSE and Streamable HTTP). The server forwards it on outbound REST calls. If the header is absent, it falls back to server-side `CASELINKER_KEY` env (if set), then public tier only.
 
