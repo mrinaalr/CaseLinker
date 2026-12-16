@@ -179,8 +179,8 @@ You can process additional PDFs to add more cases to the database.
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
 3. `caselinker_mcp/server.py` - **MCP server for agents and operators**
-   - **Local stdio:** **63 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit + repair-and-expand). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
-   - **Railway hosted MCP:** **48 tools** — same corpus and READ surface. Collector WRITE, local duplicate audit, and repair-and-expand are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
+   - **Local stdio:** **64 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit + record links + repair-and-expand). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
+   - **Railway hosted MCP:** **48 tools** — same corpus and READ surface. Collector WRITE, local duplicate audit, record links, and repair-and-expand are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
 4. `caselinker` - **Layer commands**
    - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
@@ -410,6 +410,7 @@ CaseLinker/
 │   │   └── ml/                       # NER, semantic concepts, content sanitization
 │   ├── storage/                      # SQLite + PostgreSQL storage, facet_tree.py
 │   ├── analysis/                     # analysis.py, triage.py
+│   ├── linkage/                      # same-proceeding links across stored cases; writes nothing
 │   ├── visualization/                # Server-side viz helpers
 │   ├── cli.py                        # caselinker command
 │   ├── contracts.py                  # Required keys at each layer handoff
@@ -458,7 +459,7 @@ CaseLinker/
 │   ├── graphs/                       # CASE/UCO/CAC emission, SHACL, releases
 │   ├── coding/                       # Double coding, agreement, adjudication
 │   └── theory/                       # Transition systems (AfH Appendix X)
-├── caselinker_mcp/                   # MCP server (63 local / 48 Railway; corpus + collector + RECAP)
+├── caselinker_mcp/                   # MCP server (64 local / 48 Railway; corpus + collector + RECAP)
 │   ├── server.py                     # MCPServer (mcp 2.x) entry point
 │   ├── collector_tools.py            # Collector wrappers (WRITE local-only)
 │   ├── public_records.py             # DOJ API + CourtListener/RECAP READ

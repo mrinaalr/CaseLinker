@@ -2139,6 +2139,26 @@ _LOCAL_DISK_TOOLS = not (os.getenv("RAILWAY_ENVIRONMENT") or os.getenv("RAILWAY_
 if _LOCAL_DISK_TOOLS:
 
     @mcp.tool()
+    async def record_links(case_id: str, limit: int = 20) -> dict[str, Any]:
+        """READ (local MCP only). Same-proceeding candidates for one stored case.
+
+        Opens caselinker.db read-only and scores only this case's block: the same
+        district and office-prefixed docket, the same state within 36 months, or
+        the same source within 36 months when no state was stored. Does not fit
+        weights, does not scan the corpus pair space, and does not compare names.
+        Precision is not measured. The held-out recall is
+        ``python -m caselinker.linkage.report``. Writes nothing. Not registered
+        on Railway.
+        """
+        try:
+            from caselinker_mcp.record_linkage import record_links as _links
+
+            return await asyncio.to_thread(_links, case_id, limit=limit)
+        except Exception as e:
+            logger.exception("record_links failed")
+            return {"error": str(e), "write": False, "mutated": False, "precision": "not measured; cross-source unlabelled"}
+
+    @mcp.tool()
     async def find_ingested_duplicates(
         source: str = "",
         match: str = "exact",

@@ -8,12 +8,12 @@ The CaseLinker MCP (Model Context Protocol) server exposes structured tools to a
 - **4** search free public court and DOJ press records
 - **1** collector READ (`probe_press_url`) always
 - **8** collector WRITE — **local MCP only** (not registered on Railway)
-- **2** local-disk READ tools (`find_ingested_duplicates`, `verify_duplicate_pdf_pages`) — local MCP only
+- **3** local-disk READ tools (`find_ingested_duplicates`, `verify_duplicate_pdf_pages`, `record_links`) — local MCP only
 - **2** local-DB analysis tools (`get_sentencing_stats`, `filter_cases_by_jurisdiction`)
 - **5** repair and expand tools (`describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate`) — local MCP only, see [Repair and expand](#repair-and-expand)
 
-**Local stdio / local FastAPI mount:** **63 tools** (full READ + WRITE).
-**Railway hosted MCP:** **48 tools** (collector WRITE, local-disk duplicate and repair-and-expand tools omitted).
+**Local stdio / local FastAPI mount:** **64 tools** (full READ + WRITE).
+**Railway hosted MCP:** **48 tools** (collector WRITE, local-disk duplicate and record-link tools, and repair-and-expand tools omitted).
 
 Corpus and analysis tools are read-only against the database. Collector WRITE tools write local JSON/PDFs only; they do not ingest into sqlite.
 
@@ -64,8 +64,8 @@ Set `CASELINKER_KEY` to a value listed in `CASELINKER_TRUSTED_KEYS` on Railway o
 
 ## Tool tiers
 
-**57 public** + **6 trusted-key sensitive** = **63 tools** on local MCP.
-On Railway hosted MCP the eight collector WRITE tools, the two local-disk duplicate tools and the five repair-and-expand tools are omitted → **42 public** + **6 trusted** = **48 tools**.
+**58 public** + **6 trusted-key sensitive** = **64 tools** on local MCP.
+On Railway hosted MCP the eight collector WRITE tools, the two local-disk duplicate tools, `record_links`, and the five repair-and-expand tools are omitted → **42 public** + **6 trusted** = **48 tools**.
 
 ### Public tier
 
@@ -342,11 +342,11 @@ For a standalone SSE process (not via Railway mount), set `MCP_TRANSPORT=sse` an
 
 ## Tools
 
-**63 tools locally / 48 on Railway.** See [`tool_registry.md`](tool_registry.md) for the authoritative list. Summary by tier:
+**64 tools locally / 48 on Railway.** See [`tool_registry.md`](tool_registry.md) for the authoritative list. Summary by tier:
 
 | Tier | Local | Railway | Examples |
 |------|------:|--------:|----------|
-| Public (trusted key irrelevant) | 57 | 42 | `get_cases_page`, `get_platform_transitions`; WRITE only local |
+| Public (trusted key irrelevant) | 58 | 42 | `get_cases_page`, `get_platform_transitions`; WRITE only local |
 | Trusted-key sensitive | 6 | 6 | `get_all_cases`, `get_lifecycle_cases`, `get_trajectory_analysis`, `get_case`, `get_case_assertions`, `llm_chat` |
 
 Authoritative implementation: `@mcp.tool()` definitions in `server.py`. Tool docstrings there remain the source of parameter and behavior detail.

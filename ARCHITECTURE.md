@@ -9,7 +9,7 @@
 | Graphs | 10,802 case graphs + 10,802 provenance graphs, 82 PACER graphs for 30 cases, and the pacer-v2 release graph: **21,687** named graphs, **6,791,383** quads |
 | Lifecycles | Federal court records coded as evidence, read as documented trajectories; a separate theory layer implements the AfH transition-system model they can be checked against |
 | Analysis | Platform harm (Q1 affordance → misuse → harm evidence), similarity clusters and automated insights, rule and model triage, 11-dimension facet cohorts |
-| Agents | 63 MCP tools locally, 48 hosted, over stdio, SSE and Streamable HTTP |
+| Agents | 64 MCP tools locally, 48 hosted, over stdio, SSE and Streamable HTTP |
 | Code | ~127k lines of Python, ~17k lines of site HTML/CSS/JS, 164 test modules (1,333 test functions) |
 
 ## Contents
@@ -84,9 +84,13 @@ flowchart TD
     LSTAR["court records → documented trajectories<br/>AfH transition systems"]
   end
 
+  subgraph LINK["Record linkage · src/linkage"]
+    RL["same proceeding · reads the corpus · writes nothing"]
+  end
+
   subgraph SERVE["Serving · run/ · caselinker_mcp/"]
     API["FastAPI<br/>14 pages · REST · /sparql · /resource"]
-    MCP["MCP server · 63 local / 48 hosted"]
+    MCP["MCP server · 64 local / 48 hosted"]
   end
 
   NEWS --> URLS
@@ -98,9 +102,12 @@ flowchart TD
   DB --> FACET --> API
   DB --> MAP --> TTL --> SHACL --> OX --> API
   C2R -.->|"filings modeled with the CASE-UCO SDK"| LSTAR --> API
+  DB --> RL --> MCP
   DB --> MCP
   API --> MCP
 ```
+
+The record linker reads stored cases and decides which publications are the same court case. It does not run at ingestion, it does not change a case id, and it does not write the database or the graphs. `record_links` scores one case against its block. The held-out measurement is `python -m caselinker.linkage.report`.
 
 Three stores, one corpus:
 
