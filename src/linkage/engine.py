@@ -46,10 +46,16 @@ WINDOW_DAYS = 36 * 30
 SPLIT_VERSION = "sha256-even-train-v1"
 PRECISION = "not measured; cross-source unlabelled"
 RECALL_SCOPE = (
-    "Held-out recall is the share of DOJ docket groups, not used to fit the "
-    "weights, that reach possible_link with the docket hidden. It is the "
-    "within-source rate, a ceiling for a cross-source pair, not an estimate "
-    "of one. The score does not assert same_proceeding."
+    "With the docket hidden, held-out pairs reach possible_link because they "
+    "share a district, and district is part of how those pairs were chosen. "
+    "With district hidden too, none of them do. Charge, stage, agency and "
+    "sentence do not separate matches in this corpus. The score does not "
+    "assert same_proceeding."
+)
+NO_DISTRICT = (
+    "This case has no resolved district, so possible_link cannot be reached "
+    "and same_proceeding cannot fire. An empty links list does not mean there "
+    "are no related records."
 )
 
 _DOCKET = re.compile(
@@ -307,11 +313,21 @@ def fit_weights(matches: Sequence[Tuple[Record, Record]], nonmatches: Sequence[T
     return weights
 
 
-def score_pair(left: Record, right: Record, weights: Dict[str, Dict[str, float]], *, hide_docket: bool = False) -> Tuple[float, Tuple[str, ...]]:
+def score_pair(
+    left: Record,
+    right: Record,
+    weights: Dict[str, Dict[str, float]],
+    *,
+    hide_docket: bool = False,
+    hide_fields: Sequence[str] = (),
+) -> Tuple[float, Tuple[str, ...]]:
+    hidden = set(hide_fields)
+    if hide_docket:
+        hidden.add("docket_full")
     total = 0.0
     agreed = []
     for field, column in weights.items():
-        if hide_docket and field == "docket_full":
+        if field in hidden:
             continue
         result = outcome(field, left, right)
         if result == "agree":
@@ -375,6 +391,7 @@ def decide(
     possible_at: float,
     *,
     hide_docket: bool = False,
+    hide_fields: Sequence[str] = (),
 ) -> dict:
     """One decision for one pair.
 
@@ -383,9 +400,14 @@ def decide(
     score; beating it is recorded by the report and does not change the label.
     A shared operation name is not a proceeding. An impossible stage order or
     a conflicting sentence is ``non_link`` unless the docket rule fired.
+    Hiding district or docket also turns the docket rule off, so a measurement
+    can ask what the other fields do alone.
     """
-    det = False if hide_docket else deterministic(left, right)
-    total, agreed = score_pair(left, right, weights, hide_docket=hide_docket or det)
+    hidden = set(hide_fields)
+    if hide_docket:
+        hidden.add("docket_full")
+    det = deterministic(left, right) and "district" not in hidden and "docket_full" not in hidden
+    total, agreed = score_pair(left, right, weights, hide_fields=tuple(hidden))
     if det:
         decision = "same_proceeding"
         total, agreed = score_pair(left, right, weights, hide_docket=False)
@@ -570,15 +592,20 @@ def evaluate(records: Sequence[Record], *, nonmatch_size: int = 4000) -> dict:
     hidden = [score_pair(left, right, weights, hide_docket=True)[0] for left, right in non_pairs]
     link_at, possible_at = thresholds_from_nonmatches(hidden)
 
-    def recall(pairs: Sequence[Tuple[Record, Record]]) -> dict:
+    def recall(pairs: Sequence[Tuple[Record, Record]], hide_fields: Sequence[str] = ()) -> dict:
         if not pairs:
             return {"pairs": 0, "at_possible_link": 0, "above_every_training_nonmatch": 0,
                     "recall_possible_link": None}
         possible = above = 0
         for left, right in pairs:
-            result = decide(left, right, weights, link_at, possible_at, hide_docket=True)
+            result = decide(
+                left, right, weights, link_at, possible_at,
+                hide_docket=True, hide_fields=hide_fields,
+            )
             possible += result["decision"] == "possible_link"
-            above += score_pair(left, right, weights, hide_docket=True)[0] > link_at
+            above += score_pair(
+                left, right, weights, hide_docket=True, hide_fields=hide_fields,
+            )[0] > link_at
         return {
             "pairs": len(pairs),
             "at_possible_link": possible,
@@ -601,6 +628,9 @@ def evaluate(records: Sequence[Record], *, nonmatch_size: int = 4000) -> dict:
             for field, column in weights.items()
         },
         "heldout": recall(held_pairs),
+        "heldout_without_district": recall(held_pairs, hide_fields=("district",)),
+        "records_with_district": sum(1 for record in records if record.district),
+        "records_without_district": sum(1 for record in records if not record.district),
         "precision": PRECISION,
         "recall_scope": RECALL_SCOPE,
         "failure_proxy": proxy,
@@ -751,6 +781,10 @@ def links_for_case(case_id: str, *, db_path: Optional[Path] = None, limit: int =
         "same_person_other_proceeding": "not computed",
         "identity": "same_proceeding is a shared district and office-prefixed docket. The score never asserts it.",
         "precision": PRECISION,
+        **({
+            "possible_link": NO_DISTRICT,
+            "records_without_district": sum(1 for item in index.by_id.values() if not item.district),
+        } if not record.district else {}),
         "recall_scope": RECALL_SCOPE,
         "recall": "not computed on this call; run python -m caselinker.linkage.report",
         "failure_proxy": "not computed on this call",

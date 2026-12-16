@@ -2146,9 +2146,10 @@ if _LOCAL_DISK_TOOLS:
         district and office-prefixed docket, the same state within 36 months, or
         the same source within 36 months when no state was stored. Does not fit
         weights, does not scan the corpus pair space, and does not compare names.
-        Precision is not measured. The held-out recall is
-        ``python -m caselinker.linkage.report``. Writes nothing. Not registered
-        on Railway.
+        Precision is not measured. A case with no resolved district cannot reach
+        possible_link; an empty list then does not mean there are no related
+        records. The held-out numbers are ``python -m caselinker.linkage.report``.
+        Writes nothing. Not registered on Railway.
         """
         try:
             from caselinker_mcp.record_linkage import record_links as _links

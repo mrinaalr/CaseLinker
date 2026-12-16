@@ -14,6 +14,7 @@ from caselinker.linkage.engine import (
     decide,
     deterministic,
     evaluate,
+    score_pair,
     extract_dockets,
     gold_groups,
     name_resolution_count,
@@ -148,6 +149,35 @@ def test_shared_operation_is_not_a_proceeding():
     assert result["decision"] == "non_link"
 
 
+def test_hiding_district_drops_the_pair_below_the_cutoff():
+    left = _release(case_id="left")
+    right = _release(case_id="right", date_start="2024-11-01", status="sentenced")
+    weights = _weights(district=2.29, stage=0.25, agency=0.70, charge=0.01, sentence=0.58)
+    high, _ = score_pair(left, right, weights, hide_docket=True)
+    low, agreed = score_pair(left, right, weights, hide_docket=True, hide_fields=("district",))
+    assert high >= 2.0
+    assert low < 2.0
+    assert "district" not in agreed
+    result = decide(left, right, weights, 4, 2.0, hide_docket=True, hide_fields=("district",))
+    assert result["decision"] == "non_link"
+    assert result["deterministic_docket"] is False
+
+
+def test_pinned_weights_need_district_to_clear_possible():
+    from caselinker.linkage.engine import PARAMETERS_PATH
+    if not PARAMETERS_PATH.is_file():
+        pytest.skip("parameters.json is absent")
+    raw = json.loads(PARAMETERS_PATH.read_text(encoding="utf-8"))
+    without_district = sum(
+        column["agree"] for name, column in raw["weights"].items() if name != "district"
+    )
+    assert without_district < raw["thresholds"]["possible"]
+    hidden = raw.get("heldout_without_district")
+    if hidden is not None:
+        assert hidden["at_possible_link"] == 0
+        assert hidden["pairs"] == raw["heldout"]["pairs"]
+
+
 def test_score_alone_is_not_a_same_proceeding():
     left = _release(case_id="left", text="Charged in Virginia.", status="charged", agencies=["fbi"])
     right = _release(case_id="right", text="Charged in Virginia.", status="charged", agencies=["fbi"], date_start="2024-05-01")
@@ -193,7 +223,7 @@ def test_heldout_groups_are_not_the_training_groups():
         1 for group in groups if split_name(group) == "heldout"
     )
     assert report["precision"] == PRECISION
-    assert "within-source" in report["recall_scope"]
+    assert "do not separate matches" in report["recall_scope"]
 
 
 def test_name_count_returns_no_name():
