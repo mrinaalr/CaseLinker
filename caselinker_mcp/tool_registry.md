@@ -1,6 +1,6 @@
 # CaseLinker MCP tool registry
 
-**Local: 63 tools. Railway hosted: 48 tools** (eight collector WRITE tools, two local-disk duplicate tools and five repair-and-expand tools omitted). Count `@mcp.tool()` decorators in `server.py` (WRITE tools register only when `collector_disk_write_enabled()` is true; `find_ingested_duplicates` and `verify_duplicate_pdf_pages` register only when not on Railway).
+**Local: 64 tools. Railway hosted: 48 tools** (eight collector WRITE tools, two local-disk duplicate tools, `record_links`, and five repair-and-expand tools omitted). Count `@mcp.tool()` decorators in `server.py` (WRITE tools register only when `collector_disk_write_enabled()` is true; `find_ingested_duplicates`, `verify_duplicate_pdf_pages`, and `record_links` register only when not on Railway).
 
 Authoritative implementation: `caselinker_mcp/server.py`. This file is the human-readable catalog for docs and agent hosts.
 
@@ -14,11 +14,11 @@ Authoritative implementation: `caselinker_mcp/server.py`. This file is the human
 | MCP-only (free public records) | **4** | DOJ press search + CourtListener/RECAP (`public_records.py`) |
 | MCP-only (press collector READ) | **1** | `probe_press_url` — all hosts |
 | MCP-only (press collector WRITE) | **8** | **Local MCP only** — not registered on Railway |
-| MCP-only (local duplicate audit) | **2** | `find_ingested_duplicates`, `verify_duplicate_pdf_pages` — local disk, read-only |
+| MCP-only (local duplicate audit and record links) | **3** | `find_ingested_duplicates`, `verify_duplicate_pdf_pages`, `record_links` — local disk, read-only |
 | MCP-only (local DB analysis) | **2** | `get_sentencing_stats`, `filter_cases_by_jurisdiction` — read the local DB |
 | MCP-only (repair and expand) | **5** | `describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate` — **local MCP only**; see `README.md` → *Repair and expand* |
-| **Total (local)** | **63** | |
-| **Total (Railway)** | **48** | WRITE, local-disk duplicate and repair-and-expand tools absent |
+| **Total (local)** | **64** | |
+| **Total (Railway)** | **48** | WRITE, local-disk duplicate, record-link, and repair-and-expand tools absent |
 
 Four routes are intentionally excluded from MCP (admin/write/index): `POST /api/cache/clear`, `POST /api/case-studies/notes/{id}`, `POST /api/ontology/cache/warm`, `GET /api`. `get_platform_transitions` covers both `GET /api/cases/{case_id}/platform-transitions` and `POST /api/platform-transitions`.
 
@@ -30,9 +30,9 @@ No MCP resources (`@mcp.resource`) or prompts (`@mcp.prompt`) are registered.
 
 | Category | Local | Railway | Meaning |
 |----------|------:|--------:|---------|
-| Public (trusted key irrelevant) | **57** | **42** | Same behavior with or without trusted key |
+| Public (trusted key irrelevant) | **58** | **42** | Same behavior with or without trusted key |
 | Trusted-key sensitive | **6** | **6** | Blocked or reduced without trusted key |
-| **Total** | **63** | **48** | |
+| **Total** | **64** | **48** | |
 
 Corpus REST tools do **not** mutate the CaseLinker database. Collector WRITE tools create files on disk (JSON, url-lists, PDFs) under `collector_output/` or `collector/sources/` **on the MCP host**. They do **not** auto-ingest into sqlite. On Railway they are not registered (ephemeral FS).
 
@@ -133,6 +133,7 @@ Trusted key does **not** change behavior (still subject to normal slowapi / publ
 | `list_free_recap_documents` | CourtListener | **READ** free filings |
 | `resolve_free_recap_download` | CourtListener | **READ** free download URL |
 | `probe_press_url` | `collector_tools` / `collector` | **READ** extract/resolve probe (all hosts) |
+| `record_links` | `record_linkage.py` | **READ** local only — same-proceeding candidates for one case; sqlite `mode=ro`; does not assert identity without a district and an office-prefixed docket |
 | `find_ingested_duplicates` | `clean_and_validate.py` | **READ** local only — source_url duplicate groups, sqlite `mode=ro` |
 | `verify_duplicate_pdf_pages` | `clean_and_validate.py` | **READ** local only — trace those groups to PDF pages; suggests cuts, never writes |
 | `drop_collected_pdf_pages` | `remove_pdf_pages_by_text.py` | **WRITE** local only — preview by default; real page drop needs `confirm_write` |
