@@ -103,6 +103,7 @@ except ImportError:
 
 from sparql_proxy import (
     SparqlRejected,
+    check_sparql_json_body,
     extract_sparql_from_llm_text,
     prepare_sparql_query,
     sparql_cors_allow_origin,
@@ -5858,6 +5859,11 @@ async def sparql_query(request: Request):
         return Response(status_code=499)
 
     media_type = upstream.headers.get("content-type") or "application/sparql-results+json"
+    try:
+        check_sparql_json_body(upstream.status_code, media_type, upstream.content)
+    except SparqlRejected as exc:
+        logger.warning("SPARQL truncated upstream body sha256=%s", digest)
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return Response(
         content=upstream.content,
         status_code=upstream.status_code,
