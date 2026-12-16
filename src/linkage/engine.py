@@ -789,6 +789,14 @@ def links_for_case(case_id: str, *, db_path: Optional[Path] = None, limit: int =
         "recall": "not computed on this call; run python -m caselinker.linkage.report",
         "failure_proxy": "not computed on this call",
         "candidates_scored": len(candidates),
+        "candidates_without_district": {
+            "count": sum(1 for other in candidates if not other.district),
+            "note": (
+                "These candidates have no resolved district, so they can only "
+                "come out as non_link. Their absence from links is not evidence "
+                "that no state or NCMEC record exists."
+            ),
+        },
         "links_returned": len(shown),
         "links_above_nonlink": len(ranked),
         "truncated": len(ranked) > len(shown),

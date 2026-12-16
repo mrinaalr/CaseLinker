@@ -2148,7 +2148,9 @@ if _LOCAL_DISK_TOOLS:
         weights, does not scan the corpus pair space, and does not compare names.
         Precision is not measured. A case with no resolved district cannot reach
         possible_link; an empty list then does not mean there are no related
-        records. The held-out numbers are ``python -m caselinker.linkage.report``.
+        records. Every response also counts candidates that themselves have no
+        district and can only come out as non_link. The held-out numbers are
+        ``python -m caselinker.linkage.report``.
         Writes nothing. Not registered on Railway.
         """
         try:
