@@ -8,7 +8,7 @@ CaseLinker maps each extracted case into a **CASE / UCO / CAC** knowledge graph:
 | Protocol, limits, errors, example queries | **[docs/SPARQL.md](docs/SPARQL.md)** |
 | OpenAPI | [`/docs`](https://caselinker.up.railway.app/docs) (`GET\|POST /sparql`) |
 | Graph explorer | [`/patterns`](https://caselinker.up.railway.app/patterns) (nav: **Ontology & Graphs**; alias `/patterns/graph`) |
-| SDK MCP consumer | [CASE/UCO SDK v1.25.0](https://github.com/vulnmaster/CASE-UCO-SDK/releases/tag/v1.25.0) `execute_sparql_query` |
+| SDK MCP consumer | [CASE/UCO SDK v1.34.0](https://github.com/vulnmaster/CASE-UCO-SDK/releases/tag/v1.34.0) `execute_sparql_query` |
 | Mapping (as implemented) | [MAPPING_PLAN.md](MAPPING_PLAN.md) |
 | Mapper | [features_to_cac.py](pipeline/features_to_cac.py) |
 
@@ -104,7 +104,7 @@ How to query the live store, including GET vs POST, `VALUES` + `LIMIT` ordering,
 
 ## Graph pools
 
-The live Oxigraph store holds **10,802** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs. The live corpus is **10,802 case reports** and **231,988 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
+The live Oxigraph store holds **10,802** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs, **82** PACER graphs, and the pacer-v2 release graph: **21,687** named graphs and **6,791,383** quads. The live corpus is **10,802 case reports** and **239,657 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
 
 | Pool | ID list | Folder | Used by |
 |---|---|---|---|
@@ -155,11 +155,11 @@ Rebuild tables: `python3 ontology/platform_affordance_evidence/platform_affordan
 
 ## MCP (on-demand cohorts)
 
-CaseLinker’s own MCP does not execute SPARQL. It builds **session** CAC graphs from case IDs:
+`sparql_query` runs SPARQL 1.1 Query against the published store, a local Oxigraph, or a local `.nq` file. Session CAC graphs are a separate path, built from case IDs:
 
 `filter_cases_by_tags` / `get_cohort_members` → `case2cac` → `graph_summarize` / `graph_compare_cohorts` → `export_case_graph_ttl` (optional write into `graph_output/analysis/`).
 
-See [`caselinker_mcp/README.md`](../caselinker_mcp/README.md). To run SPARQL against the **published** store, use curl or the CASE/UCO SDK tool `execute_sparql_query` ([docs/SPARQL.md](docs/SPARQL.md)).
+See [`caselinker_mcp/README.md`](../caselinker_mcp/README.md). curl and the CASE/UCO SDK tool `execute_sparql_query` also query the published store ([docs/SPARQL.md](docs/SPARQL.md)).
 
 ## Regenerate locally
 
@@ -178,5 +178,5 @@ One-off: `python3 ontology/pipeline/features_to_cac.py <case_id>`. Live SPARQL t
 - [Affordances for Harm (AfH)](https://doi.org/10.5281/zenodo.21347781)
 - [CAC Ontology](https://github.com/Project-VIC-International/CAC-Ontology)
 - [CASE](https://github.com/casework/CASE) · [UCO](https://github.com/ucoProject/UCO) · [Project VIC](https://projectvic.org/)
-- [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) (v1.25.0 SPARQL MCP)
+- [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) (v1.34.0, pinned in `SDK_VERSION`)
 - [Oxigraph](https://github.com/oxigraph/oxigraph) (SPARQL 1.1 store)

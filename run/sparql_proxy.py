@@ -6,6 +6,7 @@ to classify queries, reject Update and SERVICE, and decide LIMIT injection.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -236,6 +237,25 @@ def _outer_limit(qpart: CompValue) -> Optional[int]:
     if not isinstance(lo, CompValue) or "limit" not in lo:
         return None
     return int(lo["limit"])
+
+
+def check_sparql_json_body(status_code: int, media_type: Optional[str], body: bytes) -> None:
+    """Reject a 200 SPARQL Results JSON body that does not parse.
+
+    Oxigraph can start a 200 response and then cancel the query, leaving
+    truncated text such as "The SPARQL operation has been cancelled" in the
+    body. That must not reach the client as an answer, so raise 504.
+    """
+    if status_code != 200 or "sparql-results+json" not in (media_type or "").lower():
+        return
+    try:
+        json.loads(body)
+    except ValueError as exc:
+        raise SparqlRejected(
+            504,
+            "The store cancelled the query before it finished (time limit). "
+            "Narrow it, for example by scoping patterns with GRAPH ?case { … }.",
+        ) from exc
 
 
 def sparql_cors_allow_origin(origin: Optional[str]) -> Optional[str]:

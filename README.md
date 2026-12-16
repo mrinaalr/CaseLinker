@@ -8,7 +8,7 @@
 
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
-The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **10,802 case reports**, **239,657 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **10,802 case reports**, **239,657 extracted features**, **4,000+ distinct law-enforcement agencies**, and **52 named platforms** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 
 ## Technical Reports
 
@@ -179,8 +179,8 @@ You can process additional PDFs to add more cases to the database.
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
 3. `caselinker_mcp/server.py` - **MCP server for agents and operators**
-   - **Local stdio:** **62 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
-   - **Railway hosted MCP:** **47 tools** — same corpus/READ surface; collector **WRITE tools** are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
+   - **Local stdio:** **63 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit + repair-and-expand). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
+   - **Railway hosted MCP:** **48 tools** — same corpus and READ surface. Collector WRITE, local duplicate audit, and repair-and-expand are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
 4. `caselinker` - **Layer commands**
    - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
@@ -347,7 +347,7 @@ A deterministic mapping layer translates each case's extracted features into CAC
 4. **SHACL validation** — only conformant press-release case graphs enter the merged corpus.
 5. **SPARQL-queryable corpus** — canonical per-case graphs are loaded into Oxigraph (named graph per case; union default graph) and served at `GET|POST /sparql`.
 
-The live store holds **10,802** press-release case graphs (`…/resource/case/{case_id}`) and, once it is rebuilt with `--pacer-release`, an evidence graph per released PACER case and, where the case has any, a trajectory and an observation graph (`urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and `:observations`; see [state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
+The live store holds **10,802** press-release case graphs and **10,802** provenance graphs (`…/resource/case/{case_id}`), **82** PACER graphs for 30 cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **21,687** named graphs and **6,791,383** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
 
 > **[Graph Interface](https://caselinker.up.railway.app/patterns)**: browse and compare case graphs, look up by CAC class / platform / agency, open PACER investigations, and explore CaseLinker data.
 
@@ -458,7 +458,7 @@ CaseLinker/
 │   ├── graphs/                       # CASE/UCO/CAC emission, SHACL, releases
 │   ├── coding/                       # Double coding, agreement, adjudication
 │   └── theory/                       # Transition systems (AfH Appendix X)
-├── caselinker_mcp/                   # MCP server (62 local / 47 Railway; corpus + collector + RECAP)
+├── caselinker_mcp/                   # MCP server (63 local / 48 Railway; corpus + collector + RECAP)
 │   ├── server.py                     # MCPServer (mcp 2.x) entry point
 │   ├── collector_tools.py            # Collector wrappers (WRITE local-only)
 │   ├── public_records.py             # DOJ API + CourtListener/RECAP READ

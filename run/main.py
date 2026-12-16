@@ -103,6 +103,7 @@ except ImportError:
 
 from sparql_proxy import (
     SparqlRejected,
+    check_sparql_json_body,
     extract_sparql_from_llm_text,
     prepare_sparql_query,
     sparql_cors_allow_origin,
@@ -5393,10 +5394,12 @@ def _ontology_class_case_ids_via_sparql(
         "PREFIX dcterms: <http://purl.org/dc/terms/>\n"
         "PREFIX cac: <https://cacontology.projectvic.org#>\n"
         "SELECT DISTINCT ?id WHERE {\n"
-        "  ?inv a cac:CACInvestigation ;\n"
-        "       dcterms:identifier ?id .\n"
-        "  ?s a ?type .\n"
-        f'  FILTER(STRENDS(STR(?type), "#{local}") || STRENDS(STR(?type), "/{local}"))\n'
+        "  GRAPH ?g {\n"
+        "    ?inv a cac:CACInvestigation ;\n"
+        "         dcterms:identifier ?id .\n"
+        "    ?s a ?type .\n"
+        f'    FILTER(STRENDS(STR(?type), "#{local}") || STRENDS(STR(?type), "/{local}"))\n'
+        "  }\n"
         f"}} LIMIT {int(limit)}\n"
     )
 
@@ -5856,6 +5859,11 @@ async def sparql_query(request: Request):
         return Response(status_code=499)
 
     media_type = upstream.headers.get("content-type") or "application/sparql-results+json"
+    try:
+        check_sparql_json_body(upstream.status_code, media_type, upstream.content)
+    except SparqlRejected as exc:
+        logger.warning("SPARQL truncated upstream body sha256=%s", digest)
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return Response(
         content=upstream.content,
         status_code=upstream.status_code,

@@ -450,9 +450,9 @@
           <p>CaseLinker is a project designed to group and visualize statistical and contextual information from cases involving Internet Crimes Against Children.</p>
           <div class="stats">
             <div class="stat"><b>10,802</b><span>case reports</span></div>
-            <div class="stat"><b>231,988</b><span>extracted features</span></div>
+            <div class="stat"><b>239,657</b><span>extracted features</span></div>
             <div class="stat"><b>4,000+</b><span>agencies</span></div>
-            <div class="stat"><b>70</b><span>sources</span></div>
+            <div class="stat"><b>76</b><span>sources</span></div>
           </div>
         </div>
         <div class="flow" aria-label="Pipeline schematic">
@@ -473,7 +473,7 @@
             <h2>Query</h2>
             <button class="node" data-go="onto"><strong>CASE / UCO / CAC</strong><span>Deterministic mapping. No invented predicates.</span></button>
             <button class="node" data-go="sparql"><strong>SPARQL</strong><span>Query language for graphs. SQL’s analogue.</span></button>
-            <button class="node" data-go="tools"><strong>App, REST, MCP</strong><span>37 tools. Read-only.</span></button>
+            <button class="node" data-go="tools"><strong>App, REST, MCP</strong><span>63 tools locally, 48 hosted.</span></button>
           </div>
           <div class="arrow" aria-hidden="true">→</div>
           <div class="col">
@@ -534,7 +534,7 @@
         title: "What CaseLinker is",
         lede: "CaseLinker is a project designed to group and visualize statistical and contextual information from cases involving Internet Crimes Against Children.",
         points: [
-          ["Corpus (documentation)", "10,802 case narratives, 231,988 extracted features, 4,000+ distinct law-enforcement agencies, 76 sources. Per-source coverage is on Sources."],
+          ["Corpus (documentation)", "10,802 case narratives, 239,657 extracted features, 4,000+ distinct law-enforcement agencies, 76 sources. Per-source coverage is on Sources."],
           ["Emphasis", "Feature extraction; clustering and linking; visualization — with particular attention to tasteful presentation of case content."],
           ["Architecture", "Five layers: Ingestion, Processing, Storage, Clustering & Analysis, Visualization."]
         ],
@@ -566,7 +566,7 @@
         points: [
           ["src/main.py", "CLI for processing PDFs. Extract text, identify sources, split cases, extract features, store, pre-compute clusters."],
           ["run/main.py", "Main application. Visualization interface, REST API, GET|POST /sparql."],
-          ["caselinker_mcp/server.py", "MCP server. 37 tools. Read-only. Wraps the existing REST API; no database mutation."]
+          ["caselinker_mcp/server.py", "MCP server. 63 tools locally, 48 hosted. Corpus tools do not write the database. Collector WRITE, duplicate audit, and repair-and-expand register on local MCP only."]
         ],
         figure: "PDFs  →  src/main.py  →  SQLite or PostgreSQL  →  run/main.py  +  MCP",
         links: [repo("README.md#entry-points", "README.md · Entry Points"), repo("caselinker_mcp/README.md")]
@@ -659,7 +659,7 @@
           ["Endpoint", "GET|POST /sparql. SELECT, CONSTRUCT, ASK, DESCRIBE. No auth. Update and SERVICE are rejected."],
           ["Limits", "30 requests / minute / client IP. Default outer LIMIT 1000; max outer LIMIT 10,000. Store timeout 32s."],
           ["Named graphs", "Each case is one named graph. Oxigraph runs with --union-default-graph. Triple patterns without GRAPH see the union."],
-          ["SPARQL clients", "curl, OpenAPI /docs, or the CASE/UCO SDK execute_sparql_query tool against the published store. MCP builds session graphs from case IDs."]
+          ["SPARQL clients", "curl, OpenAPI /docs, the MCP tool sparql_query, or the CASE/UCO SDK execute_sparql_query tool against the published store. Session graphs are built from case IDs."]
         ],
         figure: "ASK { ?s a cac:CACInvestigation }",
         links: [repo("ontology/docs/SPARQL.md"), app("/docs", "OpenAPI /docs"), app("/sparql", "/sparql"), repo("run/sparql_proxy.py", "sparql_proxy.py")]
@@ -674,7 +674,7 @@
         points: [
           ["Web — pick by job", "Filtering and Look-ups: Search. Tag intersection and grouping: Analysis. Rank a narrative: Triage. Extraction QA: Audit. Platform affordances: Visualization. Court-record phases: Lifecycle. Typed relations: Ontology & Graphs. Era narratives: Case Studies. Tech-by-era: Tech Landscape. NL over stats: LLM. Browser API lab: Query."],
           ["REST API", "Interactive docs at /docs. The UI and MCP wrap the same routes. Public is rate limited. CaseLinker-Key unlocks bulk export, full narratives, and the lifecycle and trajectory-analysis JSON."],
-          ["MCP", "37 tools, read-only, no database mutation. 29 REST wrappers, 8 MCP-only. 32 public, 5 trusted-key sensitive. SPARQL stays on curl, /docs, or the CASE/UCO SDK."]
+          ["MCP", "63 tools locally, 48 hosted. 32 call the REST API, 8 are corpus-graph helpers, 1 runs SPARQL, 5 read free public records, and 2 read the local database. 57 public and 6 trusted-key sensitive. Hosted MCP omits 8 collector WRITE tools, 2 duplicate-audit tools, and 5 repair-and-expand tools."]
         ],
         figure: "Job  →  Web page  ·  same job  →  /api/*  ·  agent  →  MCP tool",
         links: [repo("caselinker_mcp/tool_registry.md"), app("/docs", "/docs"), app("/under-the-hood", "Under the Hood"), app("/crash-course#s/surfaces", "Deeper · surfaces")]
@@ -969,13 +969,13 @@
         station: "tools",
         kicker: "Deeper · tools",
         nav: "MCP",
-        title: "MCP: 37 tools, on-demand graphs",
-        lede: "CaseLinker’s own MCP does not execute SPARQL. It builds session CAC graphs from case IDs.",
+        title: "MCP: 63 tools locally, 48 hosted",
+        lede: "sparql_query runs SPARQL 1.1 Query. Session CAC graphs are built from case IDs.",
         points: [
-          ["Split", "29 REST wrappers, 8 MCP-only (tree_traversal, list_sources, case2cac, graph traversal, export_case_graph_ttl)."],
+          ["Split", "32 REST wrappers, 8 corpus-graph helpers (tree_traversal, list_sources, case2cac, graph traversal, export_case_graph_ttl), 1 SPARQL tool. Local only: 8 collector WRITE, 2 duplicate audit, 5 repair-and-expand."],
           ["Workflow", "filter_cases_by_tags or get_cohort_members → case2cac → graph_summarize / graph_compare_cohorts → export_case_graph_ttl."],
           ["Session graphs", "Redis on Railway (2-hour TTL); in-memory fallback locally."],
-          ["Auth", "MCP_ACCESS_KEY gates who may connect over SSE or Streamable HTTP. CaseLinker-Key is separate: it affects the five trusted-key-sensitive tools."]
+          ["Auth", "MCP_ACCESS_KEY gates who may connect over SSE or Streamable HTTP. CaseLinker-Key is separate: it affects the six trusted-key-sensitive tools."]
         ],
         links: [repo("caselinker_mcp/README.md"), repo("caselinker_mcp/tool_registry.md"), repo("caselinker_mcp/server.py", "server.py")]
       },
@@ -1139,7 +1139,7 @@
           ["Caps", "Public: 50 requests / IP / day plus slowapi 15/min. Trusted CaseLinker-Key: daily cap exempt; 15/min still applies. Localhost exempt."],
           ["Scope", "Statistics and structured fields. Not a substitute for SPARQL over CAC graphs."]
         ],
-        links: [app("/analysis", "/analysis"), repo("caselinker_mcp/tool_registry.md#trusted-key-sensitive-5-tools", "tool_registry.md · llm_chat")]
+        links: [app("/analysis", "/analysis"), repo("caselinker_mcp/tool_registry.md#trusted-key-sensitive-6-tools", "tool_registry.md · llm_chat")]
       },
       {
         id: "audit",
