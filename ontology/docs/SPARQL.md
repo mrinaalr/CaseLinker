@@ -5,7 +5,7 @@ Public SPARQL 1.1 Query endpoint over the CaseLinker CASE/UCO/CAC case graphs. M
 **Endpoint:** [`https://caselinker.up.railway.app/sparql`](https://caselinker.up.railway.app/sparql)  
 **Protocol:** SPARQL 1.1 Query only (`SELECT`, `CONSTRUCT`, `ASK`, `DESCRIBE`)  
 **OpenAPI:** [`/docs`](https://caselinker.up.railway.app/docs) (route `GET|POST /sparql`)  
-**MCP:** [CASE/UCO SDK v1.25.0](https://github.com/vulnmaster/CASE-UCO-SDK/releases/tag/v1.25.0) `execute_sparql_query` defaults to this URL.
+**MCP:** CaseLinker `sparql_query` (`backend=live`) and [CASE/UCO SDK v1.34.0](https://github.com/vulnmaster/CASE-UCO-SDK/releases/tag/v1.34.0) `execute_sparql_query` both call this URL.
 
 No `MCP_ACCESS_KEY`. SPARQL Update and `SERVICE` federation are rejected.
 
@@ -125,7 +125,7 @@ The hosted store is `oxigraph serve` from `ghcr.io/oxigraph/oxigraph:0.5.13` on 
 3. Wipe the volume (Railway dashboard → `oxigraph-volume-S6Fs` → Settings → Wipe volume). The bulk loader refuses a store that is not empty.
 4. In the web service: `python3 scripts/oxigraph/rebuild_oxigraph.py --skip-build --output /tmp/caselinker.nq.gz --pacer-release <release> --verify --min-case-graphs 10000`.
 
-`bulk_load_nquads` posts 500,000-line slices to `POST /store?no_transaction`, Oxigraph's bulk loader, which writes sorted data files and no write-ahead log. It holds the rebuild lock, so `/sparql` answers 503 while the store is partial, and fails unless the store's quad count equals the lines sent. A failed load keeps the lock, so a partial store is never served; rerun the load after another wipe, or remove `/tmp/caselinker-sparql-rebuild.lock` in the web service to serve what is there. Between the wipe and the start of the load the store is empty and `/sparql` answers with no rows. A full load (6,353,604 quads) takes about 5 minutes and leaves about 2.1 GB on the volume.
+`bulk_load_nquads` posts 500,000-line slices to `POST /store?no_transaction`, Oxigraph's bulk loader, which writes sorted data files and no write-ahead log. It holds the rebuild lock, so `/sparql` answers 503 while the store is partial, and fails unless the store's quad count equals the lines sent. A failed load keeps the lock, so a partial store is never served; rerun the load after another wipe, or remove `/tmp/caselinker-sparql-rebuild.lock` in the web service to serve what is there. Between the wipe and the start of the load the store is empty and `/sparql` answers with no rows. A full load (6,791,383 quads) takes about 5 minutes and leaves about 2.1 GB on the volume.
 
 The transactional path (plain `PUT` or `POST /store`, or `CLEAR ALL` before a load) logs every quad before writing it. On this volume that log reached 3.87 GB and filled the disk before a full load finished.
 
@@ -170,12 +170,12 @@ LIMIT 50
 | Fact | How to read it |
 |---|---|
 | Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (local sqlite / live Postgres **10,802**) |
-| Extracted features / agencies | `GET /api/stats` → `unique_features` **231,988**, `unique_organizations` **4,326** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
+| Extracted features / agencies | `GET /api/stats` → `unique_features` **239,657**, `unique_organizations` **4,326** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
 | Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (live store **10,802**) |
 | Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (live store **10,802**) |
 | Named graphs (press release) | one per case + one provenance graph; **10,802** cases live |
-| Triples (statements in named graphs) | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }` (live store **6,353,604** across **21,686** named graphs: 10,802 case + 10,802 provenance + 82 PACER) |
-| Distinct triples (graph ignored) | **5,820,051**, counted from the N-Quads export; a triple asserted in more than one named graph counts once |
+| Quads in named graphs | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }` (live store **6,791,383**. A triple in two named graphs counts twice.) |
+| Named graphs | **21,687**: 10,802 case + 10,802 provenance + 82 PACER (30 evidence, 25 trajectory, 27 observation) + `urn:caselinker:pacer-release:pacer-v2` |
 | Graph generation time | `dcterms:created` / `dcterms:modified` on the investigation (remap time, not offense date) |
 | Public source | `dcterms:source` (press-release URL); `dcterms:publisher` (source label) |
 | Reload | bulk load into an empty store, `python3 scripts/oxigraph/rebuild_oxigraph.py` ([Reloading the store](#reloading-the-store)) |

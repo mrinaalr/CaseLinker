@@ -5,12 +5,12 @@
 | At a glance | |
 |---|---|
 | Corpus | **10,802** case reports from **76** public sources, 2002–2026: ICAC task forces, state attorneys general, state police, NCMEC, DOJ, federal and international agencies |
-| Extracted | **231,988** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
-| Graphs | 10,802 CAC/UCO case graphs + 10,802 provenance graphs in a public SPARQL store, plus the PACER dataset's court-record graphs (81 named graphs for 30 cases) |
+| Extracted | **239,657** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
+| Graphs | 10,802 case graphs + 10,802 provenance graphs, 82 PACER graphs for 30 cases, and the pacer-v2 release graph: **21,687** named graphs, **6,791,383** quads |
 | Lifecycles | Federal court records coded as evidence, read as documented trajectories; a separate theory layer implements the AfH transition-system model they can be checked against |
 | Analysis | Platform harm (Q1 affordance → misuse → harm evidence), similarity clusters and automated insights, rule and model triage, 11-dimension facet cohorts |
-| Agents | 62 MCP tools locally, 47 hosted, over stdio, SSE and Streamable HTTP |
-| Code | ~47k lines of Python, ~31k lines of HTML/JS, 61 test files (421 tests) |
+| Agents | 63 MCP tools locally, 48 hosted, over stdio, SSE and Streamable HTTP |
+| Code | ~127k lines of Python, ~17k lines of site HTML/CSS/JS, 164 test modules (1,333 test functions) |
 
 ## Contents
 
@@ -85,8 +85,8 @@ flowchart TD
   end
 
   subgraph SERVE["Serving · run/ · caselinker_mcp/"]
-    API["FastAPI<br/>18 pages · REST · /sparql · /resource"]
-    MCP["MCP server · 63 tools"]
+    API["FastAPI<br/>14 pages · REST · /sparql · /resource"]
+    MCP["MCP server · 63 local / 48 hosted"]
   end
 
   NEWS --> URLS
@@ -405,7 +405,7 @@ flowchart LR
 
 **Persistent IRIs.** Cases, platforms, agencies, locations and the provenance vocabulary live under `https://w3id.org/caselinker/`. The registration ([`w3id-caselinker.htaccess`](ontology/w3id-caselinker.htaccess)) answers 303 and keeps the path, landing on `GET /resource/{path}` or `GET /ns/provenance`. [`run/deref.py`](run/deref.py) builds a `CONSTRUCT` for the named graph or node, reads it from Oxigraph and renders HTML, Turtle or JSON-LD by `Accept`. If the host ever moves, only the redirect changes.
 
-**Session graphs for agents.** CaseLinker's own MCP builds cohort graphs on demand rather than running SPARQL: `case2cac(case_ids)` → `graph_summarize` / `graph_get_neighbors` / `graph_find_cases_by_concept` / `graph_compare_cohorts` → `export_case_graph_ttl`. Session graphs sit in Redis for two hours with an in-memory fallback.
+**Session graphs for agents.** `sparql_query` runs SPARQL 1.1 Query. Cohort graphs are a separate path, built on demand: `case2cac(case_ids)` → `graph_summarize` / `graph_get_neighbors` / `graph_find_cases_by_concept` / `graph_compare_cohorts` → `export_case_graph_ttl`. Session graphs sit in Redis for two hours with an in-memory fallback.
 
 Hand-off: [`ontology/README.md`](ontology/README.md) · [`ontology/docs/SPARQL.md`](ontology/docs/SPARQL.md) · [`ontology/MAPPING_PLAN.md`](ontology/MAPPING_PLAN.md).
 
@@ -470,7 +470,7 @@ Runtime details worth knowing: slowapi rate limits per route; GZip and proxy-hea
 
 | Tier | Local | Hosted | Examples |
 |---|---:|---:|---|
-| REST wrappers | 31 | 31 | `get_cases_page`, `filter_cases_by_tags`, `get_facet_tree`, `get_field_disagreements`, `triage_text`, `get_stats_detailed` |
+| REST wrappers | 32 | 32 | `get_cases_page`, `get_platform_transitions`, `filter_cases_by_tags`, `get_facet_tree`, `get_field_disagreements`, `triage_text`, `get_stats_detailed` |
 | Corpus graphs | 8 | 8 | `tree_traversal`, `list_sources`, `case2cac`, `graph_*`, `export_case_graph_ttl` |
 | SPARQL | 1 | 1 | `sparql_query` with `live`, `oxigraph` or `nq` backends under the same Query-only policy |
 | Free public records (READ) | 5 | 5 | `search_doj_press_releases`, `search_courtlistener`, `list_free_recap_documents`, `resolve_free_recap_download`, `probe_press_url` |
@@ -478,7 +478,7 @@ Runtime details worth knowing: slowapi rate limits per route; GZip and proxy-hea
 | Local duplicate audit (READ) | 2 | 0 | `find_ingested_duplicates`, `verify_duplicate_pdf_pages` |
 | Local DB analysis | 2 | 2 | `get_sentencing_stats`, `filter_cases_by_jurisdiction` |
 | Repair and expand (local) | 5 | 0 | `describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate` |
-| **Total** | **62** | **47** | |
+| **Total** | **63** | **48** | |
 
 Six tools are trusted-key sensitive: `get_all_cases`, `get_lifecycle_cases` and `get_trajectory_analysis` return 403 without one; `get_case` and `get_case_assertions` return sanitized payloads; `llm_chat` keeps the daily cap.
 
