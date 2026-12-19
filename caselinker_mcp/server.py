@@ -1907,9 +1907,12 @@ if _COLLECTOR_WRITE_ENABLED:
         slug: str = "",
         keep_early: bool = True,
         out_dir: str = "",
+        districts: str = "",
     ) -> dict[str, Any]:
         """WRITE (local MCP only). DOJ News API harvest → resolved JSON on disk (method A).
 
+        ``districts``: comma-separated U.S. Attorney's Office slugs (``sdca,usao-cdca``) to keep;
+        the DOJ API cannot filter by district, so pages are filtered by URL after fetch.
         Creates files under collector/sources/ or out_dir. Does not ingest into sqlite.
         Not registered on Railway hosted MCP.
         """
@@ -1925,6 +1928,7 @@ if _COLLECTOR_WRITE_ENABLED:
                 slug=slug,
                 keep_early=keep_early,
                 out_dir=out_dir,
+                districts=districts,
             )
         except Exception as e:
             logger.exception("harvest_doj_press_topic failed")
