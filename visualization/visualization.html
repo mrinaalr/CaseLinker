@@ -27,6 +27,9 @@
     .pf-toolbar .pf-count { margin-left: auto; }
 
     .pf-status { margin: 0 0 18px; }
+    .pf-release-note { margin: 0 0 18px; }
+    .pf-release-note[hidden], .pf-release-link[hidden], #release-chip[hidden] { display: none; }
+    .pf-release-link { font-size: 13px; color: var(--ink-3); }
     .pf-status[hidden] { display: none; }
 
     /* ---------- Board + detail ---------- */
@@ -137,7 +140,14 @@
   <div class="cl-page cl-page--wide">
     <header class="cl-head">
       <h1 class="cl-title">Platform affordances</h1>
+      <span class="cl-chip cl-chip--accent" id="release-chip" hidden>AfH 2.0 release</span>
+      <span class="cl-head__spacer"></span>
+      <a class="pf-release-link" id="release-link" href="/visualization?release=afh2.0">AfH 2.0 release</a>
     </header>
+
+    <div class="cl-notice pf-release-note" id="release-note" hidden>
+      <span>This is the frozen AfH 2.0 release, the 3,052-case snapshot behind the published tables. It lists case ids without quotes and does not change as the corpus grows. <a href="/visualization">View the current corpus</a></span>
+    </div>
 
     <div id="status" class="cl-notice pf-status" role="status"><span class="cl-spinner" aria-hidden="true"></span><span id="status-text">Loading platform evidence…</span></div>
 
@@ -292,19 +302,19 @@
       analyzedOnly: false,
       evidenceLimit: 12,
       activeTab: null,
-      // ?release=afh2.0 (default): the frozen AfH 2.0 release (numbers/platform_map.py), case ids only.
-      // ?release=phase4: the earlier published evidence file (tiers-1, 2026-11-19), with quotes.
-      release: new URLSearchParams(location.search).get("release") === "phase4" ? "phase4" : "afh2",
+      // Default: the evidence built from the current corpus (platform_affordance_evidence.py), with quotes.
+      // ?release=afh2.0: the frozen AfH 2.0 release (numbers/platform_map.py), case ids only.
+      release: /^afh2(\.0)?$/.test(new URLSearchParams(location.search).get("release") || "") ? "afh2" : "current",
       idsOnly: false,
     };
     const RELEASE_FILES = {
+      current: "platform_affordance_evidence.json",
       afh2: "platform_affordance_evidence_afh-2.0.json",
-      phase4: "platform_affordance_evidence.json",
     };
     // Query string for the current release, kept on every URL the page writes.
     function releaseQuery(extra) {
       const q = new URLSearchParams(extra || "");
-      if (state.release === "phase4") q.set("release", "phase4");
+      if (state.release === "afh2") q.set("release", "afh2.0");
       const s = q.toString();
       return s ? "?" + s : location.pathname;
     }
@@ -803,11 +813,20 @@
       box.appendChild(el("span", { textContent: text }));
     }
 
+    function renderRelease() {
+      const afh = state.release === "afh2";
+      document.getElementById("release-chip").hidden = !afh;
+      document.getElementById("release-note").hidden = !afh;
+      document.getElementById("release-link").hidden = afh;
+      if (afh) document.title = "Affordances · AfH 2.0 release · CaseLinker";
+    }
+
     async function loadData() {
+      renderRelease();
       setStatus("loading", "Loading platform evidence…");
       try {
         const [evidenceRes, harmRes] = await Promise.all([
-          fetch("/ontology/platform-affordance-evidence/" + (RELEASE_FILES[state.release] || RELEASE_FILES.afh2), { cache: "no-store" }),
+          fetch("/ontology/platform-affordance-evidence/" + (RELEASE_FILES[state.release] || RELEASE_FILES.current), { cache: "no-store" }),
           fetch("/ontology/platform-affordance-evidence/platform_affordance_evidence_harm_analysis.json", { cache: "no-store" }),
         ]);
 
