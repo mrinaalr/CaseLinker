@@ -10,10 +10,14 @@ component, and body parameters are ignored). This harvester therefore:
   1. Pages title-substring queries for CAC prosecution phrasing
   2. Keeps records whose title or body mentions ``Project Safe Childhood``
   3. Drops grants / rollups / prevention / speeches
-  4. Keeps the richest public stage (sentencing > plea/conviction) so arrest
-     and indictment write-ups of the same matter do not inflate the count
+  4. Keeps sentencing and plea/conviction titles (arrest/indictment only with
+     --keep-early). It does not merge releases about the same defendant: a
+     charged and a sentenced release of one matter are both kept, so dedupe
+     by defendant before ingest
   5. Requires the existing verify_cac.py gate
-  6. Emits build_press_pdf.py --doj-file resolved records
+  6. Optionally keeps only --district U.S. Attorney's Office districts (by URL)
+  7. Marks novelty by URL against the existing DOJ PDFs only (not caselinker.db)
+  8. Emits build_press_pdf.py --doj-file resolved records
 
 No API key. Self-throttles under the documented 4 req/s cap.
 
@@ -171,6 +175,26 @@ def justice_gov_in_other_corpus_pdfs() -> dict[str, int]:
     return hits
 
 
+_DISTRICT_RE = re.compile(r"/(usao-[a-z]+)(?:/|$)")
+
+
+def district_of(url: str) -> str:
+    """U.S. Attorney's Office district slug in a justice.gov URL (``usao-sdca``), else ""."""
+    m = _DISTRICT_RE.search((url or "").lower())
+    return m.group(1) if m else ""
+
+
+def parse_districts(values: list[str] | None) -> frozenset[str]:
+    """``--district`` values (repeatable, comma-separated, ``sdca`` or ``usao-sdca``) → slugs."""
+    out: set[str] = set()
+    for v in values or []:
+        for part in str(v).split(","):
+            slug = part.strip().lower()
+            if slug:
+                out.add(slug if slug.startswith("usao-") else f"usao-{slug}")
+    return frozenset(out)
+
+
 def classify_stage(title: str) -> str:
     if SENTENCED_RE.search(title):
         return "sentenced"
@@ -298,6 +322,17 @@ def main() -> None:
         help="Extra merged PDF to treat as already-seen justice.gov URLs (repeatable).",
     )
     ap.add_argument(
+        "--district",
+        action="append",
+        dest="districts",
+        default=[],
+        help=(
+            "Keep only releases from these U.S. Attorney's Office districts (repeatable or "
+            "comma-separated: sdca,usao-cdca). The DOJ API ignores its component filter, so this "
+            "filters each page by URL before any other check."
+        ),
+    )
+    ap.add_argument(
         "--until",
         default=None,
         help="Keep records with pub_date strictly before this YYYY-MM-DD (e.g. 2010-01-01).",
@@ -316,6 +351,7 @@ def main() -> None:
     title_terms = tuple(args.title_terms) if args.title_terms else TITLE_TERMS
     sort_dir = args.direction or ("ASC" if args.until else "DESC")
     until_s = args.until
+    districts = parse_districts(args.districts)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     print("Loading existing DOJ PDF URLs for novelty…", file=sys.stderr)
@@ -347,6 +383,10 @@ def main() -> None:
         title = (rec.get("title") or "").strip()
         raw_body = rec.get("body") or ""
         url = canonical_url(rec.get("url") or "")
+        district = district_of(url)
+        if districts and district not in districts:
+            stats["drop_district"] += 1
+            return False
         pub_date = resolve_press_urls._epoch_to_date(rec.get("date"))
         if until_s:
             if not pub_date or pub_date.isoformat() >= until_s:
@@ -401,6 +441,7 @@ def main() -> None:
                 "pub_date": pub_date.isoformat() if pub_date else None,
                 "body": body,
                 "agency": agency,
+                "district": district,
                 "uuid": uid,
                 "stage": stage,
                 "novel_vs_doj_pdfs": novel,
@@ -485,6 +526,7 @@ def main() -> None:
         "skip_cac": args.skip_cac,
         "require": args.require or r"\bProject\s+Safe\s+Childhood\b",
         "title_terms": list(title_terms),
+        "districts": sorted(districts),
         "by_stage": {
             "sentenced": stats["keep_sentenced"],
             "plea_or_convicted": stats["keep_plea_or_convicted"],

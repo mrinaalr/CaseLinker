@@ -104,7 +104,7 @@ How to query the live store, including GET vs POST, `VALUES` + `LIMIT` ordering,
 
 ## Graph pools
 
-The live Oxigraph store holds **10,802** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs, **82** PACER graphs, and the pacer-v2 release graph: **21,687** named graphs and **6,791,383** quads. The live corpus is **10,802 case reports** and **239,657 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
+The live Oxigraph store holds **14,564** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs, **82** PACER graphs, and the pacer-v2 release graph: **29,211** named graphs and **9,236,042** quads. The live corpus is **14,564 case reports** and **345,248 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
 
 | Pool | ID list | Folder | Used by |
 |---|---|---|---|
@@ -151,7 +151,7 @@ Rebuild tables: `python3 ontology/platform_affordance_evidence/platform_affordan
 
 ## PACER and lifecycle
 
-[`PACER/`](PACER/) is the local store of public federal court records (PDFs, never committed). [`state_machines/`](../state_machines/README.md) codes them into evidence bundles, emits CASE/UCO/CAC graphs with the CASE-UCO SDK and serves each case as `urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and, where the dataset has them, `:observations`; the same dataset feeds `/lifecycle`. They are a **court-record overlay**, not a substitute for the 10,802 press-release case graphs.
+[`PACER/`](PACER/) is the local store of public federal court records (PDFs, never committed). [`state_machines/`](../state_machines/README.md) codes them into evidence bundles, emits CASE/UCO/CAC graphs with the CASE-UCO SDK and serves each case as `urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and, where the dataset has them, `:observations`; the same dataset feeds `/lifecycle`. They are a **court-record overlay**, not a substitute for the 14,564 press-release case graphs.
 
 ## MCP (on-demand cohorts)
 

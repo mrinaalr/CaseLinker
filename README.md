@@ -8,7 +8,7 @@
 
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
-The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **10,802 case reports**, **239,657 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **14,564 case reports**, **345,248 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 
 ## Technical Reports
 
@@ -126,7 +126,7 @@ Then open your browser to:
 
 | Included | Path | Local use |
 |-------|------|-----------|
-| Ontology case graphs (~10k+ expressed via CASE/UCO/CAC) | `ontology/graph_output/` | `/patterns`, `/api/ontology/*` |
+| Ontology case graphs (~14k+ expressed via CASE/UCO/CAC) | `ontology/graph_output/` | `/patterns`, `/api/ontology/*` |
 | PACER court-record graphs (CASE/UCO/CAC, emitted with the CASE-UCO SDK) | `state_machines/data/<release>/` | `/sparql`, `/api/ontology/pacer` |
 | Documented trajectories and AfH sets | `state_machines/data/<release>/` | `/lifecycle`, `/api/lifecycle/analysis` |
 | Triage model bundle | `models/triage_bundle.joblib` | `/api/triage-live`, `/api/triage-model-corpus` |
@@ -347,7 +347,7 @@ A deterministic mapping layer translates each case's extracted features into CAC
 4. **SHACL validation** — only conformant press-release case graphs enter the merged corpus.
 5. **SPARQL-queryable corpus** — canonical per-case graphs are loaded into Oxigraph (named graph per case; union default graph) and served at `GET|POST /sparql`.
 
-The live store holds **10,802** press-release case graphs and **10,802** provenance graphs (`…/resource/case/{case_id}`), **82** PACER graphs for 30 cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **21,687** named graphs and **6,791,383** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
+The live store holds **14,564** press-release case graphs and **14,564** provenance graphs (`…/resource/case/{case_id}`), **82** PACER graphs for 30 cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **29,211** named graphs and **9,236,042** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
 
 > **[Graph Interface](https://caselinker.up.railway.app/patterns)**: browse and compare case graphs, look up by CAC class / platform / agency, open PACER investigations, and explore CaseLinker data.
 

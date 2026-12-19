@@ -173,6 +173,7 @@ def harvest_doj_press_topic(
     slug: str = "",
     keep_early: bool = True,
     out_dir: str = "",
+    districts: str = "",
 ) -> dict[str, Any]:
     """WRITE: run harvest_doj_press.py for a topic → resolved JSON under sources/ or out_dir."""
     if not collector_disk_write_enabled():
@@ -205,6 +206,8 @@ def harvest_doj_press_topic(
     ]
     if keep_early:
         cmd.append("--keep-early")
+    if districts.strip():
+        cmd.extend(["--district", districts.strip()])
 
     proc = subprocess.run(
         cmd,
@@ -240,6 +243,7 @@ def harvest_doj_press_topic(
                 "source_url": r.get("source_url"),
                 "pub_date": r.get("pub_date"),
                 "agency": r.get("agency"),
+                "district": r.get("district"),
                 "body_chars": len(r.get("body") or ""),
             }
             for r in records[: max(1, int(max_keep))]
