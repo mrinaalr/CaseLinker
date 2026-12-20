@@ -32,7 +32,7 @@ import os
 import warnings
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Set
+from typing import Callable, Dict, List, Any, Optional, Set
 import re
 import traceback
 
@@ -495,7 +495,8 @@ class NERExtractor:
         doc = self.stanza_pipeline(text)
         return self._entities_from_stanza_doc(doc, text)
 
-    def extract_entities_bulk(self, texts: List[str]) -> List[Dict[str, List[str]]]:
+    def extract_entities_bulk(self, texts: List[str],
+        on_progress: Optional[Callable[[int], None]] = None,) -> List[Dict[str, List[str]]]:
         """
         Same output as ``[extract_entities(t) for t in texts]``.
         Uses Stanza ``bulk_process`` when ``STANZA_NER_BATCH=1``; otherwise serial.
@@ -519,6 +520,8 @@ class NERExtractor:
                 )
             for text, doc in zip(chunk, docs):
                 out.append(self._entities_from_stanza_doc(doc, text))
+            if on_progress is not None:
+                on_progress(len(chunk))
         return out
     
     def _extract_entities_transformers(self, text: str) -> Dict[str, List[str]]:
