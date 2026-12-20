@@ -256,16 +256,6 @@ def process_cases(df, fingerprint_index=None):
         return processed_cases
     
     # Feature extract → batched semantic encode → NER merge.
-    if HAS_TQDM:
-        extract_iterator = tqdm(
-            all_case_batches,
-            desc="Extracting features",
-            unit="case",
-            total=total_cases,
-        )
-    else:
-        extract_iterator = all_case_batches
-
     ner_by_case_id: Dict[str, Any] = {}
     if (
         ner_extractor
@@ -287,18 +277,32 @@ def process_cases(df, fingerprint_index=None):
             if HAS_TQDM:
                 tqdm.write(
                     f"Stanza NER bulk prefetch: {len(prefetch_texts)} cases "
-                    f"(batch_size={getattr(ner_extractor, '_stanza_batch_size', 16)})"
+                    f"(batch_size={getattr(ner_extractor, '_stanza_batch_size', 16)})",
+                    file=sys.stderr,
                 )
+                with tqdm(total=len(prefetch_texts), desc="Stanza NER", unit="case") as ner_bar:
+                    prefetched = ner_extractor.extract_entities_bulk(
+                        prefetch_texts, on_progress=ner_bar.update
+                    )
             else:
                 print(
                     f"Stanza NER bulk prefetch: {len(prefetch_texts)} cases",
                     file=sys.stderr,
                 )
-            for cid, entities in zip(
-                prefetch_ids, ner_extractor.extract_entities_bulk(prefetch_texts)
-            ):
+                prefetched = ner_extractor.extract_entities_bulk(prefetch_texts)
+            for cid, entities in zip(prefetch_ids, prefetched):
                 ner_by_case_id[cid] = entities
             stages["stanza"] = time.perf_counter() - t_stanza
+
+    if HAS_TQDM:
+        extract_iterator = tqdm(
+            all_case_batches,
+            desc="Extracting features",
+            unit="case",
+            total=total_cases,
+        )
+    else:
+        extract_iterator = all_case_batches
 
     work: List[tuple] = []
     t_pattern = time.perf_counter()
