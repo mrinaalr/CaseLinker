@@ -80,7 +80,14 @@ def main(argv=None) -> int:
     if args.command == "process":
         from caselinker.pipeline import process
 
-        cases = process(args.pdf)
+        if not Path(args.pdf).is_file():
+            print(f"File not found: {args.pdf}", file=sys.stderr)
+            return 1
+        try:
+            cases = process(args.pdf)
+        except Exception as exc:
+            print(f"Cannot process {args.pdf}: {exc}", file=sys.stderr)
+            return 1
         if args.out:
             Path(args.out).write_text(
                 json.dumps(cases, ensure_ascii=False),
@@ -95,12 +102,18 @@ def main(argv=None) -> int:
     if args.command == "store":
         from caselinker.pipeline import store
 
+        if not Path(args.cases_json).is_file():
+            print(f"File not found: {args.cases_json}", file=sys.stderr)
+            return 1
         cases = json.loads(Path(args.cases_json).read_text())
         print(store(cases, args.db))
         return 0
     if args.command == "graph":
         from caselinker.graphs.graph_generate import graph
 
+        if not Path(args.db).is_file():
+            print(f"Database not found: {args.db}", file=sys.stderr)
+            return 1
         result = graph(args.case_ids, Path(args.out_dir), db_path=Path(args.db))
         print(len(result["generated"]))
         if result.get("nquads"):
@@ -108,7 +121,10 @@ def main(argv=None) -> int:
         failed = result["failed"]
         for failure in failed:
             print(f"FAIL {failure['case_id']}")
-        return 1 if failed else 0
+        missing = [r["case_id"] for r in result.get("skipped", []) if r.get("reason") == "not in DB"]
+        for case_id in missing:
+            print(f"Case not found in {args.db}: {case_id}", file=sys.stderr)
+        return 1 if failed or missing else 0
     if args.command == "graph-load":
         from caselinker.graphs.oxigraph_rebuild import graph_load
 
