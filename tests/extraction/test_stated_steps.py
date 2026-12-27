@@ -69,3 +69,15 @@ def test_reresolve_appends_the_new_fields():
     assert "investigative_steps" in fields
     assert "supervised_release" in fields
     assert all(a["span_ok"] for a in fresh if a["field"] in fields)
+
+
+def test_a_search_warrant_wrapped_across_lines_is_still_found():
+    text = "Agents executed a search\nwarrant at the Brambleton house."
+    res = resolve(collect_assertions(text, case_id="wrap_sw", use_spacy=False), text=text)
+    assert res["investigative_steps"]["final_value"]["search_warrant"] is True
+
+
+def test_supervised_release_wrapped_across_lines_is_still_found():
+    text = "Brambleton was sentenced to 10 years of supervised\nrelease."
+    res = resolve(collect_assertions(text, case_id="wrap_sr", use_spacy=False), text=text)
+    assert res["supervised_release"]["final_value"]["terms"] == ["10 years"]

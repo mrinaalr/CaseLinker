@@ -1103,7 +1103,7 @@ def legal_context_span_supports(span: str, role: str, value) -> bool:
 # The span is the phrase or the device noun, never the words around it.
 # ---------------------------------------------------------------------------
 
-_SEARCH_WARRANT_RE = re.compile(r"\bsearch warrants?\b", re.IGNORECASE)
+_SEARCH_WARRANT_RE = re.compile(r"\bsearch\s+warrants?\b", re.IGNORECASE)
 _FORENSIC_EXAM_RE = re.compile(
     r"\bforensic(?:al)?\s+(?:examinations?|exams?|analyses|analysis|imaging)\b",
     re.IGNORECASE,
@@ -1122,11 +1122,11 @@ _SR_LIFE_RE = re.compile(
 # The duration has to be the supervised-release term. A prison term earlier in
 # the same sentence ("5 years in prison and 10 years of supervised release") is not one.
 _SR_AFTER_RE = re.compile(
-    r"^(?:['’]s)?(?:\s+(?:of|on))?\s+supervised release\b|^(?:\s+term\s+of)\s+supervised release\b",
+    r"^(?:['’]s)?(?:\s+(?:of|on))?\s+supervised\s+release\b|^(?:\s+term\s+of)\s+supervised\s+release\b",
     re.IGNORECASE,
 )
 _SR_BEFORE_RE = re.compile(
-    r"\bsupervised release\s+(?:of|for|term\s+of)\s+$",
+    r"\bsupervised\s+release\s+(?:of|for|term\s+of)\s+$",
     re.IGNORECASE,
 )
 _SR_NOT_IMPOSED_RE = re.compile(
