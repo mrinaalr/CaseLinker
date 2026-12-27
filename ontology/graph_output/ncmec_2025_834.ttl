@@ -1,29 +1,30 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
+@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns3: <https://cacontology.projectvic.org/core#> .
 @prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns5: <https://cacontology.projectvic.org#> .
 @prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_834> a ns1:CACInvestigation,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_834> a ns5:CACInvestigation,
         ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2025_834" ;
-    dcterms:created "2026-11-23T11:26:29.527384"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:34.355382"^^xsd:dateTime ;
     dcterms:date "2025-03-20"^^xsd:date ;
     dcterms:identifier "ncmec_2025_834" ;
-    dcterms:modified "2026-11-23T11:26:29.527384"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:34.355382"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_834/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.live5news.com/2025/03/20/charleston-man-facing-half-dozen-charges-sexually-exploiting-minors/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/south-carolina-sc> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_834/phase/charged> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_834/phase/charged> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_834/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_834/legal-proceeding> ;
+    ns5:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_834/phase/charged> ;
+    ns5:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_834/phase/charged> ;
+    ns5:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_834/event/possession>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_834/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_834/step/search-warrant> ;
     ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_834/agency/charleston-county-sheriffs-office> ;
     ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2025_834/person/offender/1> .
@@ -37,16 +38,16 @@
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_834/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
     rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns1:CSAMIncident ;
+    dcterms:subject ns5:CSAMIncident ;
     ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_834/narrative> ;
     ns3:hasConfidence 0.5023 ;
     ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_834/person/offender/1/age> a ns5:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_834/person/offender/1/age> a ns1:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_834/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 23.0 .
+    ns1:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_834/person/offender/1> ;
+    ns1:concernsAgeQuality ns1:Age ;
+    ns1:hasAgeInYears 23.0 .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_834/role/offender/1/has-role> a ns2:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -80,7 +81,11 @@
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_834/role/offender/1> a ns6:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_834/event/possession> .
+    ns5:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_834/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_834/step/search-warrant> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/south-carolina-sc> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
@@ -89,12 +94,12 @@
     skos:altLabel "S.c." ;
     ns2:name "South Carolina" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_834/event/possession> a ns1:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_834/event/possession> a ns5:CSAMIncident,
         ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns1:severityLevel 1 .
+    ns5:severityLevel 1 .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_834/phase/charged> a ns1:LegalProcessPhase,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_834/phase/charged> a ns5:LegalProcessPhase,
         ns3:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 

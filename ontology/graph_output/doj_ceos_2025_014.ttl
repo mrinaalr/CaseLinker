@@ -1,37 +1,125 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns4: <https://cacontology.projectvic.org/core#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns7: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns1: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns3: <https://cacontology.projectvic.org/core#> .
+@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns7: <https://cacontology.projectvic.org#> .
 @prefix ns8: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014> a ns1:CACInvestigation,
-        ns4:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/assessment/semantic/exploitive-positions> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · exploitive_positions" ;
+    dcterms:subject <https://cacontology.projectvic.org/custodial#PositionOfTrust> ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/narrative> ;
+    ns3:hasConfidence 0.5227 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns7:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/narrative> ;
+    ns3:hasConfidence 0.5 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/assessment/semantic/sextortion> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · sextortion" ;
+    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/narrative> ;
+    ns3:hasConfidence 0.4812 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/evidence-volume> a ns4:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns4:object <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014> ;
+    ns4:statement "images=1500" ;
+    ns4:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1/age> a ns6:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 43.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/role/offender/1/has-role> a ns4:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "CEOS" ;
+    ns4:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/department-of-homeland-security> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "Department of Homeland Security" ;
+    ns4:name "Department of Homeland Security" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    ns4:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/hsi> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "Homeland Security Investigations" ;
+    ns4:name "Homeland Security Investigations" .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns4:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/ice> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "ICE" ;
+    ns4:name "ICE" .
+
+<https://w3id.org/caselinker/resource/agency/justice-departments> a ns3:OrganizationLikeEntity,
+        ns1:LocalAgency ;
+    rdfs:label "Justice Department's" ;
+    ns4:name "Justice Department's" .
+
+<https://w3id.org/caselinker/resource/agency/justice-departments-criminal-division> a ns3:OrganizationLikeEntity,
+        ns1:LocalAgency ;
+    rdfs:label "Justice Department's Criminal Division" ;
+    ns4:name "Justice Department's Criminal Division" .
+
+<https://w3id.org/caselinker/resource/agency/usao-eastern-district-of-california> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office, Eastern District of California" ;
+    skos:altLabel "U.S. Attorney's Office" ;
+    ns1:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-california> ;
+    ns4:name "U.S. Attorney's Office, Eastern District of California" .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014> a ns7:CACInvestigation,
+        ns3:EnduringEntity ;
     rdfs:label "Case doj_ceos_2025_014" ;
-    dcterms:created "2026-11-23T11:45:44.919067"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:26:46.221735"^^xsd:dateTime ;
     dcterms:date "2025-05-28"^^xsd:date ;
     dcterms:identifier "doj_ceos_2025_014" ;
-    dcterms:modified "2026-11-23T11:45:44.919067"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:26:46.221735"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/provenance> ;
     dcterms:publisher "DOJ CEOS" ;
     dcterms:source <https://www.justice.gov/opa/pr/fresno-man-pleads-guilty-multiple-child-exploitation-offenses> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/california-ca>,
         <https://w3id.org/caselinker/resource/location/fresno-city-ca>,
         <https://w3id.org/caselinker/resource/location/san-francisco-city> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/phase/pleaded-guilty> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/phase/pleaded-guilty> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/distribution>,
+    ns7:currentPhase <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/phase/pleaded-guilty> ;
+    ns7:hasPhase <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/phase/pleaded-guilty> ;
+    ns7:hasStep <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/legal-step/pleaded-guilty> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+    ns1:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/department-of-homeland-security>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/hsi>,
@@ -43,7 +131,7 @@
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-county-police-department>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-county-sheriffs-office>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-police-department> ;
-    ns3:object <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1>,
+    ns4:object <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/snapchat>,
@@ -51,215 +139,133 @@
         <https://w3id.org/caselinker/resource/platform/telegram>,
         <https://w3id.org/caselinker/resource/platform/wickr> .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/assessment/semantic/exploitive-positions> a ns4:AssessmentResult ;
-    rdfs:label "semantic similarity · exploitive_positions" ;
-    dcterms:subject <https://cacontology.projectvic.org/custodial#PositionOfTrust> ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/narrative> ;
-    ns4:hasConfidence 0.5227 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/assessment/semantic/possession-csam> a ns4:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns1:CSAMIncident ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/narrative> ;
-    ns4:hasConfidence 0.5 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/assessment/semantic/sextortion> a ns4:AssessmentResult ;
-    rdfs:label "semantic similarity · sextortion" ;
-    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/narrative> ;
-    ns4:hasConfidence 0.4812 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1/age> a ns5:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 43.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/role/offender/1/has-role> a ns3:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns3:isDirectional true ;
-    ns3:kindOfRelationship "Has_Role" ;
-    ns3:source <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1> ;
-    ns3:target <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns3:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/department-of-homeland-security> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "Department of Homeland Security" ;
-    ns3:name "Department of Homeland Security" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns3:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/hsi> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "Homeland Security Investigations" ;
-    ns3:name "Homeland Security Investigations" .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns3:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/ice> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "ICE" ;
-    ns3:name "ICE" .
-
-<https://w3id.org/caselinker/resource/agency/justice-departments> a ns4:OrganizationLikeEntity,
-        ns2:LocalAgency ;
-    rdfs:label "Justice Department's" ;
-    ns3:name "Justice Department's" .
-
-<https://w3id.org/caselinker/resource/agency/justice-departments-criminal-division> a ns4:OrganizationLikeEntity,
-        ns2:LocalAgency ;
-    rdfs:label "Justice Department's Criminal Division" ;
-    ns3:name "Justice Department's Criminal Division" .
-
-<https://w3id.org/caselinker/resource/agency/usao-eastern-district-of-california> a ns4:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office, Eastern District of California" ;
-    skos:altLabel "U.S. Attorney's Office" ;
-    ns2:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-california> ;
-    ns3:name "U.S. Attorney's Office, Eastern District of California" .
-
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-county-police-department> a ns4:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-county-police-department> a ns3:OrganizationLikeEntity,
+        ns1:LocalAgency ;
     rdfs:label "Fresno County Police Department" ;
-    ns3:name "Fresno County Police Department" .
+    ns4:name "Fresno County Police Department" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-county-sheriffs-office> a ns4:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-county-sheriffs-office> a ns3:OrganizationLikeEntity,
+        ns1:LocalAgency ;
     rdfs:label "Fresno County Sheriff's Office" ;
-    ns3:name "Fresno County Sheriff's Office" .
+    ns4:name "Fresno County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-police-department> a ns4:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/agency/fresno-police-department> a ns3:OrganizationLikeEntity,
+        ns1:LocalAgency ;
     rdfs:label "Fresno Police Department" ;
-    ns3:name "Fresno Police Department" .
+    ns4:name "Fresno Police Department" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/1> a ns7:CriminalCharge,
-        ns7:StateCharge ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/1> a ns5:CriminalCharge,
+        ns5:StateCharge ;
     rdfs:label "sexual exploitation of children" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/2> a ns7:CSAM_Possession,
-        ns7:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/2> a ns5:CSAM_Possession,
+        ns5:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/3> a ns7:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/3> a ns5:CriminalCharge ;
     rdfs:label "child exploitation" ;
-    dcterms:subject ns1:ChildSexualAbuseEvent .
+    dcterms:subject ns7:ChildSexualAbuseEvent .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/distribution> a ns4:Event,
-        ns7:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/distribution> a ns3:Event,
+        ns5:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/project-safe-childhood> a ns4:Event,
-        ns2:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/project-safe-childhood> a ns3:Event,
+        ns1:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/legal-proceeding> a ns4:Event,
-        ns4:LegalEvent,
-        ns7:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/legal-proceeding> a ns3:Event,
+        ns3:LegalEvent,
+        ns5:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-california> ;
-    ns7:chargeCount "4"^^xsd:nonNegativeInteger ;
-    ns7:hasCharge <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/1>,
+    ns5:chargeCount "4"^^xsd:nonNegativeInteger ;
+    ns5:hasCharge <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/1>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/2>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/charge/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/legal-step/pleaded-guilty> a ns4:Event,
-        ns4:LegalEvent,
-        ns7:LegalProceeding,
-        ns7:PleaBargaining ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/legal-step/pleaded-guilty> a ns3:Event,
+        ns3:LegalEvent,
+        ns5:LegalProceeding,
+        ns5:PleaBargaining ;
     rdfs:label "Plea Bargaining · legal-step/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/role/offender/1> a ns1:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/role/offender/1> a ns7:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/possession> .
+    ns7:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/possession> .
 
-<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns2:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns1:FederalJurisdiction ;
     rdfs:label "United States" ;
-    ns3:name "United States" .
+    ns4:name "United States" .
 
-<https://w3id.org/caselinker/resource/location/california-ca> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/california-ca> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "California" ;
     dcterms:identifier "fips:06" ;
-    ns3:name "California" .
+    ns4:name "California" .
 
-<https://w3id.org/caselinker/resource/location/fresno-city-ca> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/fresno-city-ca> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Fresno city" ;
     dcterms:identifier "fips:0627000" ;
     skos:altLabel "Fresno" ;
-    ns3:name "Fresno city" .
+    ns4:name "Fresno city" .
 
-<https://w3id.org/caselinker/resource/location/san-francisco-city> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/san-francisco-city> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "San Francisco city" ;
     dcterms:identifier "fips:0667000" ;
     skos:altLabel "San Francisco" ;
-    ns3:name "San Francisco city" .
+    ns4:name "San Francisco city" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a ns3:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns6:platformType "generic-tag" ;
-    ns3:name "internet" .
+    ns2:platformType "generic-tag" ;
+    ns4:name "internet" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
-    ns3:name "online" .
+    ns2:platformType "generic-tag" ;
+    ns4:name "online" .
 
-<https://w3id.org/caselinker/resource/platform/social-media> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/social-media> a ns3:DigitalSystemEntity ;
     rdfs:label "social media" ;
-    ns6:platformType "generic-tag" ;
-    ns3:name "social media" .
+    ns2:platformType "generic-tag" ;
+    ns4:name "social media" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/possession> a ns1:CSAMIncident,
-        ns4:Event ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/event/possession> a ns7:CSAMIncident,
+        ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns1:severityLevel 3 ;
-    ns1:usesChannel <https://w3id.org/caselinker/resource/platform/snapchat>,
+    ns7:severityLevel 3 ;
+    ns7:usesChannel <https://w3id.org/caselinker/resource/platform/snapchat>,
         <https://w3id.org/caselinker/resource/platform/telegram>,
         <https://w3id.org/caselinker/resource/platform/wickr> .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/phase/pleaded-guilty> a ns4:Phase,
-        ns7:PreTrialPhase ;
+<https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/phase/pleaded-guilty> a ns3:Phase,
+        ns5:PreTrialPhase ;
     rdfs:label "Pre Trial Phase · phase/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-california> a ns2:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-california> a ns1:FederalJurisdiction ;
     rdfs:label "Eastern District of California" ;
     ns8:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    ns3:name "Eastern District of California" .
+    ns4:name "Eastern District of California" .
 
-<https://w3id.org/caselinker/resource/platform/snapchat> a ns4:DigitalSystemEntity,
-        ns6:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/snapchat> a ns3:DigitalSystemEntity,
+        ns2:MessagingService ;
     rdfs:label "Snapchat" ;
-    ns6:encryptionLevel "end-to-end" ;
-    ns3:name "Snapchat" .
+    ns2:encryptionLevel "end-to-end" ;
+    ns4:name "Snapchat" .
 
-<https://w3id.org/caselinker/resource/platform/telegram> a ns4:DigitalSystemEntity,
-        ns6:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/telegram> a ns3:DigitalSystemEntity,
+        ns2:MessagingService ;
     rdfs:label "Telegram" ;
-    ns3:name "Telegram" .
+    ns4:name "Telegram" .
 
-<https://w3id.org/caselinker/resource/platform/wickr> a ns4:DigitalSystemEntity,
-        ns6:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/wickr> a ns3:DigitalSystemEntity,
+        ns2:MessagingService ;
     rdfs:label "Wickr" ;
-    ns6:encryptionLevel "end-to-end" ;
-    ns3:name "Wickr" .
+    ns2:encryptionLevel "end-to-end" ;
+    ns4:name "Wickr" .
 
 <https://w3id.org/caselinker/resource/case/doj_ceos_2025_014/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .

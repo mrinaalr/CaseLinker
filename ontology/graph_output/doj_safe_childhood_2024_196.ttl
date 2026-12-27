@@ -1,22 +1,62 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
 @prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns7: <https://cacontology.projectvic.org/core#> .
+@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns7: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196> ;
+    ns1:statement "images=200000" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1/age> a ns6:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 26.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "CEOS" ;
+    ns1:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    ns1:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/illinois-state-police-il> a ns2:OrganizationLikeEntity,
+        ns5:StateAgency ;
+    rdfs:label "Illinois State Police" ;
+    dcterms:identifier "ori:IL0849700" ;
+    ns1:name "Illinois State Police" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    ns1:name "U.S. Attorney's Office" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196> a ns4:CACInvestigation,
-        ns7:EnduringEntity ;
+        ns2:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2024_196" ;
-    dcterms:created "2026-11-23T12:11:20.887685"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:14:04.875910"^^xsd:dateTime ;
     dcterms:date "2024-08-15"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2024_196" ;
-    dcterms:modified "2026-11-23T12:11:20.887685"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:14:04.875910"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-cdil/pr/springfield-illinois-man-sentenced-19-years-prison-child-pornography-offenses> ;
@@ -31,47 +71,13 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/legal-step/sentenced> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/illinois-state-police-il>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
     ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/online> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1/age> a ns5:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 26.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns7:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns1:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns7:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns1:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/illinois-state-police-il> a ns7:OrganizationLikeEntity,
-        ns2:StateAgency ;
-    rdfs:label "Illinois State Police" ;
-    dcterms:identifier "ori:IL0849700" ;
-    ns1:name "Illinois State Police" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a ns7:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns1:name "U.S. Attorney's Office" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/charge/1> a ns3:CSAM_Possession,
         ns3:CriminalCharge ;
@@ -81,16 +87,16 @@
         ns3:CriminalCharge ;
     rdfs:label "distribution of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/event/distribution> a ns7:Event,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/event/distribution> a ns2:Event,
         ns3:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/event/project-safe-childhood> a ns7:Event,
-        ns2:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/event/project-safe-childhood> a ns2:Event,
+        ns5:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/legal-proceeding> a ns7:Event,
-        ns7:LegalEvent,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
         ns3:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility: remanded to the custody" ;
@@ -101,8 +107,8 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/sentence/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/sentence/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/legal-step/sentenced> a ns7:Event,
-        ns7:LegalEvent,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/legal-step/sentenced> a ns2:Event,
+        ns2:LegalEvent,
         ns3:LegalProceeding,
         ns3:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
@@ -110,61 +116,61 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/sentence/1> a ns3:CriminalSentence,
         ns3:PrisonSentence ;
     rdfs:label "228 months" ;
-    ns7:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
+    ns2:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/sentence/2> a ns3:CriminalSentence,
         ns3:SupervisedRelease ;
     rdfs:label "seven years supervised release" ;
-    ns7:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
+    ns2:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/sentence/3> a ns3:CriminalSentence,
         ns3:MonetaryPenalty ;
     rdfs:label "$80,000" ;
-    ns7:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
+    ns2:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/location/emden-village-il> a ns7:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/emden-village-il> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Emden village" ;
     dcterms:identifier "fips:1723971" ;
     skos:altLabel "Emden" ;
     ns1:name "Emden village" .
 
-<https://w3id.org/caselinker/resource/location/illinois-il> a ns7:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/illinois-il> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Illinois" ;
     dcterms:identifier "fips:17" ;
     skos:altLabel "Ill." ;
     ns1:name "Illinois" .
 
-<https://w3id.org/caselinker/resource/location/illinois-il-17> a ns7:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/illinois-il-17> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Illinois" ;
     dcterms:identifier "fips:17" ;
     ns1:name "Illinois" .
 
-<https://w3id.org/caselinker/resource/location/springfield-city-il> a ns7:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/springfield-city-il> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Springfield city" ;
     dcterms:identifier "fips:1772000" ;
     skos:altLabel "Springfield" ;
     ns1:name "Springfield city" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns7:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a ns2:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns6:platformType "generic-tag" ;
+    ns7:platformType "generic-tag" ;
     ns1:name "internet" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns7:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns2:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
+    ns7:platformType "generic-tag" ;
     ns1:name "online" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/event/possession> a ns4:CSAMIncident,
-        ns7:Event ;
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
     ns4:severityLevel 3 .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/phase/sentenced> a ns7:Phase,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_196/phase/sentenced> a ns2:Phase,
         ns3:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 

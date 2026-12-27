@@ -1,163 +1,170 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns3: <https://cacontology.projectvic.org/core#> .
+@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns5: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns7: <https://cacontology.projectvic.org/custodial#> .
-@prefix ns8: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns6: <https://cacontology.projectvic.org#> .
+@prefix ns7: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns8: <https://cacontology.projectvic.org/custodial#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149> a ns2:CACInvestigation,
-        ns1:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1/extraction-confidence> a ns3:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1> ;
+    ns3:hasConfidence 0.65 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/assessment/semantic/exploitive-positions> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · exploitive_positions" ;
+    dcterms:subject ns8:PositionOfTrust ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_149/narrative> ;
+    ns3:hasConfidence 0.4606 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns6:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_149/narrative> ;
+    ns3:hasConfidence 0.5063 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/evidence-volume> a ns2:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2023_149> ;
+    ns2:statement "images=52" ;
+    ns2:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1/age> a ns7:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns7:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1> ;
+    ns7:concernsAgeQuality ns7:Age ;
+    ns7:hasAgeInYears 47.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1/has-role> a ns2:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1/has-role> a ns2:Relationship ;
+    rdfs:label "Relationship · role/victim/1/has-role" ;
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/victim/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns2:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns3:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "National Center for Missing and Exploited Children" ;
+    skos:altLabel "NCMEC" ;
+    ns2:name "National Center for Missing and Exploited Children" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149> a ns6:CACInvestigation,
+        ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2023_149" ;
-    dcterms:created "2026-11-23T11:08:17.660913"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:51.163200"^^xsd:dateTime ;
     dcterms:date "2022-07"^^xsd:gYearMonth ;
     dcterms:identifier "ncmec_2023_149" ;
-    dcterms:modified "2026-11-23T11:08:17.660913"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:51.163200"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2023_149/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.nbcmiami.com/news/local/broward-man-accused-of-uploading-child-porn-to-teen-chat-site/2798082/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/fort-lauderdale-city> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_149/phase/arrested> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_149/phase/arrested> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/distribution>,
+    ns6:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_149/phase/arrested> ;
+    ns6:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_149/phase/arrested> ;
+    ns6:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/online-only>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_149/legal-proceeding> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+    ns1:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/ncmec> ;
-    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1>,
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/chat> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1> ;
-    ns1:hasConfidence 0.65 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/assessment/semantic/exploitive-positions> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · exploitive_positions" ;
-    dcterms:subject ns7:PositionOfTrust ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_149/narrative> ;
-    ns1:hasConfidence 0.4606 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns2:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_149/narrative> ;
-    ns1:hasConfidence 0.5063 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1/age> a ns6:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1> ;
-    ns6:concernsAgeQuality ns6:Age ;
-    ns6:hasAgeInYears 47.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1/has-role> a ns3:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns3:isDirectional true ;
-    ns3:kindOfRelationship "Has_Role" ;
-    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1> ;
-    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1/has-role> a ns3:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    ns3:isDirectional true ;
-    ns3:kindOfRelationship "Has_Role" ;
-    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/victim/1> ;
-    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns1:OrganizationLikeEntity,
-        ns4:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns3:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns1:OrganizationLikeEntity,
-        ns4:FederalAgency ;
-    rdfs:label "National Center for Missing and Exploited Children" ;
-    skos:altLabel "NCMEC" ;
-    ns3:name "National Center for Missing and Exploited Children" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/charge/1> a ns8:CSAM_Possession,
-        ns8:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/charge/1> a ns4:CSAM_Possession,
+        ns4:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/distribution> a ns1:Event,
-        ns8:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/distribution> a ns3:Event,
+        ns4:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/online-only> a ns2:ChildSexualAbuseEvent,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/online-only> a ns6:ChildSexualAbuseEvent,
+        ns3:Event ;
     rdfs:label "Child Sexual Abuse Event · event/online-only" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/possession> a ns2:CSAMIncident,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/possession> a ns6:CSAMIncident,
+        ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/trust-violation> a ns7:CustodialAbuse,
-        ns7:TrustViolation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/event/trust-violation> a ns8:CustodialAbuse,
+        ns8:TrustViolation ;
     rdfs:label "Custodial Abuse · event/trust-violation" ;
-    ns7:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> ;
-    ns7:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2023_149/relationship/mother> .
+    ns8:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> ;
+    ns8:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2023_149/relationship/mother> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/legal-proceeding> a ns1:Event,
-        ns1:LegalEvent,
-        ns8:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/legal-proceeding> a ns3:Event,
+        ns3:LegalEvent,
+        ns4:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): remained in the Broward County Jail" ;
-    ns8:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns8:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_149/charge/1> .
+    ns4:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_149/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/relationship/mother> a ns7:CustodialRelationship,
-        ns7:FamilialRelationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/relationship/mother> a ns8:CustodialRelationship,
+        ns8:FamilialRelationship ;
     rdfs:label "Custodial Relationship · relationship/mother" ;
-    ns7:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> ;
-    ns7:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> ;
-    ns7:relationshipType "parent" ;
-    ns3:isDirectional true ;
-    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> ;
-    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> .
+    ns8:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> ;
+    ns8:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> ;
+    ns8:relationshipType "parent" ;
+    ns2:isDirectional true ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> .
 
-<https://w3id.org/caselinker/resource/location/fort-lauderdale-city> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/fort-lauderdale-city> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Fort Lauderdale city" ;
     dcterms:identifier "fips:1224000" ;
     skos:altLabel "Fort Lauderdale" ;
-    ns3:name "Fort Lauderdale city" .
+    ns2:name "Fort Lauderdale city" .
 
-<https://w3id.org/caselinker/resource/platform/chat> a ns1:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/chat> a ns3:DigitalSystemEntity ;
     rdfs:label "chat" ;
     ns5:platformType "generic-tag" ;
-    ns3:name "chat" .
+    ns2:name "chat" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_149/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "having an account, chatting on the website using his cellphone, and sharing images" ;
     dcterms:source <https://www.nbcmiami.com/news/local/broward-man-accused-of-uploading-child-porn-to-teen-chat-site/2798082/> ;
-    ns3:description "having an account, chatting on the website using his cellphone, and sharing images" .
+    ns2:description "having an account, chatting on the website using his cellphone, and sharing images" ;
+    ns2:tag "tech_use" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/victim/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/victim/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/phase/arrested> a ns2:InitialPhase,
-        ns1:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/phase/arrested> a ns6:InitialPhase,
+        ns3:Phase ;
     rdfs:label "Initial Phase · phase/arrested" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_149/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> a ns2:VictimRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/victim/1> a ns6:VictimRole ;
     rdfs:label "Victim Role · role/victim/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> a ns8:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_149/role/offender/1> a ns4:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
 

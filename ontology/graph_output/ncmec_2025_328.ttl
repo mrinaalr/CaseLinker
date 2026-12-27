@@ -1,9 +1,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns1: <https://cacontology.projectvic.org/platforms#> .
 @prefix ns2: <https://cacontology.projectvic.org#> .
 @prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -11,10 +11,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2025_328> a ns2:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2025_328" ;
-    dcterms:created "2026-11-23T11:23:03.083022"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:26.220416"^^xsd:dateTime ;
     dcterms:date "2025-10-02"^^xsd:date ;
     dcterms:identifier "ncmec_2025_328" ;
-    dcterms:modified "2026-11-23T11:23:03.083022"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:26.220416"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_328/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://fox59.com/news/indycrime/2-men-arrested-by-hamilton-county-child-sex-crimes-task-force/> ;
@@ -23,7 +23,8 @@
     ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_328/phase/charged> ;
     ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_328/phase/charged> ;
     ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_328/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_328/legal-proceeding> ;
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_328/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_328/step/search-warrant> ;
     ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_328/agency/fishers-police-department> ;
     ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2025_328/person/offender/1>,
@@ -47,21 +48,25 @@
     rdfs:label "Fishers Police Department" ;
     ns3:name "Fishers Police Department" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_328/charge/1> a ns1:CSAM_Possession,
-        ns1:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_328/charge/1> a ns5:CSAM_Possession,
+        ns5:CriminalCharge ;
     rdfs:label "Possession of Child Pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_328/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns1:LegalProceeding ;
+        ns5:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): Marion County Jail" ;
-    ns1:chargeCount "12"^^xsd:nonNegativeInteger ;
-    ns1:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_328/charge/1> .
+    ns5:chargeCount "12"^^xsd:nonNegativeInteger ;
+    ns5:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_328/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_328/role/offender/1> a ns1:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_328/role/offender/1> a ns5:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_328/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_328/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/hamilton-county-in> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
@@ -78,7 +83,7 @@
 
 <https://w3id.org/caselinker/resource/platform/social-media> a <https://cacontology.projectvic.org/core#DigitalSystemEntity> ;
     rdfs:label "social media" ;
-    ns5:platformType "generic-tag" ;
+    ns1:platformType "generic-tag" ;
     ns3:name "social media" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_328/event/possession> a ns2:CSAMIncident,

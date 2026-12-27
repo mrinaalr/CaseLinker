@@ -33,17 +33,26 @@ def test_serve_binds_localhost_and_ignores_a_hosted_database(monkeypatch, tmp_pa
     assert seen["database_url"] is None
     assert Path(seen["db"]) == db.resolve()
     assert "caselinker.db" not in seen["db"]
+    assert os.environ.get("CASELINKER_SERVE") != "1"
+    assert os.environ.get("DATABASE_URL") == "postgres://hosted.example/corpus"
 
 
 def test_serve_default_database_is_outside_the_checkout(monkeypatch, tmp_path):
+    seen = {}
+
+    def run_app(app, port):
+        seen["db"] = os.environ["CASELINKER_SERVE_DB"]
+        seen["flag"] = os.environ["CASELINKER_SERVE"]
+
     monkeypatch.delenv("CASELINKER_SERVE_DB", raising=False)
     monkeypatch.setattr(Path, "home", staticmethod(lambda: tmp_path))
     monkeypatch.setattr("caselinker.serve.load_app", lambda: "app")
-    monkeypatch.setattr("caselinker.serve.run_app", lambda app, port: None)
+    monkeypatch.setattr("caselinker.serve.run_app", run_app)
     assert main(["serve"]) == 0
-    db = Path(os.environ["CASELINKER_SERVE_DB"])
+    db = Path(seen["db"])
     assert db == (tmp_path / ".caselinker" / "serve.db").resolve()
-    assert os.environ["CASELINKER_SERVE"] == "1"
+    assert seen["flag"] == "1"
+    assert "CASELINKER_SERVE" not in os.environ
 
 
 def test_run_app_ignores_host_and_port_env(monkeypatch):

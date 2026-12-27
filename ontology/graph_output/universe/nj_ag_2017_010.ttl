@@ -1,7 +1,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns6: <https://cacontology.projectvic.org/platforms#> .
@@ -10,13 +10,65 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/nj_ag_2017_010/evidence-volume> a ns3:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns3:object <https://w3id.org/caselinker/resource/case/nj_ag_2017_010> ;
+    ns3:statement "videos=20" ;
+    ns3:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1/age> a ns4:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns4:ageSubject <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1> ;
+    ns4:concernsAgeQuality ns4:Age ;
+    ns4:hasAgeInYears 42.0 .
+
+<https://w3id.org/caselinker/resource/case/nj_ag_2017_010/role/offender/1/has-role> a ns3:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns3:isDirectional true ;
+    ns3:kindOfRelationship "Has_Role" ;
+    ns3:source <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1> ;
+    ns3:target <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/deputy-bureau-nj-unverified> a ns7:OrganizationLikeEntity,
+        ns2:LocalAgency ;
+    rdfs:label "Deputy Bureau" ;
+    ns3:name "Deputy Bureau" .
+
+<https://w3id.org/caselinker/resource/agency/division-of-criminal-justice-financial-computer-crimes-bureau-nj-unverified> a ns7:OrganizationLikeEntity,
+        ns2:LocalAgency ;
+    rdfs:label "Division of Criminal Justice Financial & Computer Crimes Bureau" ;
+    ns3:name "Division of Criminal Justice Financial & Computer Crimes Bureau" .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns7:OrganizationLikeEntity,
+        ns2:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns3:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/new-jersey-attorney-generals-office> a ns7:OrganizationLikeEntity,
+        ns2:StateAgency ;
+    rdfs:label "New Jersey Attorney General's Office" ;
+    ns3:name "New Jersey Attorney General's Office" .
+
+<https://w3id.org/caselinker/resource/agency/new-jersey-state-police-nj> a ns7:OrganizationLikeEntity,
+        ns2:StateAgency ;
+    rdfs:label "New Jersey State Police" ;
+    skos:altLabel "New Jersey State Police Department" ;
+    ns3:name "New Jersey State Police" .
+
+<https://w3id.org/caselinker/resource/agency/perth-amboy-police-department-nj> a ns7:OrganizationLikeEntity,
+        ns2:LocalAgency ;
+    rdfs:label "Perth Amboy Police Department" ;
+    dcterms:identifier "ori:NJ0121600" ;
+    ns3:name "Perth Amboy Police Department" .
+
 <https://w3id.org/caselinker/resource/case/nj_ag_2017_010> a ns1:CACInvestigation,
         ns7:EnduringEntity ;
     rdfs:label "Case nj_ag_2017_010" ;
-    dcterms:created "2026-11-23T12:46:10.968450"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:26:42.662294"^^xsd:dateTime ;
     dcterms:date "2017-12-11"^^xsd:date ;
     dcterms:identifier "nj_ag_2017_010" ;
-    dcterms:modified "2026-11-23T12:46:10.968450"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:26:42.662294"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/provenance> ;
     dcterms:publisher "NJ AG" ;
     dcterms:source <https://www.njoag.gov/man-sentenced-to-five-years-in-prison-for-secretly-recording-videos-of-underage-girl-showering-and-possession-of-child-pornography> ;
@@ -31,61 +83,15 @@
         <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/event/possession>,
         <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/legal-step/sentenced> ;
-    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/deputy-bureau-nj-unverified>,
+    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/deputy-bureau-nj-unverified>,
         <https://w3id.org/caselinker/resource/agency/division-of-criminal-justice-financial-computer-crimes-bureau-nj-unverified>,
         <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/new-jersey-attorney-generals-office>,
         <https://w3id.org/caselinker/resource/agency/new-jersey-state-police-nj>,
         <https://w3id.org/caselinker/resource/agency/perth-amboy-police-department-nj> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1>,
+    ns3:object <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/online> .
-
-<https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1/age> a ns4:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns4:ageSubject <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1> ;
-    ns4:concernsAgeQuality ns4:Age ;
-    ns4:hasAgeInYears 42.0 .
-
-<https://w3id.org/caselinker/resource/case/nj_ag_2017_010/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/deputy-bureau-nj-unverified> a ns7:OrganizationLikeEntity,
-        ns3:LocalAgency ;
-    rdfs:label "Deputy Bureau" ;
-    ns2:name "Deputy Bureau" .
-
-<https://w3id.org/caselinker/resource/agency/division-of-criminal-justice-financial-computer-crimes-bureau-nj-unverified> a ns7:OrganizationLikeEntity,
-        ns3:LocalAgency ;
-    rdfs:label "Division of Criminal Justice Financial & Computer Crimes Bureau" ;
-    ns2:name "Division of Criminal Justice Financial & Computer Crimes Bureau" .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns7:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns2:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/new-jersey-attorney-generals-office> a ns7:OrganizationLikeEntity,
-        ns3:StateAgency ;
-    rdfs:label "New Jersey Attorney General's Office" ;
-    ns2:name "New Jersey Attorney General's Office" .
-
-<https://w3id.org/caselinker/resource/agency/new-jersey-state-police-nj> a ns7:OrganizationLikeEntity,
-        ns3:StateAgency ;
-    rdfs:label "New Jersey State Police" ;
-    skos:altLabel "New Jersey State Police Department" ;
-    ns2:name "New Jersey State Police" .
-
-<https://w3id.org/caselinker/resource/agency/perth-amboy-police-department-nj> a ns7:OrganizationLikeEntity,
-        ns3:LocalAgency ;
-    rdfs:label "Perth Amboy Police Department" ;
-    dcterms:identifier "ori:NJ0121600" ;
-    ns2:name "Perth Amboy Police Department" .
 
 <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/charge/1> a ns5:CSAM_Possession,
         ns5:CriminalCharge ;
@@ -118,44 +124,44 @@
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Middlesex County" ;
     dcterms:identifier "fips:34023" ;
-    ns2:name "Middlesex County" .
+    ns3:name "Middlesex County" .
 
 <https://w3id.org/caselinker/resource/location/new-jersey-nj> a ns7:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "New Jersey" ;
     dcterms:identifier "fips:34" ;
     skos:altLabel "N.j." ;
-    ns2:name "New Jersey" .
+    ns3:name "New Jersey" .
 
 <https://w3id.org/caselinker/resource/location/new-jersey-nj-34> a ns7:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "New Jersey" ;
     dcterms:identifier "fips:34" ;
-    ns2:name "New Jersey" .
+    ns3:name "New Jersey" .
 
 <https://w3id.org/caselinker/resource/location/perth-amboy-city-nj> a ns7:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Perth Amboy city" ;
     dcterms:identifier "fips:3458200" ;
     skos:altLabel "Perth Amboy" ;
-    ns2:name "Perth Amboy city" .
+    ns3:name "Perth Amboy city" .
 
 <https://w3id.org/caselinker/resource/location/trenton-city-nj> a ns7:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Trenton city" ;
     dcterms:identifier "fips:3474000" ;
     skos:altLabel "Trenton" ;
-    ns2:name "Trenton city" .
+    ns3:name "Trenton city" .
 
 <https://w3id.org/caselinker/resource/platform/internet> a ns7:DigitalSystemEntity ;
     rdfs:label "internet" ;
     ns6:platformType "generic-tag" ;
-    ns2:name "internet" .
+    ns3:name "internet" .
 
 <https://w3id.org/caselinker/resource/platform/online> a ns7:DigitalSystemEntity ;
     rdfs:label "online" ;
     ns6:platformType "generic-tag" ;
-    ns2:name "online" .
+    ns3:name "online" .
 
 <https://w3id.org/caselinker/resource/case/nj_ag_2017_010/event/possession> a ns1:CSAMIncident,
         ns7:Event ;

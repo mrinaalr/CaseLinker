@@ -1,198 +1,205 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns7: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns2: <https://cacontology.projectvic.org#> .
+@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns6: <https://cacontology.projectvic.org/core#> .
+@prefix ns7: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073> a ns1:CACInvestigation,
-        ns3:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1/extraction-confidence> a ns6:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns6:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1> ;
+    ns6:hasConfidence 0.65 ;
+    ns6:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/assessment/semantic/possession-csam> a ns6:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns2:CSAMIncident ;
+    ns6:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/narrative> ;
+    ns6:hasConfidence 0.527 ;
+    ns6:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/evidence-volume> a ns4:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns4:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073> ;
+    ns4:statement "videos=3000" ;
+    ns4:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1/age> a ns1:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns1:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1> ;
+    ns1:concernsAgeQuality ns1:Age ;
+    ns1:hasAgeInYears 18.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2/age> a ns1:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/2/age" ;
+    ns1:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2> ;
+    ns1:concernsAgeQuality ns1:Age ;
+    ns1:hasAgeInYears 38.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/1/has-role> a ns4:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/2/has-role> a ns4:Relationship ;
+    rdfs:label "Relationship · role/offender/2/has-role" ;
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/2> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a ns6:OrganizationLikeEntity,
+        ns3:FederalAgency ;
+    rdfs:label "CEOS" ;
+    ns4:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a ns6:OrganizationLikeEntity,
+        ns3:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    ns4:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a ns6:OrganizationLikeEntity,
+        ns3:FederalAgency ;
+    rdfs:label "Federal Bureau of Investigation" ;
+    skos:altLabel "FBI" ;
+    ns4:name "Federal Bureau of Investigation" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a ns6:OrganizationLikeEntity,
+        ns3:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    ns4:name "U.S. Attorney's Office" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073> a ns2:CACInvestigation,
+        ns6:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2024_073" ;
-    dcterms:created "2026-11-23T12:10:28.658843"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:14:02.141726"^^xsd:dateTime ;
     dcterms:date "2024-11-12"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2024_073" ;
-    dcterms:modified "2026-11-23T12:10:28.658843"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:14:02.141726"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-ks/pr/california-man-sentenced-240-months-receiving-child-pornography> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/california-ca>,
         <https://w3id.org/caselinker/resource/location/kansas-ks>,
         <https://w3id.org/caselinker/resource/location/kansas-ks-20> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/phase/sentenced> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/phase/sentenced> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/distribution>,
+    ns2:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/phase/sentenced> ;
+    ns2:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/phase/sentenced> ;
+    ns2:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/legal-step/sentenced> ;
-    ns7:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1>,
+    ns4:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/meganz>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1/extraction-confidence> a ns3:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1> ;
-    ns3:hasConfidence 0.65 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns1:CSAMIncident ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/narrative> ;
-    ns3:hasConfidence 0.527 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1/age> a ns5:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 18.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2/age> a ns5:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/2/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 38.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/2/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/2/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/2> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/2> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns3:OrganizationLikeEntity,
-        ns7:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns2:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns3:OrganizationLikeEntity,
-        ns7:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns2:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/fbi> a ns3:OrganizationLikeEntity,
-        ns7:FederalAgency ;
-    rdfs:label "Federal Bureau of Investigation" ;
-    skos:altLabel "FBI" ;
-    ns2:name "Federal Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a ns3:OrganizationLikeEntity,
-        ns7:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns2:name "U.S. Attorney's Office" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/1> a ns4:CSAM_Possession,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/1> a ns7:CSAM_Possession,
+        ns7:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/2> a ns4:CSAM_Distribution,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/2> a ns7:CSAM_Distribution,
+        ns7:CriminalCharge ;
     rdfs:label "distribution of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/distribution> a ns3:Event,
-        ns4:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/distribution> a ns6:Event,
+        ns7:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/project-safe-childhood> a ns3:Event,
-        ns7:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/project-safe-childhood> a ns6:Event,
+        ns3:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/legal-proceeding> a ns3:Event,
-        ns3:LegalEvent,
-        ns4:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/legal-proceeding> a ns6:Event,
+        ns6:LegalEvent,
+        ns7:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns4:chargeCount "2"^^xsd:nonNegativeInteger ;
-    ns4:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/1>,
+    ns7:chargeCount "2"^^xsd:nonNegativeInteger ;
+    ns7:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/charge/2> ;
-    ns4:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/sentence/1> .
+    ns7:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/sentence/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/legal-step/sentenced> a ns3:Event,
-        ns3:LegalEvent,
-        ns4:LegalProceeding,
-        ns4:SentencingHearing ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/legal-step/sentenced> a ns6:Event,
+        ns6:LegalEvent,
+        ns7:LegalProceeding,
+        ns7:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/1> a ns1:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/1> a ns2:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession> .
+    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/2> a ns1:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/role/offender/2> a ns2:OffenderRole ;
     rdfs:label "Offender Role · role/offender/2" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession> .
+    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/sentence/1> a ns4:CriminalSentence,
-        ns4:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/sentence/1> a ns7:CriminalSentence,
+        ns7:PrisonSentence ;
     rdfs:label "240 months" .
 
-<https://w3id.org/caselinker/resource/location/california-ca> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/california-ca> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "California" ;
     dcterms:identifier "fips:06" ;
-    ns2:name "California" .
+    ns4:name "California" .
 
-<https://w3id.org/caselinker/resource/location/kansas-ks> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/kansas-ks> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Kansas" ;
     dcterms:identifier "fips:20" ;
     skos:altLabel "Kan." ;
-    ns2:name "Kansas" .
+    ns4:name "Kansas" .
 
-<https://w3id.org/caselinker/resource/location/kansas-ks-20> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/kansas-ks-20> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Kansas" ;
     dcterms:identifier "fips:20" ;
-    ns2:name "Kansas" .
+    ns4:name "Kansas" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns3:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a ns6:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns6:platformType "generic-tag" ;
-    ns2:name "internet" .
+    ns5:platformType "generic-tag" ;
+    ns4:name "internet" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns6:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
-    ns2:name "online" .
+    ns5:platformType "generic-tag" ;
+    ns4:name "online" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "recording child sexual abuse material then distributing it on an online platform" ;
     dcterms:source <https://www.justice.gov/usao-ks/pr/california-man-sentenced-240-months-receiving-child-pornography> ;
-    ns2:description "recording child sexual abuse material then distributing it on an online platform" .
+    ns4:description "recording child sexual abuse material then distributing it on an online platform" ;
+    ns4:tag "harm_conduct" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/phase/sentenced> a ns3:Phase,
-        ns4:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/phase/sentenced> a ns6:Phase,
+        ns7:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
-<https://w3id.org/caselinker/resource/platform/meganz> a ns3:DigitalSystemEntity,
-        ns6:FileHostingService ;
+<https://w3id.org/caselinker/resource/platform/meganz> a ns6:DigitalSystemEntity,
+        ns5:FileHostingService ;
     rdfs:label "Mega.nz" ;
-    ns6:encryptionLevel "end-to-end" ;
-    ns2:name "Mega.nz" .
+    ns5:encryptionLevel "end-to-end" ;
+    ns4:name "Mega.nz" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession> a ns1:CSAMIncident,
-        ns3:Event ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/event/possession> a ns2:CSAMIncident,
+        ns6:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns1:severityLevel 3 ;
-    ns1:usesChannel <https://w3id.org/caselinker/resource/platform/meganz> .
+    ns2:severityLevel 3 ;
+    ns2:usesChannel <https://w3id.org/caselinker/resource/platform/meganz> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_073/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .

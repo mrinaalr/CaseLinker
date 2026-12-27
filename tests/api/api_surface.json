@@ -476,6 +476,35 @@
         }
       }
     },
+    "/api/cases/{case_id}/platform-transitions": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": null,
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cluster-groups": {
       "get": {
         "parameters": [],
@@ -1013,6 +1042,33 @@
           }
         ],
         "requestBody": null,
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/platform-transitions": {
+      "post": {
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "$ref": "#/components/schemas/PlatformTransitionsBody"
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -1814,6 +1870,20 @@
       },
       "required": [
         "question"
+      ],
+      "type": "object"
+    },
+    "PlatformTransitionsBody": {
+      "properties": {
+        "case_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_ids"
       ],
       "type": "object"
     },

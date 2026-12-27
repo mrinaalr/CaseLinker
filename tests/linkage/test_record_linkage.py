@@ -261,7 +261,8 @@ def test_district_case_counts_candidates_that_lack_one():
         pytest.skip("no local caselinker.db")
     result = links_for_case("doj_safe_childhood_2024_433")
     missing = result["candidates_without_district"]
-    assert result["candidates_scored"] == 139
+    # Pin the live 14,564-case corpus. A changed count is a linker or corpus change.
+    assert result["candidates_scored"] == 164
     assert missing["count"] == 25
     assert missing["count"] < result["candidates_scored"]
     assert "non_link" in missing["note"]

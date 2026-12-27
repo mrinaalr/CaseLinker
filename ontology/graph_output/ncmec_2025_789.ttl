@@ -1,126 +1,133 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://cacontology.projectvic.org#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org#> .
+@prefix ns3: <https://cacontology.projectvic.org/core#> .
+@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns5: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789> a ns4:CACInvestigation,
-        ns1:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1/extraction-confidence> a ns3:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1> ;
+    ns3:hasConfidence 0.65 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/assessment/semantic/exploitive-positions> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · exploitive_positions" ;
+    dcterms:subject <https://cacontology.projectvic.org/custodial#PositionOfTrust> ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/narrative> ;
+    ns3:hasConfidence 0.5163 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns2:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/narrative> ;
+    ns3:hasConfidence 0.5857 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/assessment/semantic/production-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · production_csam" ;
+    dcterms:subject <https://cacontology.projectvic.org/production#ProductionOffense> ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/narrative> ;
+    ns3:hasConfidence 0.514 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2025_789> ;
+    ns1:statement "images=100" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1/age> a ns4:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns4:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1> ;
+    ns4:concernsAgeQuality ns4:Age ;
+    ns4:hasAgeInYears 75.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2025_789/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789> a ns2:CACInvestigation,
+        ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2025_789" ;
-    dcterms:created "2026-11-23T11:26:10.246022"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:33.567824"^^xsd:dateTime ;
     dcterms:date "2025-05-22"^^xsd:date ;
     dcterms:identifier "ncmec_2025_789" ;
-    dcterms:modified "2026-11-23T11:26:10.246022"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:33.567824"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_789/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.centredaily.com/news/local/crime/article307002851.html> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/centre-county-pa>,
         <https://w3id.org/caselinker/resource/location/jones-town> ;
-    ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_789/phase/charged> ;
-    ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_789/phase/charged> ;
-    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_789/event/possession>,
+    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_789/phase/charged> ;
+    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_789/phase/charged> ;
+    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_789/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_789/legal-proceeding> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1>,
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/chat>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1> ;
-    ns1:hasConfidence 0.65 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/assessment/semantic/exploitive-positions> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · exploitive_positions" ;
-    dcterms:subject <https://cacontology.projectvic.org/custodial#PositionOfTrust> ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/narrative> ;
-    ns1:hasConfidence 0.5163 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns4:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/narrative> ;
-    ns1:hasConfidence 0.5857 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/assessment/semantic/production-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · production_csam" ;
-    dcterms:subject <https://cacontology.projectvic.org/production#ProductionOffense> ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_789/narrative> ;
-    ns1:hasConfidence 0.514 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1/age> a ns6:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1> ;
-    ns6:concernsAgeQuality ns6:Age ;
-    ns6:hasAgeInYears 75.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2025_789/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/charge/1> a ns6:CSAM_Possession,
+        ns6:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/legal-proceeding> a ns1:Event,
-        ns1:LegalEvent,
-        ns3:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/legal-proceeding> a ns3:Event,
+        ns3:LegalEvent,
+        ns6:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): incarcerated at the Centre County Correctional Facility" ;
-    ns3:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_789/charge/1> .
+    ns6:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns6:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_789/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/role/offender/1> a ns6:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_789/event/possession> .
+    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_789/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/centre-county-pa> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/centre-county-pa> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Centre County" ;
     dcterms:identifier "fips:42027" ;
-    ns2:name "Centre County" .
+    ns1:name "Centre County" .
 
-<https://w3id.org/caselinker/resource/location/jones-town> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/jones-town> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Jones town" ;
     dcterms:identifier "fips:4038350" ;
     skos:altLabel "Jones’" ;
-    ns2:name "Jones town" .
+    ns1:name "Jones town" .
 
-<https://w3id.org/caselinker/resource/platform/chat> a ns1:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/chat> a ns3:DigitalSystemEntity ;
     rdfs:label "chat" ;
     ns5:platformType "generic-tag" ;
-    ns2:name "chat" .
+    ns1:name "chat" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns1:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
     rdfs:label "online" ;
     ns5:platformType "generic-tag" ;
-    ns2:name "online" .
+    ns1:name "online" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_789/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "possessing well more than 100 images and videos depicting the sexual abuse and exploitation of children" ;
     dcterms:source <https://www.centredaily.com/news/local/crime/article307002851.html> ;
-    ns2:description "possessing well more than 100 images and videos depicting the sexual abuse and exploitation of children" .
+    ns1:description "possessing well more than 100 images and videos depicting the sexual abuse and exploitation of children" ;
+    ns1:tag "harm_conduct" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/event/possession> a ns4:CSAMIncident,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/event/possession> a ns2:CSAMIncident,
+        ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns4:severityLevel 3 .
+    ns2:severityLevel 3 .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_789/phase/charged> a ns4:LegalProcessPhase,
-        ns1:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_789/phase/charged> a ns2:LegalProcessPhase,
+        ns3:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_789/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;

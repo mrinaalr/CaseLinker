@@ -1,44 +1,14 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
+@prefix ns2: <https://cacontology.projectvic.org/platforms#> .
 @prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns5: <https://cacontology.projectvic.org#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns7: <https://cacontology.projectvic.org/temporal#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153> a ns2:CACInvestigation,
-        ns1:EnduringEntity ;
-    rdfs:label "Case doj_safe_childhood_2026_153" ;
-    dcterms:created "2026-11-23T12:05:20.318401"^^xsd:dateTime ;
-    dcterms:date "2026-06-15"^^xsd:date ;
-    dcterms:identifier "doj_safe_childhood_2026_153" ;
-    dcterms:modified "2026-11-23T12:05:20.318401"^^xsd:dateTime ;
-    dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/provenance> ;
-    dcterms:publisher "DOJ SAFE CHILDHOOD" ;
-    dcterms:source <https://www.justice.gov/usao-wdmo/pr/joplin-man-sentenced-child-pornography-0> ;
-    dcterms:spatial <https://w3id.org/caselinker/resource/location/joplin-city-mo>,
-        <https://w3id.org/caselinker/resource/location/missouri-mo>,
-        <https://w3id.org/caselinker/resource/location/springfield-city-mo> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/phase/sentenced> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/phase/sentenced> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/distribution>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/possession>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/project-safe-childhood>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/legal-step/sentenced> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/doj>,
-        <https://w3id.org/caselinker/resource/agency/fbi>,
-        <https://w3id.org/caselinker/resource/agency/southwest-missouri-cybercrimes-task-force>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/agency/bureau-of-indian-affairs>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/agency/joplin-police-department> ;
-    ns3:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/person/offender/1>,
-        <https://w3id.org/caselinker/resource/platform/facebook>,
-        <https://w3id.org/caselinker/resource/platform/online>,
-        <https://w3id.org/caselinker/resource/platform/social-media> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/assessment/semantic/exploitive-positions> a ns1:AssessmentResult ;
     rdfs:label "semantic similarity · exploitive_positions" ;
@@ -49,10 +19,16 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
     rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns2:CSAMIncident ;
+    dcterms:subject ns5:CSAMIncident ;
     ns1:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/narrative> ;
     ns1:hasConfidence 0.5084 ;
     ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/evidence-volume> a ns3:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns3:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153> ;
+    ns3:statement "images=200; videos=44" ;
+    ns3:tag "evidence_volume" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/person/offender/1/age> a ns7:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
@@ -68,71 +44,101 @@
     ns3:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/doj> a ns1:OrganizationLikeEntity,
-        ns4:FederalAgency ;
+        ns6:FederalAgency ;
     rdfs:label "U.S. Department of Justice" ;
     ns3:name "U.S. Department of Justice" .
 
 <https://w3id.org/caselinker/resource/agency/fbi> a ns1:OrganizationLikeEntity,
-        ns4:FederalAgency ;
+        ns6:FederalAgency ;
     rdfs:label "Federal Bureau of Investigation" ;
     skos:altLabel "FBI" ;
     ns3:name "Federal Bureau of Investigation" .
 
 <https://w3id.org/caselinker/resource/agency/southwest-missouri-cybercrimes-task-force> a ns1:OrganizationLikeEntity,
-        ns4:LocalAgency ;
+        ns6:LocalAgency ;
     rdfs:label "Southwest Missouri Cybercrimes Task Force" ;
     ns3:name "Southwest Missouri Cybercrimes Task Force" .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153> a ns5:CACInvestigation,
+        ns1:EnduringEntity ;
+    rdfs:label "Case doj_safe_childhood_2026_153" ;
+    dcterms:created "2026-12-26T14:13:46.056294"^^xsd:dateTime ;
+    dcterms:date "2026-06-15"^^xsd:date ;
+    dcterms:identifier "doj_safe_childhood_2026_153" ;
+    dcterms:modified "2026-12-26T14:13:46.056294"^^xsd:dateTime ;
+    dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/provenance> ;
+    dcterms:publisher "DOJ SAFE CHILDHOOD" ;
+    dcterms:source <https://www.justice.gov/usao-wdmo/pr/joplin-man-sentenced-child-pornography-0> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/joplin-city-mo>,
+        <https://w3id.org/caselinker/resource/location/missouri-mo>,
+        <https://w3id.org/caselinker/resource/location/springfield-city-mo> ;
+    ns5:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/phase/sentenced> ;
+    ns5:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/phase/sentenced> ;
+    ns5:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/distribution>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/possession>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/project-safe-childhood>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/legal-step/sentenced> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/doj>,
+        <https://w3id.org/caselinker/resource/agency/fbi>,
+        <https://w3id.org/caselinker/resource/agency/southwest-missouri-cybercrimes-task-force>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/agency/bureau-of-indian-affairs>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/agency/joplin-police-department> ;
+    ns3:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/facebook>,
+        <https://w3id.org/caselinker/resource/platform/online>,
+        <https://w3id.org/caselinker/resource/platform/social-media> .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/agency/bureau-of-indian-affairs> a ns1:OrganizationLikeEntity,
-        ns4:LocalAgency ;
+        ns6:LocalAgency ;
     rdfs:label "Bureau of Indian Affairs" ;
     ns3:name "Bureau of Indian Affairs" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/agency/joplin-police-department> a ns1:OrganizationLikeEntity,
-        ns4:LocalAgency ;
+        ns6:LocalAgency ;
     rdfs:label "Joplin Police Department" ;
     ns3:name "Joplin Police Department" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/charge/1> a ns5:CSAM_Possession,
-        ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/charge/1> a ns4:CSAM_Possession,
+        ns4:CriminalCharge ;
     rdfs:label "child pornography" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/distribution> a ns1:Event,
-        ns5:CSAM_Distribution ;
+        ns4:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/project-safe-childhood> a ns1:Event,
-        ns4:ProjectSafeChildhoodOperation ;
+        ns6:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/legal-proceeding> a ns1:Event,
         ns1:LegalEvent,
-        ns5:LegalProceeding ;
+        ns4:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns5:chargeCount "2"^^xsd:nonNegativeInteger ;
-    ns5:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/charge/1> ;
-    ns5:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/1>,
+    ns4:chargeCount "2"^^xsd:nonNegativeInteger ;
+    ns4:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/charge/1> ;
+    ns4:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/3> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/legal-step/sentenced> a ns1:Event,
         ns1:LegalEvent,
-        ns5:LegalProceeding,
-        ns5:SentencingHearing ;
+        ns4:LegalProceeding,
+        ns4:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/1> a ns5:CriminalSentence,
-        ns5:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/1> a ns4:CriminalSentence,
+        ns4:PrisonSentence ;
     rdfs:label "200 months" ;
     ns1:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/2> a ns5:CriminalSentence,
-        ns5:LifeImprisonmentSentence ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/2> a ns4:CriminalSentence,
+        ns4:LifeImprisonmentSentence ;
     rdfs:label "lifetime term supervised release" ;
     ns1:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/3> a ns5:CriminalSentence,
-        ns5:MonetaryPenalty ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/sentence/3> a ns4:CriminalSentence,
+        ns4:MonetaryPenalty ;
     rdfs:label "$9,000" ;
     ns1:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/role/offender/1> .
 
@@ -159,33 +165,33 @@
 
 <https://w3id.org/caselinker/resource/platform/online> a ns1:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
+    ns2:platformType "generic-tag" ;
     ns3:name "online" .
 
 <https://w3id.org/caselinker/resource/platform/social-media> a ns1:DigitalSystemEntity ;
     rdfs:label "social media" ;
-    ns6:platformType "generic-tag" ;
+    ns2:platformType "generic-tag" ;
     ns3:name "social media" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/possession> a ns2:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/possession> a ns5:CSAMIncident,
         ns1:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns2:severityLevel 3 ;
-    ns2:usesChannel <https://w3id.org/caselinker/resource/platform/facebook> .
+    ns5:severityLevel 3 ;
+    ns5:usesChannel <https://w3id.org/caselinker/resource/platform/facebook> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/phase/sentenced> a ns1:Phase,
-        ns5:SentencingPhase ;
+        ns4:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/platform/facebook> a ns1:DigitalSystemEntity,
-        ns6:SocialMediaPlatform ;
+        ns2:SocialMediaPlatform ;
     rdfs:label "Facebook" ;
     ns3:name "Facebook" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/role/offender/1> a ns2:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/role/offender/1> a ns5:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/possession> .
+    ns5:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_153/event/possession> .
 

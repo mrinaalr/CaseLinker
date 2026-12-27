@@ -15,20 +15,20 @@ This file is everything you need to get started. For the day-to-day working proc
 
 ## Roadmap: where help is wanted
 
-Phase 5 prepares CaseLinker for its 1.0 release. Its milestones:
+CaseLinker is heading to a stable 1.0. Help is welcome for contributions that make records easier to connect, evaluate, and trust:
 
-- **Data fidelity**: defining what a faithful extraction is, and detecting where output drifts from source
-- **Extraction benchmarking** ([#53](https://github.com/mrinaalr/CaseLinker/issues/53)): building reproducible benchmarks so changes to extraction can be compared on evidence
-- **Reporting**: making fidelity results easy to read and track over time
-- **Record linking** ([#114](https://github.com/mrinaalr/CaseLinker/issues/114)): connecting separate records of the same proceeding, across sources and procedural stages, with every source record and case id preserved
-- **Graph validation loop**: checking generated graphs against source material, surfacing disagreements, and feeding the results back into processing
-- **Stable case ids**: freezing the case-id map so ids no longer move when cases are re-ingested
+- **Record linking** ([#114](https://github.com/mrinaalr/CaseLinker/issues/114)): connecting separate records of the same proceeding, across sources and procedural stages, with source records and case ids preserved
+- **Extraction evaluation**: finding where extracted values drift from their source, and showing which cases a change affects
+- **Graph validation loop**: building a new automated step in the pipeline that compares generated graphs with stored values and source passages, sending disagreements back for review
+- **Fuller records** ([#17](https://github.com/mrinaalr/CaseLinker/issues/17), [#106](https://github.com/mrinaalr/CaseLinker/issues/106)): keeping each age with the person it describes, and extracting fines, forfeitures, and registration orders that come with sentencing
 
-**Further out:** treating the corpus as a temporal, heterogeneous network of cases, platforms, agencies, and locations to study how documented ICAC offending and enforcement evolve, including how platforms spread across cases and regions, which platforms and offenses form communities, and how network structure might inform intervention.
+**Further out:** treating the corpus as a temporal, heterogeneous network of cases, platforms, technological capabilities, and offenses to study the role of technology in technology-facilitated exploitation. What stays stable as platforms come and go, and what changes? Which techniques recur, which are new, and which technological capabilities do they rely on? The goal is to use case reports for breadth and federal court records for depth, to understand how technology shapes documented offending over time, and how network structure might inform intervention.
 
-Not sure whether a task fits a phase? Open an issue and we will sort it out together.
+I am also very interested in how well public records reflect crime (what is lost between offense, detection, investigation, and prosecution, and how much information a record needs to support meaningful inference). Case records can, for example, show how an offender used Snapchat to extort and how documented tactics changed over 20 years, but cannot show how common those tactics are or actions that go undetected.
 
-## Other directions we are open to exploring
+Not sure where a task fits? Open an issue and we will sort it out together.
+
+## Other directions worth exploring
 
 The roadmap is a compass, and a rough one at that. Ideas within CaseLinker are welcome, such as new collectors, better entity resolution, performance work, new views over the graph, or improvements to the developer / analyst experience. Ideas outside the roadmap are welcome too. If you have a direction that is interesting, rigorous, and useful to the field, open an issue and pitch it!
 

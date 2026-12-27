@@ -1,10 +1,10 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns2: <https://cacontology.projectvic.org/core#> .
 @prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns5: <https://cacontology.projectvic.org#> .
-@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_221> a ns5:CACInvestigation,
         ns2:EnduringEntity ;
     rdfs:label "Case ncmec_2024_221" ;
-    dcterms:created "2026-11-23T11:13:51.421574"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:03.454995"^^xsd:dateTime ;
     dcterms:date "2024-07-19"^^xsd:date ;
     dcterms:identifier "ncmec_2024_221" ;
-    dcterms:modified "2026-11-23T11:13:51.421574"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:03.454995"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_221/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wjhg.com/2024/07/19/man-arrested-possession-child-pornography/> ;
@@ -24,7 +24,8 @@
     ns5:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_221/phase/charged> ;
     ns5:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_221/phase/charged> ;
     ns5:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_221/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_221/legal-proceeding> ;
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_221/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_221/step/search-warrant> ;
     ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_221/agency/multi--agency-drug-task-force>,
@@ -38,11 +39,11 @@
     ns2:hasConfidence 0.5061 ;
     ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_221/person/offender/1/age> a ns1:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_221/person/offender/1/age> a ns6:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns1:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_221/person/offender/1> ;
-    ns1:concernsAgeQuality ns1:Age ;
-    ns1:hasAgeInYears 18.0 .
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_221/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 18.0 .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_221/role/offender/1/has-role> a ns3:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -73,20 +74,24 @@
     rdfs:label "Okaloosa County Sheriff's Office" ;
     ns3:name "Okaloosa County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_221/charge/1> a ns6:CSAM_Possession,
-        ns6:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_221/charge/1> a ns1:CSAM_Possession,
+        ns1:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_221/legal-proceeding> a ns2:Event,
         ns2:LegalEvent,
-        ns6:LegalProceeding ;
+        ns1:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns6:chargeCount "26"^^xsd:nonNegativeInteger ;
-    ns6:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_221/charge/1> .
+    ns1:chargeCount "26"^^xsd:nonNegativeInteger ;
+    ns1:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_221/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_221/role/offender/1> a ns6:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_221/role/offender/1> a ns1:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns5:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_221/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_221/step/search-warrant> a ns2:Event,
+        ns2:InvestigativeAction ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/florida-fl> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;

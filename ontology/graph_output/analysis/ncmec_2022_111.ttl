@@ -1,103 +1,110 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
+@prefix ns3: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns4: <https://cacontology.projectvic.org/custodial#> .
 @prefix ns5: <https://cacontology.projectvic.org/hotlines#> .
-@prefix ns6: <https://cacontology.projectvic.org/custodial#> .
-@prefix ns7: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns8: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns9: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org#> .
+@prefix ns7: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns8: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns9: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111> a ns2:CACInvestigation,
-        ns1:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1/extraction-confidence> a ns2:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1> ;
+    ns2:hasConfidence 0.9 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/2/extraction-confidence> a ns2:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/2/extraction-confidence" ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/2> ;
+    ns2:hasConfidence 0.65 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns6:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/narrative> ;
+    ns2:hasConfidence 0.5614 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/assessment/semantic/sextortion> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · sextortion" ;
+    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/narrative> ;
+    ns2:hasConfidence 0.4503 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip/reporter/snapchat/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · cybertip/reporter/snapchat/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/esp/snapchat> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip/reporter/snapchat> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_111> ;
+    ns1:statement "videos=371" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1/age> a ns3:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns3:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1> ;
+    ns3:concernsAgeQuality ns3:Age ;
+    ns3:hasAgeInYears 18.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/victim/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/victim/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> .
+
+<https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa> a ns2:OrganizationLikeEntity,
+        ns8:StateAgency ;
+    rdfs:label "Pennsylvania State Police" ;
+    ns1:name "Pennsylvania State Police" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111> a ns6:CACInvestigation,
+        ns2:EnduringEntity ;
     rdfs:label "Case ncmec_2022_111" ;
-    dcterms:created "2026-11-23T11:03:51.164035"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:40.763130"^^xsd:dateTime ;
     dcterms:date "2022-02-21"^^xsd:date ;
     dcterms:identifier "ncmec_2022_111" ;
-    dcterms:modified "2026-11-23T11:03:51.164035"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:40.763130"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_111/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.lehighvalleylive.com/news/2022/02/nazareth-area-man-shared-images-videos-of-child-porn-state-police-say.html#:~:text=Chase%20Lee%20Shoemaker%2C%20of%20Orville,%2C%20all%20felonies%2C%20police%20say> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_111/phase/charged> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_111/phase/charged> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/distribution>,
+    ns6:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_111/phase/charged> ;
+    ns6:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_111/phase/charged> ;
+    ns6:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_111/operation> ;
-    ns9:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_111/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_111/step/search-warrant> ;
+    ns8:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa> ;
-    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1>,
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/2>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1> ;
-    ns1:hasConfidence 0.9 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/2/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/2/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/2> ;
-    ns1:hasConfidence 0.65 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns2:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/narrative> ;
-    ns1:hasConfidence 0.5614 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/assessment/semantic/sextortion> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · sextortion" ;
-    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_111/narrative> ;
-    ns1:hasConfidence 0.4503 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip/reporter/snapchat/has-role> a ns4:Relationship ;
-    rdfs:label "Relationship · cybertip/reporter/snapchat/has-role" ;
-    ns4:isDirectional true ;
-    ns4:kindOfRelationship "Has_Role" ;
-    ns4:source <https://w3id.org/caselinker/resource/esp/snapchat> ;
-    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip/reporter/snapchat> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1/age> a ns7:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns7:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1> ;
-    ns7:concernsAgeQuality ns7:Age ;
-    ns7:hasAgeInYears 18.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1/has-role> a ns4:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns4:isDirectional true ;
-    ns4:kindOfRelationship "Has_Role" ;
-    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1> ;
-    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1/has-role> a ns4:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    ns4:isDirectional true ;
-    ns4:kindOfRelationship "Has_Role" ;
-    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/victim/1> ;
-    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> .
-
-<https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa> a ns1:OrganizationLikeEntity,
-        ns9:StateAgency ;
-    rdfs:label "Pennsylvania State Police" ;
-    ns4:name "Pennsylvania State Police" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/charge/1> a ns7:CSAM_Possession,
+        ns7:CriminalCharge ;
     rdfs:label "child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip> a ns5:ESPReport,
@@ -105,55 +112,61 @@
     rdfs:label "CyberTipline report" ;
     ns5:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
     ns5:reportedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip/reporter/snapchat> ;
-    ns4:name "observe" .
+    ns1:name "observe" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/distribution> a ns1:Event,
-        ns3:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/distribution> a ns2:Event,
+        ns7:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/trust-violation> a ns6:CustodialAbuse,
-        ns6:TrustViolation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/trust-violation> a ns4:CustodialAbuse,
+        ns4:TrustViolation ;
     rdfs:label "Custodial Abuse · event/trust-violation" ;
-    ns6:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> ;
-    ns6:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2022_111/relationship/father> .
+    ns4:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> ;
+    ns4:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2022_111/relationship/father> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/legal-proceeding> a ns1:Event,
-        ns1:LegalEvent,
-        ns3:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
+        ns7:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns3:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_111/charge/1> .
+    ns7:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns7:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_111/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/operation> a ns1:Event,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/operation> a ns2:Event,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/relationship/father> a ns6:CustodialRelationship,
-        ns6:FamilialRelationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/relationship/father> a ns4:CustodialRelationship,
+        ns4:FamilialRelationship ;
     rdfs:label "Custodial Relationship · relationship/father" ;
-    ns6:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> ;
-    ns6:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> ;
-    ns6:relationshipType "parent" ;
-    ns4:isDirectional true ;
-    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> ;
-    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> .
+    ns4:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> ;
+    ns4:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> ;
+    ns4:relationshipType "parent" ;
+    ns1:isDirectional true ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> .
 
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns1:OrganizationLikeEntity,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/step/search-warrant> a ns2:Event,
+        ns2:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns2:OrganizationLikeEntity,
         ns5:HotlineOrganization,
-        ns9:FederalAgency ;
+        ns8:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
-    ns4:name "National Center for Missing and Exploited Children" .
+    ns1:name "National Center for Missing and Exploited Children" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "habit" ;
     dcterms:source <https://www.lehighvalleylive.com/news/2022/02/nazareth-area-man-shared-images-videos-of-child-porn-state-police-say.html#:~:text=Chase%20Lee%20Shoemaker%2C%20of%20Orville,%2C%20all%20felonies%2C%20police%20say> ;
-    ns4:description "habit" .
+    ns1:description "habit" ;
+    ns1:tag "recidivism_escalation" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_111/admission/2> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "viewing child pornography for about a year" ;
     dcterms:source <https://www.lehighvalleylive.com/news/2022/02/nazareth-area-man-shared-images-videos-of-child-porn-state-police-say.html#:~:text=Chase%20Lee%20Shoemaker%2C%20of%20Orville,%2C%20all%20felonies%2C%20police%20say> ;
-    ns4:description "viewing child pornography for about a year" .
+    ns1:description "viewing child pornography for about a year" ;
+    ns1:tag "harm_conduct" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_111/cybertip/reporter/snapchat> a ns5:ReporterRole ;
     rdfs:label "Reporter Role · cybertip/reporter/snapchat" ;
@@ -162,34 +175,34 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/victim/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/victim/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/phase/charged> a ns2:LegalProcessPhase,
-        ns1:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/phase/charged> a ns6:LegalProcessPhase,
+        ns2:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
-<https://w3id.org/caselinker/resource/esp/snapchat> a ns8:ElectronicServiceProvider ;
+<https://w3id.org/caselinker/resource/esp/snapchat> a ns9:ElectronicServiceProvider ;
     rdfs:label "Snapchat" ;
-    ns4:name "Snapchat" .
+    ns1:name "Snapchat" .
 
-<https://w3id.org/caselinker/resource/platform/snapchat> a ns1:DigitalSystemEntity,
-        ns8:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/snapchat> a ns2:DigitalSystemEntity,
+        ns9:MessagingService ;
     rdfs:label "Snapchat" ;
-    ns8:encryptionLevel "end-to-end" ;
-    ns8:operatedBy <https://w3id.org/caselinker/resource/esp/snapchat> ;
-    ns4:name "Snapchat" .
+    ns9:encryptionLevel "end-to-end" ;
+    ns9:operatedBy <https://w3id.org/caselinker/resource/esp/snapchat> ;
+    ns1:name "Snapchat" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession> a ns2:CSAMIncident,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession> a ns6:CSAMIncident,
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns2:usesChannel <https://w3id.org/caselinker/resource/platform/snapchat> .
+    ns6:usesChannel <https://w3id.org/caselinker/resource/platform/snapchat> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_111/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> a ns2:VictimRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/victim/1> a ns6:VictimRole ;
     rdfs:label "Victim Role · role/victim/1" ;
-    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession> .
+    ns6:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_111/role/offender/1> a ns7:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession> .
+    ns6:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_111/event/possession> .
 

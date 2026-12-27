@@ -6,7 +6,7 @@
      * Big Bang: ?pool=all — half-sample at graph_output/big_bang/
      * Loads of more than 500 cases draw on a canvas (same colors, click, zoom).
      * One case and compares up to 500 stay on the SVG.
-     * Universe (secret): double-click Exit Big Bang → ?pool=universe (~1969)
+     * Universe (secret): double-click Exit Big Bang → ?pool=universe (~3713)
      * Analysis (secret): triple-click Exit Universe → ?pool=analysis
      *
      * There is no embedded graph data. Staging JSON-LD lives at
@@ -36,7 +36,7 @@
     let ANALYSIS_POOL = [];          // Bridge-dense 1000 (pool=analysis, big_bang.py)
     let DEFAULT_COMPARE_POOL = [];   // Restored after a corpus lookup
     let CORPUS_GRAPH_TOTAL = 0;      // Staging / full mapped corpus size (~10k)
-    let UNIVERSE_POOL_TOTAL = 0;     // Secret universe pool size (~1969)
+    let UNIVERSE_POOL_TOTAL = 0;     // Secret universe pool size (~3713)
     let GRAPH_MANIFEST = '';         // Invalidates stored merged graph when graphs change
     let CURRENT_CASE_ID = null;
     let MODE = 'single';

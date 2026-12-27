@@ -273,8 +273,14 @@ _MATERIAL_LEFT = re.compile(
     re.IGNORECASE,
 )
 _PRODUCTION_LEFT = re.compile(
-    r"\b(?:produc\w*|creat\w*|record\w*|film\w*|took|taken|made|photograph(?:ed|ing))\b[^.;]{0,90}$",
+    r"\b(?:produc\w*|creat\w*|record(?:ed|ing|ings)?|film\w*|took|taken|made|photograph(?:ed|ing))\b[^.;]{0,90}$",
     re.IGNORECASE,
+)
+# "videos showed [defendant] abusing a 5-year-old" is this case's abuse, not a
+# downloaded file's age. "pictures ... were located molesting a 3 year old" stays material.
+_SHOWN_CASE_ABUSE_LEFT = re.compile(
+    r"\b(?i:show(?:s|ed|ing)|shown)\s+(?:[A-Z][\w'’-]+|(?i:him|himself))\b[^.;:]{0,70}"
+    r"\b(?i:sexually\s+)?(?i:abus\w*|assault\w*|rap(?:e|ed|es|ing)|molest\w*|exploit\w*)\b[^.;:]{0,90}$",
 )
 _PREFERENCE_LEFT = re.compile(
     r"\b(?:attracted\s+to|(?:sexual\s+)?preferences?\s+(?:was|for|of|is))\b[^.;]{0,70}$",
@@ -298,7 +304,15 @@ def is_depicted_material(text: str, start: int, end: int) -> bool:
         return False
     if _PRODUCTION_LEFT.search(left):
         return False
+    if _SHOWN_CASE_ABUSE_LEFT.search(left):
+        return False
     return True
+
+
+def shows_case_abuse(text: str, start: int, end: int) -> bool:
+    """True when the left window states abuse shown or done in this case, not only material."""
+    left, _right = _clause_left_right(text, start, end)
+    return bool(_SHOWN_CASE_ABUSE_LEFT.search(left))
 
 
 def is_stated_preference(text: str, start: int, end: int) -> bool:

@@ -1,21 +1,59 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns2: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns5: <https://cacontology.projectvic.org/core#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1/extraction-confidence> a ns5:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns5:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1> ;
+    ns5:hasConfidence 0.65 ;
+    ns5:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/assessment/semantic/possession-csam> a ns5:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns5:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_434/narrative> ;
+    ns5:hasConfidence 0.5526 ;
+    ns5:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/evidence-volume> a ns3:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2024_434> ;
+    ns3:statement "images=100" ;
+    ns3:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1/age> a ns2:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns2:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1> ;
+    ns2:concernsAgeQuality ns2:Age ;
+    ns2:hasAgeInYears 19.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/role/offender/1/has-role> a ns3:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns3:isDirectional true ;
+    ns3:kindOfRelationship "Has_Role" ;
+    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1> ;
+    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2024_434/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns5:OrganizationLikeEntity,
+        ns6:FederalAgency ;
+    rdfs:label "National Center for Missing and Exploited Children" ;
+    skos:altLabel "NCMEC" ;
+    ns3:name "National Center for Missing and Exploited Children" .
+
 <https://w3id.org/caselinker/resource/case/ncmec_2024_434> a ns4:CACInvestigation,
-        ns1:EnduringEntity ;
+        ns5:EnduringEntity ;
     rdfs:label "Case ncmec_2024_434" ;
-    dcterms:created "2026-11-23T11:15:29.550797"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:06.893661"^^xsd:dateTime ;
     dcterms:date "2024-03-19"^^xsd:date ;
     dcterms:identifier "ncmec_2024_434" ;
-    dcterms:modified "2026-11-23T11:15:29.550797"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:06.893661"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_434/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://fox59.com/news/indycrime/instagram-tip-leads-to-man-being-arrested-for-possession-of-child-porn/#:~:text=%E2%80%94%20A%20Medora%20man%20is%20under,as%20a%20Level%206%20felony> ;
@@ -27,103 +65,73 @@
     ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_434/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_434/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_434/legal-proceeding> ;
-    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1>,
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec> ;
+    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/instagram> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1> ;
-    ns1:hasConfidence 0.65 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns4:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_434/narrative> ;
-    ns1:hasConfidence 0.5526 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1/age> a ns6:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1> ;
-    ns6:concernsAgeQuality ns6:Age ;
-    ns6:hasAgeInYears 19.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2024_434/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns1:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "National Center for Missing and Exploited Children" ;
-    skos:altLabel "NCMEC" ;
-    ns2:name "National Center for Missing and Exploited Children" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/charge/1> a ns1:CSAM_Possession,
+        ns1:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/event/distribution> a ns1:Event,
-        ns3:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/event/distribution> a ns5:Event,
+        ns1:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/legal-proceeding> a ns1:Event,
-        ns1:LegalEvent,
-        ns3:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/legal-proceeding> a ns5:Event,
+        ns5:LegalEvent,
+        ns1:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): held in Jackson County Jail" ;
-    ns3:chargeCount "2"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_434/charge/1> .
+    ns1:chargeCount "2"^^xsd:nonNegativeInteger ;
+    ns1:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_434/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_434/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_434/role/offender/1> a ns1:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_434/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/edinburgh-town> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/edinburgh-town> a ns5:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Edinburgh town" ;
     dcterms:identifier "fips:1820404" ;
     skos:altLabel "Edinburgh" ;
-    ns2:name "Edinburgh town" .
+    ns3:name "Edinburgh town" .
 
-<https://w3id.org/caselinker/resource/location/indiana-in> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/indiana-in> a ns5:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Indiana" ;
     dcterms:identifier "fips:18" ;
     skos:altLabel "Ind." ;
-    ns2:name "Indiana" .
+    ns3:name "Indiana" .
 
-<https://w3id.org/caselinker/resource/location/medora-town-in> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/medora-town-in> a ns5:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Medora town" ;
     dcterms:identifier "fips:1848240" ;
     skos:altLabel "Medora" ;
-    ns2:name "Medora town" .
+    ns3:name "Medora town" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_434/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "sending/receiving/trading child sexual abuse material and confirmed the Instagram account in question was his own" ;
     dcterms:source <https://fox59.com/news/indycrime/instagram-tip-leads-to-man-being-arrested-for-possession-of-child-porn/#:~:text=%E2%80%94%20A%20Medora%20man%20is%20under,as%20a%20Level%206%20felony> ;
-    ns2:description "sending/receiving/trading child sexual abuse material and confirmed the Instagram account in question was his own" .
+    ns3:description "sending/receiving/trading child sexual abuse material and confirmed the Instagram account in question was his own" ;
+    ns3:tag "harm_conduct",
+        "tech_use" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_434/event/possession> a ns4:CSAMIncident,
-        ns1:Event ;
+        ns5:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
     ns4:severityLevel 3 ;
     ns4:usesChannel <https://w3id.org/caselinker/resource/platform/instagram> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_434/phase/charged> a ns4:LegalProcessPhase,
-        ns1:Phase ;
+        ns5:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
-<https://w3id.org/caselinker/resource/platform/instagram> a ns1:DigitalSystemEntity,
+<https://w3id.org/caselinker/resource/platform/instagram> a ns5:DigitalSystemEntity,
         <https://cacontology.projectvic.org/platforms#SocialMediaPlatform> ;
     rdfs:label "Instagram" ;
-    ns2:name "Instagram" .
+    ns3:name "Instagram" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_434/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .

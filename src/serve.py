@@ -60,14 +60,26 @@ def serve(port: int = 8000, db_path: str = "") -> int:
         print("caselinker serve needs the web extra: pip install 'caselinker[web]'", file=sys.stderr)
         return 1
     db = serve_database_path(db_path)
+    previous = {
+        "CASELINKER_SERVE": os.environ.get("CASELINKER_SERVE"),
+        "CASELINKER_SERVE_DB": os.environ.get("CASELINKER_SERVE_DB"),
+        "DATABASE_URL": os.environ.get("DATABASE_URL"),
+    }
     os.environ["CASELINKER_SERVE"] = "1"
     os.environ["CASELINKER_SERVE_DB"] = str(db)
     # A checkout .env may name a hosted DATABASE_URL. serve does not use it.
     os.environ.pop("DATABASE_URL", None)
     try:
-        app = load_app()
-    except FileNotFoundError as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
-    run_app(app, port)
-    return 0
+        try:
+            app = load_app()
+        except FileNotFoundError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        run_app(app, port)
+        return 0
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value

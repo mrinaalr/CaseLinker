@@ -1,177 +1,183 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns3: <https://cacontology.projectvic.org#> .
-@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns5: <https://cacontology.projectvic.org/core#> .
-@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns7: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns8: <https://cacontology.projectvic.org/legal-harmonization#> .
+@prefix ns1: <https://cacontology.projectvic.org#> .
+@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns4: <https://cacontology.projectvic.org/core#> .
+@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org/legal-harmonization#> .
+@prefix ns7: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns8: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989> a ns3:CACInvestigation,
-        ns5:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/assessment/semantic/possession-csam> a ns4:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns1:CSAMIncident ;
+    ns4:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_989/narrative> ;
+    ns4:hasConfidence 0.5194 ;
+    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/evidence-volume> a ns2:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2024_989> ;
+    ns2:statement "videos=100" ;
+    ns2:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1/age> a ns7:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns7:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1> ;
+    ns7:concernsAgeQuality ns7:Age ;
+    ns7:hasAgeInYears 30.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/role/offender/1/has-role> a ns2:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2024_989/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a ns4:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "Federal Bureau of Investigation" ;
+    skos:altLabel "FBI",
+        "FBI Providence" ;
+    ns2:name "Federal Bureau of Investigation" .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns4:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns2:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/usao-district-of-rhode-island> a ns4:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office, District of Rhode Island" ;
+    skos:altLabel "U.S. Attorney's Office" ;
+    ns5:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/district-of-rhode-island> ;
+    ns2:name "U.S. Attorney's Office, District of Rhode Island" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989> a ns1:CACInvestigation,
+        ns4:EnduringEntity ;
     rdfs:label "Case ncmec_2024_989" ;
-    dcterms:created "2026-11-23T11:19:19.040968"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:15.912522"^^xsd:dateTime ;
     dcterms:date "2024-07-24"^^xsd:date ;
     dcterms:identifier "ncmec_2024_989" ;
-    dcterms:modified "2026-11-23T11:19:19.040968"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:15.912522"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_989/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.justice.gov/usao-ri/pr/providence-man-arrested-detained-federal-child-pornography-charges> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/district-of-columbia-dc>,
         <https://w3id.org/caselinker/resource/location/providence-city-ri>,
         <https://w3id.org/caselinker/resource/location/rhode-island-ri> ;
-    ns3:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_989/phase/charged> ;
-    ns3:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_989/phase/charged> ;
-    ns3:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/distribution>,
+    ns1:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_989/phase/charged> ;
+    ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_989/phase/charged> ;
+    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/online-only>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/operation> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
+    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/usao-district-of-rhode-island>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/agency/human-trafficking-task-force> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1>,
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/assessment/semantic/possession-csam> a ns5:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns3:CSAMIncident ;
-    ns5:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_989/narrative> ;
-    ns5:hasConfidence 0.5194 ;
-    ns5:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1/age> a ns6:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1> ;
-    ns6:concernsAgeQuality ns6:Age ;
-    ns6:hasAgeInYears 30.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2024_989/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/fbi> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "Federal Bureau of Investigation" ;
-    skos:altLabel "FBI",
-        "FBI Providence" ;
-    ns1:name "Federal Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns1:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/usao-district-of-rhode-island> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office, District of Rhode Island" ;
-    skos:altLabel "U.S. Attorney's Office" ;
-    ns2:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/district-of-rhode-island> ;
-    ns1:name "U.S. Attorney's Office, District of Rhode Island" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/agency/human-trafficking-task-force> a ns5:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/agency/human-trafficking-task-force> a ns4:OrganizationLikeEntity,
+        ns5:LocalAgency ;
     rdfs:label "Human Trafficking Task Force" ;
-    ns1:name "Human Trafficking Task Force" .
+    ns2:name "Human Trafficking Task Force" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/1> a ns4:CriminalCharge,
-        ns4:StateCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/1> a ns3:CriminalCharge,
+        ns3:StateCharge ;
     rdfs:label "sexual exploitation of children" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/2> a ns4:CSAM_Possession,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/2> a ns3:CSAM_Possession,
+        ns3:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/3> a ns4:CSAM_Distribution,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/3> a ns3:CSAM_Distribution,
+        ns3:CriminalCharge ;
     rdfs:label "distribution of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/4> a ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/4> a ns3:CriminalCharge ;
     rdfs:label "child exploitation" ;
-    dcterms:subject ns3:ChildSexualAbuseEvent .
+    dcterms:subject ns1:ChildSexualAbuseEvent .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/distribution> a ns5:Event,
-        ns4:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/distribution> a ns4:Event,
+        ns3:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/multi-jurisdiction> a ns5:Event,
-        ns2:MultiJurisdictionalInvestigation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/multi-jurisdiction> a ns4:Event,
+        ns5:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/online-only> a ns3:ChildSexualAbuseEvent,
-        ns5:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/online-only> a ns1:ChildSexualAbuseEvent,
+        ns4:Event ;
     rdfs:label "Child Sexual Abuse Event · event/online-only" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/possession> a ns3:CSAMIncident,
-        ns5:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/event/possession> a ns1:CSAMIncident,
+        ns4:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/legal-proceeding> a ns5:Event,
-        ns5:LegalEvent,
-        ns4:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/legal-proceeding> a ns4:Event,
+        ns4:LegalEvent,
+        ns3:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/district-of-rhode-island> ;
     rdfs:comment "Pretrial detention facility (not a sentence): detained in federal custody" ;
-    ns4:chargeCount "4"^^xsd:nonNegativeInteger ;
-    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/1>,
+    ns3:chargeCount "4"^^xsd:nonNegativeInteger ;
+    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/2>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/3>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_989/charge/4> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/operation> a ns5:Event,
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/operation> a ns4:Event,
         <https://cacontology.projectvic.org/undercover#UndercoverOperation> ;
     rdfs:label "Undercover Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/role/offender/1> a ns4:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/role/offender/1> a ns3:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns2:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns5:FederalJurisdiction ;
     rdfs:label "United States" ;
-    ns1:name "United States" .
+    ns2:name "United States" .
 
-<https://w3id.org/caselinker/resource/location/district-of-columbia-dc> a ns5:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/district-of-columbia-dc> a ns4:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "District of Columbia" ;
     dcterms:identifier "fips:11" ;
     skos:altLabel "Washington" ;
-    ns1:name "District of Columbia" .
+    ns2:name "District of Columbia" .
 
-<https://w3id.org/caselinker/resource/location/providence-city-ri> a ns5:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/providence-city-ri> a ns4:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Providence city" ;
     dcterms:identifier "fips:4459000" ;
     skos:altLabel "Providence" ;
-    ns1:name "Providence city" .
+    ns2:name "Providence city" .
 
-<https://w3id.org/caselinker/resource/location/rhode-island-ri> a ns5:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/rhode-island-ri> a ns4:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Rhode Island" ;
     dcterms:identifier "fips:44" ;
-    ns1:name "Rhode Island" .
+    ns2:name "Rhode Island" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns5:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns4:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns7:platformType "generic-tag" ;
-    ns1:name "online" .
+    ns8:platformType "generic-tag" ;
+    ns2:name "online" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_989/phase/charged> a ns3:LegalProcessPhase,
-        ns5:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_989/phase/charged> a ns1:LegalProcessPhase,
+        ns4:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
-<https://w3id.org/caselinker/resource/jurisdiction/district-of-rhode-island> a ns2:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/jurisdiction/district-of-rhode-island> a ns5:FederalJurisdiction ;
     rdfs:label "District of Rhode Island" ;
-    ns8:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    ns1:name "District of Rhode Island" .
+    ns6:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
+    ns2:name "District of Rhode Island" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_989/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .

@@ -1,72 +1,78 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
+@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://cacontology.projectvic.org#> .
 @prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942> a ns3:CACInvestigation,
-        ns1:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1/extraction-confidence> a ns2:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1> ;
+    ns2:hasConfidence 0.65 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_942/narrative> ;
+    ns2:hasConfidence 0.5011 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2024_942> ;
+    ns1:statement "images=30" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2024_942/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2024_942/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa> a ns2:OrganizationLikeEntity,
+        ns3:StateAgency ;
+    rdfs:label "Pennsylvania State Police" ;
+    ns1:name "Pennsylvania State Police" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942> a ns4:CACInvestigation,
+        ns2:EnduringEntity ;
     rdfs:label "Case ncmec_2024_942" ;
-    dcterms:created "2026-11-23T11:18:59.751600"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:14.972350"^^xsd:dateTime ;
     dcterms:date "2024-03-09"^^xsd:date ;
     dcterms:identifier "ncmec_2024_942" ;
-    dcterms:modified "2026-11-23T11:18:59.751600"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:14.972350"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_942/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://thebrownandwhite.com/2024/03/09/breaking-lehigh-teaching-assistant-charged-for-child-porn-possession/> ;
-    ns3:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_942/phase/charged> ;
-    ns3:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_942/phase/charged> ;
-    ns3:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/distribution>,
+    ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_942/phase/charged> ;
+    ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_942/phase/charged> ;
+    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_942/legal-proceeding> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa>,
+    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_942/agency/southeast-computers-crime-task-force> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1>,
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_942/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1> ;
-    ns1:hasConfidence 0.65 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns3:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2024_942/narrative> ;
-    ns1:hasConfidence 0.5011 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2024_942/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2024_942/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/pennsylvania-state-police-pa> a ns1:OrganizationLikeEntity,
-        ns4:StateAgency ;
-    rdfs:label "Pennsylvania State Police" ;
-    ns2:name "Pennsylvania State Police" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/agency/southeast-computers-crime-task-force> a ns1:OrganizationLikeEntity,
-        ns4:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/agency/southeast-computers-crime-task-force> a ns2:OrganizationLikeEntity,
+        ns3:LocalAgency ;
     rdfs:label "Southeast Computers Crime Task Force" ;
-    ns2:name "Southeast Computers Crime Task Force" .
+    ns1:name "Southeast Computers Crime Task Force" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_942/charge/1> a ns5:CSAM_Possession,
         ns5:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/distribution> a ns1:Event,
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/distribution> a ns2:Event,
         ns5:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/legal-proceeding> a ns1:Event,
-        ns1:LegalEvent,
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
         ns5:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     ns5:chargeCount "1"^^xsd:nonNegativeInteger ;
@@ -74,22 +80,23 @@
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_942/role/offender/1> a ns5:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns3:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/possession> .
+    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/possession> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_942/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "viewing and possessing this material on his personal iPhone and storing it on an external hard drive" ;
     dcterms:source <https://thebrownandwhite.com/2024/03/09/breaking-lehigh-teaching-assistant-charged-for-child-porn-possession/> ;
-    ns2:description "viewing and possessing this material on his personal iPhone and storing it on an external hard drive" .
+    ns1:description "viewing and possessing this material on his personal iPhone and storing it on an external hard drive" ;
+    ns1:tag "harm_conduct" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/possession> a ns3:CSAMIncident,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/event/possession> a ns4:CSAMIncident,
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns3:severityLevel 3 .
+    ns4:severityLevel 3 .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_942/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_942/phase/charged> a ns3:LegalProcessPhase,
-        ns1:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_942/phase/charged> a ns4:LegalProcessPhase,
+        ns2:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 

@@ -127,9 +127,11 @@ async def _app_lifespan(application: FastAPI):
     """FastAPI lifespan — starts Streamable HTTP session manager when MCP is mounted."""
     cm = None
     if _mcp_streamable_enabled:
-        from caselinker_mcp.server import get_mcp_streamable_session_manager
+        mgr = getattr(application.state, "mcp_streamable_manager", None)
+        if mgr is None:
+            from caselinker_mcp.server import get_mcp_streamable_session_manager
 
-        mgr = get_mcp_streamable_session_manager()
+            mgr = get_mcp_streamable_session_manager()
         cm = mgr.run()
         await cm.__aenter__()
         application.state.mcp_streamable_cm = cm
@@ -6072,8 +6074,10 @@ try:
 
     app.mount("/mcp", build_mcp_sse_app())
     # Legacy SSE: GET /mcp/sse, POST /mcp/messages?session_id=...
-    app.mount("/mcp-http", build_mcp_streamable_app())
+    mcp_http_app = build_mcp_streamable_app()
+    app.mount("/mcp-http", mcp_http_app)
     # Streamable HTTP: GET+POST /mcp-http/ (single endpoint; trailing slash avoids 307)
+    app.state.mcp_streamable_manager = mcp_http_app.caselinker_session_manager
     globals()["_mcp_streamable_enabled"] = True
 except Exception as _mcp_mount_err:
     print(f"Warning: MCP mount failed: {_mcp_mount_err}", file=sys.stderr)

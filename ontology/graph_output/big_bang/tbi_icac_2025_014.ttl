@@ -1,22 +1,65 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns6: <https://cacontology.projectvic.org/core#> .
+@prefix ns5: <https://cacontology.projectvic.org/core#> .
+@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
 @prefix ns7: <https://cacontology.projectvic.org/hotlines#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/assessment/semantic/possession-csam> a ns5:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns5:assesses <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/narrative> ;
+    ns5:hasConfidence 0.5085 ;
+    ns5:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/evidence-volume> a ns3:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns3:object <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014> ;
+    ns3:statement "images=100" ;
+    ns3:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/role/offender/1/has-role> a ns3:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns3:isDirectional true ;
+    ns3:kindOfRelationship "Has_Role" ;
+    ns3:source <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/person/offender/1> ;
+    ns3:target <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns5:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns3:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/pickett-county-sheriff-s-office-tn> a ns5:OrganizationLikeEntity,
+        ns1:LocalAgency ;
+    rdfs:label "Pickett County Sheriff's Office" ;
+    dcterms:identifier "ori:TN0690000" ;
+    ns3:name "Pickett County Sheriff's Office" .
+
+<https://w3id.org/caselinker/resource/agency/tennessee-bureau-of-investigation-tipline> a ns5:OrganizationLikeEntity,
+        ns1:StateAgency ;
+    rdfs:label "Tennessee Bureau of Investigation Tipline" ;
+    ns3:name "Tennessee Bureau of Investigation Tipline" .
+
+<https://w3id.org/caselinker/resource/agency/tennessee-bureau-of-investigation-tn> a ns5:OrganizationLikeEntity,
+        ns1:StateAgency ;
+    rdfs:label "Tennessee Bureau of Investigation" ;
+    dcterms:identifier "ori:TNTBI0000" ;
+    ns3:name "Tennessee Bureau of Investigation" .
+
 <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014> a ns4:CACInvestigation,
-        ns6:EnduringEntity ;
+        ns5:EnduringEntity ;
     rdfs:label "Case tbi_icac_2025_014" ;
-    dcterms:created "2026-11-23T13:16:25.269730"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:41:32.633713"^^xsd:dateTime ;
     dcterms:date "2025-02-04"^^xsd:date ;
     dcterms:identifier "tbi_icac_2025_014" ;
-    dcterms:modified "2026-11-23T13:16:25.269730"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:41:32.633713"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/provenance> ;
     dcterms:publisher "TBI ICAC" ;
     dcterms:source <https://tbinewsroom.com/2024/11/25/cybertip-leads-to-arrest-of-pickett-county-man-on-charge-of-sexual-exploitation-of-a-minor/> ;
@@ -29,141 +72,104 @@
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/legal-step/convicted>,
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/operation> ;
-    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+    ns1:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/agency/pickett-county-sheriff-s-office-tn>,
         <https://w3id.org/caselinker/resource/agency/tennessee-bureau-of-investigation-tipline>,
         <https://w3id.org/caselinker/resource/agency/tennessee-bureau-of-investigation-tn> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/cybertip>,
+    ns3:object <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/cybertip>,
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/assessment/semantic/possession-csam> a ns6:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns4:CSAMIncident ;
-    ns6:assesses <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/narrative> ;
-    ns6:hasConfidence 0.5085 ;
-    ns6:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns6:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns2:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/pickett-county-sheriff-s-office-tn> a ns6:OrganizationLikeEntity,
-        ns3:LocalAgency ;
-    rdfs:label "Pickett County Sheriff's Office" ;
-    dcterms:identifier "ori:TN0690000" ;
-    ns2:name "Pickett County Sheriff's Office" .
-
-<https://w3id.org/caselinker/resource/agency/tennessee-bureau-of-investigation-tipline> a ns6:OrganizationLikeEntity,
-        ns3:StateAgency ;
-    rdfs:label "Tennessee Bureau of Investigation Tipline" ;
-    ns2:name "Tennessee Bureau of Investigation Tipline" .
-
-<https://w3id.org/caselinker/resource/agency/tennessee-bureau-of-investigation-tn> a ns6:OrganizationLikeEntity,
-        ns3:StateAgency ;
-    rdfs:label "Tennessee Bureau of Investigation" ;
-    dcterms:identifier "ori:TNTBI0000" ;
-    ns2:name "Tennessee Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/1> a ns1:CriminalCharge,
-        ns1:StateCharge ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/1> a ns2:CriminalCharge,
+        ns2:StateCharge ;
     rdfs:label "sexual exploitation of a minor" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/2> a ns1:CSAM_Possession,
-        ns1:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/2> a ns2:CSAM_Possession,
+        ns2:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/3> a ns1:CriminalCharge,
-        ns1:SextortionCharge ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/3> a ns2:CriminalCharge,
+        ns2:SextortionCharge ;
     rdfs:label "sextortion" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/4> a ns1:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/4> a ns2:CriminalCharge ;
     rdfs:label "child exploitation" ;
     dcterms:subject ns4:ChildSexualAbuseEvent .
 
 <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
     ns7:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
-    ns2:name "observe" .
+    ns3:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/event/possession> a ns4:CSAMIncident,
-        ns6:Event ;
+        ns5:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/event/sextortion> a ns6:Event,
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/event/sextortion> a ns5:Event,
         <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
     rdfs:label "Sextortion Incident · event/sextortion" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/legal-proceeding> a ns6:Event,
-        ns6:LegalEvent,
-        ns1:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/legal-proceeding> a ns5:Event,
+        ns5:LegalEvent,
+        ns2:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): booked into the Pickett County Jail" ;
-    ns1:chargeCount "4"^^xsd:nonNegativeInteger ;
-    ns1:hasCharge <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/1>,
+    ns2:chargeCount "4"^^xsd:nonNegativeInteger ;
+    ns2:hasCharge <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/1>,
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/2>,
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/3>,
         <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/charge/4> .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/legal-step/convicted> a ns6:Event,
-        ns6:LegalEvent,
-        ns1:LegalProceeding,
-        ns1:SentencingHearing ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/legal-step/convicted> a ns5:Event,
+        ns5:LegalEvent,
+        ns2:LegalProceeding,
+        ns2:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/convicted" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/operation> a ns6:Event,
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/operation> a ns5:Event,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
 <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/role/offender/1> a ns4:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/location/byrdstown-town-tn> a ns6:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/byrdstown-town-tn> a ns5:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Byrdstown town" ;
     dcterms:identifier "fips:4710180" ;
     skos:altLabel "Byrdstown" ;
-    ns2:name "Byrdstown town" .
+    ns3:name "Byrdstown town" .
 
-<https://w3id.org/caselinker/resource/location/pickett-county-tn> a ns6:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/pickett-county-tn> a ns5:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Pickett County" ;
     dcterms:identifier "fips:47137" ;
-    ns2:name "Pickett County" .
+    ns3:name "Pickett County" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns6:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns5:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns5:platformType "generic-tag" ;
-    ns2:name "online" .
+    ns6:platformType "generic-tag" ;
+    ns3:name "online" .
 
-<https://w3id.org/caselinker/resource/platform/snapchat> a ns6:DigitalSystemEntity,
-        ns5:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/snapchat> a ns5:DigitalSystemEntity,
+        ns6:MessagingService ;
     rdfs:label "Snapchat" ;
-    ns5:encryptionLevel "end-to-end" ;
-    ns2:name "Snapchat" .
+    ns6:encryptionLevel "end-to-end" ;
+    ns3:name "Snapchat" .
 
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns6:OrganizationLikeEntity,
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns5:OrganizationLikeEntity,
         ns7:HotlineOrganization,
-        ns3:FederalAgency ;
+        ns1:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
-    ns2:name "National Center for Missing and Exploited Children" .
+    ns3:name "National Center for Missing and Exploited Children" .
 
 <https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/phase/convicted> a ns6:Phase,
-        ns1:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/tbi_icac_2025_014/phase/convicted> a ns5:Phase,
+        ns2:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/convicted" .
 

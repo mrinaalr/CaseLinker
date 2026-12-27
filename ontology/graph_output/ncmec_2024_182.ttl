@@ -1,10 +1,10 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://cacontology.projectvic.org#> .
 @prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns3: <https://cacontology.projectvic.org/hotlines#> .
+@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns5: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns6: <https://cacontology.projectvic.org/hotlines#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_182> a ns1:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2024_182" ;
-    dcterms:created "2026-11-23T11:13:32.395036"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:02.538125"^^xsd:dateTime ;
     dcterms:date "2024-10-10"^^xsd:date ;
     dcterms:identifier "ncmec_2024_182" ;
-    dcterms:modified "2026-11-23T11:13:32.395036"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:02.538125"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_182/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://waltonso.org/19-year-old-from-defuniak-springs-arrested-on-more-than-50-counts-of-child-pornography/> ;
@@ -25,8 +25,9 @@
     ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_182/phase/arrested> ;
     ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_182/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_182/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_182/operation> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_182/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_182/step/search-warrant> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_182/agency/walton-county-sheriffs-office> ;
     ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2024_182/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_182/person/offender/1> .
@@ -45,38 +46,42 @@
     ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2024_182/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_182/agency/walton-county-sheriffs-office> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:LocalAgency ;
+        ns6:LocalAgency ;
     rdfs:label "Walton County Sheriff's Office" ;
     ns2:name "Walton County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/1> a ns4:CSAM_Possession,
+        ns4:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/2> a ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/2> a ns4:CriminalCharge ;
     rdfs:label "child exploitation" ;
     dcterms:subject ns1:ChildSexualAbuseEvent .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_182/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
-    ns6:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
+    ns3:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
     ns2:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_182/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding ;
+        ns4:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns3:chargeCount "57"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/1>,
+    ns4:chargeCount "57"^^xsd:nonNegativeInteger ;
+    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_182/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_182/operation> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_182/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_182/role/offender/1> a ns4:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_182/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_182/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/defuniak-springs-city-fl> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
@@ -92,8 +97,8 @@
     ns2:name "Walton County" .
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns6:HotlineOrganization,
-        ns4:FederalAgency ;
+        ns3:HotlineOrganization,
+        ns6:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
     ns2:name "National Center for Missing and Exploited Children" .

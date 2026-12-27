@@ -1,75 +1,86 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns4: <https://cacontology.projectvic.org#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_1171> a ns1:CACInvestigation,
+<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/evidence-volume> a ns3:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2024_1171> ;
+    ns3:statement "storage_size=1TB" ;
+    ns3:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1/age> a ns1:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns1:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> ;
+    ns1:concernsAgeQuality ns1:Age ;
+    ns1:hasAgeInYears 66.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/role/offender/1/has-role> a ns3:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns3:isDirectional true ;
+    ns3:kindOfRelationship "Has_Role" ;
+    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> ;
+    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
+        ns2:FederalAgency ;
+    rdfs:label "National Center for Missing and Exploited Children" ;
+    skos:altLabel "NCMEC" ;
+    ns3:name "National Center for Missing and Exploited Children" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_1171> a ns4:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2024_1171" ;
-    dcterms:created "2026-11-23T11:20:33.398223"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:19.413388"^^xsd:dateTime ;
     dcterms:date "2024-06-14"^^xsd:date ;
     dcterms:identifier "ncmec_2024_1171" ;
-    dcterms:modified "2026-11-23T11:20:33.398223"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:19.413388"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wsaw.com/2024/06/14/bond-set-100k-vilas-county-man-facing-csam-charges/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/vilas-county-wi>,
         <https://w3id.org/caselinker/resource/location/wisconsin-wi> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/event/possession> ;
-    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/event/possession>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/step/search-warrant> ;
+    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/agency/vilas-county-sheriffs-office> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1/age> a ns4:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns4:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> ;
-    ns4:concernsAgeQuality ns4:Age ;
-    ns4:hasAgeInYears 66.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns3:FederalAgency ;
-    rdfs:label "National Center for Missing and Exploited Children" ;
-    skos:altLabel "NCMEC" ;
-    ns2:name "National Center for Missing and Exploited Children" .
+    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/agency/vilas-county-sheriffs-office> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns3:LocalAgency ;
+        ns2:LocalAgency ;
     rdfs:label "Vilas County Sheriff's Office" ;
-    ns2:name "Vilas County Sheriff's Office" .
+    ns3:name "Vilas County Sheriff's Office" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/role/offender/1> a <https://cacontology.projectvic.org/legal-outcomes#DefendantRole> ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/event/possession> .
+    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/vilas-county-wi> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Vilas County" ;
     dcterms:identifier "fips:55125" ;
     skos:altLabel "Vilas" ;
-    ns2:name "Vilas County" .
+    ns3:name "Vilas County" .
 
 <https://w3id.org/caselinker/resource/location/wisconsin-wi> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Wisconsin" ;
     dcterms:identifier "fips:55" ;
     skos:altLabel "Wis." ;
-    ns2:name "Wisconsin" .
+    ns3:name "Wisconsin" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/event/possession> a ns1:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/ncmec_2024_1171/event/possession> a ns4:CSAMIncident,
         <https://cacontology.projectvic.org/core#Event> ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns1:severityLevel 3 .
+    ns4:severityLevel 3 .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_1171/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
