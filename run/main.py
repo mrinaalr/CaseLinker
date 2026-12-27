@@ -1127,27 +1127,37 @@ _facet_tree_cache_payload: Optional[Dict[str, Any]] = None
 _facet_tree_cache_key: Optional[tuple] = None
 
 
+def _facet_bad_request(what: str, bad: Any) -> HTTPException:
+    allowed = ", ".join(k for k, _ in DEFAULT_FACET_ORDER)
+    return HTTPException(status_code=400, detail=f"{what}: {bad}. Allowed fields: {allowed}")
+
+
+def _check_facet_fields(names: Any, what: str) -> None:
+    valid = {k for k, _ in DEFAULT_FACET_ORDER}
+    unknown = sorted(str(n) for n in names if str(n) not in valid)
+    if unknown:
+        raise _facet_bad_request(what, ", ".join(unknown))
+
+
 def _parse_facet_constraints_param(raw: Optional[str]) -> Dict[str, List[str]]:
     """Query JSON: { field_key: [allowed values, ...], ... }; any tag on the case may match."""
     if not raw or not str(raw).strip():
         return {}
     try:
         obj = json.loads(raw)
-        if not isinstance(obj, dict):
-            return {}
-        valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
-        out: Dict[str, List[str]] = {}
-        for k, v in obj.items():
-            fk = str(k)
-            if fk not in valid_keys:
-                continue
-            if isinstance(v, list):
-                out[fk] = [str(x) for x in v if x is not None and str(x).strip() != ""]
-            elif v is not None and str(v).strip():
-                out[fk] = [str(v).strip()]
-        return out
     except json.JSONDecodeError:
-        return {}
+        raise HTTPException(status_code=400, detail="facet_constraints is not valid JSON")
+    if not isinstance(obj, dict):
+        raise HTTPException(status_code=400, detail="facet_constraints must be a JSON object")
+    _check_facet_fields(obj, "Unknown facet_constraints field(s)")
+    out: Dict[str, List[str]] = {}
+    for k, v in obj.items():
+        fk = str(k)
+        if isinstance(v, list):
+            out[fk] = [str(x) for x in v if x is not None and str(x).strip() != ""]
+        elif v is not None and str(v).strip():
+            out[fk] = [str(v).strip()]
+    return out
 
 
 def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
@@ -1161,10 +1171,9 @@ def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
     s = str(raw).strip()
     if not s:
         return []
-    valid = {k for k, _ in DEFAULT_FACET_ORDER}
     parts = [p.strip() for p in s.split(",") if p.strip()]
-    filtered = [p for p in parts if p in valid]
-    return filtered or None
+    _check_facet_fields(parts, "Unknown include_facets field(s)")
+    return parts or None
 
 
 def _redis_cache_payload_hash(obj: Any) -> str:
@@ -2117,6 +2126,8 @@ def get_facet_tree(
                 ttl=3600,
             )
         return payload
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-tree failed: %s", e)
         return {
@@ -2181,6 +2192,7 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
         all_cases = storage.get_all_cases(include_raw_data=False) or []
         enrich_cases_with_era_period(all_cases)
         constraints = body.facet_constraints or {}
+        _check_facet_fields(constraints, "Unknown facet_constraints field(s)")
         cases = filter_cases_by_constraints(all_cases, constraints)
         path_tuples = _facet_path_tuples(body.facet_path)
         members = cohort_members_for_path(cases, path_tuples)
@@ -2217,6 +2229,8 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
         if REDIS_AVAILABLE and rk:
             set_cached(rk, out, ttl=3600)
         return out
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-cohort-members failed: %s", e)
         return {"error": str(e), "count": 0, "case_ids": None, "requires_access_key": False}

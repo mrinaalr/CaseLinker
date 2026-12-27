@@ -32,10 +32,18 @@ def _db_path() -> Path:
     return _REPO_ROOT / "caselinker.db"
 
 
+def _check_fields(names, what: str) -> None:
+    valid = [k for k, _ in DEFAULT_FACET_ORDER]
+    unknown = sorted(str(n) for n in names if str(n) not in valid)
+    if unknown:
+        raise ValueError(f"Unknown {what} field(s): {', '.join(unknown)}. Allowed fields: {', '.join(valid)}")
+
+
 def _parse_constraints(raw: str | Dict[str, List[str]] | None) -> Dict[str, List[str]]:
     if raw is None:
         return {}
     if isinstance(raw, dict):
+        _check_fields(raw, "facet_constraints")
         return {k: list(v) for k, v in raw.items() if v}
     s = str(raw).strip()
     if not s:
@@ -43,14 +51,12 @@ def _parse_constraints(raw: str | Dict[str, List[str]] | None) -> Dict[str, List
     try:
         obj = json.loads(s)
     except json.JSONDecodeError:
-        return {}
+        raise ValueError("facet_constraints is not valid JSON")
     if not isinstance(obj, dict):
-        return {}
-    valid = {k for k, _ in DEFAULT_FACET_ORDER}
+        raise ValueError("facet_constraints must be a JSON object")
+    _check_fields(obj, "facet_constraints")
     out: Dict[str, List[str]] = {}
     for k, v in obj.items():
-        if k not in valid:
-            continue
         if isinstance(v, list):
             out[k] = [str(x) for x in v if x is not None and str(x).strip()]
         elif v is not None and str(v).strip():
@@ -68,9 +74,8 @@ def _parse_include_facets(raw: str | List[str] | None) -> Optional[List[str]]:
         if not s:
             return None  # MCP default: full facet order (unlike API ?include_facets=)
         parts = [p.strip() for p in s.split(",") if p.strip()]
-    valid = {k for k, _ in DEFAULT_FACET_ORDER}
-    filtered = [p for p in parts if p in valid]
-    return filtered or None
+    _check_fields(parts, "include_facets")
+    return parts or None
 
 
 def _path_tuples(raw_path: List[Dict[str, str]]) -> List[Tuple[str, str]]:
