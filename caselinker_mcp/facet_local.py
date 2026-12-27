@@ -33,25 +33,31 @@ def _db_path() -> Path:
 
 
 def _parse_constraints(raw: str | Dict[str, List[str]] | None) -> Dict[str, List[str]]:
+    """Facet prune constraints. Unknown field names or malformed JSON raise ValueError."""
     if raw is None:
         return {}
-    if isinstance(raw, dict):
-        return {k: list(v) for k, v in raw.items() if v}
-    s = str(raw).strip()
-    if not s:
-        return {}
-    try:
-        obj = json.loads(s)
-    except json.JSONDecodeError:
-        return {}
-    if not isinstance(obj, dict):
-        return {}
     valid = {k for k, _ in DEFAULT_FACET_ORDER}
+    if isinstance(raw, dict):
+        obj: Any = raw
+    else:
+        s = str(raw).strip()
+        if not s:
+            return {}
+        try:
+            obj = json.loads(s)
+        except json.JSONDecodeError as exc:
+            raise ValueError("facet_constraints must be a JSON object") from exc
+    if not isinstance(obj, dict):
+        raise ValueError("facet_constraints must be a JSON object")
+    unknown = sorted(str(k) for k in obj if k not in valid)
+    if unknown:
+        raise ValueError(f"Unknown facet_constraints field(s) {unknown}; allowed: {sorted(valid)}")
     out: Dict[str, List[str]] = {}
     for k, v in obj.items():
-        if k not in valid:
-            continue
-        if isinstance(v, list):
+        if isinstance(raw, dict):
+            if v:
+                out[k] = list(v)
+        elif isinstance(v, list):
             out[k] = [str(x) for x in v if x is not None and str(x).strip()]
         elif v is not None and str(v).strip():
             out[k] = [str(v).strip()]
@@ -59,6 +65,7 @@ def _parse_constraints(raw: str | Dict[str, List[str]] | None) -> Dict[str, List
 
 
 def _parse_include_facets(raw: str | List[str] | None) -> Optional[List[str]]:
+    """Facet split fields. Unknown field names raise ValueError; empty input means the default order."""
     if raw is None:
         return None
     if isinstance(raw, list):
@@ -69,8 +76,10 @@ def _parse_include_facets(raw: str | List[str] | None) -> Optional[List[str]]:
             return None  # MCP default: full facet order (unlike API ?include_facets=)
         parts = [p.strip() for p in s.split(",") if p.strip()]
     valid = {k for k, _ in DEFAULT_FACET_ORDER}
-    filtered = [p for p in parts if p in valid]
-    return filtered or None
+    unknown = [p for p in parts if p not in valid]
+    if unknown:
+        raise ValueError(f"Unknown include_facets field(s) {unknown}; allowed: {sorted(valid)}")
+    return parts or None
 
 
 def _path_tuples(raw_path: List[Dict[str, str]]) -> List[Tuple[str, str]]:
