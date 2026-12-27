@@ -81,3 +81,26 @@ def test_summary_read_failure_returns_503_and_closes_sqlite(summary_api, monkeyp
     finally:
         for conn in connections:
             conn.close()
+
+
+def test_case_count_failure_returns_503_and_closes_connection(summary_api, monkeypatch):
+    client = summary_api
+    assert client.get("/api/case-count").json() == {"count": 1}
+
+    connections = []
+
+    def open_database_without_schema(_path):
+        conn = sqlite3.connect(":memory:", check_same_thread=False)
+        connections.append(conn)
+        return conn
+
+    monkeypatch.setattr(sqlite_storage, "get_connection", open_database_without_schema)
+    try:
+        response = client.get("/api/case-count")
+        assert response.status_code == 503
+        assert response.json() == {"detail": "Case count unavailable"}
+        with pytest.raises(sqlite3.ProgrammingError, match="closed database"):
+            connections[0].execute("SELECT 1")
+    finally:
+        for conn in connections:
+            conn.close()

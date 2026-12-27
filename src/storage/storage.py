@@ -742,16 +742,11 @@ class CaseStorage:
         Returns:
             Number of cases
         """
+        conn = get_connection(self.db_path)
         try:
-            conn = get_connection(self.db_path)
-            cursor = conn.cursor()
-            cursor.execute('SELECT COUNT(*) FROM cases')
-            count = cursor.fetchone()[0]
+            return conn.cursor().execute('SELECT COUNT(*) FROM cases').fetchone()[0]
+        finally:
             conn.close()
-            return count
-        except Exception as e:
-            print(f"Error getting case count: {e}")
-            return 0
     
     def get_all_cases(self, include_raw_data: bool = True) -> List[Dict[str, Any]]:
         """
