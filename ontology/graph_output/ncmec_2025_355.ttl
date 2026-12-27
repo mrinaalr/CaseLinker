@@ -1,34 +1,86 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns4: <https://cacontology.projectvic.org/core#> .
-@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns6: <https://cacontology.projectvic.org#> .
-@prefix ns7: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns3: <https://cacontology.projectvic.org/core#> .
+@prefix ns4: <https://cacontology.projectvic.org#> .
+@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns7: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355> a ns6:CACInvestigation,
-        ns4:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1/extraction-confidence> a ns3:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1> ;
+    ns3:hasConfidence 0.9 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/2/extraction-confidence> a ns3:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/2/extraction-confidence" ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/2> ;
+    ns3:hasConfidence 0.65 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_355/narrative> ;
+    ns3:hasConfidence 0.5033 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/evidence-volume> a ns2:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2025_355> ;
+    ns2:statement "images=190; videos=34" ;
+    ns2:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1/age> a ns6:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 20.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/role/offender/1/has-role> a ns2:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2025_355/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns2:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns3:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "National Center for Missing and Exploited Children" ;
+    skos:altLabel "NCMEC" ;
+    ns2:name "National Center for Missing and Exploited Children" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355> a ns4:CACInvestigation,
+        ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2025_355" ;
-    dcterms:created "2026-11-23T11:23:13.812131"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:26.628384"^^xsd:dateTime ;
     dcterms:date "2025-05-05"^^xsd:date ;
     dcterms:identifier "ncmec_2025_355" ;
-    dcterms:modified "2026-11-23T11:23:13.812131"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:26.628384"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_355/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.ourquadcities.com/news/local-news/davenport-man-faces-23-charges-of-child-pornography/#/questions/5662210> ;
-    ns6:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_355/phase/arrested> ;
-    ns6:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_355/phase/arrested> ;
-    ns6:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/online-only>,
+    ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_355/phase/arrested> ;
+    ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_355/phase/arrested> ;
+    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/online-only>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_355/legal-proceeding> ;
-    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_355/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_355/step/device-seizure/cell-phone>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_355/step/search-warrant> ;
+    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_355/agency/davenport-police-department> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1>,
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/2>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/chat>,
@@ -37,119 +89,86 @@
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/social-media> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1/extraction-confidence> a ns4:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1> ;
-    ns4:hasConfidence 0.9 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/2/extraction-confidence> a ns4:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/2/extraction-confidence" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/2> ;
-    ns4:hasConfidence 0.65 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/assessment/semantic/possession-csam> a ns4:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns6:CSAMIncident ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_355/narrative> ;
-    ns4:hasConfidence 0.5033 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1/age> a ns7:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns7:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1> ;
-    ns7:concernsAgeQuality ns7:Age ;
-    ns7:hasAgeInYears 20.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2025_355/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns1:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "National Center for Missing and Exploited Children" ;
-    skos:altLabel "NCMEC" ;
-    ns1:name "National Center for Missing and Exploited Children" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/agency/davenport-police-department> a ns4:OrganizationLikeEntity,
-        ns3:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/agency/davenport-police-department> a ns3:OrganizationLikeEntity,
+        ns5:LocalAgency ;
     rdfs:label "Davenport Police Department" ;
-    ns1:name "Davenport Police Department" .
+    ns2:name "Davenport Police Department" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/1> a ns2:CSAM_Possession,
-        ns2:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/1> a ns7:CSAM_Possession,
+        ns7:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/2> a ns2:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/2> a ns7:CriminalCharge ;
     rdfs:label "sexual exploitation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/online-only> a ns6:ChildSexualAbuseEvent,
-        ns4:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/online-only> a ns4:ChildSexualAbuseEvent,
+        ns3:Event ;
     rdfs:label "Child Sexual Abuse Event · event/online-only" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/possession> a ns6:CSAMIncident,
-        ns4:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/event/possession> a ns4:CSAMIncident,
+        ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/legal-proceeding> a ns4:Event,
-        ns4:LegalEvent,
-        ns2:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/legal-proceeding> a ns3:Event,
+        ns3:LegalEvent,
+        ns7:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): Scott County Jail" ;
-    ns2:chargeCount "2"^^xsd:nonNegativeInteger ;
-    ns2:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/1>,
+    ns7:chargeCount "2"^^xsd:nonNegativeInteger ;
+    ns7:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_355/charge/2> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/role/offender/1> a ns2:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/role/offender/1> a ns7:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/platform/chat> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/step/device-seizure/cell-phone> a ns3:Event,
+        ns3:InvestigativeAction,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "cell phone" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/step/search-warrant> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/platform/chat> a ns3:DigitalSystemEntity ;
     rdfs:label "chat" ;
-    ns5:platformType "generic-tag" ;
-    ns1:name "chat" .
+    ns1:platformType "generic-tag" ;
+    ns2:name "chat" .
 
-<https://w3id.org/caselinker/resource/platform/dropbox> a ns4:DigitalSystemEntity,
-        ns5:FileHostingService ;
+<https://w3id.org/caselinker/resource/platform/dropbox> a ns3:DigitalSystemEntity,
+        ns1:FileHostingService ;
     rdfs:label "Dropbox" ;
-    ns1:name "Dropbox" .
+    ns2:name "Dropbox" .
 
-<https://w3id.org/caselinker/resource/platform/kik> a ns4:DigitalSystemEntity,
-        ns5:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/kik> a ns3:DigitalSystemEntity,
+        ns1:MessagingService ;
     rdfs:label "Kik" ;
-    ns1:name "Kik" .
+    ns2:name "Kik" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns5:platformType "generic-tag" ;
-    ns1:name "online" .
+    ns1:platformType "generic-tag" ;
+    ns2:name "online" .
 
-<https://w3id.org/caselinker/resource/platform/social-media> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/social-media> a ns3:DigitalSystemEntity ;
     rdfs:label "social media" ;
-    ns5:platformType "generic-tag" ;
-    ns1:name "social media" .
+    ns1:platformType "generic-tag" ;
+    ns2:name "social media" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "to requesting, receiving and sending child pornography with other users online" ;
     dcterms:source <https://www.ourquadcities.com/news/local-news/davenport-man-faces-23-charges-of-child-pornography/#/questions/5662210> ;
-    ns1:description "to requesting, receiving and sending child pornography with other users online" .
+    ns2:description "to requesting, receiving and sending child pornography with other users online" ;
+    ns2:tag "harm_conduct" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_355/admission/2> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "having previously viewed child pornography involving a child under the age of 5 years old" ;
     dcterms:source <https://www.ourquadcities.com/news/local-news/davenport-man-faces-23-charges-of-child-pornography/#/questions/5662210> ;
-    ns1:description "having previously viewed child pornography involving a child under the age of 5 years old" .
+    ns2:description "having previously viewed child pornography involving a child under the age of 5 years old" ;
+    ns2:tag "harm_conduct" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_355/phase/arrested> a ns6:InitialPhase,
-        ns4:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_355/phase/arrested> a ns4:InitialPhase,
+        ns3:Phase ;
     rdfs:label "Initial Phase · phase/arrested" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_355/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;

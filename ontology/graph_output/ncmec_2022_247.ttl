@@ -2,9 +2,9 @@
 @prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns2: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns3: <https://cacontology.projectvic.org/hotlines#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://cacontology.projectvic.org/custodial#> .
 @prefix ns5: <https://cacontology.projectvic.org#> .
-@prefix ns6: <https://cacontology.projectvic.org/custodial#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2022_247> a ns5:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2022_247" ;
-    dcterms:created "2026-11-23T11:04:43.380330"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:42.804434"^^xsd:dateTime ;
     dcterms:date "2022-08-10"^^xsd:date ;
     dcterms:identifier "ncmec_2022_247" ;
-    dcterms:modified "2026-11-23T11:04:43.380330"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:42.804434"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_247/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.denverpost.com/2022/08/10/former-soccer-coach-arrested-in-arapahoe-county-for-allegedly-uploading-child-porn/> ;
@@ -26,8 +26,9 @@
         <https://w3id.org/caselinker/resource/case/ncmec_2022_247/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_247/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_247/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_247/operation> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_247/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_247/step/search-warrant> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_247/agency/arapahoe-county-sheriffs-office> ;
     ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_247/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_247/person/offender/1>,
@@ -48,7 +49,7 @@
     ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/victim/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_247/agency/arapahoe-county-sheriffs-office> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:LocalAgency ;
+        ns6:LocalAgency ;
     rdfs:label "Arapahoe County Sheriff's Office" ;
     ns1:name "Arapahoe County Sheriff's Office" .
 
@@ -72,11 +73,11 @@
         ns2:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_247/event/trust-violation> a ns6:AuthorityAbuse,
-        ns6:TrustViolation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_247/event/trust-violation> a ns4:AuthorityAbuse,
+        ns4:TrustViolation ;
     rdfs:label "Authority Abuse · event/trust-violation" ;
-    ns6:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/offender/1> ;
-    ns6:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2022_247/relationship/coach> .
+    ns4:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/offender/1> ;
+    ns4:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2022_247/relationship/coach> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_247/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/core#LegalEvent>,
@@ -92,15 +93,19 @@
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_247/relationship/coach> a ns6:Coach,
-        ns6:CustodialRelationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_247/relationship/coach> a ns4:Coach,
+        ns4:CustodialRelationship ;
     rdfs:label "Coach · relationship/coach" ;
-    ns6:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/victim/1> ;
-    ns6:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/offender/1> ;
-    ns6:relationshipType "coach" ;
+    ns4:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/victim/1> ;
+    ns4:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/offender/1> ;
+    ns4:relationshipType "coach" ;
     ns1:isDirectional true ;
     ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/offender/1> ;
     ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_247/role/victim/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_247/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/arapahoe-county-co> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
@@ -110,7 +115,7 @@
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
         ns3:HotlineOrganization,
-        ns4:FederalAgency ;
+        ns6:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
     ns1:name "National Center for Missing and Exploited Children" .

@@ -1,111 +1,122 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns4: <https://cacontology.projectvic.org/core#> .
-@prefix ns5: <https://cacontology.projectvic.org#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org#> .
+@prefix ns3: <https://cacontology.projectvic.org/core#> .
+@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224> a ns5:CACInvestigation,
-        ns4:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns2:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_224/narrative> ;
+    ns3:hasConfidence 0.5023 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_224> ;
+    ns1:statement "images=150" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_224/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_224/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns1:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224> a ns2:CACInvestigation,
+        ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2022_224" ;
-    dcterms:created "2026-11-23T11:04:34.410227"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:42.414344"^^xsd:dateTime ;
     dcterms:date "2022-04-07"^^xsd:date ;
     dcterms:identifier "ncmec_2022_224" ;
-    dcterms:modified "2026-11-23T11:04:34.410227"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:42.414344"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_224/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wistv.com/2022/04/07/sumter-man-arrested-child-porn-investigation/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/south-carolina-sc>,
         <https://w3id.org/caselinker/resource/location/sumter-city> ;
-    ns5:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_224/phase/charged> ;
-    ns5:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_224/phase/charged> ;
-    ns5:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/distribution>,
+    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_224/phase/charged> ;
+    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_224/phase/charged> ;
+    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_224/legal-proceeding> ;
-    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_224/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_224/step/search-warrant> ;
+    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_224/agency/department-of-social-services>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_224/agency/sumter-county-sheriffs-office> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2022_224/person/offender/1> .
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_224/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/assessment/semantic/possession-csam> a ns4:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns5:CSAMIncident ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_224/narrative> ;
-    ns4:hasConfidence 0.5022 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2022_224/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2022_224/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns2:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/agency/department-of-social-services> a ns4:OrganizationLikeEntity,
-        ns3:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/agency/department-of-social-services> a ns3:OrganizationLikeEntity,
+        ns5:LocalAgency ;
     rdfs:label "Department of Social Services" ;
-    ns2:name "Department of Social Services" .
+    ns1:name "Department of Social Services" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/agency/sumter-county-sheriffs-office> a ns4:OrganizationLikeEntity,
-        ns3:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/agency/sumter-county-sheriffs-office> a ns3:OrganizationLikeEntity,
+        ns5:LocalAgency ;
     rdfs:label "Sumter County Sheriff's Office" ;
-    ns2:name "Sumter County Sheriff's Office" .
+    ns1:name "Sumter County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/1> a ns1:CriminalCharge,
-        ns1:StateCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/1> a ns4:CriminalCharge,
+        ns4:StateCharge ;
     rdfs:label "Sexual Exploitation of a Minor in the 2nd" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/2> a ns1:CSAM_Possession,
-        ns1:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/2> a ns4:CSAM_Possession,
+        ns4:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/distribution> a ns4:Event,
-        ns1:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/distribution> a ns3:Event,
+        ns4:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/legal-proceeding> a ns4:Event,
-        ns4:LegalEvent,
-        ns1:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/legal-proceeding> a ns3:Event,
+        ns3:LegalEvent,
+        ns4:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns1:chargeCount "21"^^xsd:nonNegativeInteger ;
-    ns1:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/1>,
+    ns4:chargeCount "21"^^xsd:nonNegativeInteger ;
+    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_224/charge/2> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/role/offender/1> a ns1:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/role/offender/1> a ns4:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns5:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/possession> .
+    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/south-carolina-sc> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/step/search-warrant> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/location/south-carolina-sc> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "South Carolina" ;
     dcterms:identifier "fips:45" ;
     skos:altLabel "S.c." ;
-    ns2:name "South Carolina" .
+    ns1:name "South Carolina" .
 
-<https://w3id.org/caselinker/resource/location/sumter-city> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/sumter-city> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Sumter city" ;
     dcterms:identifier "fips:4570405" ;
     skos:altLabel "Sumter" ;
-    ns2:name "Sumter city" .
+    ns1:name "Sumter city" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/possession> a ns5:CSAMIncident,
-        ns4:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/event/possession> a ns2:CSAMIncident,
+        ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_224/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_224/phase/charged> a ns5:LegalProcessPhase,
-        ns4:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_224/phase/charged> a ns2:LegalProcessPhase,
+        ns3:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 

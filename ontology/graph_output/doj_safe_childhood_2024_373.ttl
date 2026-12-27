@@ -1,22 +1,75 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
 @prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/core#> .
-@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns7: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/narrative> ;
+    ns2:hasConfidence 0.5197 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/assessment/semantic/sextortion> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · sextortion" ;
+    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/narrative> ;
+    ns2:hasConfidence 0.4524 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373> ;
+    ns1:statement "images=11000" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/person/offender/1/age> a ns5:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/person/offender/1> ;
+    ns5:concernsAgeQuality ns5:Age ;
+    ns5:hasAgeInYears 61.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a ns2:OrganizationLikeEntity,
+        ns6:FederalAgency ;
+    rdfs:label "CEOS" ;
+    ns1:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a ns2:OrganizationLikeEntity,
+        ns6:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    ns1:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/hsi> a ns2:OrganizationLikeEntity,
+        ns6:FederalAgency ;
+    rdfs:label "Homeland Security Investigations" ;
+    ns1:name "Homeland Security Investigations" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a ns2:OrganizationLikeEntity,
+        ns6:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    ns1:name "U.S. Attorney's Office" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373> a ns4:CACInvestigation,
-        ns5:EnduringEntity ;
+        ns2:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2024_373" ;
-    dcterms:created "2026-11-23T12:12:35.220984"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:14:08.598550"^^xsd:dateTime ;
     dcterms:date "2024-04-11"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2024_373" ;
-    dcterms:modified "2026-11-23T12:12:35.220984"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:14:08.598550"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-edca/pr/sacramento-sex-offender-pleads-guilty-distributing-child-pornography-dark-web> ;
@@ -29,7 +82,7 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/legal-step/pleaded-guilty> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/usao>,
@@ -39,60 +92,13 @@
         <https://w3id.org/caselinker/resource/platform/dark-web>,
         <https://w3id.org/caselinker/resource/platform/internet> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/assessment/semantic/possession-csam> a ns5:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns4:CSAMIncident ;
-    ns5:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/narrative> ;
-    ns5:hasConfidence 0.5197 ;
-    ns5:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/assessment/semantic/sextortion> a ns5:AssessmentResult ;
-    rdfs:label "semantic similarity · sextortion" ;
-    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
-    ns5:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/narrative> ;
-    ns5:hasConfidence 0.4524 ;
-    ns5:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/person/offender/1/age> a ns6:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns6:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/person/offender/1> ;
-    ns6:concernsAgeQuality ns6:Age ;
-    ns6:hasAgeInYears 61.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns1:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns1:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/hsi> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "Homeland Security Investigations" ;
-    ns1:name "Homeland Security Investigations" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a ns5:OrganizationLikeEntity,
-        ns2:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns1:name "U.S. Attorney's Office" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/agency/sacramento-county-sheriffs-office> a ns5:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/agency/sacramento-county-sheriffs-office> a ns2:OrganizationLikeEntity,
+        ns6:LocalAgency ;
     rdfs:label "Sacramento County Sheriff's Office" ;
     ns1:name "Sacramento County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/agency/sacramento-police-department> a ns5:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/agency/sacramento-police-department> a ns2:OrganizationLikeEntity,
+        ns6:LocalAgency ;
     rdfs:label "Sacramento Police Department" ;
     ns1:name "Sacramento Police Department" .
 
@@ -108,16 +114,16 @@
     rdfs:label "child exploitation" ;
     dcterms:subject ns4:ChildSexualAbuseEvent .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/distribution> a ns5:Event,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/distribution> a ns2:Event,
         ns3:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/project-safe-childhood> a ns5:Event,
-        ns2:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/project-safe-childhood> a ns2:Event,
+        ns6:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/legal-proceeding> a ns5:Event,
-        ns5:LegalEvent,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
         ns3:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     ns3:chargeCount "3"^^xsd:nonNegativeInteger ;
@@ -125,8 +131,8 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/charge/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/charge/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/legal-step/pleaded-guilty> a ns5:Event,
-        ns5:LegalEvent,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/legal-step/pleaded-guilty> a ns2:Event,
+        ns2:LegalEvent,
         ns3:LegalProceeding,
         ns3:PleaBargaining ;
     rdfs:label "Plea Bargaining · legal-step/pleaded-guilty" .
@@ -135,35 +141,35 @@
     rdfs:label "Offender Role · role/offender/1" ;
     ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/california-ca> a ns5:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/california-ca> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "California" ;
     dcterms:identifier "fips:06" ;
     skos:altLabel "Calif." ;
     ns1:name "California" .
 
-<https://w3id.org/caselinker/resource/location/sacramento-city-ca> a ns5:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/sacramento-city-ca> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Sacramento city" ;
     dcterms:identifier "fips:0664000" ;
     skos:altLabel "Sacramento" ;
     ns1:name "Sacramento city" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns5:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a ns2:DigitalSystemEntity ;
     rdfs:label "internet" ;
     ns7:platformType "generic-tag" ;
     ns1:name "internet" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/event/possession> a ns4:CSAMIncident,
-        ns5:Event ;
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
     ns4:usesChannel <https://w3id.org/caselinker/resource/platform/dark-web> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/phase/pleaded-guilty> a ns5:Phase,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_373/phase/pleaded-guilty> a ns2:Phase,
         ns3:PreTrialPhase ;
     rdfs:label "Pre Trial Phase · phase/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/platform/dark-web> a ns5:DigitalSystemEntity,
+<https://w3id.org/caselinker/resource/platform/dark-web> a ns2:DigitalSystemEntity,
         ns7:DarkWebService ;
     rdfs:label "dark web" ;
     ns1:name "dark web" .

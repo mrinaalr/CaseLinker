@@ -1,112 +1,123 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns5: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
+@prefix ns3: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns4: <https://cacontology.projectvic.org#> .
+@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268> a ns2:CACInvestigation,
-        ns3:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_268/narrative> ;
+    ns2:hasConfidence 0.5056 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2023_268> ;
+    ns1:statement "videos=32" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1/age> a ns3:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns3:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1> ;
+    ns3:concernsAgeQuality ns3:Age ;
+    ns3:hasAgeInYears 48.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2023_268/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/icac> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    ns1:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268> a ns4:CACInvestigation,
+        ns2:EnduringEntity ;
     rdfs:label "Case ncmec_2023_268" ;
-    dcterms:created "2026-11-23T11:09:09.422848"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:53.129010"^^xsd:dateTime ;
     dcterms:date "2023-10-23"^^xsd:date ;
     dcterms:identifier "ncmec_2023_268" ;
-    dcterms:modified "2026-11-23T11:09:09.422848"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:53.129010"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2023_268/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.northcentralpa.com/news/269-pieces-of-child-pornography-found-on-phone/article_d665af52-71ce-11ee-bbe6-dbed2356c177.html> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/lock-haven-city-pa>,
         <https://w3id.org/caselinker/resource/location/pennsylvania-pa> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_268/phase/charged> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_268/phase/charged> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_268/event/possession>,
+    ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_268/phase/charged> ;
+    ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_268/phase/charged> ;
+    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_268/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_268/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2023_268/operation> ;
-    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/icac> ;
-    ns5:object <https://w3id.org/caselinker/resource/case/ncmec_2023_268/cybertip>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_268/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_268/step/search-warrant> ;
+    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/icac> ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2023_268/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/xbox-live> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns2:CSAMIncident ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_268/narrative> ;
-    ns3:hasConfidence 0.5056 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1/age> a ns1:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns1:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1> ;
-    ns1:concernsAgeQuality ns1:Age ;
-    ns1:hasAgeInYears 48.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/role/offender/1/has-role> a ns5:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns5:isDirectional true ;
-    ns5:kindOfRelationship "Has_Role" ;
-    ns5:source <https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1> ;
-    ns5:target <https://w3id.org/caselinker/resource/case/ncmec_2023_268/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
-        ns6:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns5:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/charge/1> a ns4:CSAM_Possession,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/charge/1> a ns6:CSAM_Possession,
+        ns6:CriminalCharge ;
     rdfs:label "child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_268/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
-    ns5:name "observe" .
+    ns1:name "observe" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/legal-proceeding> a ns3:Event,
-        ns3:LegalEvent,
-        ns4:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
+        ns6:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns4:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_268/charge/1> .
+    ns6:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns6:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_268/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/operation> a ns3:Event,
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/operation> a ns2:Event,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/role/offender/1> a ns4:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/role/offender/1> a ns6:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2023_268/event/possession> .
+    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2023_268/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/lock-haven-city-pa> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/step/search-warrant> a ns2:Event,
+        ns2:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/location/lock-haven-city-pa> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Lock Haven city" ;
     dcterms:identifier "fips:4244128" ;
     skos:altLabel "Lock Haven" ;
-    ns5:name "Lock Haven city" .
+    ns1:name "Lock Haven city" .
 
-<https://w3id.org/caselinker/resource/location/pennsylvania-pa> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/pennsylvania-pa> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Pennsylvania" ;
     dcterms:identifier "fips:42" ;
     skos:altLabel "Pa." ;
-    ns5:name "Pennsylvania" .
+    ns1:name "Pennsylvania" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/event/possession> a ns2:CSAMIncident,
-        ns3:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/event/possession> a ns4:CSAMIncident,
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns2:usesChannel <https://w3id.org/caselinker/resource/platform/xbox-live> .
+    ns4:usesChannel <https://w3id.org/caselinker/resource/platform/xbox-live> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_268/phase/charged> a ns2:LegalProcessPhase,
-        ns3:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_268/phase/charged> a ns4:LegalProcessPhase,
+        ns2:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
-<https://w3id.org/caselinker/resource/platform/xbox-live> a ns3:DigitalSystemEntity,
+<https://w3id.org/caselinker/resource/platform/xbox-live> a ns2:DigitalSystemEntity,
         <https://cacontology.projectvic.org/platforms#GamePlatform> ;
     rdfs:label "Xbox Live" ;
-    ns5:name "Xbox Live" .
+    ns1:name "Xbox Live" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_268/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .

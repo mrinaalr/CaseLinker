@@ -1,8 +1,8 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns2: <https://cacontology.projectvic.org/core#> .
 @prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns6: <https://cacontology.projectvic.org#> .
 @prefix ns7: <https://cacontology.projectvic.org/platforms#> .
@@ -10,13 +10,60 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460> ;
+    ns1:statement "images=500" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1/age> a ns4:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns4:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1> ;
+    ns4:concernsAgeQuality ns4:Age ;
+    ns4:hasAgeInYears 35.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "CEOS" ;
+    ns1:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    ns1:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "Federal Bureau of Investigation" ;
+    skos:altLabel "FBI",
+        "FBI Mid-State Child Exploitation Task Force" ;
+    ns1:name "Federal Bureau of Investigation" .
+
+<https://w3id.org/caselinker/resource/agency/new-york-state-police-ny> a ns2:OrganizationLikeEntity,
+        ns5:StateAgency ;
+    rdfs:label "New York State Police" ;
+    dcterms:identifier "ori:NY1010000" ;
+    ns1:name "New York State Police" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    ns1:name "U.S. Attorney's Office" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460> a ns6:CACInvestigation,
         ns2:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2022_460" ;
-    dcterms:created "2026-11-23T12:21:01.659506"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:14:33.628500"^^xsd:dateTime ;
     dcterms:date "2022-03-03"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2022_460" ;
-    dcterms:modified "2026-11-23T12:21:01.659506"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:14:33.628500"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-ndny/pr/chenango-county-man-sentenced-possession-child-pornography> ;
@@ -35,54 +82,13 @@
         <https://w3id.org/caselinker/resource/agency/new-york-state-police-ny>,
         <https://w3id.org/caselinker/resource/agency/usao>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/agency/bureau-of-criminal-investigation> ;
-    ns4:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1>,
+    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1/age> a ns1:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns1:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1> ;
-    ns1:concernsAgeQuality ns1:Age ;
-    ns1:hasAgeInYears 35.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/role/offender/1/has-role> a ns4:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns4:isDirectional true ;
-    ns4:kindOfRelationship "Has_Role" ;
-    ns4:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/person/offender/1> ;
-    ns4:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns2:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns4:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns2:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns4:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/fbi> a ns2:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "Federal Bureau of Investigation" ;
-    skos:altLabel "FBI",
-        "FBI Mid-State Child Exploitation Task Force" ;
-    ns4:name "Federal Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/agency/new-york-state-police-ny> a ns2:OrganizationLikeEntity,
-        ns5:StateAgency ;
-    rdfs:label "New York State Police" ;
-    dcterms:identifier "ori:NY1010000" ;
-    ns4:name "New York State Police" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a ns2:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns4:name "U.S. Attorney's Office" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/agency/bureau-of-criminal-investigation> a ns2:OrganizationLikeEntity,
         ns5:LocalAgency ;
     rdfs:label "Bureau of Criminal Investigation" ;
-    ns4:name "Bureau of Criminal Investigation" .
+    ns1:name "Bureau of Criminal Investigation" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/charge/1> a ns3:CSAM_Possession,
         ns3:CriminalCharge ;
@@ -132,25 +138,25 @@
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Chenango County" ;
     dcterms:identifier "fips:36017" ;
-    ns4:name "Chenango County" .
+    ns1:name "Chenango County" .
 
 <https://w3id.org/caselinker/resource/location/new-york-ny> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "New York" ;
     dcterms:identifier "fips:36" ;
-    ns4:name "New York" .
+    ns1:name "New York" .
 
 <https://w3id.org/caselinker/resource/location/sherburne-village-ny> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Sherburne village" ;
     dcterms:identifier "fips:3666883" ;
     skos:altLabel "Sherburne" ;
-    ns4:name "Sherburne village" .
+    ns1:name "Sherburne village" .
 
 <https://w3id.org/caselinker/resource/platform/internet> a ns2:DigitalSystemEntity ;
     rdfs:label "internet" ;
     ns7:platformType "generic-tag" ;
-    ns4:name "internet" .
+    ns1:name "internet" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_460/event/possession> a ns6:CSAMIncident,
         ns2:Event ;

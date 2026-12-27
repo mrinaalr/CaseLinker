@@ -1,34 +1,40 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns5: <https://cacontology.projectvic.org#> .
+@prefix ns6: <https://cacontology.projectvic.org/core#> .
 @prefix ns7: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/assessment/semantic/exploitive-positions> a ns3:AssessmentResult ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/assessment/semantic/exploitive-positions> a ns6:AssessmentResult ;
     rdfs:label "semantic similarity · exploitive_positions" ;
     dcterms:subject <https://cacontology.projectvic.org/custodial#PositionOfTrust> ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/narrative> ;
-    ns3:hasConfidence 0.4765 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+    ns6:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/narrative> ;
+    ns6:hasConfidence 0.4765 ;
+    ns6:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/assessment/semantic/possession-csam> a ns6:AssessmentResult ;
     rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns4:CSAMIncident ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/narrative> ;
-    ns3:hasConfidence 0.5461 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+    dcterms:subject ns5:CSAMIncident ;
+    ns6:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/narrative> ;
+    ns6:hasConfidence 0.5461 ;
+    ns6:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1/age> a ns2:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/nz_dia_2024_002> ;
+    ns1:statement "images=19" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1/age> a ns4:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns2:ageSubject <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1> ;
-    ns2:concernsAgeQuality ns2:Age ;
-    ns2:hasAgeInYears 47.0 .
+    ns4:ageSubject <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1> ;
+    ns4:concernsAgeQuality ns4:Age ;
+    ns4:hasAgeInYears 47.0 .
 
 <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/prior-history/1> a ns1:Annotation ;
     rdfs:label "prior history" ;
@@ -43,98 +49,114 @@
     ns1:source <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1> ;
     ns1:target <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/agency/department-of-internal-affairs> a ns3:OrganizationLikeEntity,
-        ns6:InternationalAgency ;
+<https://w3id.org/caselinker/resource/agency/department-of-internal-affairs> a ns6:OrganizationLikeEntity,
+        ns2:InternationalAgency ;
     rdfs:label "NZ DIA" ;
     ns1:name "NZ DIA" .
 
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns3:OrganizationLikeEntity,
-        ns6:FederalAgency ;
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns6:OrganizationLikeEntity,
+        ns2:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
     ns1:name "National Center for Missing and Exploited Children" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002> a ns4:CACInvestigation,
-        ns3:EnduringEntity ;
-    rdfs:label "Case nz_dia_2024_002" ;
-    dcterms:created "2026-11-23T12:55:32.613256"^^xsd:dateTime ;
-    dcterms:date "2024-03-21"^^xsd:date ;
-    dcterms:identifier "nz_dia_2024_002" ;
-    dcterms:modified "2026-11-23T12:55:32.613256"^^xsd:dateTime ;
-    dcterms:provenance <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/provenance> ;
-    dcterms:publisher "NZ DIA" ;
-    dcterms:source <https://www.dia.govt.nz/press.nsf/d77da9b523f12931cc256ac5000d19b6/19db127f638d8ea0cc258ae700116047!OpenDocument> ;
-    ns4:currentPhase <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/phase/sentenced> ;
-    ns4:hasPhase <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/phase/sentenced> ;
-    ns4:hasStep <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/distribution>,
-        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/possession>,
-        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-step/sentenced> ;
-    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/department-of-internal-affairs>,
-        <https://w3id.org/caselinker/resource/agency/ncmec> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1>,
-        <https://w3id.org/caselinker/resource/platform/online> .
-
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/1> a ns5:CSAM_Possession,
-        ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/1> a ns3:CSAM_Possession,
+        ns3:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/2> a ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/2> a ns3:CriminalCharge ;
     rdfs:label "sexual exploitation" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/3> a ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/3> a ns3:CriminalCharge ;
     rdfs:label "child exploitation" ;
-    dcterms:subject ns4:ChildSexualAbuseEvent .
+    dcterms:subject ns5:ChildSexualAbuseEvent .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/distribution> a ns3:Event,
-        ns5:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/distribution> a ns6:Event,
+        ns3:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-proceeding> a ns3:Event,
-        ns3:LegalEvent,
-        ns5:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-proceeding> a ns6:Event,
+        ns6:LegalEvent,
+        ns3:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns5:chargeCount "3"^^xsd:nonNegativeInteger ;
-    ns5:hasCharge <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/1>,
+    ns3:chargeCount "3"^^xsd:nonNegativeInteger ;
+    ns3:hasCharge <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/1>,
         <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/2>,
         <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/charge/3> ;
-    ns5:resultsSentence <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/1>,
+    ns3:resultsSentence <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/1>,
         <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/2> .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-step/sentenced> a ns3:Event,
-        ns3:LegalEvent,
-        ns5:LegalProceeding,
-        ns5:SentencingHearing ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-step/sentenced> a ns6:Event,
+        ns6:LegalEvent,
+        ns3:LegalProceeding,
+        ns3:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/1> a ns5:CriminalSentence,
-        ns5:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/1> a ns3:CriminalSentence,
+        ns3:PrisonSentence ;
     rdfs:label "one year, nine months" ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> .
+    ns6:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/2> a ns5:CriminalSentence,
-        ns5:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/sentence/2> a ns3:CriminalSentence,
+        ns3:PrisonSentence ;
     rdfs:label "fourteen days" ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> .
+    ns6:assesses <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/step/device-seizure/devices> a ns6:Event,
+        ns6:InvestigativeAction,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "devices" .
+
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/step/forensic-exam> a ns6:Event,
+        ns6:InvestigativeAction ;
+    rdfs:label "forensic examination" .
+
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/step/search-warrant> a ns6:Event,
+        ns6:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/platform/online> a ns6:DigitalSystemEntity ;
     rdfs:label "online" ;
     ns7:platformType "generic-tag" ;
     ns1:name "online" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/possession> a ns4:CSAMIncident,
-        ns3:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    ns4:severityLevel 3 .
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002> a ns5:CACInvestigation,
+        ns6:EnduringEntity ;
+    rdfs:label "Case nz_dia_2024_002" ;
+    dcterms:created "2026-12-26T14:31:49.962542"^^xsd:dateTime ;
+    dcterms:date "2024-03-21"^^xsd:date ;
+    dcterms:identifier "nz_dia_2024_002" ;
+    dcterms:modified "2026-12-26T14:31:49.962542"^^xsd:dateTime ;
+    dcterms:provenance <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/provenance> ;
+    dcterms:publisher "NZ DIA" ;
+    dcterms:source <https://www.dia.govt.nz/press.nsf/d77da9b523f12931cc256ac5000d19b6/19db127f638d8ea0cc258ae700116047!OpenDocument> ;
+    ns5:currentPhase <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/phase/sentenced> ;
+    ns5:hasPhase <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/phase/sentenced> ;
+    ns5:hasStep <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/distribution>,
+        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/possession>,
+        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/legal-step/sentenced>,
+        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/step/device-seizure/devices>,
+        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/step/forensic-exam>,
+        <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/step/search-warrant> ;
+    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/department-of-internal-affairs>,
+        <https://w3id.org/caselinker/resource/agency/ncmec> ;
+    ns1:object <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/phase/sentenced> a ns3:Phase,
-        ns5:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/possession> a ns5:CSAMIncident,
+        ns6:Event ;
+    rdfs:label "CSAMIncident · event/possession" ;
+    ns5:severityLevel 3 .
+
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/phase/sentenced> a ns6:Phase,
+        ns3:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> a ns4:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/nz_dia_2024_002/role/offender/1> a ns5:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/possession> .
+    ns5:participatesInEvent <https://w3id.org/caselinker/resource/case/nz_dia_2024_002/event/possession> .
 

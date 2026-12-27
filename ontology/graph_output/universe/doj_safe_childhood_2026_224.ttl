@@ -1,32 +1,76 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns3: <https://cacontology.projectvic.org#> .
+@prefix ns4: <https://cacontology.projectvic.org/core#> .
 @prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns6: <https://cacontology.projectvic.org/core#> .
-@prefix ns7: <https://cacontology.projectvic.org/legal-harmonization#> .
-@prefix ns8: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns7: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns8: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224> a ns1:CACInvestigation,
-        ns6:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224> ;
+    ns1:statement "images=1000" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1/age> a ns6:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 32.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a ns4:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "CEOS" ;
+    ns1:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/hsi> a ns4:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "Homeland Security Investigations" ;
+    skos:altLabel "HSI Albany",
+        "HSI Buffalo" ;
+    ns1:name "Homeland Security Investigations" .
+
+<https://w3id.org/caselinker/resource/agency/new-york-state-police-ny> a ns4:OrganizationLikeEntity,
+        ns5:StateAgency ;
+    rdfs:label "New York State Police" ;
+    dcterms:identifier "ori:NY1010000" ;
+    ns1:name "New York State Police" .
+
+<https://w3id.org/caselinker/resource/agency/usao-northern-district-of-new-york> a ns4:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office, Northern District of New York" ;
+    skos:altLabel "U.S. Attorney's Office" ;
+    ns5:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-new-york> ;
+    ns1:name "U.S. Attorney's Office, Northern District of New York" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224> a ns3:CACInvestigation,
+        ns4:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2026_224" ;
-    dcterms:created "2026-11-23T12:05:48.650894"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:13:47.625103"^^xsd:dateTime ;
     dcterms:date "2026-04-29"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2026_224" ;
-    dcterms:modified "2026-11-23T12:05:48.650894"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:13:47.625103"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-ndny/pr/florida-man-sentenced-9-years-prison-transporting-child-pornography-and-traveling> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/albany-city-ny>,
         <https://w3id.org/caselinker/resource/location/florida-fl>,
         <https://w3id.org/caselinker/resource/location/new-york-ny> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/phase/sentenced> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/phase/sentenced> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/csam>,
+    ns3:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/phase/sentenced> ;
+    ns3:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/phase/sentenced> ;
+    ns3:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/csam>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/legal-proceeding>,
@@ -35,145 +79,107 @@
         <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/new-york-state-police-ny>,
         <https://w3id.org/caselinker/resource/agency/usao-northern-district-of-new-york> ;
-    ns3:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1>,
+    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1/age> a ns2:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns2:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1> ;
-    ns2:concernsAgeQuality ns2:Age ;
-    ns2:hasAgeInYears 32.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1/has-role> a ns3:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns3:isDirectional true ;
-    ns3:kindOfRelationship "Has_Role" ;
-    ns3:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1> ;
-    ns3:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns6:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns3:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/hsi> a ns6:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "Homeland Security Investigations" ;
-    skos:altLabel "HSI Albany",
-        "HSI Buffalo" ;
-    ns3:name "Homeland Security Investigations" .
-
-<https://w3id.org/caselinker/resource/agency/new-york-state-police-ny> a ns6:OrganizationLikeEntity,
-        ns5:StateAgency ;
-    rdfs:label "New York State Police" ;
-    dcterms:identifier "ori:NY1010000" ;
-    ns3:name "New York State Police" .
-
-<https://w3id.org/caselinker/resource/agency/usao-northern-district-of-new-york> a ns6:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office, Northern District of New York" ;
-    skos:altLabel "U.S. Attorney's Office" ;
-    ns5:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-new-york> ;
-    ns3:name "U.S. Attorney's Office, Northern District of New York" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/1> a ns4:CSAM_Possession,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/1> a ns2:CSAM_Possession,
+        ns2:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/2> a ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/2> a ns2:CriminalCharge ;
     rdfs:label "sexual exploitation" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/3> a ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/3> a ns2:CriminalCharge ;
     rdfs:label "child exploitation" ;
-    dcterms:subject ns1:ChildSexualAbuseEvent .
+    dcterms:subject ns3:ChildSexualAbuseEvent .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/multi-jurisdiction> a ns6:Event,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/multi-jurisdiction> a ns4:Event,
         ns5:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/project-safe-childhood> a ns6:Event,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/project-safe-childhood> a ns4:Event,
         ns5:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/legal-proceeding> a ns6:Event,
-        ns6:LegalEvent,
-        ns4:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/legal-proceeding> a ns4:Event,
+        ns4:LegalEvent,
+        ns2:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-new-york> ;
-    ns4:chargeCount "3"^^xsd:nonNegativeInteger ;
-    ns4:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/1>,
+    ns2:chargeCount "3"^^xsd:nonNegativeInteger ;
+    ns2:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/charge/3> ;
-    ns4:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/1>,
+    ns2:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/legal-step/sentenced> a ns6:Event,
-        ns6:LegalEvent,
-        ns4:LegalProceeding,
-        ns4:SentencingHearing ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/legal-step/sentenced> a ns4:Event,
+        ns4:LegalEvent,
+        ns2:LegalProceeding,
+        ns2:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/1> a ns4:CriminalSentence,
-        ns4:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/1> a ns2:CriminalSentence,
+        ns2:PrisonSentence ;
     rdfs:label "108 months" ;
-    ns6:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
+    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/2> a ns4:CriminalSentence,
-        ns4:SupervisedRelease ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/2> a ns2:CriminalSentence,
+        ns2:SupervisedRelease ;
     rdfs:label "15 years supervised release" ;
-    ns6:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
+    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/3> a ns4:CriminalSentence,
-        ns4:MonetaryPenalty ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/sentence/3> a ns2:CriminalSentence,
+        ns2:MonetaryPenalty ;
     rdfs:label "$25,000" ;
-    ns6:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
+    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns5:FederalJurisdiction ;
     rdfs:label "United States" ;
-    ns3:name "United States" .
+    ns1:name "United States" .
 
-<https://w3id.org/caselinker/resource/location/albany-city-ny> a ns6:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/albany-city-ny> a ns4:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Albany city" ;
     dcterms:identifier "fips:3601000" ;
     skos:altLabel "Albany" ;
-    ns3:name "Albany city" .
+    ns1:name "Albany city" .
 
-<https://w3id.org/caselinker/resource/location/florida-fl> a ns6:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/florida-fl> a ns4:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Florida" ;
     dcterms:identifier "fips:12" ;
-    ns3:name "Florida" .
+    ns1:name "Florida" .
 
-<https://w3id.org/caselinker/resource/location/new-york-ny> a ns6:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/new-york-ny> a ns4:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "New York" ;
     dcterms:identifier "fips:36" ;
-    ns3:name "New York" .
+    ns1:name "New York" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns6:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a ns4:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns8:platformType "generic-tag" ;
-    ns3:name "internet" .
+    ns7:platformType "generic-tag" ;
+    ns1:name "internet" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/csam> a ns1:CSAMIncident,
-        ns6:Event ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/csam> a ns3:CSAMIncident,
+        ns4:Event ;
     rdfs:label "CSAMIncident · event/csam" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/phase/sentenced> a ns6:Phase,
-        ns4:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/phase/sentenced> a ns4:Phase,
+        ns2:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-new-york> a ns5:FederalJurisdiction ;
     rdfs:label "Northern District of New York" ;
-    ns7:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    ns3:name "Northern District of New York" .
+    ns8:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
+    ns1:name "Northern District of New York" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> a ns1:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/role/offender/1> a ns3:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/csam> .
+    ns3:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_224/event/csam> .
 

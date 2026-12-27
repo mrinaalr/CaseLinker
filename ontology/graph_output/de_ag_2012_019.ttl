@@ -1,8 +1,8 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://cacontology.projectvic.org#> .
 @prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns5: <https://cacontology.projectvic.org/platforms#> .
 @prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/de_ag_2012_019> a ns1:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case de_ag_2012_019" ;
-    dcterms:created "2026-11-23T11:41:54.376595"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:26:29.723856"^^xsd:dateTime ;
     dcterms:date "2012-03-17"^^xsd:date ;
     dcterms:identifier "de_ag_2012_019" ;
-    dcterms:modified "2026-11-23T11:41:54.376595"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:26:29.723856"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/de_ag_2012_019/provenance> ;
     dcterms:publisher "DE AG" ;
     dcterms:source <https://news.delaware.gov/2012/03/16/child-predator-task-force-investigation-nets-arrest-of-bridgeville-man> ;
@@ -27,17 +27,20 @@
     ns1:hasStep <https://w3id.org/caselinker/resource/case/de_ag_2012_019/event/csam>,
         <https://w3id.org/caselinker/resource/case/de_ag_2012_019/event/online-only>,
         <https://w3id.org/caselinker/resource/case/de_ag_2012_019/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/de_ag_2012_019/operation> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/delaware-child-predator-task-force>,
+        <https://w3id.org/caselinker/resource/case/de_ag_2012_019/operation>,
+        <https://w3id.org/caselinker/resource/case/de_ag_2012_019/step/device-seizure/computer>,
+        <https://w3id.org/caselinker/resource/case/de_ag_2012_019/step/forensic-exam>,
+        <https://w3id.org/caselinker/resource/case/de_ag_2012_019/step/search-warrant> ;
+    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/delaware-child-predator-task-force>,
         <https://w3id.org/caselinker/resource/agency/delaware-state-police-de> ;
     ns2:object <https://w3id.org/caselinker/resource/case/de_ag_2012_019/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/de_ag_2012_019/person/offender/1/age> a ns3:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/de_ag_2012_019/person/offender/1/age> a ns4:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns3:ageSubject <https://w3id.org/caselinker/resource/case/de_ag_2012_019/person/offender/1> ;
-    ns3:concernsAgeQuality ns3:Age ;
-    ns3:hasAgeInYears 54.0 .
+    ns4:ageSubject <https://w3id.org/caselinker/resource/case/de_ag_2012_019/person/offender/1> ;
+    ns4:concernsAgeQuality ns4:Age ;
+    ns4:hasAgeInYears 54.0 .
 
 <https://w3id.org/caselinker/resource/case/de_ag_2012_019/role/offender/1/has-role> a ns2:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -47,12 +50,12 @@
     ns2:target <https://w3id.org/caselinker/resource/case/de_ag_2012_019/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/delaware-child-predator-task-force> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:LocalAgency ;
+        ns3:LocalAgency ;
     rdfs:label "Delaware Child Predator Task Force" ;
     ns2:name "Delaware Child Predator Task Force" .
 
 <https://w3id.org/caselinker/resource/agency/delaware-state-police-de> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:StateAgency ;
+        ns3:StateAgency ;
     rdfs:label "Delaware State Police" ;
     dcterms:identifier "ori:DEDSP0000" ;
     skos:altLabel "Delaware State Police Department" ;
@@ -83,6 +86,19 @@
 
 <https://w3id.org/caselinker/resource/case/de_ag_2012_019/role/offender/1> a ns6:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
+
+<https://w3id.org/caselinker/resource/case/de_ag_2012_019/step/device-seizure/computer> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction>,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "computer" .
+
+<https://w3id.org/caselinker/resource/case/de_ag_2012_019/step/forensic-exam> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "forensic examination" .
+
+<https://w3id.org/caselinker/resource/case/de_ag_2012_019/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/bridgeville-town-de> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;

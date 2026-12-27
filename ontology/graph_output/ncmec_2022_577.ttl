@@ -1,105 +1,122 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org#> .
-@prefix ns4: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
+@prefix ns3: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns4: <https://cacontology.projectvic.org#> .
+@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577> a ns3:CACInvestigation,
-        ns1:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1/extraction-confidence> a ns2:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1> ;
+    ns2:hasConfidence 0.65 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns4:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_577/narrative> ;
+    ns2:hasConfidence 0.5304 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/assessment/semantic/sextortion> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · sextortion" ;
+    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_577/narrative> ;
+    ns2:hasConfidence 0.48 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_577> ;
+    ns1:statement "images=200; videos=500" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1/age> a ns3:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns3:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1> ;
+    ns3:concernsAgeQuality ns3:Age ;
+    ns3:hasAgeInYears 21.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_577/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577> a ns4:CACInvestigation,
+        ns2:EnduringEntity ;
     rdfs:label "Case ncmec_2022_577" ;
-    dcterms:created "2026-11-23T11:07:02.462107"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:48.025022"^^xsd:dateTime ;
     dcterms:date "2022-05-17"^^xsd:date ;
     dcterms:identifier "ncmec_2022_577" ;
-    dcterms:modified "2026-11-23T11:07:02.462107"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:48.025022"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_577/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.kfyrtv.com/2022/05/17/cybertip-leads-police-arrest-mandan-man-sending-explicit-photosvideos-children/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/mandan-city>,
         <https://w3id.org/caselinker/resource/location/north-dakota-nd> ;
-    ns3:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_577/phase/charged> ;
-    ns3:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_577/phase/charged> ;
-    ns3:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/distribution>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/possession> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1>,
+    ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_577/phase/charged> ;
+    ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_577/phase/charged> ;
+    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/distribution>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/possession>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_577/operation> ;
+    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_577/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1/extraction-confidence> a ns1:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1> ;
-    ns1:hasConfidence 0.65 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
+    rdfs:label "CyberTipline report" ;
+    ns1:name "observe" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns3:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_577/narrative> ;
-    ns1:hasConfidence 0.5304 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/assessment/semantic/sextortion> a ns1:AssessmentResult ;
-    rdfs:label "semantic similarity · sextortion" ;
-    dcterms:subject <https://cacontology.projectvic.org/sextortion#SextortionIncident> ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_577/narrative> ;
-    ns1:hasConfidence 0.48 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1/age> a ns5:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 21.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2022_577/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/distribution> a ns1:Event,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/distribution> a ns2:Event,
         <https://cacontology.projectvic.org/legal-outcomes#CSAM_Distribution> ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/operation> a ns2:Event,
+        <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
+    rdfs:label "Reactive Operation · operation" .
+
 <https://w3id.org/caselinker/resource/case/ncmec_2022_577/role/offender/1> a <https://cacontology.projectvic.org/legal-outcomes#DefendantRole> ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns3:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/possession> .
+    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/mandan-city> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/mandan-city> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Mandan city" ;
     dcterms:identifier "fips:3849900" ;
     skos:altLabel "Mandan" ;
-    ns2:name "Mandan city" .
+    ns1:name "Mandan city" .
 
-<https://w3id.org/caselinker/resource/location/north-dakota-nd> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/north-dakota-nd> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "North Dakota" ;
     dcterms:identifier "fips:38" ;
     skos:altLabel "N.d." ;
-    ns2:name "North Dakota" .
+    ns1:name "North Dakota" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns1:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns2:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns4:platformType "generic-tag" ;
-    ns2:name "online" .
+    ns5:platformType "generic-tag" ;
+    ns1:name "online" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_577/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "uploaded and distributed the material between Aug" ;
     dcterms:source <https://www.kfyrtv.com/2022/05/17/cybertip-leads-police-arrest-mandan-man-sending-explicit-photosvideos-children/> ;
-    ns2:description "uploaded and distributed the material between Aug" .
+    ns1:description "uploaded and distributed the material between Aug" ;
+    ns1:tag "tech_use" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/possession> a ns3:CSAMIncident,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/event/possession> a ns4:CSAMIncident,
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns3:severityLevel 3 .
+    ns4:severityLevel 3 .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_577/phase/charged> a ns3:LegalProcessPhase,
-        ns1:Phase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_577/phase/charged> a ns4:LegalProcessPhase,
+        ns2:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_577/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;

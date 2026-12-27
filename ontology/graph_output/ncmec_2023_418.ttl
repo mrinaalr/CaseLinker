@@ -2,9 +2,9 @@
 @prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns2: <https://cacontology.projectvic.org#> .
 @prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org/hotlines#> .
+@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns5: <https://cacontology.projectvic.org/hotlines#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2023_418> a ns2:CACInvestigation,
         ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2023_418" ;
-    dcterms:created "2026-11-23T11:10:19.413681"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:55.566473"^^xsd:dateTime ;
     dcterms:date "2023-11-16"^^xsd:date ;
     dcterms:identifier "ncmec_2023_418" ;
-    dcterms:modified "2026-11-23T11:10:19.413681"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:55.566473"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2023_418/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://fox59.com/news/indycrime/docs-bloomington-man-arrested-after-downloading-child-pornography/#:~:text=%E2%80%94%20A%20Bloomington%20man%20has%20been,pornography%2C%20a%20Level%205%20felony> ;
@@ -27,8 +27,10 @@
     ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_418/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_418/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_418/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2023_418/operation> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_418/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_418/step/device-seizure/cell-phones>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_418/step/search-warrant> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_418/agency/indianapolis-metropolitan-police-department> ;
     ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_418/person/offender/1> .
@@ -55,44 +57,53 @@
     ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2023_418/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
-        ns4:FederalAgency ;
+        ns6:FederalAgency ;
     rdfs:label "ICAC Task Force" ;
     skos:altLabel "ICAC" ;
     ns1:name "ICAC Task Force" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_418/agency/indianapolis-metropolitan-police-department> a ns3:OrganizationLikeEntity,
-        ns4:LocalAgency ;
+        ns6:LocalAgency ;
     rdfs:label "Indianapolis Metropolitan Police Department" ;
     ns1:name "Indianapolis Metropolitan Police Department" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_418/charge/1> a ns5:CSAM_Possession,
-        ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_418/charge/1> a ns4:CSAM_Possession,
+        ns4:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip> a ns6:ESPReport,
+<https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip> a ns5:ESPReport,
         <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
-    ns6:reportedBy <https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip/reporter/google> ;
+    ns5:reportedBy <https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip/reporter/google> ;
     ns1:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_418/event/distribution> a ns3:Event,
-        ns5:CSAM_Distribution ;
+        ns4:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_418/legal-proceeding> a ns3:Event,
         ns3:LegalEvent,
-        ns5:LegalProceeding ;
+        ns4:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns5:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns5:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_418/charge/1> .
+    ns4:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_418/charge/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_418/operation> a ns3:Event,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_418/role/offender/1> a ns5:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_418/role/offender/1> a ns4:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2023_418/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_418/step/device-seizure/cell-phones> a ns3:Event,
+        ns3:InvestigativeAction,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "cell phones" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_418/step/search-warrant> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/esp/google> a <https://cacontology.projectvic.org/platforms#ElectronicServiceProvider> ;
     rdfs:label "Google" ;
@@ -118,9 +129,9 @@
     dcterms:identifier "fips:18105" ;
     ns1:name "Monroe County" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip/reporter/google> a ns6:ReporterRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_418/cybertip/reporter/google> a ns5:ReporterRole ;
     rdfs:label "Reporter Role · cybertip/reporter/google" ;
-    ns6:isAnonymous false .
+    ns5:isAnonymous false .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_418/event/possession> a ns2:CSAMIncident,
         ns3:Event ;

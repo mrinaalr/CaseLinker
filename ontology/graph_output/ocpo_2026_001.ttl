@@ -1,12 +1,12 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns2: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns6: <https://cacontology.projectvic.org/core#> .
-@prefix ns7: <https://cacontology.projectvic.org/hotlines#> .
-@prefix ns8: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns7: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns8: <https://cacontology.projectvic.org/hotlines#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -14,10 +14,10 @@
 <https://w3id.org/caselinker/resource/case/ocpo_2026_001> a ns4:CACInvestigation,
         ns6:EnduringEntity ;
     rdfs:label "Case ocpo_2026_001" ;
-    dcterms:created "2026-11-23T12:55:48.166505"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:31:51.737728"^^xsd:dateTime ;
     dcterms:date "2026-08-17"^^xsd:date ;
     dcterms:identifier "ocpo_2026_001" ;
-    dcterms:modified "2026-11-23T12:55:48.166505"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:31:51.737728"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ocpo_2026_001/provenance> ;
     dcterms:publisher "OCPO" ;
     dcterms:source <https://ocponj.gov/toms-river-man-sentenced-to-state-prison-for-distribution-of-child-sexual-abuse-material-2/> ;
@@ -29,8 +29,10 @@
         <https://w3id.org/caselinker/resource/case/ocpo_2026_001/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ocpo_2026_001/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/ocpo_2026_001/legal-step/sentenced>,
-        <https://w3id.org/caselinker/resource/case/ocpo_2026_001/operation> ;
-    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/hsi>,
+        <https://w3id.org/caselinker/resource/case/ocpo_2026_001/operation>,
+        <https://w3id.org/caselinker/resource/case/ocpo_2026_001/step/forensic-exam>,
+        <https://w3id.org/caselinker/resource/case/ocpo_2026_001/step/search-warrant> ;
+    ns1:involvesAgency <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/agency/toms-river-township-police-department-nj> ;
@@ -38,11 +40,11 @@
         <https://w3id.org/caselinker/resource/case/ocpo_2026_001/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
 
-<https://w3id.org/caselinker/resource/case/ocpo_2026_001/person/offender/1/age> a ns1:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/ocpo_2026_001/person/offender/1/age> a ns5:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns1:ageSubject <https://w3id.org/caselinker/resource/case/ocpo_2026_001/person/offender/1> ;
-    ns1:concernsAgeQuality ns1:Age ;
-    ns1:hasAgeInYears 40.0 .
+    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ocpo_2026_001/person/offender/1> ;
+    ns5:concernsAgeQuality ns5:Age ;
+    ns5:hasAgeInYears 40.0 .
 
 <https://w3id.org/caselinker/resource/case/ocpo_2026_001/role/offender/1/has-role> a ns3:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -52,18 +54,18 @@
     ns3:target <https://w3id.org/caselinker/resource/case/ocpo_2026_001/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/hsi> a ns6:OrganizationLikeEntity,
-        ns5:FederalAgency ;
+        ns1:FederalAgency ;
     rdfs:label "Homeland Security Investigations" ;
     ns3:name "Homeland Security Investigations" .
 
 <https://w3id.org/caselinker/resource/agency/icac> a ns6:OrganizationLikeEntity,
-        ns5:FederalAgency ;
+        ns1:FederalAgency ;
     rdfs:label "ICAC Task Force" ;
     skos:altLabel "ICAC" ;
     ns3:name "ICAC Task Force" .
 
 <https://w3id.org/caselinker/resource/agency/toms-river-township-police-department-nj> a ns6:OrganizationLikeEntity,
-        ns5:LocalAgency ;
+        ns1:LocalAgency ;
     rdfs:label "Toms River Township Police Department" ;
     dcterms:identifier "ori:NJ0150700" ;
     ns3:name "Toms River Township Police Department" .
@@ -74,7 +76,7 @@
 
 <https://w3id.org/caselinker/resource/case/ocpo_2026_001/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
-    ns7:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
+    ns8:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
     ns3:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/ocpo_2026_001/event/distribution> a ns6:Event,
@@ -105,6 +107,14 @@
     rdfs:label "five years" ;
     ns6:assesses <https://w3id.org/caselinker/resource/case/ocpo_2026_001/role/offender/1> .
 
+<https://w3id.org/caselinker/resource/case/ocpo_2026_001/step/forensic-exam> a ns6:Event,
+        ns6:InvestigativeAction ;
+    rdfs:label "forensic examination" .
+
+<https://w3id.org/caselinker/resource/case/ocpo_2026_001/step/search-warrant> a ns6:Event,
+        ns6:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
 <https://w3id.org/caselinker/resource/location/ocean-county-nj> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Ocean County" ;
@@ -119,8 +129,8 @@
     ns3:name "Toms River CDP" .
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a ns6:OrganizationLikeEntity,
-        ns7:HotlineOrganization,
-        ns5:FederalAgency ;
+        ns8:HotlineOrganization,
+        ns1:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
     ns3:name "National Center for Missing and Exploited Children" .
@@ -140,9 +150,9 @@
     ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ocpo_2026_001/event/csam> .
 
 <https://w3id.org/caselinker/resource/platform/snapchat> a ns6:DigitalSystemEntity,
-        ns8:MessagingService ;
+        ns7:MessagingService ;
     rdfs:label "Snapchat" ;
-    ns8:encryptionLevel "end-to-end" ;
+    ns7:encryptionLevel "end-to-end" ;
     ns3:name "Snapchat" .
 
 <https://w3id.org/caselinker/resource/case/ocpo_2026_001/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;

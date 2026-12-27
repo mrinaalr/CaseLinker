@@ -1,138 +1,155 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns1: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns3: <https://cacontology.projectvic.org#> .
+@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872> a ns1:CACInvestigation,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/evidence-volume> a ns2:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2025_872> ;
+    ns2:statement "images=13" ;
+    ns2:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1/age> a ns5:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1> ;
+    ns5:concernsAgeQuality ns5:Age ;
+    ns5:hasAgeInYears 29.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/role/offender/1/has-role> a ns2:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2025_872/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/hsi> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
+        ns4:FederalAgency ;
+    rdfs:label "Homeland Security Investigations" ;
+    ns2:name "Homeland Security Investigations" .
+
+<https://w3id.org/caselinker/resource/agency/texas-department-of-public-safety> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
+        ns4:StateAgency ;
+    rdfs:label "Texas Department of Public Safety" ;
+    ns2:name "Texas Department of Public Safety" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872> a ns3:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2025_872" ;
-    dcterms:created "2026-11-23T11:26:44.354515"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:34.887964"^^xsd:dateTime ;
     dcterms:date "2025-04-03"^^xsd:date ;
     dcterms:identifier "ncmec_2025_872" ;
-    dcterms:modified "2026-11-23T11:26:44.354515"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:34.887964"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_872/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.conchovalleyhomepage.com/news/local-news/san-angelo-man-arrested-on-child-porn-charges/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/san-angelo-city-tx>,
         <https://w3id.org/caselinker/resource/location/texas-tx>,
         <https://w3id.org/caselinker/resource/location/tom-green-county-tx> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_872/phase/booked> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_872/phase/booked> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/distribution>,
+    ns3:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_872/phase/booked> ;
+    ns3:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_872/phase/booked> ;
+    ns3:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/online-only>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_872/legal-proceeding> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/hsi>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_872/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_872/step/device-seizure/cell-phone>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_872/step/search-warrant> ;
+    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/texas-department-of-public-safety>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_872/agency/san-angelo-police-department>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_872/agency/tom-green-county-sheriffs-office> ;
-    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1>,
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/snapchat>,
         <https://w3id.org/caselinker/resource/platform/social-media> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1/age> a ns4:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns4:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1> ;
-    ns4:concernsAgeQuality ns4:Age ;
-    ns4:hasAgeInYears 29.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/role/offender/1/has-role> a ns3:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns3:isDirectional true ;
-    ns3:kindOfRelationship "Has_Role" ;
-    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2025_872/person/offender/1> ;
-    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2025_872/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/hsi> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns2:FederalAgency ;
-    rdfs:label "Homeland Security Investigations" ;
-    ns3:name "Homeland Security Investigations" .
-
-<https://w3id.org/caselinker/resource/agency/texas-department-of-public-safety> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns2:StateAgency ;
-    rdfs:label "Texas Department of Public Safety" ;
-    ns3:name "Texas Department of Public Safety" .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2025_872/agency/san-angelo-police-department> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns2:LocalAgency ;
+        ns4:LocalAgency ;
     rdfs:label "San Angelo Police Department" ;
-    ns3:name "San Angelo Police Department" .
+    ns2:name "San Angelo Police Department" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_872/agency/tom-green-county-sheriffs-office> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns2:LocalAgency ;
+        ns4:LocalAgency ;
     rdfs:label "Tom Green County Sheriff's Office" ;
-    ns3:name "Tom Green County Sheriff's Office" .
+    ns2:name "Tom Green County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/charge/1> a ns5:CSAM_Possession,
-        ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/charge/1> a ns6:CSAM_Possession,
+        ns6:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/distribution> a <https://cacontology.projectvic.org/core#Event>,
-        ns5:CSAM_Distribution ;
+        ns6:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/online-only> a ns1:ChildSexualAbuseEvent,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/online-only> a ns3:ChildSexualAbuseEvent,
         <https://cacontology.projectvic.org/core#Event> ;
     rdfs:label "Child Sexual Abuse Event · event/online-only" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/possession> a ns1:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/event/possession> a ns3:CSAMIncident,
         <https://cacontology.projectvic.org/core#Event> ;
     rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_872/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns5:LegalProceeding ;
+        ns6:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): booked into the Tom Green County Detention Center" ;
-    ns5:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns5:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_872/charge/1> .
+    ns6:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns6:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_872/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/role/offender/1> a ns5:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/role/offender/1> a ns6:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/step/device-seizure/cell-phone> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction>,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "cell phone" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/san-angelo-city-tx> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "San Angelo city" ;
     dcterms:identifier "fips:4864472" ;
     skos:altLabel "San Angelo" ;
-    ns3:name "San Angelo city" .
+    ns2:name "San Angelo city" .
 
 <https://w3id.org/caselinker/resource/location/texas-tx> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Texas" ;
     dcterms:identifier "fips:48" ;
-    ns3:name "Texas" .
+    ns2:name "Texas" .
 
 <https://w3id.org/caselinker/resource/location/tom-green-county-tx> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Tom Green County" ;
     dcterms:identifier "fips:48451" ;
-    ns3:name "Tom Green County" .
+    ns2:name "Tom Green County" .
 
 <https://w3id.org/caselinker/resource/platform/online> a <https://cacontology.projectvic.org/core#DigitalSystemEntity> ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
-    ns3:name "online" .
+    ns1:platformType "generic-tag" ;
+    ns2:name "online" .
 
 <https://w3id.org/caselinker/resource/platform/snapchat> a <https://cacontology.projectvic.org/core#DigitalSystemEntity>,
-        ns6:MessagingService ;
+        ns1:MessagingService ;
     rdfs:label "Snapchat" ;
-    ns6:encryptionLevel "end-to-end" ;
-    ns3:name "Snapchat" .
+    ns1:encryptionLevel "end-to-end" ;
+    ns2:name "Snapchat" .
 
 <https://w3id.org/caselinker/resource/platform/social-media> a <https://cacontology.projectvic.org/core#DigitalSystemEntity> ;
     rdfs:label "social media" ;
-    ns6:platformType "generic-tag" ;
-    ns3:name "social media" .
+    ns1:platformType "generic-tag" ;
+    ns2:name "social media" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_872/phase/booked> a ns1:InitialPhase,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_872/phase/booked> a ns3:InitialPhase,
         <https://cacontology.projectvic.org/core#Phase> ;
     rdfs:label "Initial Phase · phase/booked" .
 

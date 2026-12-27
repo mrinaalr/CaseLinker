@@ -1,22 +1,65 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
 @prefix ns3: <https://cacontology.projectvic.org#> .
-@prefix ns4: <https://cacontology.projectvic.org/core#> .
-@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns7: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns7: <https://cacontology.projectvic.org/temporal#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1/extraction-confidence> a ns2:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1> ;
+    ns2:hasConfidence 0.65 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns3:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/svicac_2022_016/narrative> ;
+    ns2:hasConfidence 0.5131 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/evidence-volume> a ns1:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns1:object <https://w3id.org/caselinker/resource/case/svicac_2022_016> ;
+    ns1:statement "images=513; videos=29" ;
+    ns1:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1/age> a ns7:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns7:ageSubject <https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1> ;
+    ns7:concernsAgeQuality ns7:Age ;
+    ns7:hasAgeInYears 61.0 .
+
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/role/offender/1/has-role> a ns1:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns1:isDirectional true ;
+    ns1:kindOfRelationship "Has_Role" ;
+    ns1:source <https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1> ;
+    ns1:target <https://w3id.org/caselinker/resource/case/svicac_2022_016/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "Federal Bureau of Investigation" ;
+    skos:altLabel "FBI" ;
+    ns1:name "Federal Bureau of Investigation" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a ns2:OrganizationLikeEntity,
+        ns5:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    ns1:name "U.S. Attorney's Office" .
+
 <https://w3id.org/caselinker/resource/case/svicac_2022_016> a ns3:CACInvestigation,
-        ns4:EnduringEntity ;
+        ns2:EnduringEntity ;
     rdfs:label "Case svicac_2022_016" ;
-    dcterms:created "2026-11-23T13:15:16.472573"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:41:29.775817"^^xsd:dateTime ;
     dcterms:date "2022"^^xsd:gYear ;
     dcterms:identifier "svicac_2022_016" ;
-    dcterms:modified "2026-11-23T13:15:16.472573"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:41:29.775817"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/svicac_2022_016/provenance> ;
     dcterms:publisher "SVICAC" ;
     dcterms:source <https://www.mercurynews.com/2022/03/01/san-jose-man-charged-with-possession-of-child-pornography-2/> ;
@@ -26,98 +69,72 @@
     ns3:hasPhase <https://w3id.org/caselinker/resource/case/svicac_2022_016/phase/charged> ;
     ns3:hasStep <https://w3id.org/caselinker/resource/case/svicac_2022_016/event/online-only>,
         <https://w3id.org/caselinker/resource/case/svicac_2022_016/event/possession>,
-        <https://w3id.org/caselinker/resource/case/svicac_2022_016/legal-proceeding> ;
-    ns7:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
+        <https://w3id.org/caselinker/resource/case/svicac_2022_016/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/svicac_2022_016/step/device-seizure/computer>,
+        <https://w3id.org/caselinker/resource/case/svicac_2022_016/step/search-warrant> ;
+    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1>,
+    ns1:object <https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1>,
         <https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1/extraction-confidence> a ns4:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1> ;
-    ns4:hasConfidence 0.65 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/assessment/semantic/possession-csam> a ns4:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns3:CSAMIncident ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/svicac_2022_016/narrative> ;
-    ns4:hasConfidence 0.5131 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1/age> a ns1:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns1:ageSubject <https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1> ;
-    ns1:concernsAgeQuality ns1:Age ;
-    ns1:hasAgeInYears 61.0 .
-
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/svicac_2022_016/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/fbi> a ns4:OrganizationLikeEntity,
-        ns7:FederalAgency ;
-    rdfs:label "Federal Bureau of Investigation" ;
-    skos:altLabel "FBI" ;
-    ns2:name "Federal Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a ns4:OrganizationLikeEntity,
-        ns7:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns2:name "U.S. Attorney's Office" .
-
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/charge/1> a ns6:CSAM_Possession,
-        ns6:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/charge/1> a ns4:CSAM_Possession,
+        ns4:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
 <https://w3id.org/caselinker/resource/case/svicac_2022_016/event/online-only> a ns3:ChildSexualAbuseEvent,
-        ns4:Event ;
+        ns2:Event ;
     rdfs:label "Child Sexual Abuse Event · event/online-only" .
 
 <https://w3id.org/caselinker/resource/case/svicac_2022_016/event/possession> a ns3:CSAMIncident,
-        ns4:Event ;
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/legal-proceeding> a ns4:Event,
-        ns4:LegalEvent,
-        ns6:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
+        ns4:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns6:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns6:hasCharge <https://w3id.org/caselinker/resource/case/svicac_2022_016/charge/1> .
+    ns4:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns4:hasCharge <https://w3id.org/caselinker/resource/case/svicac_2022_016/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/svicac_2022_016/role/offender/1> a ns6:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/role/offender/1> a ns4:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/location/campbell-city-ca> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/step/device-seizure/computer> a ns2:Event,
+        ns2:InvestigativeAction,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "computer" .
+
+<https://w3id.org/caselinker/resource/case/svicac_2022_016/step/search-warrant> a ns2:Event,
+        ns2:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/location/campbell-city-ca> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Campbell city" ;
     dcterms:identifier "fips:0610345" ;
     skos:altLabel "Campbell" ;
-    ns2:name "Campbell city" .
+    ns1:name "Campbell city" .
 
-<https://w3id.org/caselinker/resource/location/san-jose-city-ca> a ns4:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/san-jose-city-ca> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "San Jose city" ;
     dcterms:identifier "fips:0668000" ;
     skos:altLabel "San Jose" ;
-    ns2:name "San Jose city" .
+    ns1:name "San Jose city" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns4:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a ns2:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns5:platformType "generic-tag" ;
-    ns2:name "online" .
+    ns6:platformType "generic-tag" ;
+    ns1:name "online" .
 
 <https://w3id.org/caselinker/resource/case/svicac_2022_016/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "was a maintenance worker for the city of Campbell and had an office in a building that also houses a preschool" ;
     dcterms:source <https://www.mercurynews.com/2022/03/01/san-jose-man-charged-with-possession-of-child-pornography-2/> ;
-    ns2:description "was a maintenance worker for the city of Campbell and had an office in a building that also houses a preschool" .
+    ns1:description "was a maintenance worker for the city of Campbell and had an office in a building that also houses a preschool" .
 
 <https://w3id.org/caselinker/resource/case/svicac_2022_016/phase/charged> a ns3:LegalProcessPhase,
-        ns4:Phase ;
+        ns2:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
 <https://w3id.org/caselinker/resource/case/svicac_2022_016/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;

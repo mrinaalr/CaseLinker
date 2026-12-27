@@ -1,50 +1,32 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/core#> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://cacontology.projectvic.org#> .
+@prefix ns2: <https://cacontology.projectvic.org/core#> .
+@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015> a ns2:CACInvestigation,
-        ns1:EnduringEntity ;
-    rdfs:label "Case ncmec_2025_1015" ;
-    dcterms:created "2026-11-23T11:27:43.340869"^^xsd:dateTime ;
-    dcterms:date "2025-11-15"^^xsd:date ;
-    dcterms:identifier "ncmec_2025_1015" ;
-    dcterms:modified "2026-11-23T11:27:43.340869"^^xsd:dateTime ;
-    dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/provenance> ;
-    dcterms:publisher "NCMEC" ;
-    dcterms:source <https://www.wyomingnews.com/laramieboomerang/news/laramie-man-sentenced-for-possession-of-child-pornography/article_f59a3d80-588a-4a02-9cb0-0b81eaa0630b.html> ;
-    dcterms:spatial <https://w3id.org/caselinker/resource/location/casper-city>,
-        <https://w3id.org/caselinker/resource/location/laramie-city> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/phase/sentenced> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/phase/sentenced> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/distribution>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-step/sentenced> ;
-    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
-        <https://w3id.org/caselinker/resource/agency/ncmec>,
-        <https://w3id.org/caselinker/resource/agency/usao> ;
-    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1>,
-        <https://w3id.org/caselinker/resource/platform/kik> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/assessment/semantic/possession-csam> a ns1:AssessmentResult ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/assessment/semantic/possession-csam> a ns2:AssessmentResult ;
     rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns2:CSAMIncident ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/narrative> ;
-    ns1:hasConfidence 0.5304 ;
-    ns1:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+    dcterms:subject ns1:CSAMIncident ;
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/narrative> ;
+    ns2:hasConfidence 0.5304 ;
+    ns2:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1/age> a ns3:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/evidence-volume> a ns4:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2025_1015> ;
+    ns4:statement "images=600" ;
+    ns4:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1/age> a ns5:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns3:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1> ;
-    ns3:concernsAgeQuality ns3:Age ;
-    ns3:hasAgeInYears 25.0 .
+    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1> ;
+    ns5:concernsAgeQuality ns5:Age ;
+    ns5:hasAgeInYears 25.0 .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1/has-role> a ns4:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -53,87 +35,116 @@
     ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1> ;
     ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/agency/icac> a ns1:OrganizationLikeEntity,
+<https://w3id.org/caselinker/resource/agency/icac> a ns2:OrganizationLikeEntity,
         ns6:FederalAgency ;
     rdfs:label "ICAC Task Force" ;
     skos:altLabel "ICAC" ;
     ns4:name "ICAC Task Force" .
 
-<https://w3id.org/caselinker/resource/agency/ncmec> a ns1:OrganizationLikeEntity,
+<https://w3id.org/caselinker/resource/agency/ncmec> a ns2:OrganizationLikeEntity,
         ns6:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
     ns4:name "National Center for Missing and Exploited Children" .
 
-<https://w3id.org/caselinker/resource/agency/usao> a ns1:OrganizationLikeEntity,
+<https://w3id.org/caselinker/resource/agency/usao> a ns2:OrganizationLikeEntity,
         ns6:FederalAgency ;
     rdfs:label "U.S. Attorney's Office" ;
     ns4:name "U.S. Attorney's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/charge/1> a ns5:CSAM_Possession,
-        ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015> a ns1:CACInvestigation,
+        ns2:EnduringEntity ;
+    rdfs:label "Case ncmec_2025_1015" ;
+    dcterms:created "2026-12-26T13:14:37.399132"^^xsd:dateTime ;
+    dcterms:date "2025-11-15"^^xsd:date ;
+    dcterms:identifier "ncmec_2025_1015" ;
+    dcterms:modified "2026-12-26T13:14:37.399132"^^xsd:dateTime ;
+    dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/provenance> ;
+    dcterms:publisher "NCMEC" ;
+    dcterms:source <https://www.wyomingnews.com/laramieboomerang/news/laramie-man-sentenced-for-possession-of-child-pornography/article_f59a3d80-588a-4a02-9cb0-0b81eaa0630b.html> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/casper-city>,
+        <https://w3id.org/caselinker/resource/location/laramie-city> ;
+    ns1:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/phase/sentenced> ;
+    ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/phase/sentenced> ;
+    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/distribution>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/possession>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-step/sentenced>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/step/forensic-exam> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+        <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/agency/usao> ;
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/kik> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/charge/1> a ns3:CSAM_Possession,
+        ns3:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/distribution> a ns1:Event,
-        ns5:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/distribution> a ns2:Event,
+        ns3:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-proceeding> a ns1:Event,
-        ns1:LegalEvent,
-        ns5:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-proceeding> a ns2:Event,
+        ns2:LegalEvent,
+        ns3:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns5:chargeCount "2"^^xsd:nonNegativeInteger ;
-    ns5:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/charge/1> ;
-    ns5:resultsSentence <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/1>,
+    ns3:chargeCount "2"^^xsd:nonNegativeInteger ;
+    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/charge/1> ;
+    ns3:resultsSentence <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/2>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/3> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-step/sentenced> a ns1:Event,
-        ns1:LegalEvent,
-        ns5:LegalProceeding,
-        ns5:SentencingHearing ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/legal-step/sentenced> a ns2:Event,
+        ns2:LegalEvent,
+        ns3:LegalProceeding,
+        ns3:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/1> a ns5:CriminalSentence,
-        ns5:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/1> a ns3:CriminalSentence,
+        ns3:PrisonSentence ;
     rdfs:label "78 months" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/2> a ns5:CriminalSentence,
-        ns5:SupervisedRelease ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/2> a ns3:CriminalSentence,
+        ns3:SupervisedRelease ;
     rdfs:label "five years supervised release" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/3> a ns5:CriminalSentence,
-        ns5:MonetaryPenalty ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/sentence/3> a ns3:CriminalSentence,
+        ns3:MonetaryPenalty ;
     rdfs:label "$21,000" ;
-    ns1:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
+    ns2:assesses <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/location/casper-city> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/step/forensic-exam> a ns2:Event,
+        ns2:InvestigativeAction ;
+    rdfs:label "forensic examination" .
+
+<https://w3id.org/caselinker/resource/location/casper-city> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Casper city" ;
     dcterms:identifier "fips:5613150" ;
     skos:altLabel "Casper" ;
     ns4:name "Casper city" .
 
-<https://w3id.org/caselinker/resource/location/laramie-city> a ns1:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/laramie-city> a ns2:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Laramie city" ;
     dcterms:identifier "fips:5645050" ;
     skos:altLabel "Laramie" ;
     ns4:name "Laramie city" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/possession> a ns2:CSAMIncident,
-        ns1:Event ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/possession> a ns1:CSAMIncident,
+        ns2:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns2:severityLevel 3 ;
-    ns2:usesChannel <https://w3id.org/caselinker/resource/platform/kik> .
+    ns1:severityLevel 3 ;
+    ns1:usesChannel <https://w3id.org/caselinker/resource/platform/kik> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/phase/sentenced> a ns1:Phase,
-        ns5:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/phase/sentenced> a ns2:Phase,
+        ns3:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
-<https://w3id.org/caselinker/resource/platform/kik> a ns1:DigitalSystemEntity,
+<https://w3id.org/caselinker/resource/platform/kik> a ns2:DigitalSystemEntity,
         <https://cacontology.projectvic.org/platforms#MessagingService> ;
     rdfs:label "Kik" ;
     ns4:name "Kik" .
@@ -141,7 +152,7 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> a ns2:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2025_1015/role/offender/1> a ns1:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/possession> .
+    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_1015/event/possession> .
 

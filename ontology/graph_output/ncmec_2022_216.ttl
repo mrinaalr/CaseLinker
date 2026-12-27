@@ -1,23 +1,61 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns1: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns3: <https://cacontology.projectvic.org/custodial#> .
+@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns5: <https://cacontology.projectvic.org/platforms#> .
 @prefix ns6: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns7: <https://cacontology.projectvic.org/custodial#> .
-@prefix ns8: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns7: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns8: <https://cacontology.projectvic.org/core#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1/extraction-confidence> a ns8:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    ns8:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1> ;
+    ns8:hasConfidence 0.65 ;
+    ns8:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/evidence-volume> a ns4:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2022_216> ;
+    ns4:statement "images=20" ;
+    ns4:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1/age> a ns6:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 32.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1/has-role> a ns4:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1/has-role> a ns4:Relationship ;
+    rdfs:label "Relationship · role/victim/1/has-role" ;
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/victim/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1> .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a ns8:OrganizationLikeEntity,
+        ns1:FederalAgency ;
+    rdfs:label "Federal Bureau of Investigation" ;
+    skos:altLabel "FBI" ;
+    ns4:name "Federal Bureau of Investigation" .
+
 <https://w3id.org/caselinker/resource/case/ncmec_2022_216> a ns2:CACInvestigation,
-        ns3:EnduringEntity ;
+        ns8:EnduringEntity ;
     rdfs:label "Case ncmec_2022_216" ;
-    dcterms:created "2026-11-23T11:04:31.291374"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:42.287560"^^xsd:dateTime ;
     dcterms:date "2022-05-10"^^xsd:date ;
     dcterms:identifier "ncmec_2022_216" ;
-    dcterms:modified "2026-11-23T11:04:31.291374"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:42.287560"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_216/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wbaltv.com/article/westminster-high-school-evan-frock-arrested-child-pornography-charges/39949573> ;
@@ -27,119 +65,93 @@
     ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_216/phase/arrested> ;
     ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/csam>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/trust-violation>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_216/legal-proceeding> ;
-    ns8:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_216/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_216/step/search-warrant> ;
+    ns1:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_216/agency/carroll-county-sheriffs-office> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1>,
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/chat>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1/extraction-confidence> a ns3:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1> ;
-    ns3:hasConfidence 0.65 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1/age> a ns6:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1> ;
-    ns6:concernsAgeQuality ns6:Age ;
-    ns6:hasAgeInYears 32.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/victim/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1> .
-
-<https://w3id.org/caselinker/resource/agency/fbi> a ns3:OrganizationLikeEntity,
-        ns8:FederalAgency ;
-    rdfs:label "Federal Bureau of Investigation" ;
-    skos:altLabel "FBI" ;
-    ns1:name "Federal Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/agency/carroll-county-sheriffs-office> a ns3:OrganizationLikeEntity,
-        ns8:LocalAgency ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/agency/carroll-county-sheriffs-office> a ns8:OrganizationLikeEntity,
+        ns1:LocalAgency ;
     rdfs:label "Carroll County Sheriff's Office" ;
-    ns1:name "Carroll County Sheriff's Office" .
+    ns4:name "Carroll County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/charge/1> a ns4:CSAM_Possession,
-        ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/charge/1> a ns7:CSAM_Possession,
+        ns7:CriminalCharge ;
     rdfs:label "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/trust-violation> a ns7:CustodialAbuse,
-        ns7:TrustViolation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/trust-violation> a ns3:CustodialAbuse,
+        ns3:TrustViolation ;
     rdfs:label "Custodial Abuse · event/trust-violation" ;
-    ns7:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> ;
-    ns7:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2022_216/relationship/parent> .
+    ns3:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> ;
+    ns3:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2022_216/relationship/parent> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/legal-proceeding> a ns3:Event,
-        ns3:LegalEvent,
-        ns4:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/legal-proceeding> a ns8:Event,
+        ns8:LegalEvent,
+        ns7:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): held without bond" ;
-    ns4:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns4:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_216/charge/1> .
+    ns7:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns7:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_216/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/relationship/parent> a ns7:CaregiverRelationship,
-        ns7:CustodialRelationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/relationship/parent> a ns3:CaregiverRelationship,
+        ns3:CustodialRelationship ;
     rdfs:label "Caregiver Relationship · relationship/parent" ;
-    ns7:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1> ;
-    ns7:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> ;
-    ns7:relationshipType "parent" ;
-    ns1:isDirectional true ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1> .
+    ns3:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1> ;
+    ns3:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> ;
+    ns3:relationshipType "parent" ;
+    ns4:isDirectional true ;
+    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/victim/1> .
 
-<https://w3id.org/caselinker/resource/location/maryland-md> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/step/search-warrant> a ns8:Event,
+        ns8:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/location/maryland-md> a ns8:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Maryland" ;
     dcterms:identifier "fips:24" ;
     skos:altLabel "Md." ;
-    ns1:name "Maryland" .
+    ns4:name "Maryland" .
 
-<https://w3id.org/caselinker/resource/location/westminster-city-md> a ns3:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/westminster-city-md> a ns8:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Westminster city" ;
     dcterms:identifier "fips:2483100" ;
     skos:altLabel "Westminster" ;
-    ns1:name "Westminster city" .
+    ns4:name "Westminster city" .
 
-<https://w3id.org/caselinker/resource/platform/chat> a ns3:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/chat> a ns8:DigitalSystemEntity ;
     rdfs:label "chat" ;
     ns5:platformType "generic-tag" ;
-    ns1:name "chat" .
+    ns4:name "chat" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_216/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
     rdfs:label "chatting on the fictitious Snapchat account with students from the school where he is employed" ;
     dcterms:source <https://www.wbaltv.com/article/westminster-high-school-evan-frock-arrested-child-pornography-charges/39949573> ;
-    ns1:description "chatting on the fictitious Snapchat account with students from the school where he is employed" .
+    ns4:description "chatting on the fictitious Snapchat account with students from the school where he is employed" ;
+    ns4:tag "tech_use" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_216/person/victim/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/victim/1" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_216/phase/arrested> a ns2:InitialPhase,
-        ns3:Phase ;
+        ns8:Phase ;
     rdfs:label "Initial Phase · phase/arrested" .
 
-<https://w3id.org/caselinker/resource/platform/snapchat> a ns3:DigitalSystemEntity,
+<https://w3id.org/caselinker/resource/platform/snapchat> a ns8:DigitalSystemEntity,
         ns5:MessagingService ;
     rdfs:label "Snapchat" ;
     ns5:encryptionLevel "end-to-end" ;
-    ns1:name "Snapchat" .
+    ns4:name "Snapchat" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/csam> a ns2:CSAMIncident,
-        ns3:Event ;
+        ns8:Event ;
     rdfs:label "CSAMIncident · event/csam" ;
     ns2:usesChannel <https://w3id.org/caselinker/resource/platform/snapchat> .
 
@@ -150,7 +162,7 @@
     rdfs:label "Victim Role · role/victim/1" ;
     ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/csam> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> a ns4:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_216/role/offender/1> a ns7:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_216/event/csam> .
 

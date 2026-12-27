@@ -1,10 +1,10 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://cacontology.projectvic.org#> .
 @prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns3: <https://cacontology.projectvic.org/hotlines#> .
 @prefix ns4: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns6: <https://cacontology.projectvic.org/hotlines#> .
+@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2023_420> a ns1:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2023_420" ;
-    dcterms:created "2026-11-23T11:10:20.388823"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:55.595276"^^xsd:dateTime ;
     dcterms:date "2023"^^xsd:gYear ;
     dcterms:identifier "ncmec_2023_420" ;
-    dcterms:modified "2026-11-23T11:10:20.388823"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:55.595276"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2023_420/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://dailyvoice.com/new-jersey/cape-may/south-jersey-man-arrested-for-child-pornography/> ;
@@ -24,8 +24,11 @@
     ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_420/phase/arrested> ;
     ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_420/event/csam>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_420/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2023_420/operation> ;
-    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_420/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_420/step/device-seizure/cellphones>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_420/step/device-seizure/computers>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_420/step/search-warrant> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/agency/new-jersey-state-police-nj> ;
     ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2023_420/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_420/person/offender/1> .
@@ -44,34 +47,48 @@
     ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2023_420/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/new-jersey-state-police-nj> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:StateAgency ;
+        ns6:StateAgency ;
     rdfs:label "New Jersey State Police" ;
     ns2:name "New Jersey State Police" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_420/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_420/charge/1> a ns5:CSAM_Possession,
+        ns5:CriminalCharge ;
     rdfs:label "child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_420/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
-    ns6:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
+    ns3:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
     ns2:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_420/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding ;
+        ns5:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): held in the Cape May County Correctional Center" ;
-    ns3:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_420/charge/1> .
+    ns5:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns5:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_420/charge/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_420/operation> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_420/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_420/role/offender/1> a ns5:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2023_420/event/csam> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_420/step/device-seizure/cellphones> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction>,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "cellphones" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_420/step/device-seizure/computers> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction>,
+        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
+    rdfs:label "computers" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_420/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/cape-may-county-nj> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
@@ -80,8 +97,8 @@
     ns2:name "Cape May County" .
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns6:HotlineOrganization,
-        ns5:FederalAgency ;
+        ns3:HotlineOrganization,
+        ns6:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
     ns2:name "National Center for Missing and Exploited Children" .

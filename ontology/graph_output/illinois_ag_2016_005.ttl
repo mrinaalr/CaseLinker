@@ -1,8 +1,8 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns5: <https://cacontology.projectvic.org/temporal#> .
 @prefix ns6: <https://cacontology.projectvic.org/core#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -12,11 +12,11 @@
 <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005> a ns1:CACInvestigation,
         ns6:EnduringEntity ;
     rdfs:label "Case illinois_ag_2016_005" ;
-    dcterms:created "2026-11-23T12:33:09.930582"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:22:12.517970"^^xsd:dateTime ;
     dcterms:date "2016-09-07"^^xsd:date ;
     dcterms:identifier "illinois_ag_2016_005" ;
     dcterms:isPartOf <https://w3id.org/caselinker/resource/operation/glass-house> ;
-    dcterms:modified "2026-11-23T12:33:09.930582"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:22:12.517970"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/provenance> ;
     dcterms:publisher "ILLINOIS AG" ;
     dcterms:source <https://illinoisattorneygeneral.gov/News-Room/2006-2018-Press-Archive/201609-07%20WINNEBAGO%20COUNTY%20MAN%20SENTENCED%20IN%20CHILD%20PORNOGRAPHY%20CASE.pdf> ;
@@ -31,10 +31,11 @@
         <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/event/possession>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/event/trafficking>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/legal-step/sentenced> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+        <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/legal-step/sentenced>,
+        <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/step/search-warrant> ;
+    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/winnebago-county-sheriff-s-office-il> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/person/offender/1> .
+    ns4:object <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/person/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/person/offender/1/age> a ns5:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
@@ -42,24 +43,24 @@
     ns5:concernsAgeQuality ns5:Age ;
     ns5:hasAgeInYears 40.0 .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/role/offender/1/has-role> a ns2:Relationship ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/role/offender/1/has-role> a ns4:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/role/offender/1> .
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/person/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/icac> a ns6:OrganizationLikeEntity,
-        ns4:FederalAgency ;
+        ns2:FederalAgency ;
     rdfs:label "ICAC Task Force" ;
     skos:altLabel "ICAC" ;
-    ns2:name "ICAC Task Force" .
+    ns4:name "ICAC Task Force" .
 
 <https://w3id.org/caselinker/resource/agency/winnebago-county-sheriff-s-office-il> a ns6:OrganizationLikeEntity,
-        ns4:LocalAgency ;
+        ns2:LocalAgency ;
     rdfs:label "Winnebago County Sheriff's Office" ;
     dcterms:identifier "ori:IL1010000" ;
-    ns2:name "Winnebago County Sheriff's Office" .
+    ns4:name "Winnebago County Sheriff's Office" .
 
 <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/charge/1> a ns3:CSAM_Possession,
         ns3:CriminalCharge ;
@@ -105,35 +106,39 @@
     rdfs:label "12 years" ;
     ns6:assesses <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/role/offender/1> .
 
+<https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/step/search-warrant> a ns6:Event,
+        ns6:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
 <https://w3id.org/caselinker/resource/location/chicago-city-il> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Chicago city" ;
     dcterms:identifier "fips:1714000" ;
     skos:altLabel "Chicago" ;
-    ns2:name "Chicago city" .
+    ns4:name "Chicago city" .
 
 <https://w3id.org/caselinker/resource/location/illinois-il> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Illinois" ;
     dcterms:identifier "fips:17" ;
-    ns2:name "Illinois" .
+    ns4:name "Illinois" .
 
 <https://w3id.org/caselinker/resource/location/machesney-park-village-il> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Machesney Park village" ;
     dcterms:identifier "fips:1745726" ;
     skos:altLabel "Machesney Park" ;
-    ns2:name "Machesney Park village" .
+    ns4:name "Machesney Park village" .
 
 <https://w3id.org/caselinker/resource/location/winnebago-county-il> a ns6:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Winnebago County" ;
     dcterms:identifier "fips:17201" ;
-    ns2:name "Winnebago County" .
+    ns4:name "Winnebago County" .
 
-<https://w3id.org/caselinker/resource/operation/glass-house> a ns4:NamedMultiJurisdictionalOperation ;
+<https://w3id.org/caselinker/resource/operation/glass-house> a ns2:NamedMultiJurisdictionalOperation ;
     rdfs:label "Operation Glass House" ;
-    ns2:name "Operation Glass House" .
+    ns4:name "Operation Glass House" .
 
 <https://w3id.org/caselinker/resource/case/illinois_ag_2016_005/phase/sentenced> a ns6:Phase,
         ns3:SentencingPhase ;

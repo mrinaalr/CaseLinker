@@ -1,10 +1,10 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns1: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns2: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns3: <https://cacontology.projectvic.org#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns5: <https://cacontology.projectvic.org/hotlines#> .
-@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_100> a ns3:CACInvestigation,
         <https://cacontology.projectvic.org/core#EnduringEntity> ;
     rdfs:label "Case ncmec_2024_100" ;
-    dcterms:created "2026-11-23T11:12:52.751291"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:01.100127"^^xsd:dateTime ;
     dcterms:date "2024-01-04"^^xsd:date ;
     dcterms:identifier "ncmec_2024_100" ;
-    dcterms:modified "2026-11-23T11:12:52.751291"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:01.100127"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_100/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://kmph.com/news/local/man-arrested-for-possession-of-child-porn-in-visalia-child-abuse-material-south-giddings-street-youth-services-unit-national-center-for-missing-and-exploited-children-ncmec-tulare-county-adult-pre-trial-facility> ;
@@ -25,74 +25,79 @@
     ns3:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_100/phase/booked> ;
     ns3:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_100/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_100/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_100/operation> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_100/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_100/step/search-warrant> ;
+    ns1:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_100/agency/visalia-police-department> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2024_100/cybertip>,
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2024_100/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1/age> a ns2:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1/age> a ns6:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns2:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1> ;
-    ns2:concernsAgeQuality ns2:Age ;
-    ns2:hasAgeInYears 65.0 .
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 65.0 .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_100/role/offender/1/has-role> a ns1:Relationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_100/role/offender/1/has-role> a ns4:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2024_100/role/offender/1> .
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2024_100/person/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2024_100/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_100/agency/visalia-police-department> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:LocalAgency ;
+        ns1:LocalAgency ;
     rdfs:label "Visalia Police Department" ;
-    ns1:name "Visalia Police Department" .
+    ns4:name "Visalia Police Department" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_100/charge/1> a ns6:CSAM_Possession,
-        ns6:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_100/charge/1> a ns2:CSAM_Possession,
+        ns2:CriminalCharge ;
     rdfs:label "child porn" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_100/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
     ns5:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
-    ns1:name "observe" .
+    ns4:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_100/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns6:LegalProceeding ;
+        ns2:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns6:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns6:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_100/charge/1> .
+    ns2:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns2:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_100/charge/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_100/operation> a <https://cacontology.projectvic.org/core#Event>,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_100/role/offender/1> a ns6:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_100/role/offender/1> a ns2:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns3:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_100/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_100/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
+        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/california-ca> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "California" ;
     dcterms:identifier "fips:06" ;
     skos:altLabel "Calif." ;
-    ns1:name "California" .
+    ns4:name "California" .
 
 <https://w3id.org/caselinker/resource/location/visalia-city-ca> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Visalia city" ;
     dcterms:identifier "fips:0682954" ;
     skos:altLabel "Visalia" ;
-    ns1:name "Visalia city" .
+    ns4:name "Visalia city" .
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
         ns5:HotlineOrganization,
-        ns4:FederalAgency ;
+        ns1:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
-    ns1:name "National Center for Missing and Exploited Children" .
+    ns4:name "National Center for Missing and Exploited Children" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_100/event/possession> a ns3:CSAMIncident,
         <https://cacontology.projectvic.org/core#Event> ;

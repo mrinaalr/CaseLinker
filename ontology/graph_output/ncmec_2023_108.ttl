@@ -1,117 +1,128 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://cacontology.projectvic.org#> .
+@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org#> .
+@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns6: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns7: <https://cacontology.projectvic.org/hotlines#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108> a ns6:CACInvestigation,
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns1:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_108/narrative> ;
+    ns3:hasConfidence 0.5107 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/evidence-volume> a ns2:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2023_108> ;
+    ns2:statement "images=2000" ;
+    ns2:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1/age> a ns5:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1> ;
+    ns5:concernsAgeQuality ns5:Age ;
+    ns5:hasAgeInYears 47.0 .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/role/offender/1/has-role> a ns2:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2023_108/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108> a ns1:CACInvestigation,
         ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2023_108" ;
-    dcterms:created "2026-11-23T11:07:59.844139"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:50.460937"^^xsd:dateTime ;
     dcterms:date "2023"^^xsd:gYear ;
     dcterms:identifier "ncmec_2023_108" ;
-    dcterms:modified "2026-11-23T11:07:59.844139"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:50.460937"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2023_108/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://bucks.crimewatchpa.com/da/29567/post/pennsbury-music-instructor-charged-possession-child-pornography> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/bucks-county-pa>,
         <https://w3id.org/caselinker/resource/location/new-jersey-nj> ;
-    ns6:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_108/phase/charged> ;
-    ns6:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_108/phase/charged> ;
-    ns6:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_108/event/possession>,
+    ns1:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_108/phase/charged> ;
+    ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_108/phase/charged> ;
+    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_108/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_108/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2023_108/operation> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_108/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_108/step/forensic-exam> ;
+    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_108/agency/bucks-county-detectives>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_108/agency/bucks-county-district-attorneys-office> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2023_108/cybertip>,
+    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2023_108/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns6:CSAMIncident ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2023_108/narrative> ;
-    ns3:hasConfidence 0.5107 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1/age> a ns4:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns4:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1> ;
-    ns4:concernsAgeQuality ns4:Age ;
-    ns4:hasAgeInYears 47.0 .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2023_108/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2023_108/role/offender/1> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2023_108/agency/bucks-county-detectives> a ns3:OrganizationLikeEntity,
-        ns2:LocalAgency ;
+        ns4:LocalAgency ;
     rdfs:label "Bucks County Detectives" ;
-    ns1:name "Bucks County Detectives" .
+    ns2:name "Bucks County Detectives" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_108/agency/bucks-county-district-attorneys-office> a ns3:OrganizationLikeEntity,
-        ns2:StateAgency ;
+        ns4:StateAgency ;
     rdfs:label "Bucks County District Attorney's Office" ;
-    ns1:name "Bucks County District Attorney's Office" .
+    ns2:name "Bucks County District Attorney's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/charge/1> a ns5:CSAM_Possession,
-        ns5:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/charge/1> a ns6:CSAM_Possession,
+        ns6:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_108/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
     rdfs:label "CyberTipline report" ;
     ns7:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
-    ns1:name "observe" .
+    ns2:name "observe" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_108/legal-proceeding> a ns3:Event,
         ns3:LegalEvent,
-        ns5:LegalProceeding ;
+        ns6:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns5:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns5:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_108/charge/1> .
+    ns6:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns6:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_108/charge/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_108/operation> a ns3:Event,
         <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/role/offender/1> a ns5:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/role/offender/1> a ns6:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns6:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2023_108/event/possession> .
+    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2023_108/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/step/forensic-exam> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "forensic examination" .
 
 <https://w3id.org/caselinker/resource/location/bucks-county-pa> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Bucks County" ;
     dcterms:identifier "fips:42017" ;
-    ns1:name "Bucks County" .
+    ns2:name "Bucks County" .
 
 <https://w3id.org/caselinker/resource/location/new-jersey-nj> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "New Jersey" ;
     dcterms:identifier "fips:34" ;
     skos:altLabel "N.j." ;
-    ns1:name "New Jersey" .
+    ns2:name "New Jersey" .
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a ns3:OrganizationLikeEntity,
         ns7:HotlineOrganization,
-        ns2:FederalAgency ;
+        ns4:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
-    ns1:name "National Center for Missing and Exploited Children" .
+    ns2:name "National Center for Missing and Exploited Children" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/event/possession> a ns6:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/event/possession> a ns1:CSAMIncident,
         ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2023_108/phase/charged> a ns6:LegalProcessPhase,
+<https://w3id.org/caselinker/resource/case/ncmec_2023_108/phase/charged> a ns1:LegalProcessPhase,
         ns3:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 

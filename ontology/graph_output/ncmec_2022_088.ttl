@@ -1,61 +1,69 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns1: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns2: <https://cacontology.projectvic.org#> .
 @prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org#> .
+@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
+@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_088> a ns4:CACInvestigation,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
+    rdfs:label "semantic similarity · possession_csam" ;
+    dcterms:subject ns2:CSAMIncident ;
+    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_088/narrative> ;
+    ns3:hasConfidence 0.5391 ;
+    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/evidence-volume> a ns4:Annotation ;
+    rdfs:label "evidence volume" ;
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2022_088> ;
+    ns4:statement "videos=25" ;
+    ns4:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/role/offender/1/has-role> a ns4:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    ns4:isDirectional true ;
+    ns4:kindOfRelationship "Has_Role" ;
+    ns4:source <https://w3id.org/caselinker/resource/case/ncmec_2022_088/person/offender/1> ;
+    ns4:target <https://w3id.org/caselinker/resource/case/ncmec_2022_088/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/pennsylvania-attorney-generals-office> a ns3:OrganizationLikeEntity,
+        ns6:StateAgency ;
+    rdfs:label "Pennsylvania Attorney General's Office" ;
+    ns4:name "Pennsylvania Attorney General's Office" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088> a ns2:CACInvestigation,
         ns3:EnduringEntity ;
     rdfs:label "Case ncmec_2022_088" ;
-    dcterms:created "2026-11-23T11:03:42.067690"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:13:40.458794"^^xsd:dateTime ;
     dcterms:date "2022-06-27"^^xsd:date ;
     dcterms:identifier "ncmec_2022_088" ;
-    dcterms:modified "2026-11-23T11:03:42.067690"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:13:40.458794"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_088/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.abc27.com/news/local/chambersburg-man-charged-with-possession-of-child-pornography/#:~:text=Williams%20was%20charged%20with%2025,and%20held%20on%20%24100%2C000%20bail> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/chambersburg-borough-pa>,
         <https://w3id.org/caselinker/resource/location/pennsylvania-pa> ;
-    ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_088/phase/charged> ;
-    ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_088/phase/charged> ;
-    ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/distribution>,
+    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_088/phase/charged> ;
+    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_088/phase/charged> ;
+    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_088/legal-proceeding> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/pennsylvania-attorney-generals-office>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_088/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_088/step/forensic-exam>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_088/step/search-warrant> ;
+    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/pennsylvania-attorney-generals-office>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_088/agency/attorney-generals-child-predator-section> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2022_088/person/offender/1>,
+    ns4:object <https://w3id.org/caselinker/resource/case/ncmec_2022_088/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/dropbox>,
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/social-media> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_088/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
-    rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns4:CSAMIncident ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/ncmec_2022_088/narrative> ;
-    ns3:hasConfidence 0.5391 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_088/role/offender/1/has-role> a ns1:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2022_088/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2022_088/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/pennsylvania-attorney-generals-office> a ns3:OrganizationLikeEntity,
-        ns2:StateAgency ;
-    rdfs:label "Pennsylvania Attorney General's Office" ;
-    ns1:name "Pennsylvania Attorney General's Office" .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2022_088/agency/attorney-generals-child-predator-section> a ns3:OrganizationLikeEntity,
-        ns2:StateAgency ;
+        ns6:StateAgency ;
     rdfs:label "Attorney General's Child Predator Section" ;
-    ns1:name "Attorney General's Child Predator Section" .
+    ns4:name "Attorney General's Child Predator Section" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_088/charge/1> a ns5:CriminalCharge ;
     rdfs:label "sexual abuse of children (possession of child" ;
@@ -79,47 +87,55 @@
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_088/role/offender/1> a ns5:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/possession> .
+    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/step/forensic-exam> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "forensic examination" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/step/search-warrant> a ns3:Event,
+        ns3:InvestigativeAction ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/chambersburg-borough-pa> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Chambersburg borough" ;
     dcterms:identifier "fips:4212536" ;
     skos:altLabel "Chambersburg" ;
-    ns1:name "Chambersburg borough" .
+    ns4:name "Chambersburg borough" .
 
 <https://w3id.org/caselinker/resource/location/pennsylvania-pa> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Pennsylvania" ;
     dcterms:identifier "fips:42" ;
     skos:altLabel "Pa." ;
-    ns1:name "Pennsylvania" .
+    ns4:name "Pennsylvania" .
 
 <https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
-    ns1:name "online" .
+    ns1:platformType "generic-tag" ;
+    ns4:name "online" .
 
 <https://w3id.org/caselinker/resource/platform/social-media> a ns3:DigitalSystemEntity ;
     rdfs:label "social media" ;
-    ns6:platformType "generic-tag" ;
-    ns1:name "social media" .
+    ns1:platformType "generic-tag" ;
+    ns4:name "social media" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/possession> a ns4:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/event/possession> a ns2:CSAMIncident,
         ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns4:severityLevel 3 ;
-    ns4:usesChannel <https://w3id.org/caselinker/resource/platform/dropbox> .
+    ns2:severityLevel 3 ;
+    ns2:usesChannel <https://w3id.org/caselinker/resource/platform/dropbox> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_088/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_088/phase/charged> a ns4:LegalProcessPhase,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_088/phase/charged> a ns2:LegalProcessPhase,
         ns3:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 
 <https://w3id.org/caselinker/resource/platform/dropbox> a ns3:DigitalSystemEntity,
-        ns6:FileHostingService ;
+        ns1:FileHostingService ;
     rdfs:label "Dropbox" ;
-    ns1:name "Dropbox" .
+    ns4:name "Dropbox" .
 

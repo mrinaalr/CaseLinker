@@ -1,7 +1,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix ns2: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix ns3: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns4: <https://cacontology.projectvic.org#> .
 @prefix ns5: <https://cacontology.projectvic.org/core#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -11,10 +11,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_342> a ns4:CACInvestigation,
         ns5:EnduringEntity ;
     rdfs:label "Case ncmec_2024_342" ;
-    dcterms:created "2026-11-23T11:14:46.609955"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T13:14:05.501985"^^xsd:dateTime ;
     dcterms:date "2024-11-10"^^xsd:date ;
     dcterms:identifier "ncmec_2024_342" ;
-    dcterms:modified "2026-11-23T11:14:46.609955"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T13:14:05.501985"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_342/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.shawlocal.com/my-suburban-life/news/2024/11/08/woodridge-man-faces-child-sex-materials-charges-after-amazon-sends-tips/> ;
@@ -22,8 +22,9 @@
     ns4:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_342/phase/charged> ;
     ns4:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_342/phase/charged> ;
     ns4:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_342/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_342/legal-proceeding> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2024_342/person/offender/1> .
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_342/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_342/step/search-warrant> ;
+    ns3:object <https://w3id.org/caselinker/resource/case/ncmec_2024_342/person/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_342/assessment/semantic/possession-csam> a ns5:AssessmentResult ;
     rdfs:label "semantic similarity · possession_csam" ;
@@ -38,34 +39,38 @@
     ns2:concernsAgeQuality ns2:Age ;
     ns2:hasAgeInYears 50.0 .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_342/role/offender/1/has-role> a ns1:Relationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_342/role/offender/1/has-role> a ns3:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2024_342/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2024_342/role/offender/1> .
+    ns3:isDirectional true ;
+    ns3:kindOfRelationship "Has_Role" ;
+    ns3:source <https://w3id.org/caselinker/resource/case/ncmec_2024_342/person/offender/1> ;
+    ns3:target <https://w3id.org/caselinker/resource/case/ncmec_2024_342/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_342/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_342/charge/1> a ns1:CSAM_Possession,
+        ns1:CriminalCharge ;
     rdfs:label "possession of child pornography" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_342/legal-proceeding> a ns5:Event,
         ns5:LegalEvent,
-        ns3:LegalProceeding ;
+        ns1:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns3:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_342/charge/1> .
+    ns1:chargeCount "1"^^xsd:nonNegativeInteger ;
+    ns1:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_342/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_342/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_342/role/offender/1> a ns1:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_342/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_342/step/search-warrant> a ns5:Event,
+        ns5:InvestigativeAction ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/location/dupage-county-il> a ns5:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "DuPage County" ;
     dcterms:identifier "fips:17043" ;
     skos:altLabel "Dupage County" ;
-    ns1:name "DuPage County" .
+    ns3:name "DuPage County" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_342/event/possession> a ns4:CSAMIncident,
         ns5:Event ;

@@ -1,11 +1,11 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
+@prefix ns1: <https://cacontology.projectvic.org#> .
+@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix ns5: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns7: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix ns6: <https://cacontology.projectvic.org/temporal#> .
+@prefix ns7: <https://cacontology.projectvic.org/platforms#> .
 @prefix ns8: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -20,7 +20,7 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/assessment/semantic/possession-csam> a ns3:AssessmentResult ;
     rdfs:label "semantic similarity · possession_csam" ;
-    dcterms:subject ns2:CSAMIncident ;
+    dcterms:subject ns1:CSAMIncident ;
     ns3:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/narrative> ;
     ns3:hasConfidence 0.5583 ;
     ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
@@ -32,78 +32,78 @@
     ns3:hasConfidence 0.4845 ;
     ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/evidence-volume> a ns1:Annotation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/evidence-volume> a ns2:Annotation ;
     rdfs:label "evidence volume" ;
-    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668> ;
-    ns1:statement "images=7000" ;
-    ns1:tag "evidence_volume" .
+    ns2:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668> ;
+    ns2:statement "images=7000" ;
+    ns2:tag "evidence_volume" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1/age> a ns4:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1/age> a ns6:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns4:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1> ;
-    ns4:concernsAgeQuality ns4:Age ;
-    ns4:hasAgeInYears 22.0 .
+    ns6:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1> ;
+    ns6:concernsAgeQuality ns6:Age ;
+    ns6:hasAgeInYears 22.0 .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1/has-role> a ns1:Relationship ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1/has-role> a ns2:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1> .
+    ns2:isDirectional true ;
+    ns2:kindOfRelationship "Has_Role" ;
+    ns2:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1> ;
+    ns2:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1> .
 
 <https://w3id.org/caselinker/resource/agency/doj> a ns3:OrganizationLikeEntity,
-        ns7:FederalAgency ;
+        ns4:FederalAgency ;
     rdfs:label "U.S. Department of Justice" ;
-    ns1:name "U.S. Department of Justice" .
+    ns2:name "U.S. Department of Justice" .
 
 <https://w3id.org/caselinker/resource/agency/federal-bureau-of-prisons> a ns3:OrganizationLikeEntity,
-        ns7:LocalAgency ;
+        ns4:LocalAgency ;
     rdfs:label "Federal Bureau of Prisons" ;
-    ns1:name "Federal Bureau of Prisons" .
+    ns2:name "Federal Bureau of Prisons" .
 
 <https://w3id.org/caselinker/resource/agency/hsi> a ns3:OrganizationLikeEntity,
-        ns7:FederalAgency ;
+        ns4:FederalAgency ;
     rdfs:label "Homeland Security Investigations" ;
-    ns1:name "Homeland Security Investigations" .
+    ns2:name "Homeland Security Investigations" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668> a ns2:CACInvestigation,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668> a ns1:CACInvestigation,
         ns3:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2026_668" ;
-    dcterms:created "2026-12-18T21:03:41.354593"^^xsd:dateTime ;
+    dcterms:created "2026-12-26T14:15:36.436638"^^xsd:dateTime ;
     dcterms:date "2026-11-20"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2026_668" ;
-    dcterms:modified "2026-12-18T21:03:41.354593"^^xsd:dateTime ;
+    dcterms:modified "2026-12-26T14:15:36.436638"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-wdnc/pr/snapchat-user-sentenced-16-years-prison-receiving-child-sexual-abuse-material> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/asheville-city>,
         <https://w3id.org/caselinker/resource/location/north-carolina-nc>,
         <https://w3id.org/caselinker/resource/location/north-carolina-nc-37> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/phase/sentenced> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/phase/sentenced> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/possession>,
+    ns1:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/phase/sentenced> ;
+    ns1:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/phase/sentenced> ;
+    ns1:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/production>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/legal-step/sentenced> ;
-    ns7:involvesAgency <https://w3id.org/caselinker/resource/agency/doj>,
+    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/federal-bureau-of-prisons>,
         <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/agency/macon-county-sheriffs-office> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1>,
+    ns2:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/agency/macon-county-sheriffs-office> a ns3:OrganizationLikeEntity,
-        ns7:LocalAgency ;
+        ns4:LocalAgency ;
     rdfs:label "Macon County Sheriff's Office" ;
-    ns1:name "Macon County Sheriff's Office" .
+    ns2:name "Macon County Sheriff's Office" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/charge/1> a ns5:CSAM_Possession,
         ns5:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/possession> a ns2:CSAMIncident,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/possession> a ns1:CSAMIncident,
         ns3:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
@@ -112,7 +112,7 @@
     rdfs:label "Production Offense · event/production" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/event/project-safe-childhood> a ns3:Event,
-        ns7:ProjectSafeChildhoodOperation ;
+        ns4:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/legal-proceeding> a ns3:Event,
@@ -136,51 +136,51 @@
     rdfs:label "192 months" ;
     ns3:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns7:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns4:FederalJurisdiction ;
     rdfs:label "United States" ;
-    ns1:name "United States" .
+    ns2:name "United States" .
 
-<https://w3id.org/caselinker/resource/jurisdiction/western-district-of-north-carolina> a ns7:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/jurisdiction/western-district-of-north-carolina> a ns4:FederalJurisdiction ;
     rdfs:label "Western District of North Carolina" ;
     ns8:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    ns1:name "Western District of North Carolina" .
+    ns2:name "Western District of North Carolina" .
 
 <https://w3id.org/caselinker/resource/location/asheville-city> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "Asheville city" ;
     dcterms:identifier "fips:3702140" ;
     skos:altLabel "Asheville" ;
-    ns1:name "Asheville city" .
+    ns2:name "Asheville city" .
 
 <https://w3id.org/caselinker/resource/location/north-carolina-nc> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "North Carolina" ;
     dcterms:identifier "fips:37" ;
     skos:altLabel "N.c." ;
-    ns1:name "North Carolina" .
+    ns2:name "North Carolina" .
 
 <https://w3id.org/caselinker/resource/location/north-carolina-nc-37> a ns3:PlaceLikeEntity,
         <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
     rdfs:label "North Carolina" ;
     dcterms:identifier "fips:37" ;
-    ns1:name "North Carolina" .
+    ns2:name "North Carolina" .
 
 <https://w3id.org/caselinker/resource/platform/internet> a ns3:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns6:platformType "generic-tag" ;
-    ns1:name "internet" .
+    ns7:platformType "generic-tag" ;
+    ns2:name "internet" .
 
 <https://w3id.org/caselinker/resource/platform/snapchat> a ns3:DigitalSystemEntity,
-        ns6:MessagingService ;
+        ns7:MessagingService ;
     rdfs:label "Snapchat" ;
-    ns6:encryptionLevel "end-to-end" ;
-    ns1:name "Snapchat" .
+    ns7:encryptionLevel "end-to-end" ;
+    ns2:name "Snapchat" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/phase/sentenced> a ns3:Phase,
         ns5:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1> a ns2:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/role/offender/1> a ns1:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_668/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
