@@ -15,6 +15,7 @@ from caselinker.linkage.engine import (
     deterministic,
     evaluate,
     score_pair,
+    extract_bare_dockets,
     extract_dockets,
     gold_groups,
     name_resolution_count,
@@ -84,6 +85,60 @@ def test_docket_outside_the_date_window_still_links():
     index = Index([early, late, stranger])
     assert {record.case_id for record in index.candidates("early")} == {"late"}
     assert decide(early, late, _weights(), 5, 1)["decision"] == "same_proceeding"
+
+
+def _bare(case_id, text, **kw):
+    return _release(case_id=case_id, text=text, **kw)
+
+
+def _shared(left, right):
+    return decide(left, right, _weights(), 99, 99)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Criminal No. 22-cr-61.", "Case No. CR-22-61.", "Criminal No. 22cr61.", "No. CR 22-61.",
+     "No. CR22-61.", "No. CR\n22-61.", "Case Number: 22-cr-61."],
+)
+def test_shared_number_without_an_office_is_a_possible_link(text):
+    first = _bare("a", "Case No. 22-cr-61.")
+    second = _bare("b", text, status="sentenced")
+    result = _shared(first, second)
+    assert result["decision"] == "possible_link"
+    assert result["shared_number_without_office"] is True
+
+
+def test_bare_number_beats_a_stage_conflict():
+    first = _bare("a", "Case No. 22-cr-61.", status="sentenced")
+    second = _bare("b", "Case No. 22-cr-61.", status="arrested")
+    assert _shared(first, second)["decision"] == "possible_link"
+
+
+def test_bare_number_in_another_district_is_not_shared():
+    first = _bare("a", "Case No. 22-cr-61.")
+    other = _bare("b", "Case No. 22-cr-61.", source_url="https://www.justice.gov/usao-sdwv/pr/two")
+    assert first.district != other.district
+    assert _shared(first, other)["shared_number_without_office"] is False
+
+
+@pytest.mark.parametrize("a,b", [("Case 2:22-cr-61", "Case 3:22-cr-61"), ("Case 2:22cr61", "Case 3:22cr61"),
+                                  ("Case 2: 22-cr-61", "Case 3: 22-cr-61")])
+def test_numbers_with_an_office_are_not_bare(a, b):
+    assert extract_bare_dockets(a) == ()
+    assert _shared(_bare("a", a), _bare("b", b))["shared_number_without_office"] is False
+
+
+def test_same_office_and_number_is_still_same_proceeding():
+    result = _shared(_bare("a", "Case 2:22-cr-61"), _bare("b", "Case 2:22-cr-61"))
+    assert result["decision"] == "same_proceeding"
+    assert result["shared_number_without_office"] is False
+
+
+def test_hidden_docket_or_district_turns_the_bare_rule_off():
+    first = _bare("a", "Case No. 22-cr-61.")
+    second = _bare("b", "Case No. 22-cr-61.")
+    assert decide(first, second, _weights(), 99, 99, hide_docket=True)["shared_number_without_office"] is False
+    assert decide(first, second, _weights(), 99, 99, hide_fields=("district",))["shared_number_without_office"] is False
 
 
 def test_bare_docket_is_not_a_key():
