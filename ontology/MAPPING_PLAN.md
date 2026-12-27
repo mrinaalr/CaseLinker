@@ -229,10 +229,10 @@ Source: `SENTENCE_PATTERN_MAP` (7 entries). First match wins.
 
 | Pattern | CAC class |
 |---|---|
-| supervised release | `cac-legal-outcomes:SupervisedRelease` |
 | life | `cac-legal-outcomes:LifeImprisonmentSentence` |
 | mandatory minimum | `cac-legal-outcomes:MandatoryMinimumSentencing` |
 | probation | `cac-legal-outcomes:ProbationSentence` |
+| supervised release | `cac-legal-outcomes:SupervisedRelease` |
 | \$ | `cac-legal-outcomes:MonetaryPenalty` |
 | year | `cac-legal-outcomes:PrisonSentence` |
 | month | `cac-legal-outcomes:PrisonSentence` |
