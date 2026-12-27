@@ -332,7 +332,7 @@ def build_mcp_sse_app(mount_path: str | None = None) -> Any:
     return _wrap_sse_misroute_hint(wrap_mcp_with_auth(sse_app))
 
 
-_mcp_streamable_app: Any | None = None
+_mcp_streamable_manager: Any | None = None
 
 
 def build_mcp_streamable_app() -> Any:
@@ -345,10 +345,11 @@ def build_mcp_streamable_app() -> Any:
     The Streamable HTTP session manager lifespan is **not** started here. When mounted under
     FastAPI, call :func:`get_mcp_streamable_session_manager` from the main app startup hook
     (see ``run/main.py``).
+
+    Each call builds a new session manager. The MCP library lets ``run()`` start only once
+    per manager, and the test suite loads ``run/main.py`` more than once in one process.
     """
-    global _mcp_streamable_app
-    if _mcp_streamable_app is not None:
-        return _mcp_streamable_app
+    global _mcp_streamable_manager
 
     security = configure_mcp_deployment()
     inner = mcp.streamable_http_app(
@@ -358,14 +359,17 @@ def build_mcp_streamable_app() -> Any:
     )
     # Mounted sub-app lifespans are not run by FastAPI; main startup runs session_manager.run().
     inner.router.lifespan_context = None
-    _mcp_streamable_app = wrap_mcp_with_auth(inner)
-    return _mcp_streamable_app
+    _mcp_streamable_manager = mcp.session_manager
+    wrapped = wrap_mcp_with_auth(inner)
+    wrapped.caselinker_session_manager = _mcp_streamable_manager
+    return wrapped
 
 
 def get_mcp_streamable_session_manager() -> Any:
-    """Return the shared Streamable HTTP session manager (lazy-builds the app)."""
-    build_mcp_streamable_app()
-    return mcp.session_manager
+    """Return the session manager built for the current Streamable HTTP mount."""
+    if _mcp_streamable_manager is None:
+        build_mcp_streamable_app()
+    return _mcp_streamable_manager
 
 
 def _header_from_scope(scope: dict[str, Any], name: str) -> str:

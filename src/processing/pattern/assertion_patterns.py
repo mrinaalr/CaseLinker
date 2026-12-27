@@ -24,7 +24,7 @@ _PROCESSING_LAYER = _PATTERN_LAYER.parent
 import caselinker.processing.field_assertions.span_gate as sg  # noqa: E402
 
 import caselinker.processing.pattern.pattern_processing as _pp
-REGEX_VERSION = "regex_3.0.3"
+REGEX_VERSION = "regex_3.0.4"
 GATE_VERSION = "victim_age_gate_v2"
 
 # ---------------------------------------------------------------------------
@@ -316,7 +316,7 @@ def _victim_range_role(text: str, s: int, e: int, left: str, extras: Dict) -> Op
     named_victims = bool(_VICTIM_NOUN_EXACT.search(noun.group(0)))
     if not named_victims and not sg.has_victimization_cue(text, s, e):
         return None  # "serves youth between the ages of 13 and 18" is a program, not this case
-    if not named_victims and _MATERIAL_IN_SENTENCE.search(text[ss:s]):
+    if not named_victims and _MATERIAL_IN_SENTENCE.search(text[ss:s]) and not sg.shows_case_abuse(text, s, e):
         return None
     if _GROUP_SPAN_LEFT.search(sg.normalize_surface(text[ss:s])):
         return None
@@ -464,8 +464,8 @@ def age_role_lexical(text: str, s: int, e: int, shape: str, defendants: Set[str]
         # victimization (#17). A bare "N-year-old female" stays weak and needs a second family.
         if (
             (sg.parse_number(text[s:e]) or 99) <= VICTIM_RANGE_MAX_AGE
-            and _ACTED_ON_LEFT.search(left[-45:])
             and sg.has_victimization_cue(text, s, e)
+            and (_ACTED_ON_LEFT.search(left[-45:]) or sg.shows_case_abuse(text, s, e))
         ):
             return "victim", 0.8, extras
         extras["weak"] = "bare_female_male"

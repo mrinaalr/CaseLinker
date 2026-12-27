@@ -1107,6 +1107,52 @@ def test_child_in_the_pictures_is_not_stored_as_a_victim_age():
     assert (3, "depicted_in_material") in excluded(res)
 
 
+def test_videos_of_the_defendant_abusing_a_stated_age_are_victim_ages():
+    # doj_safe_childhood_2022_346 class: the release states the children's ages in
+    # a sentence about videos of this defendant's abuse. Those ages are victims.
+    text = (
+        "Avery Holm, 34, of Rogers, Arkansas. Multiple videos showed Avery Holm "
+        "sexually abusing an approximately 5-year-old male, 5-year-old female, "
+        "and a 2-year-old male."
+    )
+    _, res = run(text, "doj_safe_childhood_2022_346", year="2022")
+    final = age_final(res)
+    assert final["victims"] == [5]
+    assert (5, "depicted_in_material") not in excluded(res)
+    assert 5 not in (final["perpetrators"] or [])
+    assert 34 in (final["perpetrators"] or [])
+    # Age 2 is still held: the same sentence also names a 5-year-old male.
+    assert [row["value"] for row in (final.get("unresolved") or [])] == [2]
+
+
+def test_stated_age_range_of_the_abused_child_is_a_victim_range():
+    # doj_safe_childhood_2022_536 class: "when the child was 4 to 11 years old"
+    # after videos of this defendant's abuse.
+    text = (
+        "Investigators seized numerous videos showing Avery Holm abusing the child "
+        "over a period of five years when the child was 4 to 11 years old."
+    )
+    _, res = run(text, "doj_safe_childhood_2022_536", year="2022")
+    final = age_final(res)
+    assert (4, "depicted_in_material") not in excluded(res)
+    assert (11, "depicted_in_material") not in excluded(res)
+    assert {"min": 4, "max": 11} in (final.get("victim_ranges") or [])
+
+
+def test_a_video_showing_molestation_without_an_actor_stays_material():
+    # doj_safe_childhood_2019_159 class: a sent video shows abuse, and the
+    # release does not name the person committing it.
+    text = (
+        "Avery Holm, 29, exchanged emails with an undercover agent. "
+        "Holm also sent via email a video showing the sexual molestation of a girl "
+        "approximately 5 to 9 years old."
+    )
+    _, res = run(text, "doj_safe_childhood_2019_159", year="2019")
+    final = age_final(res)
+    assert final["victims"] == []
+    assert not (final.get("victim_ranges") or [])
+
+
 def test_stated_attraction_age_is_not_a_victim():
     # azicac_2013_012 — "around 8" is who they said they were attracted to, not a child in the case
     text = (

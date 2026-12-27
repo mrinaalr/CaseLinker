@@ -104,14 +104,14 @@ How to query the live store, including GET vs POST, `VALUES` + `LIMIT` ordering,
 
 ## Graph pools
 
-The live Oxigraph store holds **14,564** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs, **82** PACER graphs, and the pacer-v2 release graph: **29,211** named graphs and **9,236,042** quads. The live corpus is **14,564 case reports** and **345,248 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
+The live Oxigraph store holds **14,564** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs, **82** PACER graphs, and the pacer-v2 release graph: **29,211** named graphs and **9,656,491** quads. The live corpus is **14,564 case reports** and **345,254 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
 
 | Pool | ID list | Folder | Used by |
 |---|---|---|---|
 | Full mapped corpus | all sqlite IDs | `graph_output/*.ttl` (staging) | Oxigraph / SPARQL + `/patterns` Find/load (`pool=full`, max 2000 merge) |
-| Universe | [`universe_ids.txt`](pools/universe_ids.txt) (1,969) | `graph_output/universe/` | `/patterns` secret Universe |
-| Big Bang | [`big_bang_ids.txt`](pools/big_bang_ids.txt) (968) | `graph_output/big_bang/` | `/patterns` Big Bang |
-| Analysis | [`analysis_ids.txt`](pools/analysis_ids.txt) (124) | `graph_output/analysis/` | MCP / research cohorts |
+| Universe | [`universe_ids.txt`](pools/universe_ids.txt) (3,713) | `graph_output/universe/` | `/patterns` secret Universe |
+| Big Bang | [`big_bang_ids.txt`](pools/big_bang_ids.txt) (1,000) | `graph_output/big_bang/` | `/patterns` Big Bang |
+| Analysis | [`analysis_ids.txt`](pools/analysis_ids.txt) (119) | `graph_output/analysis/` | MCP / research cohorts |
 | Compare | [`selected_200_ids.txt`](pools/selected_200_ids.txt) (200) | subset of universe | `/patterns` compare chips |
 
 Canonical TTL for Oxigraph: **universe > staging > big_bang > analysis** (first match wins). Merged viz JSON: [`merge_graph_cache.py`](pipeline/merge_graph_cache.py) (`GET /api/ontology/merged?pool=…`).

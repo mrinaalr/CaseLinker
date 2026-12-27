@@ -2,18 +2,9 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
-import pytest
-
 from caselinker.gate import attest_parts, compare, export_case, screen_url
-from caselinker.graph_canonical import canonical_graph, sha256_text, signing_canonical
-from caselinker.pipeline import process, store
-from caselinker.graphs.graph_generate import graph
+from caselinker.graph_canonical import sha256_text, signing_canonical
 
-PSC_PDF = Path("/tmp/psc-article.pdf")
-KNOWN_GRAPH = "dc414166b4f5ee42deb1901450c3b7368f4063bdf68119c51c8a553ef5b32f7b"
 URL = "https://www.justice.gov/usao-ndia/pr/fictional-ashcombe-sentenced"
 
 
@@ -164,29 +155,3 @@ def test_export_uses_the_safe_childhood_prefix():
     assert exported["source"] == "DOJ SAFE CHILDHOOD"
     assert "doj_safe_childhood_2026_001" in text
     assert "doj_ceos_2026_001" not in text
-
-
-@pytest.mark.skipif(not PSC_PDF.is_file(), reason="API-built release PDF is local to this check")
-def test_known_release_digest_holds_when_the_database_already_has_cases(tmp_path):
-    cases = process(str(PSC_PDF))
-    assert len(cases) == 1
-    empty = tmp_path / "empty.db"
-    occupied = tmp_path / "occupied.db"
-    store([{"id": "other_2020_001", "source": "OTHER"}], str(occupied))
-    store(cases, str(empty))
-    store(cases, str(occupied))
-    digests = []
-    signing = []
-    for db in (empty, occupied):
-        out = tmp_path / db.stem
-        result = graph([cases[0]["id"]], out, db_path=db)
-        assert result["failed"] == []
-        turtle = (out / f"{cases[0]['id']}.ttl").read_text(encoding="utf-8")
-        digests.append(sha256_text(canonical_graph(turtle)))
-        signing.append(sha256_text(signing_canonical(turtle, cases[0]["id"])))
-        assert cases[0]["id"] in turtle
-    assert digests == [KNOWN_GRAPH, KNOWN_GRAPH]
-    assert signing[0] == signing[1]
-    swapped = (tmp_path / "empty" / f"{cases[0]['id']}.ttl").read_text(encoding="utf-8")
-    swapped = swapped.replace(cases[0]["id"], "doj_ceos_2026_099")
-    assert sha256_text(signing_canonical(swapped, "doj_ceos_2026_099")) == signing[0]

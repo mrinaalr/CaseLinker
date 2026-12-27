@@ -136,7 +136,7 @@ Replayed over the 10,802 stored cases before the rebuild; the cases that moved w
 
 ## Citation
 
-> Ramachandran, M. (2026). *CaseLinker: An Open-Source System for Cross-Case Analysis of Internet Crimes Against Children Reports* (Version 4.0) [Computer software]. https://doi.org/10.5281/zenodo.18743600
+> Ramachandran, M. (2026). *CaseLinker: An Open-Source System for Cross-Case Analysis of Internet Crimes Against Children Reports* (Version 4.0) [Computer software]. https://doi.org/10.5281/zenodo.24387447
 
 ## Links
 

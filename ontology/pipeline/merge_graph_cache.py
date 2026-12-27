@@ -4,7 +4,7 @@ Build + cache merged JSON-LD flat node lists for Patterns compare / Big Bang / U
 
 Layout:
   graph_output/            — full mapped corpus staging (~10k; Find/load pool=full)
-  graph_output/universe/   — secret Universe mode + compare chips source (~1969)
+  graph_output/universe/   — secret Universe mode + compare chips source (~3713)
   graph_output/big_bang/   — Big Bang button half-sample
   graph_output/analysis/   — custom MCP/research cohorts (Analysis mode; see analysis_ids.txt)
 
