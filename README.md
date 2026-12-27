@@ -1,6 +1,6 @@
 # CaseLinker
 
-[![PyPI](https://img.shields.io/pypi/v/caselinker?color=red&style=flat)](https://pypi.org/project/caselinker/) [![cac ontology](https://img.shields.io/badge/cac%20ontology-featured-ff7a1a?labelColor=0f172a)](https://site.cacontology.projectvic.org/caselinker)
+[![PyPI](https://img.shields.io/pypi/v/caselinker?color=red&style=flat)](https://pypi.org/project/caselinker/) [![cac ontology](https://img.shields.io/badge/cac%20ontology-featured-ff7a1a?labelColor=0f172a)](https://site.cacontology.projectvic.org/caselinker) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18743600.svg)](https://doi.org/10.5281/zenodo.18743600)
 
 **CaseLinker** is a project designed to group and visualize **statistical** and **contextual** information from cases involving Internet Crimes Against Children.
 
