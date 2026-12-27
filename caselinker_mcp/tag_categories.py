@@ -109,6 +109,14 @@ _TAG_CATEGORIES: dict[str, str] = {
     "grindr": "platforms_used",
     "steam": "platforms_used",
     "gen ai": "platforms_used",
+    "google photos": "platforms_used",
+    "meetme": "platforms_used",
+    "backpage": "platforms_used",
+    "chatstep": "platforms_used",
+    "musical.ly": "platforms_used",
+    "freenet": "platforms_used",
+    "liveme": "platforms_used",
+    "viber": "platforms_used",
 }
 
 _PLATFORM_LIKE = {

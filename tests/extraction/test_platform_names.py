@@ -76,3 +76,16 @@ def test_facetime_reaches_the_case_graph_as_a_messaging_service():
     from caselinker.graphs.features_to_cac import PLATFORM_MAP
 
     assert PLATFORM_MAP["FaceTime"][0] == PLATFORM_MAP["Skype"][0] == "MessagingService"
+
+
+@pytest.mark.parametrize(
+    "label",
+    ["Google Photos", "MeetMe", "Backpage", "Chatstep", "Musical.ly", "Freenet", "LiveMe", "Viber"],
+)
+def test_named_apps_are_platforms(label):
+    # made-up sentence; names taken from live releases (see #194)
+    assert label in platforms(f"The defendant contacted the victim through {label} and sent messages.")
+    sys.path.insert(0, str(REPO))
+    from caselinker_mcp.tag_categories import infer_tag_category
+
+    assert infer_tag_category(label) == "platforms_used"
