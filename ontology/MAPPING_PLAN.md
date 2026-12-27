@@ -264,7 +264,7 @@ Source: `ROLE_MAP` (16 entries).
 | family | `cac-custodial:FamilialRelationship` | `cac-custodial:FamilialRelationship` |
 | father | `cac-custodial:FamilialRelationship` | `cac-custodial:CaregiverRelationship` |
 | mother | `cac-custodial:FamilialRelationship` | `cac-custodial:CaregiverRelationship` |
-| parent | `cac-custodial:CaregiverRelationship` | `cac-custodial:CaregiverRelationship` |
+| parent | `cac-custodial:FamilialRelationship` | `cac-custodial:CaregiverRelationship` |
 | brother | `cac-custodial:FamilialRelationship` | `cac-custodial:FamilialRelationship` |
 | sister | `cac-custodial:FamilialRelationship` | `cac-custodial:FamilialRelationship` |
 | sibling | `cac-custodial:FamilialRelationship` | `cac-custodial:FamilialRelationship` |

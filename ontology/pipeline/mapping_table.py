@@ -17,6 +17,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable, List
 
+from rdflib import Literal
+
 HERE = Path(__file__).resolve().parent
 ONTOLOGY = HERE.parent
 REPO = ONTOLOGY.parent
@@ -72,7 +74,7 @@ def platform_rows() -> List[List[str]]:
         if cls == M._SKIP:
             rows.append([name, "no node: no CAC class for this kind of service", ""])
         else:
-            rows.append([name, f"`cac-platforms:{cls}`", ", ".join(f"{k}={v}" for k, v in sorted(props.items()))])
+            rows.append([name, f"`cac-platforms:{cls}`", ", ".join(f"{k}={Literal(v)}" for k, v in sorted(props.items()))])
     return rows
 
 
