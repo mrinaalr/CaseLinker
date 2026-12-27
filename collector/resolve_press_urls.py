@@ -26,7 +26,7 @@ from urllib.parse import urlparse
 
 try:
     import requests
-    from bs4 import BeautifulSoup
+    from bs4 import BeautifulSoup, Comment, NavigableString
 except ImportError:
     sys.exit("pip install requests beautifulsoup4")
 
@@ -109,34 +109,93 @@ def find_doj_record(url: str) -> dict | None:
     return None
 
 
+_BLOCK_TAGS = frozenset({
+    "p", "tr", "table", "thead", "tbody", "tfoot",
+    "ul", "ol", "li", "dl", "dt", "dd",
+    "h1", "h2", "h3", "h4", "h5", "h6",
+    "blockquote", "div", "section", "article", "header", "footer",
+    "main", "nav", "aside", "pre", "figure", "figcaption", "hr",
+})
+
+
 def clean_doj_api_body(html_body: str) -> str:
     """
-    DOJ API `body` is raw HTML (<p> blocks, &nbsp;, embedded <a>/<br>, and sometimes an
-    addendum <table> of defendants/charges/status). Strip to clean paragraph-per-block
-    text; each table row becomes its own block (pipe-joined cells) so it isn't dropped.
+    DOJ API `body` is raw HTML (<p> blocks, lists, headings, blockquotes, &nbsp;,
+    embedded <a>/<br>, and sometimes an addendum <table> of defendants/charges/status).
+    Strip to clean paragraph-per-block text in document order; each table row becomes
+    its own block (pipe-joined cells) so it isn't dropped.
     """
     soup = BeautifulSoup(html_body or "", "html.parser")
     for br in soup.find_all("br"):
         br.replace_with("\n")
+
     blocks: list[str] = []
-    for el in soup.find_all(["p", "tr"]):
-        if el.name == "tr":
-            if el.find_parent("tr"):
-                continue
-            cells = [
-                re.sub(r"\s+", " ", c.get_text(" ", strip=True)).strip()
-                for c in el.find_all(["td", "th"])
-            ]
-            cells = [c for c in cells if c]
-            if cells:
-                blocks.append(" | ".join(cells))
-            continue
-        if el.find_parent("table"):
-            continue
-        text = re.sub(r"\s+", " ", el.get_text(" ", strip=True)).strip()
-        if text:
-            blocks.append(text)
-    if not blocks:
+    pending: list[str] = []
+    saw_p_or_tr = False
+
+    def flush() -> None:
+        if pending:
+            text = re.sub(r"\s+", " ", " ".join(pending)).strip()
+            pending.clear()
+            if text:
+                blocks.append(text)
+
+    def emit_row(tr) -> None:
+        nonlocal saw_p_or_tr
+        cells = [
+            re.sub(r"\s+", " ", c.get_text(" ", strip=True)).strip()
+            for c in tr.find_all(["td", "th"])
+        ]
+        cells = [c for c in cells if c]
+        if cells:
+            blocks.append(" | ".join(cells))
+            saw_p_or_tr = True
+
+    def walk(node) -> None:
+        nonlocal saw_p_or_tr
+        if isinstance(node, Comment):
+            return
+        if isinstance(node, NavigableString):
+            text = str(node).strip()
+            if text:
+                pending.append(text)
+            return
+
+        name = node.name
+        if name == "p":
+            flush()
+            text = re.sub(r"\s+", " ", node.get_text(" ", strip=True)).strip()
+            if text:
+                blocks.append(text)
+                saw_p_or_tr = True
+            return
+        if name == "table":
+            flush()
+            for tr in node.find_all("tr"):
+                if tr.find_parent("tr"):
+                    continue
+                emit_row(tr)
+            return
+        if name == "tr":
+            flush()
+            if not node.find_parent("tr"):
+                emit_row(node)
+            return
+        if name in _BLOCK_TAGS:
+            flush()
+            for child in node.children:
+                walk(child)
+            flush()
+            return
+
+        for child in node.children:
+            walk(child)
+
+    for child in soup.children:
+        walk(child)
+    flush()
+
+    if not saw_p_or_tr:
         text = re.sub(r"\n{3,}", "\n\n", soup.get_text("\n", strip=True))
         return text.strip()
     return "\n\n".join(blocks)
