@@ -57,3 +57,25 @@ def test_class_lookup_scopes_type_to_case_graph(lookup, monkeypatch):
 def test_class_lookup_without_store_uses_index(lookup, monkeypatch):
     monkeypatch.delenv("OXIGRAPH_URL", raising=False)
     assert lookup("VictimRole") == (None, False)
+
+
+def test_class_lookup_returns_more_than_5000_cases(lookup, monkeypatch):
+    store = Dataset(default_union=True)
+    cac = Namespace("https://cacontology.projectvic.org#")
+    cases = Namespace("https://w3id.org/caselinker/resource/case/")
+    ids = {f"case_{i}" for i in range(5100)}
+    for case_id in ids:
+        graph = store.graph(cases[case_id])
+        investigation = cases[case_id + "/investigation"]
+        graph.add((investigation, RDF.type, cac.CACInvestigation))
+        graph.add((investigation, DCTERMS.identifier, Literal(case_id)))
+
+    def post(url, *, data, **kwargs):
+        response = requests.Response()
+        response.status_code = 200
+        response._content = store.query(data["query"]).serialize(format="json")
+        return response
+
+    monkeypatch.setenv("OXIGRAPH_URL", "https://example.invalid")
+    monkeypatch.setattr(requests, "post", post)
+    assert lookup("CACInvestigation") == (ids, False)

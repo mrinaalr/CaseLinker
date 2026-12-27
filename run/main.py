@@ -5378,7 +5378,7 @@ def _ontology_merged_for_lookup(pool_norm: str) -> Dict[str, Any]:
 
 
 def _ontology_class_case_ids_via_sparql(
-    class_token: str, limit: int = 5000
+    class_token: str,
 ) -> tuple[Optional[set[str]], bool]:
     """Resolve case IDs with a given CAC/UCO type from Oxigraph (full corpus).
 
@@ -5402,7 +5402,7 @@ def _ontology_class_case_ids_via_sparql(
         "    ?s a ?type .\n"
         f'    FILTER(STRENDS(STR(?type), "#{local}") || STRENDS(STR(?type), "/{local}"))\n'
         "  }\n"
-        f"}} LIMIT {int(limit)}\n"
+        "}\n"
     )
 
     def _post():
