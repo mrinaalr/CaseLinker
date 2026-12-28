@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./scripts/run/local_oxigraph.sh download-cli
-#   ./scripts/run/local_oxigraph.sh load [path/to/corpus.nq]
+#   ./scripts/run/local_oxigraph.sh load [path/to/corpus.nq]  # default: the file rebuild_oxigraph.py writes
 #   ./scripts/run/local_oxigraph.sh serve          # read-only on 127.0.0.1:7878
 #   ./scripts/run/local_oxigraph.sh status
 #
@@ -14,7 +14,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CLI="${CASELINKER_OXIGRAPH_CLI:-$ROOT/.tools/oxigraph}"
 STORE="${CASELINKER_OXIGRAPH_STORE:-$ROOT/caselinker_oxigraph}"
 BIND="${CASELINKER_OXIGRAPH_BIND:-127.0.0.1:7878}"
-DEFAULT_NQ="${CASELINKER_NQ:-$HOME/CaseLinker-backups/caselinker-2026-10-19-passage-pacer.nq}"
+DEFAULT_NQ="${CASELINKER_NQ:-$ROOT/ontology/cache/caselinker.nq}"
 OXIGRAPH_VERSION="${OXIGRAPH_VERSION:-0.5.12}"
 
 download_cli() {
@@ -36,9 +36,9 @@ cmd="${1:-status}"
 case "$cmd" in
   download-cli) download_cli ;;
   load)
-    [[ -x "$CLI" ]] || download_cli
     nq="${2:-$DEFAULT_NQ}"
-    [[ -f "$nq" ]] || { echo "N-Quads not found: $nq" >&2; exit 1; }
+    [[ -f "$nq" ]] || { echo "N-Quads not found: $nq (build it with: python3 scripts/oxigraph/rebuild_oxigraph.py --no-load)" >&2; exit 1; }
+    [[ -x "$CLI" ]] || download_cli
     mkdir -p "$STORE"
     echo "Loading $nq → $STORE"
     "$CLI" load -l "$STORE" -f "$nq" --lenient --non-atomic
@@ -47,7 +47,8 @@ case "$cmd" in
     [[ -x "$CLI" ]] || { echo "Missing $CLI — run download-cli first" >&2; exit 1; }
     [[ -d "$STORE" ]] || { echo "Missing store $STORE — run load first" >&2; exit 1; }
     echo "Serving read-only $STORE on http://$BIND"
-    exec "$CLI" serve-read-only -l "$STORE" -b "$BIND"
+    # Same flag as the hosted store. Without it, a query with no GRAPH clause returns no rows.
+    exec "$CLI" serve-read-only -l "$STORE" -b "$BIND" --union-default-graph
     ;;
   status)
     if [[ -x "$CLI" ]]; then echo "cli: $CLI ($("$CLI" --version 2>/dev/null || echo ok))"; else echo "cli: missing"; fi
