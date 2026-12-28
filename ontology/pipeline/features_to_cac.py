@@ -2985,7 +2985,7 @@ class CaseToCAC:
 
     @staticmethod
     def _bind_namespaces(g: Graph) -> None:
-        """Bind all namespace prefixes onto a graph."""
+        """Bind all namespace prefixes onto a graph, under the names CAC and UCO give them."""
         g.bind("caselinker", BASE)
         g.bind("cacontology", CAC)
         g.bind("cac-core", CAC_CORE)
@@ -3002,6 +3002,11 @@ class CaseToCAC:
         g.bind("cacontology-usa-federal", CAC_USA_FEDERAL)
         g.bind("cacontology-undercover", CAC_UNDERCOVER)
         g.bind("cacontology-physical", CAC_PHYSICAL)
+        g.bind("cacontology-legal", CAC_LEGAL_HARM)
+        g.bind("cacontology-ai", CAC_AI)
+        g.bind("cacontology-hotlines", CAC_HOTLINES)
+        g.bind("cacontology-temporal", CAC_TEMPORAL)
+        g.bind("cacontology-registry", CAC_REGISTRY)
         g.bind("uco-action", UCO_ACTION)
         g.bind("uco-core", UCO_CORE)
         g.bind("uco-identity", UCO_IDENTITY)
@@ -3288,8 +3293,11 @@ def flatten_dataset(dataset: Any) -> Graph:
 
     ``Dataset.serialize(format="turtle")`` emits only the default graph.
     Case triples are not in that graph, so the Turtle file is empty.
+    The prefixes come along, so the file names each vocabulary.
     """
     flat = Graph()
+    for prefix, namespace in dataset.namespaces():
+        flat.bind(prefix, namespace, replace=True)
     contexts = dataset.graphs() if hasattr(dataset, "graphs") else [dataset]
     for ctx in contexts:
         for triple in ctx:
@@ -3301,8 +3309,8 @@ def _in_stable_order(graph: Graph) -> Graph:
     """Copy a graph so rdflib writes it in the same order in every process.
 
     rdflib keeps triples in sets, and Python orders a set differently in each
-    process. That order decides how values are listed and which vocabulary
-    becomes ``ns1``, so both are settled here.
+    process. That order decides how values are listed and, for a vocabulary
+    without a name, which one becomes ``ns1``, so both are settled here.
     """
     ordered = Graph()
     for prefix, namespace in graph.namespaces():
@@ -3345,12 +3353,7 @@ def run_test(case_dict: Dict[str, Any], output_dir: Path) -> None:
     ttl_path = output_dir / f"{case_id}.ttl"
     graph.serialize(destination=str(jsonld_path), format="json-ld", indent=2)
 
-    # Same flatten as export_case. Prefixes stay on this CLI path only;
-    # export_case leaves them unbound so the bytes match the Phase 3 export.
-    flat = flatten_dataset(graph)
-    for prefix, ns in graph.namespaces():
-        flat.bind(prefix, ns, replace=True)
-    _write_serialized(flat, ttl_path, "turtle")
+    _write_serialized(flatten_dataset(graph), ttl_path, "turtle")
 
     print(f"Output files written:")
     print(f"  {jsonld_path}")

@@ -6,8 +6,9 @@ import subprocess
 import sys
 
 import pytest
-from rdflib import Graph, Literal, URIRef
+from rdflib import Graph, Literal, Namespace, URIRef
 
+import caselinker.graphs.features_to_cac as features_to_cac
 from caselinker.graphs.features_to_cac import AZICAC_2011_006_FIXTURE, CaseToCAC, _write_serialized, flatten_dataset
 
 FORMATS = {"turtle": "case.ttl", "json-ld": "case.jsonld"}
@@ -63,3 +64,19 @@ def test_equal_numbers_keep_one_order(tmp_path, fmt, name):
         _write_serialized(graph, tmp_path / name, fmt)
         written.add((tmp_path / name).read_bytes())
     assert len(written) == 1
+
+
+def test_every_vocabulary_of_the_mapper_has_a_name(tmp_path):
+    """An unnamed one is numbered, so a case that starts to use it would renumber the others."""
+    graph = Graph()
+    CaseToCAC._bind_namespaces(graph)
+    for vocabulary in {v for v in vars(features_to_cac).values() if isinstance(v, Namespace)}:
+        graph.add((URIRef("https://example.org/case"), vocabulary["term"], Literal("value")))
+    _write_serialized(graph, tmp_path / "case.ttl", "turtle")
+    assert "@prefix ns" not in (tmp_path / "case.ttl").read_text()
+
+
+def test_a_case_file_names_its_vocabularies(builds):
+    turtle = (builds[0] / "case.ttl").read_text()
+    assert "@prefix ns" not in turtle
+    assert "a cacontology:CACInvestigation" in turtle
