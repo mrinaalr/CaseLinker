@@ -3297,12 +3297,30 @@ def flatten_dataset(dataset: Any) -> Graph:
     return flat
 
 
+def _in_stable_order(graph: Graph) -> Graph:
+    """Copy a graph so rdflib writes it in the same order in every process.
+
+    rdflib keeps triples in sets, and Python orders a set differently in each
+    process. That order decides how values are listed and which vocabulary
+    becomes ``ns1``, so both are settled here.
+    """
+    ordered = Graph()
+    for prefix, namespace in graph.namespaces():
+        ordered.bind(prefix, namespace, replace=True)
+    for triple in sorted(graph, key=lambda triple: [term.n3() for term in triple]):
+        ordered.add(triple)
+    for predicate in sorted(set(graph.predicates())):
+        ordered.compute_qname(predicate)
+    return ordered
+
+
 def _write_serialized(graph: Graph, path: Path, fmt: str) -> None:
-    data = graph.serialize(format=fmt)
-    if isinstance(data, bytes):
-        path.write_bytes(data)
-    else:
-        path.write_text(data)
+    """Write a graph to ``path``. The same triples always give the same file."""
+    text = _in_stable_order(graph).serialize(format=fmt)
+    if fmt == "json-ld":
+        nodes = sorted(json.loads(text), key=lambda node: node["@id"])
+        text = json.dumps(nodes, indent=2, sort_keys=True, ensure_ascii=False)
+    path.write_text(text)
 
 
 def run_test(case_dict: Dict[str, Any], output_dir: Path) -> None:
