@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import sys
 from decimal import Decimal
+from itertools import chain
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -393,36 +394,18 @@ def _add_agency_grounds(
 
 def validate_provenance(graph: Graph) -> tuple[bool, str]:
     """Validate a provenance graph against caselinker-provenance-shapes.ttl."""
-    from pyshacl import validate as shacl_validate
+    from caselinker.graphs.shacl_validation import check_shapes, read_shapes
 
-    shapes = Graph()
-    shapes.parse(str(_SHAPES), format="turtle")
-    conforms, _results, text = shacl_validate(
-        data_graph=graph,
-        shacl_graph=shapes,
-        inference="none",
-        advanced=False,
-        allow_infos=True,
-        abort_on_first=False,
-    )
+    conforms, _results, text = check_shapes(graph, read_shapes(_SHAPES))
     return bool(conforms), text or ""
 
 
 def evidence_coverage(case_graph: Graph, provenance_graph: Graph) -> Tuple[bool, str]:
     """Validate case + provenance together: every age, sentence, CyberTip report and
     reporter role node needs an annotation whose ``uco-core:object`` is that node."""
-    from pyshacl import validate as shacl_validate
+    from caselinker.graphs.shacl_validation import check_shapes, read_shapes
 
-    union = Graph()
-    for triple in case_graph:
-        union.add(triple)
-    for triple in provenance_graph:
-        union.add(triple)
-    shapes = Graph()
-    shapes.parse(str(_COVERAGE_SHAPES), format="turtle")
-    conforms, _results, text = shacl_validate(
-        data_graph=union, shacl_graph=shapes, inference="none", advanced=False, abort_on_first=False,
-    )
+    conforms, _results, text = check_shapes(chain(case_graph, provenance_graph), read_shapes(_COVERAGE_SHAPES))
     return bool(conforms), text or ""
 
 

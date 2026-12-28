@@ -28,10 +28,12 @@ import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Tuple
+from threading import get_ident
+from typing import Dict, Iterable, List, Tuple
 
 from rdflib import Graph, Namespace, RDF
 from rdflib.plugins.sparql import prepareQuery
+from rdflib.plugins.sparql.sparql import Query
 
 from caselinker.resources import packaged_dir
 
@@ -158,6 +160,47 @@ def load_ontologies() -> Graph:
         if not path.name.endswith("-shapes.ttl"):
             ont.parse(str(path), format="turtle")
     return ont
+
+
+# Reading a SHACL query or a shapes file takes far longer than using it, and
+# every case uses the same ones, so each is read once. A query keeps state while
+# it runs, so threads do not share one: the thread is part of both keys.
+
+
+@lru_cache(maxsize=256)
+def _read_query(text: str, prefixes: Tuple[Tuple[str, str], ...], thread: int) -> Query:
+    return prepareQuery(text, initNs=dict(prefixes))
+
+
+@lru_cache(maxsize=32)
+def _read_shapes(path: str, modified: int, thread: int) -> Graph:
+    return Graph().parse(path, format="turtle")
+
+
+def read_shapes(path: Path) -> Graph:
+    """The shapes in a Turtle file. The graph is shared, so callers must not change it."""
+    return _read_shapes(str(path), path.stat().st_mtime_ns, get_ident())
+
+
+class _DataGraph(Graph):
+    """The graph being checked. A query it has seen before is not read again."""
+
+    def query(self, query_object, *args, initNs=None, **kwargs):  # noqa: N803 (rdflib's name)
+        if isinstance(query_object, str):
+            prefixes = initNs or dict(self.namespaces())
+            key = tuple(sorted((prefix, str(iri)) for prefix, iri in prefixes.items()))
+            query_object = _read_query(query_object, key, get_ident())
+        return super().query(query_object, *args, initNs=initNs, **kwargs)
+
+
+def check_shapes(triples: Iterable[tuple], shapes: Graph) -> Tuple[bool, Graph, str]:
+    """Run SHACL without inference: (conforms, results graph, report text)."""
+    from pyshacl import validate
+
+    data = _DataGraph()
+    for triple in triples:
+        data.add(triple)
+    return validate(data, shacl_graph=shapes, inference="none", advanced=False, allow_infos=True, abort_on_first=False)
 
 
 def _bucket(message: str) -> str:
