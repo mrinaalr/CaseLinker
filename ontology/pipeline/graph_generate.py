@@ -13,6 +13,8 @@ import json
 import os
 import sys
 import traceback
+from concurrent.futures.process import BrokenProcessPool
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -50,12 +52,101 @@ def _open_export_storage(*, postgres_only: Optional[bool] = None) -> Tuple[Any, 
     return storage, "sqlite"
 
 
+def _open_storage(db_path: Optional[Path], postgres_only: Optional[bool]) -> Any:
+    """The database a build reads: ``db_path`` read-only, or the default one."""
+    if db_path is None:
+        return _open_export_storage(postgres_only=postgres_only)[0]
+    if not Path(db_path).is_file():
+        raise FileNotFoundError(f"Database not found: {db_path}")
+    from caselinker.storage.storage import CaseStorage
+
+    return CaseStorage.read_only(str(db_path))
+
+
 def _reject_bad_iris(text: str, case_id: str, kind: str) -> None:
     for needle, label in _REJECTED_IRIS:
         if needle in text:
             raise RuntimeError(f"{label} in {kind} for {case_id}")
     if RESOURCE_IRI not in text:
         raise RuntimeError(f"missing w3id resource IRI in {kind} for {case_id}")
+
+
+def _build_case(
+    cid: str,
+    *,
+    out_dir: Path,
+    mapper: Any,
+    storage: Any,
+    validate_shacl: bool,
+    provenance: bool,
+    year_fixes: Optional[Dict[str, Dict[str, Any]]],
+) -> Dict[str, Any]:
+    """Write one case's files and say how it went. Never raises for a bad case."""
+    from caselinker.graphs.features_to_cac import flatten_dataset, _write_serialized  # noqa: E402
+    from caselinker.graphs.provenance_export import evidence_coverage, export_stored_case  # noqa: E402
+
+    row: Dict[str, Any] = {"case_id": cid, "status": "generated"}
+    try:
+        case = storage.get_case(cid)
+        if case is None:
+            return {**row, "status": "skipped", "reason": "not in DB"}
+        from caselinker.contracts import require_graph_case
+
+        require_graph_case(case)
+        if year_fixes and cid in year_fixes:
+            # Publication-year correction at load (afhq1.labels.year_corrections). The graph date comes from
+            # date_range/date_start; replace it only when its year disagrees with the corrected year (then
+            # the corrected value is known to the year only); a date already in the right year keeps its precision.
+            year = str(year_fixes[cid]["corrected"])
+            dr = case.get("date_range") if isinstance(case.get("date_range"), dict) else {}
+            start = str((dr or {}).get("start") or case.get("date_start") or "")
+            if start[:4] != year:
+                case = {**case, "date_start": year, "date_range": {"start": year, "end": None}}
+
+        graph, _warnings = mapper.map_case(case)
+        if validate_shacl:
+            conforms, shacl_report = mapper.validate(graph)
+            if not conforms:
+                row["shacl_report"] = (shacl_report or "")[:4000]
+                raise RuntimeError("case SHACL failed: " + (shacl_report or "")[:300])
+
+        flat = flatten_dataset(graph)
+        ttl_path = out_dir / f"{cid}.ttl"
+        jsonld_path = out_dir / f"{cid}.jsonld"
+        _write_serialized(flat, jsonld_path, "json-ld")
+        _write_serialized(flat, ttl_path, "turtle")
+        turtle = ttl_path.read_text()
+        _reject_bad_iris(turtle, cid, "case graph")
+
+        if provenance:
+            prov = export_stored_case(cid, out_dir, storage, evidence_nodes=getattr(mapper, "evidence_nodes", None))
+            if prov is None:
+                row["no_provenance"] = True
+            else:
+                prov_text = Path(prov).read_text()
+                _reject_bad_iris(prov_text, cid, "provenance")
+                from rdflib import Graph as _Graph  # noqa: E402
+
+                covered, coverage_report = evidence_coverage(flat, _Graph().parse(data=prov_text, format="turtle"))
+                if not covered:
+                    row["coverage_gap"] = coverage_report[:2000]
+    except Exception as exc:
+        row.update(status="failed", reason=str(exc), traceback=traceback.format_exc()[-1500:])
+    return row
+
+
+_WORKER: Dict[str, Any] = {}
+
+
+def _set_up_worker(db_path: Optional[Path], postgres_only: Optional[bool], options: Dict[str, Any]) -> None:
+    """Give a worker process its own mapper and database connection."""
+    from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
+
+    _WORKER.update(options, mapper=CaseToCAC(), storage=_open_storage(db_path, postgres_only))
+
+
+def _build_in_worker(cid: str) -> Dict[str, Any]:
+    return _build_case(cid, **_WORKER)
 
 
 def generate_graphs(
@@ -67,22 +158,36 @@ def generate_graphs(
     resume: bool = True,
     postgres_only: Optional[bool] = None,
     storage: Any = None,
+    db_path: Optional[Path] = None,
     year_fixes: Optional[Dict[str, Dict[str, Any]]] = None,
+    workers: int = 1,
 ) -> Dict[str, Any]:
-    from caselinker.graphs.features_to_cac import CaseToCAC, flatten_dataset, _write_serialized  # noqa: E402
-    from caselinker.graphs.provenance_export import evidence_coverage, export_stored_case  # noqa: E402
+    """Write every case's files, in ``workers`` processes.
 
+    A connection cannot be shared between processes, so more than one worker
+    needs ``db_path`` or the default database instead of ``storage``. Only this
+    process writes ``done.txt``, after a case is finished, so a run that was
+    stopped continues where it left off.
+    """
+    from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
+    from caselinker.graphs.parallel import map_in_order  # noqa: E402
+
+    if workers < 1:
+        raise ValueError("workers must be 1 or more")
+    if workers > 1 and storage is not None:
+        raise ValueError("each worker opens its own connection: pass db_path, not storage")
+    if storage is None:
+        storage = _open_storage(db_path, postgres_only)
     out_dir.mkdir(parents=True, exist_ok=True)
     done_path = out_dir / "done.txt"
     already = set()
     if resume and done_path.is_file():
         already = {line.strip() for line in done_path.read_text().splitlines() if line.strip()}
-    if storage is None:
-        storage, _source = _open_export_storage(postgres_only=postgres_only)
-    mapper = CaseToCAC()
 
     generated: List[str] = []
-    skipped: List[Dict[str, str]] = []
+    skipped: List[Dict[str, str]] = [
+        {"case_id": cid, "reason": "already in done.txt"} for cid in ids if cid in already
+    ]
     failed: List[Dict[str, str]] = []
     no_provenance: List[str] = []
     shacl_ok: List[str] = []
@@ -91,85 +196,45 @@ def generate_graphs(
     # Reported, not fatal: an old resolution without winning ids links nothing.
     coverage_gaps: List[Dict[str, str]] = []
 
-    for i, cid in enumerate(ids, 1):
-        if cid in already:
-            skipped.append({"case_id": cid, "reason": "already in done.txt"})
-            continue
-        try:
-            case = storage.get_case(cid)
-            if case is not None:
-                from caselinker.contracts import require_graph_case
+    todo = [cid for cid in dict.fromkeys(ids) if cid not in already]
+    options = {"out_dir": out_dir, "validate_shacl": validate_shacl, "provenance": provenance, "year_fixes": year_fixes}
+    if workers > 1:
+        rows = map_in_order(
+            _build_in_worker, todo, workers, setup=_set_up_worker, setup_args=(db_path, postgres_only, options)
+        )
+    else:
+        mapper = CaseToCAC()
+        rows = (_build_case(cid, mapper=mapper, storage=storage, **options) for cid in todo)
 
-                require_graph_case(case)
-            if case is None:
-                skipped.append({"case_id": cid, "reason": "not in DB"})
-                continue
-            if year_fixes and cid in year_fixes:
-                # Publication-year correction at load (afhq1.labels.year_corrections). The graph date comes from
-                # date_range/date_start; replace it only when its year disagrees with the corrected year (then
-                # the corrected value is known to the year only); a date already in the right year keeps its precision.
-                year = str(year_fixes[cid]["corrected"])
-                dr = case.get("date_range") if isinstance(case.get("date_range"), dict) else {}
-                start = str((dr or {}).get("start") or case.get("date_start") or "")
-                if start[:4] != year:
-                    case = {**case, "date_start": year, "date_range": {"start": year, "end": None}}
+    with closing(rows):
+        for i, row in enumerate(rows, len(skipped) + 1):
+            cid = row["case_id"]
+            if row.get("no_provenance"):
+                no_provenance.append(cid)
+                print(f"  NO_PROV {cid}", flush=True)
+            if "coverage_gap" in row:
+                coverage_gaps.append({"case_id": cid, "report": row["coverage_gap"]})
+            if "shacl_report" in row:
+                shacl_fail.append({"case_id": cid, "shacl_report": row["shacl_report"]})
+            if row["status"] == "skipped":
+                skipped.append({"case_id": cid, "reason": row["reason"]})
+            elif row["status"] == "failed":
+                failed.append({"case_id": cid, "reason": row["reason"], "traceback": row["traceback"]})
+                print(f"  FAIL {cid}: {row['reason']}", file=sys.stderr)
+            else:
+                with done_path.open("a") as fh:
+                    fh.write(cid + "\n")
+                shacl_ok.append(cid)
+                generated.append(cid)
 
-            graph, _warnings = mapper.map_case(case)
-            conforms, shacl_report = True, ""
-            if validate_shacl:
-                conforms, shacl_report = mapper.validate(graph)
-                if not conforms:
-                    shacl_fail.append({"case_id": cid, "shacl_report": (shacl_report or "")[:4000]})
-                    raise RuntimeError("case SHACL failed: " + (shacl_report or "")[:300])
+            if i % 50 == 0:
+                print(
+                    f"  [{i}/{len(ids)}] generated={len(generated)} "
+                    f"shacl_ok={len(shacl_ok)} fail={len(failed)}",
+                    flush=True,
+                )
 
-            flat = flatten_dataset(graph)
-            ttl_path = out_dir / f"{cid}.ttl"
-            jsonld_path = out_dir / f"{cid}.jsonld"
-            _write_serialized(flat, jsonld_path, "json-ld")
-            _write_serialized(flat, ttl_path, "turtle")
-            turtle = ttl_path.read_text()
-            _reject_bad_iris(turtle, cid, "case graph")
-
-            if provenance:
-                prov = export_stored_case(cid, out_dir, storage, evidence_nodes=getattr(mapper, "evidence_nodes", None))
-                if prov is None:
-                    no_provenance.append(cid)
-                    print(f"  NO_PROV {cid}", flush=True)
-                else:
-                    prov_text = Path(prov).read_text()
-                    _reject_bad_iris(prov_text, cid, "provenance")
-                    from rdflib import Graph as _Graph  # noqa: E402
-
-                    covered, coverage_report = evidence_coverage(flat, _Graph().parse(data=prov_text, format="turtle"))
-                    if not covered:
-                        coverage_gaps.append({"case_id": cid, "report": coverage_report[:2000]})
-
-            with done_path.open("a") as fh:
-                fh.write(cid + "\n")
-            already.add(cid)
-            shacl_ok.append(cid)
-            generated.append(cid)
-        except Exception as exc:
-            failed.append(
-                {
-                    "case_id": cid,
-                    "reason": str(exc),
-                    "traceback": traceback.format_exc()[-1500:],
-                }
-            )
-            print(f"  FAIL {cid}: {exc}", file=sys.stderr)
-
-        if i % 50 == 0:
-            print(
-                f"  [{i}/{len(ids)}] generated={len(generated)} "
-                f"shacl_ok={len(shacl_ok)} fail={len(failed)}",
-                flush=True,
-            )
-
-    ready = list(generated)
-    for row in skipped:
-        if row.get("reason") == "already in done.txt":
-            ready.append(row["case_id"])
+    ready = already.union(generated)
     result = {
         "generated": generated,
         "skipped": skipped,
@@ -179,12 +244,12 @@ def generate_graphs(
         "shacl_fail": shacl_fail,
         "coverage_gaps": coverage_gaps,
         "out_dir": str(out_dir),
-        "nquads": write_load_file(out_dir, ready),
+        "nquads": write_load_file(out_dir, [cid for cid in ids if cid in ready], workers=workers),
     }
     return result
 
 
-def write_load_file(out_dir: Path, case_ids: List[str]) -> str:
+def write_load_file(out_dir: Path, case_ids: List[str], *, workers: int = 1) -> str:
     """Write the N-Quads file ``graph-load`` posts. Empty when no Turtle exists."""
     from caselinker.graphs.oxigraph_rebuild import build_nquads
 
@@ -196,7 +261,9 @@ def write_load_file(out_dir: Path, case_ids: List[str]) -> str:
     if not ttl_by_id:
         return ""
     destination = Path(out_dir) / "caselinker.nq"
-    build_nquads(ttl_by_id, destination)
+    built = build_nquads(ttl_by_id, destination, workers=workers)
+    for row in built["failed"] + built["provenance_failed"]:
+        print(f"  NOT_IN_LOAD_FILE {row['path']}: {row['reason']}", file=sys.stderr)
     return str(destination)
 
 
@@ -374,29 +441,42 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--no-provenance", action="store_true")
     parser.add_argument("--no-resume", action="store_true")
     parser.add_argument("--no-shacl", action="store_true")
+    parser.add_argument("--workers", type=int, default=1, help="processes to build with (default: 1)")
     args = parser.parse_args(argv)
+    if args.workers < 1:
+        parser.error("--workers must be 1 or more")
     postgres_only = False if args.sqlite else None
     ids = args.ids or load_all_case_ids(postgres_only=postgres_only)
     year_fixes = _year_fixes() if args.sqlite else None
     print(f"Exporting {len(ids)} cases to {args.out}", flush=True)
-    result = generate_graphs(
-        ids,
-        args.out,
-        validate_shacl=not args.no_shacl,
-        provenance=not args.no_provenance,
-        resume=not args.no_resume,
-        postgres_only=postgres_only,
-        year_fixes=year_fixes,
-    )
+    try:
+        result = generate_graphs(
+            ids,
+            args.out,
+            validate_shacl=not args.no_shacl,
+            provenance=not args.no_provenance,
+            resume=not args.no_resume,
+            postgres_only=postgres_only,
+            year_fixes=year_fixes,
+            workers=args.workers,
+        )
+    except (KeyboardInterrupt, BrokenProcessPool) as exc:
+        reason = "Stopped." if isinstance(exc, KeyboardInterrupt) else "A worker process died."
+        print(f"{reason} Finished cases are in done.txt. Run it again to continue.", file=sys.stderr)
+        return 1
+    # Storage also answers None when a read fails, so a case it did not return is not a success.
+    not_read = [row["case_id"] for row in result["skipped"] if row["reason"] == "not in DB"]
+    for cid in not_read[:20]:
+        print(f"  NOT_READ {cid}", file=sys.stderr)
     print(
         f"DONE generated={len(result['generated'])} skipped={len(result['skipped'])} "
-        f"fail={len(result['failed'])} no_provenance={len(result['no_provenance'])} "
+        f"fail={len(result['failed'])} not_read={len(not_read)} no_provenance={len(result['no_provenance'])} "
         f"coverage_gaps={len(result['coverage_gaps'])}",
         flush=True,
     )
     for gap in result["coverage_gaps"][:20]:
         print(f"  COVERAGE {gap['case_id']}", flush=True)
-    return 1 if result["failed"] else 0
+    return 1 if result["failed"] or not_read else 0
 
 
 if __name__ == "__main__":

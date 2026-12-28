@@ -100,7 +100,13 @@ class CaseStorage:
             raise ValueError("DATABASE_URL environment variable must be set for PostgreSQL storage")
         
         self.init_database()
-    
+
+    @classmethod
+    def read_only(cls) -> "CaseStorage":
+        """Storage over an existing database, for callers that only read: no schema setup."""
+        return_connection(get_connection())   # raises when the database cannot be reached
+        return cls.__new__(cls)
+
     def init_database(self):
         """
         Initialize database tables.

@@ -608,7 +608,7 @@ CaseLinker/
 │                                      public_records.py, collector_tools.py, clean_and_validate.py
 ├── ontology/
 │   ├── pipeline/                      features_to_cac.py, graph_generate.py, provenance_export.py,
-│   │                                  shacl_validation.py, oxigraph_rebuild.py, cohort_sparql.py
+│   │                                  shacl_validation.py, oxigraph_rebuild.py, parallel.py, cohort_sparql.py
 │   ├── pools/                         *_ids.txt, select_cases.py, big_bang.py, eval_big_bang_graphs.py
 │   ├── vendor/                        pinned CAC, UCO, CASE, gUFO, OA copies (CAC_ONTOLOGY_VERSION)
 │   ├── caselinker-provenance.ttl      provenance vocabulary and shapes

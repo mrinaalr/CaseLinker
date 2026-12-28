@@ -23,7 +23,9 @@ default-graph SPARQL still sees the union of those named graphs.
 
 from __future__ import annotations
 
+import io
 import sys
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
@@ -140,14 +142,16 @@ def _write_named_graph(graph: Graph, graph_iri: URIRef, handle, prefix: str) -> 
     """Append one named graph as N-Quads. Returns the number of quads written.
 
     N-Triples escaping is required. `term.n3()` can emit raw line breaks inside
-    literals, which Oxigraph rejects.
+    literals, which Oxigraph rejects. Lines are sorted because rdflib's order
+    changes from process to process, and split at ``\\n`` only: ``splitlines``
+    also cuts at characters such as U+2028 inside a literal.
     """
     text = graph.serialize(format="nt")
     if isinstance(text, bytes):
         text = text.decode("utf-8")
     graph_tok = graph_iri.n3()
     written = 0
-    for line in text.splitlines():
+    for line in sorted(text.split("\n")):
         if not line.endswith(" ."):
             continue
         body = _prefix_bnodes(line[:-2], prefix)
@@ -156,9 +160,34 @@ def _write_named_graph(graph: Graph, graph_iri: URIRef, handle, prefix: str) -> 
     return written
 
 
+def _case_nquads(item: Tuple[int, str, Path]) -> Dict[str, Any]:
+    """One case's Turtle, and its provenance sidecar, as N-Quads text."""
+    number, case_id, path = item
+    row: Dict[str, Any] = {"text": "", "quads": 0, "loaded": 0, "provenance_loaded": 0}
+    out = io.StringIO()
+    try:
+        row["quads"] += _write_named_graph(_parse_turtle(path), case_graph_iri(case_id), out, f"c{number}b")
+        row["loaded"] = 1
+    except Exception as exc:
+        return {**row, "failed": {"case_id": case_id, "path": str(path), "reason": str(exc)}}
+    sidecar = provenance_sidecar(path)
+    if sidecar.is_file():
+        try:
+            prov = _parse_turtle(sidecar)
+        except Exception as exc:
+            row["provenance_failed"] = {"case_id": case_id, "path": str(sidecar), "reason": str(exc)}
+        else:
+            row["quads"] += _write_named_graph(prov, provenance_graph_iri(case_id), out, f"p{number}b")
+            row["provenance_loaded"] = 1
+    row["text"] = out.getvalue()
+    return row
+
+
 def build_nquads(
     ttl_by_id: Mapping[str, Path],
     destination: Path,
+    *,
+    workers: int = 1,
 ) -> Dict[str, object]:
     """Parse each case TTL into its named graph and write N-Quads.
 
@@ -167,45 +196,36 @@ def build_nquads(
     normal. A sidecar that does not parse is recorded and does not remove the
     case. Overwrites *destination*, gzip-compressed when its name ends in ``.gz``.
 
-    Graphs are written as they are parsed. The previous single in-memory
-    Dataset made each added triple slower as the store grew.
+    ``workers`` processes read the Turtle; this one writes the file, one case
+    at a time in the order given. The file gets its name when it is complete,
+    so a stopped run leaves no half-written *destination*.
     """
+    from caselinker.graphs.parallel import map_in_order
+
     destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.unlink(missing_ok=True)
+    unfinished = destination.with_name(f"unfinished-{destination.name}")
     failed: List[Dict[str, str]] = []
     provenance_failed: List[Dict[str, str]] = []
     loaded = 0
     provenance_loaded = 0
     quads = 0
     total = len(ttl_by_id)
-    with _open_nquads(destination, "wt") as handle:
-        for case_id, path in ttl_by_id.items():
-            try:
-                parsed = _parse_turtle(path)
-            except Exception as exc:
-                failed.append({"case_id": case_id, "path": str(path), "reason": str(exc)})
-                continue
-            quads += _write_named_graph(
-                parsed, case_graph_iri(case_id), handle, f"c{loaded}b"
-            )
-            loaded += 1
-            sidecar = provenance_sidecar(path)
-            if sidecar.is_file():
-                try:
-                    prov = _parse_turtle(sidecar)
-                except Exception as exc:
-                    provenance_failed.append(
-                        {"case_id": case_id, "path": str(sidecar), "reason": str(exc)}
-                    )
-                else:
-                    quads += _write_named_graph(
-                        prov,
-                        provenance_graph_iri(case_id),
-                        handle,
-                        f"p{provenance_loaded}b",
-                    )
-                    provenance_loaded += 1
-            if loaded % 2000 == 0:
+    items = [(number, case_id, path) for number, (case_id, path) in enumerate(ttl_by_id.items())]
+    rows = map_in_order(_case_nquads, items, workers) if workers > 1 else (_case_nquads(item) for item in items)
+    with _open_nquads(unfinished, "wt") as handle, closing(rows):
+        for row in rows:
+            handle.write(row["text"])
+            quads += row["quads"]
+            loaded += row["loaded"]
+            provenance_loaded += row["provenance_loaded"]
+            if "failed" in row:
+                failed.append(row["failed"])
+            if "provenance_failed" in row:
+                provenance_failed.append(row["provenance_failed"])
+            if row["loaded"] and loaded % 2000 == 0:
                 print(f"  nquads {loaded}/{total} cases, {quads} quads", flush=True)
+    unfinished.replace(destination)
     return {
         "destination": str(destination),
         "cases_requested": total,

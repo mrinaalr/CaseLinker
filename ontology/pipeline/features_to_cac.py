@@ -3074,7 +3074,7 @@ class CaseToCAC:
         try:
             CaseToCAC._storage_layer_dir()
             from caselinker.storage.storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
-            return PgCaseStorage()
+            return PgCaseStorage.read_only()   # export only reads: never write the corpus
         except Exception as exc:
             logger.warning("PostgreSQL open failed: %s", exc)
             return None
