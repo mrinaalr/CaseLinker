@@ -171,6 +171,26 @@ def test_idaho_and_azicac_resplits_keep_ids():
         assert [row["case_id"] for row in backward] == [forward[-1]["case_id"], forward[0]["case_id"]]
 
 
+def test_giving_out_ids_does_not_search_from_the_start_each_time():
+    class Counted(set):
+        lookups = 0
+
+        def __contains__(self, item):
+            self.lookups += 1
+            return super().__contains__(item)
+
+    index = FingerprintIndex()
+    index.used = Counted({"doj_2024_002", "doj_2024_500"})
+    given = []
+    for _ in range(1000):
+        given.append(index.next_free("doj_2024_001"))
+        index.note_existing_id(given[-1])
+    assert given[:3] == ["doj_2024_001", "doj_2024_003", "doj_2024_004"]
+    assert len(set(given)) == 1000 and "doj_2024_500" not in given
+    assert index.next_free("doj_2025_001") == "doj_2025_001"
+    assert index.used.lookups < 5000  # from the start each time would be about 500,000
+
+
 def test_the_same_fingerprint_in_one_ingest_is_one_article():
     text = _article("Alpha")
     index = FingerprintIndex()

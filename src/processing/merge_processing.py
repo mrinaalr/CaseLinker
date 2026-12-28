@@ -599,7 +599,7 @@ class MergeProcessing:
         elif pattern_agencies:
             merged['organizations'] = sorted(list(pattern_agencies))
 
-        combined = list(pattern_agencies | set(law_enforcement_orgs))
+        combined = sorted(pattern_agencies | set(law_enforcement_orgs))
         if combined:
             gate_mod = _agency_context_gate()
             case_text = merged.get('case_text') or ''
