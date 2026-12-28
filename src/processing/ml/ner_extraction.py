@@ -709,7 +709,7 @@ class NERExtractor:
                 except (ValueError, IndexError):
                     continue
         
-        return list(set(ages))  # Remove duplicates
+        return sorted(set(ages))
     
     def merge_with_pattern_results(
         self,
@@ -736,7 +736,7 @@ class NERExtractor:
         ner_orgs = set(ner_entities.get('organizations', []))
         
         # Combine and deduplicate
-        all_orgs = list(pattern_orgs | ner_orgs)
+        all_orgs = sorted(pattern_orgs | ner_orgs)
         merged['agencies_involved'] = all_orgs
         
         # Add NER entities to ml_features
@@ -798,7 +798,7 @@ class NERExtractor:
         existing_agencies = enhanced_case.get('agencies_involved', [])
         if existing_agencies:
             # Merge NER organizations with existing
-            all_agencies = list(set(existing_agencies + entities['organizations']))
+            all_agencies = sorted(set(existing_agencies + entities['organizations']))
             enhanced_case['agencies_involved'] = all_agencies
         else:
             # Use NER organizations if no pattern processing results
