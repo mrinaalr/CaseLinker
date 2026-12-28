@@ -200,7 +200,7 @@ def build_nquads(
     at a time in the order given. The file gets its name when it is complete,
     so a stopped run leaves no half-written *destination*.
     """
-    from caselinker.graphs.parallel import map_in_order
+    from caselinker.parallel import map_in_order
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.unlink(missing_ok=True)

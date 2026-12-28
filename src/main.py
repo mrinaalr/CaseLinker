@@ -57,7 +57,9 @@ def main():
                 file_paths = user_input.split()
                 print(f"\nProcessing {len(file_paths)} file(s)...")
 
-        run_pipeline(file_paths)
+        from caselinker.parallel import ingest_workers
+
+        run_pipeline(file_paths, workers=ingest_workers())
 
     except CaseIdCollision as e:
         print(f"\n❌ Case ID collision: {e}")
@@ -68,9 +70,10 @@ def main():
         traceback.print_exc()
 
 
-def run_pipeline(file_paths: List[str]) -> Dict[str, int]:
+def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
     """
-    Run ingest → process → store → optional clusters for the given PDF paths.
+    Run ingest → process → store → optional clusters for the given PDF paths,
+    processing cases in ``workers`` processes.
 
     Safe to call repeatedly in one process (models stay warm after first group).
     Returns ``{"parsed", "attempted", "stored"}``: cases found, cases left after the
@@ -102,7 +105,7 @@ def run_pipeline(file_paths: List[str]) -> Dict[str, int]:
     db_path = get_database_path()
     fingerprint_storage = CaseStorage(db_path) if db_path else CaseStorage()
     fingerprint_index = fingerprint_storage.load_fingerprint_index()
-    cases = process_frame(df, fingerprint_index=fingerprint_index)
+    cases = process_frame(df, fingerprint_index=fingerprint_index, workers=workers)
     if fingerprint_index.pending_duplicates:
         print(
             f"✓ fingerprint gate: skipped {len(fingerprint_index.pending_duplicates)} "

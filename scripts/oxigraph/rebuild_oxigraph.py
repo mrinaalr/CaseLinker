@@ -36,6 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "ontology" / "pipeline"))
 sys.path.insert(0, str(REPO_ROOT))
 
+from caselinker.parallel import default_workers  # noqa: E402
 from caselinker.graphs.oxigraph_rebuild import DEFAULT_NQ, GRAPH_ROOT, build_nquads, canonical_ttl_paths, graph_load  # noqa: E402
 
 
@@ -64,6 +65,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--no-load", action="store_true", help="build N-Quads only; do not contact Oxigraph")
     parser.add_argument("--oxigraph-url", default=os.environ.get("OXIGRAPH_URL", "").strip(),
                         help="Oxigraph base URL (default: env OXIGRAPH_URL)")
+    parser.add_argument("--workers", type=int, default=default_workers(),
+                        help="processes that read the graphs (default here: %(default)s, from the cores and memory)")
     parser.add_argument("--chunk-lines", type=int, default=500_000, help="quads per bulk POST")
     return parser.parse_args(argv)
 
@@ -103,7 +106,7 @@ def main(argv=None) -> int:
             return 1
         print(f"Canonical TTL files: {len(ttl_by_id)} "
               f"(priority universe > staging > big_bang > analysis > pacer)", flush=True)
-        result = build_nquads(ttl_by_id, args.output)
+        result = build_nquads(ttl_by_id, args.output, workers=args.workers)
         print(f"Wrote {result['quads']} quads from {result['cases_loaded']}/{result['cases_requested']} "
               f"cases and {result['provenance_loaded']} provenance graphs → {result['destination']}", flush=True)
         print(f"Source pools: {result['pool_counts']}", flush=True)

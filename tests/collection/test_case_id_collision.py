@@ -80,7 +80,7 @@ def _load_main(monkeypatch):
 def test_pipeline_exits_nonzero_on_case_id_collision(monkeypatch, capsys):
     main = _load_main(monkeypatch)
 
-    def boom(_paths):
+    def boom(_paths, workers):
         raise CaseIdCollision(
             "doj_safe_childhood_2026_001",
             "DOJ_AI_CSAM_All.pdf",

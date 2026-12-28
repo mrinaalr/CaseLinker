@@ -170,7 +170,7 @@ def generate_graphs(
     stopped continues where it left off.
     """
     from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
-    from caselinker.graphs.parallel import map_in_order  # noqa: E402
+    from caselinker.parallel import map_in_order  # noqa: E402
 
     if workers < 1:
         raise ValueError("workers must be 1 or more")
@@ -433,6 +433,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     """Export case graphs and provenance sidecars. Resumes from ``done.txt``."""
     import argparse
 
+    from caselinker.parallel import default_workers
+
     _load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_GRAPH_DIR, help="output directory")
@@ -441,9 +443,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--no-provenance", action="store_true")
     parser.add_argument("--no-resume", action="store_true")
     parser.add_argument("--no-shacl", action="store_true")
-    parser.add_argument("--workers", type=int, default=1, help="processes to build with (default: 1)")
+    parser.add_argument("--workers", type=int, help="processes to build with "
+                        f"(default: up to {default_workers()} here, from the cores and memory)")
     args = parser.parse_args(argv)
-    if args.workers < 1:
+    if args.workers is not None and args.workers < 1:
         parser.error("--workers must be 1 or more")
     postgres_only = False if args.sqlite else None
     ids = args.ids or load_all_case_ids(postgres_only=postgres_only)
@@ -458,7 +461,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             resume=not args.no_resume,
             postgres_only=postgres_only,
             year_fixes=year_fixes,
-            workers=args.workers,
+            workers=args.workers or max(1, min(default_workers(), len(ids) // 20)),
         )
     except (KeyboardInterrupt, BrokenProcessPool) as exc:
         reason = "Stopped." if isinstance(exc, KeyboardInterrupt) else "A worker process died."

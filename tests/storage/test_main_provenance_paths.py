@@ -28,7 +28,7 @@ def _load_main(monkeypatch):
     import caselinker.processing
 
     processing = types.ModuleType("caselinker.processing.processing")
-    processing.process_cases = lambda _frame, fingerprint_index=None: [{"id": "other_2026_001"}]
+    processing.process_cases = lambda _frame, fingerprint_index=None, workers=1: [{"id": "other_2026_001"}]
     monkeypatch.setitem(sys.modules, "caselinker.processing.processing", processing)
     monkeypatch.setattr(caselinker.processing, "processing", processing, raising=False)
     monkeypatch.delenv("DATABASE_URL", raising=False)

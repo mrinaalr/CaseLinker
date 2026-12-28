@@ -7,7 +7,7 @@ from concurrent.futures.process import BrokenProcessPool
 import pytest
 
 import caselinker.graphs.graph_generate as graph_generate
-import caselinker.graphs.parallel as parallel
+import caselinker.parallel as parallel
 from caselinker.graphs.features_to_cac import AZICAC_2011_006_FIXTURE
 from caselinker.storage.storage import CaseStorage
 
