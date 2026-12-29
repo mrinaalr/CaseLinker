@@ -588,7 +588,8 @@ def is_international_source(source: str | None) -> bool:
     return (source or "") in INTERNATIONAL_SOURCES
 
 
-_DATELINE_WASHINGTON_RE = re.compile(r"^\s*WASHINGTON\s*[-–—]\s*")
+# The dateline often follows a headline or "Source:" in the same sentence. "SEATTLE, WASHINGTON –" is the state.
+_DATELINE_WASHINGTON_RE = re.compile(r"(?<!,)(?<!,\s)\bWASHINGTON\s*[-–—]\s*")
 _COUNTY_WORD_RE = re.compile(r"\s*Count(?:y|ies)\b")
 
 
@@ -644,7 +645,7 @@ def resolve_state_hint(
             return printed.pop(), "sentence"
         # A "WASHINGTON –" dateline is Washington, D.C. For the dateline city itself only;
         # it is not a state hint for any other place in the same sentence.
-        if _DATELINE_WASHINGTON_RE.match(sent) and _norm(loc) == "washington":
+        if _DATELINE_WASHINGTON_RE.search(sent) and _norm(loc) == "washington":
             return "DC", "sentence"
         usps = state_in_sentence(_DATELINE_WASHINGTON_RE.sub("", sent, count=1))
         if usps:

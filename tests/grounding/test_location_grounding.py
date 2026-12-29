@@ -152,6 +152,10 @@ _DATELINE_CASES = [
     ("Seattle", "WASHINGTON – A Pennsylvania man and a Seattle, Wash., man were sentenced.", "grounded", "53"),
     ("Seattle", "WASHINGTON – A Seattle, Wash., man was sentenced.", "grounded", "53"),
     ("Washington", "WASHINGTON – The Justice Department announced charges.", "grounded", "11"),
+    ("Washington", "Source: WASHINGTON – The Justice Department announced charges.", "grounded", "11"),
+    ("Washington", "MAN SENTENCED TO 63 MONTHS IN PRISON WASHINGTON – A man was sentenced today.", "grounded", "11"),
+    ("Pittsburgh", "Man Indicted in Pittsburgh Source: WASHINGTON – A man was indicted today.", "grounded", "42"),
+    ("Washington", "SEATTLE, WASHINGTON – A man was sentenced today.", "grounded", "53"),
     ("Portland", "Portland, Maine, and Portland, Ore., men were charged.", "ambiguous", None),
     ("Beaver, Washington Counties", "Pennsylvania prosecutors charged residents of Beaver, Washington Counties.", "ungrounded", None),
 ]
