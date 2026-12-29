@@ -90,7 +90,7 @@ def test_complaint_leaves_out_the_affiants_authority_and_the_dates_of_the_story(
     facts = read(
         "complaint",
         CAPTION + "I am authorized by law to enforce the laws of the United States, including 18 U.S.C. § 2251(a).\n"
-        "On or about August 8, 2021, a tip was sent to the police.\n"
+        "On or about August 8, 2021, the defendant wrote to the child.\n"
         "On or about May 2, 2021, in the Western District of Texas, the defendant violated 18 U.S.C. § 2252A(a)(5)(B).\n",
     )
     assert [v["statute"] for v in values(facts, "charge")] == ["18 U.S.C. 2252A(a)(5)(B)"]
@@ -192,7 +192,7 @@ def test_docket_sheet_gives_each_defendant_their_own_counts():
 def test_victim_ages_leave_out_the_law_the_persona_and_the_files():
     facts = read(
         "complaint",
-        "Minor Victim 1 was 13 years old when the messages began. A person who has not attained the age of 16 is a minor.\n\n"
+        "Minor Victim 1 was 13 years old when the messages began. The law protects a child under 16 years old.\n\n"
         "The undercover officer said she was a 12-year-old girl. One video depicted a girl approximately 8 years old.\n\n"
         "The defendant has been a teacher for 9 years.\n",
     )
@@ -284,6 +284,12 @@ def test_snippet_withholds(text, secret):
 def test_snippet_keeps_the_words_that_explain_the_value():
     text = "In the Western District of Texas, the Defendant threatened Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2251(a)."
     assert masker(text).mask(text) == text
+
+
+def test_snippet_withholds_a_defendant_whose_name_is_a_word():
+    text = "The young child was young. Young wrote to the young child."
+    made = Snippets(record(filing("complaint", CAPTION.replace("MARDEN", "YOUNG") + text)))
+    assert "Young" not in made.mask(text)
 
 
 def test_stored_case_holds_no_page_text():

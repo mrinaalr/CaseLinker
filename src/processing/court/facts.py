@@ -291,9 +291,6 @@ def _length(value: Dict[str, Any]) -> float:
     return float("inf") if value.get("life") else value.get("months", 0) + value.get("days", 0) / 31
 
 
-_COUNT_LIST = re.compile(
-    rf"\bcounts?(?:\s*\(s\))?\s+(?:(?:(?:{_COUNT}|\d{{1,2}}[a-z]{{1,3}})\b(?!\W{{0,4}}(?:\(\d+\)\s*)?(?:months?|years?|days?)\b)|and\b|through\b|to\b|,|-|&)[\s,]*)+", re.I
-)
 _TOTAL = re.compile(r"\btotal\s+(?:(?:prison\s+)?(?:term|sentence)\s+)?of\b\s*:?", re.I)
 _MADE_OF = re.compile(r"\b(?:term|sentence)\s+consists\s+of\b", re.I)
 
@@ -305,7 +302,6 @@ def _prison(text: str) -> Optional[Tuple[Dict[str, Any], int, int]]:
     longest. Consecutive terms with no stated total are given as ``{"unknown_total": True}``: adding them
     up would be a guess at what the court meant.
     """
-    text = _COUNT_LIST.sub(lambda m: " " * len(m[0]), text)
     terms = list(_TERM.finditer(text))
     if not terms:
         return None
