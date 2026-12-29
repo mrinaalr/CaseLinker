@@ -415,7 +415,7 @@ Mapping the 3 fictional fixture cases of `tests/ontology_fixtures.py` (a full ca
 | `dcterms:subject` | 7 |
 | `rdf:type` | 93 |
 | `rdfs:label` | 58 |
-| `skos:altLabel` | 4 |
+| `skos:altLabel` | 5 |
 | `uco-core:description` | 1 |
 | `uco-core:isDirectional` | 6 |
 | `uco-core:kindOfRelationship` | 6 |
