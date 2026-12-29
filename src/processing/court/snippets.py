@@ -29,9 +29,29 @@ production released revenue rule saturday secret section sections security sente
 statement states statute sunday supervised task term thursday title tuesday unit united usc us u.s u.s.c victim victims violation
 wednesday iphone android samsung ipad macbook windows apple google microsoft
 """.split()
+# Ordinary words that filings capitalize in titles and headings. No word that is also a common surname.
+_TITLE_WORDS = """
+abuse access according account accounts acting action activities activity additional address adult advertise advertisement against agency
+already although amended among anticipated appeal applicable appointment arrest assessment assigned assistance attempt attempted attempting
+attorneys authorized background based basis beginning between birth calculation category cell changes charge charges citations clerk co-
+conspirator coercion commerce commission commit committed communicate communications community computer concluded concurrent conduct
+consecutive constituting continued controlled convicted counsel courtroom crime crimes custody dated declaration defense depiction
+depictions description despite detention direct directly dismissed disposition distribute distributing distribution docket drug effective
+eight either email employee engage engaged engaging entered enterprise entice estimated eventually explicit exploit exploited facilitate
+facilitating facility false father felony female fifteen filing finally finding firearm followed foreign forensic form four fraud further
+furtherance general generally help history however identity ii iii illegal illicit images immediate imprisonment incarceration individual
+informant initially instructions intent interstate investigating investigative involving jurisdiction laundering level location male
+mandatory material message messages money months mother motion moving murder number object obstruction obtain obtaining offender office only
+opening original out paragraphs pending person persons phone plus police possess possession premises presentence previous printed prison
+process produce producing promises public receipt receive receiving redacted referred register registration relation release remote report
+reports representative requested required residence resident respectfully revocation schedule sealed search second sent sentence serial
+server seven sexually sheet shortly similarly six standard statements status statutes subject subsequent substance superseding sworn system
+telephone ten terminated third thirty threats three throughout times total trafficking transport transportation transporting travel trial
+twelve two ultimately user username verdict violations violence visual website year years
+""".split()
 _LABEL = re.compile(r"(?:MV|[Vv]ictim|[Mm]inor|[Dd]oe|COUNT|[Cc]ount)-?\d{1,2}|\d+(?:st|nd|rd|th|am|pm|GB|TB|MB)|\d+-year-old|\d{3,4}[A-Z]")  # not an account name
 _GRAPHIC = re.compile(
-    r"^(?:genital\w*|vagin\w*|penis\w*|penile|anal\w*|anus|oral|masturbat\w*|ejaculat\w*|penetrat\w*|erect\w*|breasts?|buttocks|nipples?|"
+    r"^(?:genital\w*|vagin\w*|penis\w*|penile|anal(?:ly)?|anus|oral|masturbat\w*|ejaculat\w*|penetrat\w*|erect\w*|breasts?|buttocks|nipples?|"
     r"intercourse|sodom\w*|rap(?:e|ed|ing)|bestiality|sadis\w*|masochis\w*|bondage|clitor\w*|pubic|semen|digitally|fondl\w*)$",
     re.I,
 )
@@ -67,7 +87,7 @@ def _allowed() -> Set[str]:
 
     platforms = {w.lower() for label, _ in press._PLATFORM_SPECS for w in _WORD.findall(label)}
     states = {w.lower() for state in FEDERAL_DISTRICTS for w in state.split()}
-    return set(_LEGAL) | platforms | states | {"northern", "southern", "eastern", "western", "middle", "central"}
+    return set(_LEGAL) | set(_TITLE_WORDS) | platforms | states | {"northern", "southern", "eastern", "western", "middle", "central"}
 
 
 class Snippets:
