@@ -309,6 +309,11 @@ def test_snippet_keeps_the_words_that_explain_the_value():
     assert masker(text).mask(text) == text
 
 
+@pytest.mark.parametrize("text", ["(Receipt of Child Pornography) (Possession with Intent to Distribute)", "The Forensic analysis covered Sexually Explicit Images."])
+def test_snippet_keeps_ordinary_words_a_title_capitalizes(text):
+    assert masker(text).mask(text) == text
+
+
 def test_snippet_withholds_a_defendant_whose_name_is_a_word():
     text = "The young child was young. Young wrote to the young child."
     made = Snippets(record(filing("complaint", CAPTION.replace("MARDEN", "YOUNG") + text)))
