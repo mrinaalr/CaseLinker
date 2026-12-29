@@ -102,7 +102,7 @@ def _rows(cursor: Any) -> List[Dict[str, Any]]:
     return [dict(row) if isinstance(row, dict) else dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
-def _releases(cursor: Any, dialect: str) -> Iterator[Tuple[str, str, Dict[str, Any], str]]:
+def iter_releases(cursor: Any, dialect: str) -> Iterator[Tuple[str, str, Dict[str, Any], str]]:
     """Every press case with its text, a page at a time. The text is compared and dropped."""
     last = ""
     while True:
@@ -184,7 +184,7 @@ def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: 
                 for position, fact in enumerate(case.get("facts") or ())
             ],
         )
-    links = links_for(cases, _releases(cursor, dialect))
+    links = links_for(cases, iter_releases(cursor, dialect))
     if links:
         cursor.executemany(_sql(dialect, "INSERT INTO document_case_links VALUES (?, ?, ?)"), links)
     return len(cases)

@@ -90,6 +90,14 @@ def district_from_slug(code: str) -> Optional[str]:
     return None
 
 
+def district_from_court_id(court_id: str) -> Optional[str]:
+    """``flmd`` or ``mdd``, the short name a federal court uses in its own address and in CourtListener."""
+    state, division = _POSTAL.get(court_id[:2]), court_id[2:]
+    if not state or division not in ("d", *_DIV):
+        return None
+    return canonical_district(_DIV.get(division), state)
+
+
 def district_from_url(url: str) -> Optional[str]:
     """The USAO slug in a justice.gov URL, if it names one district."""
     found = []

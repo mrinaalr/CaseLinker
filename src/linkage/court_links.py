@@ -95,6 +95,14 @@ def court_keys(record: Dict[str, Any], district: Optional[str]) -> List[str]:
     return sorted(keys)
 
 
+def docket_keys(parties: Iterable[str], docket_number: str, district: Optional[str]) -> List[str]:
+    """The same keys for a docket that is only listed, such as a RECAP search result."""
+    if not district:
+        return []
+    keys = [_key("defendant", name, district) for name in map(name_key, parties) if name]
+    return keys + [_key("docket", ".".join(map(str, number)), district) for number in extract_dockets(docket_number)[:1]]
+
+
 def press_keys(text: str, spans: Iterable[Sequence[int]], district: Optional[str], states: Iterable[str] = ()) -> Dict[str, str]:
     """Match key -> method for one release."""
     places = [district] if district else ["state " + state for state in states]
