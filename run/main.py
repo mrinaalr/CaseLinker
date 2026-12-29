@@ -2135,9 +2135,11 @@ def get_facet_distinct(request: Request, scope: CorpusScope = Query("all", descr
                 ttl=3600,
             )
         return out
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-distinct failed: %s", e)
-        return {"error": str(e), "total_cases": 0, "facets": {}}
+        raise HTTPException(status_code=503, detail="Facet distinct values unavailable") from e
 
 
 @app.get("/api/facet-tree")
@@ -2229,22 +2231,7 @@ def get_facet_tree(
         raise
     except Exception as e:
         logger.exception("facet-tree failed: %s", e)
-        return {
-            "error": str(e),
-            "total_cases": 0,
-            "source_case_count": 0,
-            "node_count": 0,
-            "tree_max_depth": 0,
-            "max_depth_param": max_depth,
-            "facet_levels": len(DEFAULT_FACET_ORDER),
-            "facet_levels_full": len(DEFAULT_FACET_ORDER),
-            "facet_order": [
-                {"field": k, "label": lab} for k, lab in DEFAULT_FACET_ORDER
-            ],
-            "prune_constraints": {},
-            "include_facets": None,
-            "root": None,
-        }
+        raise HTTPException(status_code=503, detail="Facet tree unavailable") from e
 
 
 COHORT_SMALL_THRESHOLD = 3
@@ -2457,9 +2444,11 @@ def get_unique_tags(request: Request, scope: CorpusScope = Query("all", descript
         out = {k: result[k] for k in ("case_topics", "severity_indicators", "platforms_used", "investigation_types", "relationships", "status")}
         out["cached"] = False
         return out
+    except HTTPException:
+        raise
     except Exception as e:
-        from error_handler import handle_error
-        return handle_error(e)
+        logger.exception("tags failed: %s", e)
+        raise HTTPException(status_code=503, detail="Tags unavailable") from e
 
 
 @app.get("/api/cases/{case_id}")
@@ -2635,8 +2624,11 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
             press = cases_in_scope(storage, "press") if scope != "pacer" else []
             court = _court_cases() if scope != "press" else []
             cases = join(press, court)
-        except Exception:
-            press = cases = []
+        except HTTPException:
+            raise
+        except Exception as e:
+            logger.exception("stats database read failed: %s", e)
+            raise HTTPException(status_code=503, detail="Stats unavailable") from e
         
         if not cases:
             result = {
@@ -2723,27 +2715,11 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
         set_cached(cache_key, result, ttl=3600)
         
         return result
+    except HTTPException:
+        raise
     except Exception as e:
-        # Fallback to direct computation
-        try:
-            cases = cases_in_scope(storage, scope)
-            return {
-                "total_cases": len(cases) if cases else 0,
-                "sources": [],
-                "source_count": 0,
-                "unique_features": 0,
-                "unique_organizations": 0,
-                "date_range": {"start": None, "end": None}
-            }
-        except:
-            return {
-                "total_cases": 0,
-                "sources": [],
-                "source_count": 0,
-                "unique_features": 0,
-                "unique_organizations": 0,
-                "date_range": {"start": None, "end": None}
-            }
+        logger.exception("stats failed: %s", e)
+        raise HTTPException(status_code=503, detail="Stats unavailable") from e
 
 
 @app.post("/api/tag-threader")
@@ -3028,8 +3004,8 @@ def get_case_ids_by_filter(
     except HTTPException:
         raise
     except Exception as e:
-        from error_handler import handle_error
-        return handle_error(e)
+        logger.exception("case-ids-by-filter failed: %s", e)
+        raise HTTPException(status_code=503, detail="Filtered case IDs unavailable") from e
 
 
 @app.post("/api/cache/clear")
@@ -3319,9 +3295,11 @@ def get_detailed_stats(request: Request, scope: CorpusScope = Query("all", descr
         set_cached(cache_key, result, ttl=3600)
         
         return result
+    except HTTPException:
+        raise
     except Exception as e:
-        from error_handler import handle_error
-        return handle_error(e)
+        logger.exception("stats-detailed failed: %s", e)
+        raise HTTPException(status_code=503, detail="Detailed stats unavailable") from e
 
 
 _REVOLVER_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|(?<=[.!?][\"''])\s+")
@@ -3815,21 +3793,11 @@ def get_technology_revolver(request: Request, scope: CorpusScope = Query("all", 
         _technology_revolver_cache_case_count = current_case_count
         _technology_revolver_cache_snippet_ver = _TECHNOLOGY_REVOLVER_SNIPPET_VER
         return payload
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("technology-revolver failed: %s", e)
-        return {
-            "error": str(e),
-            "total_cases": 0,
-            "chambers": [],
-            "generic_tags": [],
-            "bucket_keys": list(_TECH_REVOLVER_BUCKETS),
-            "extraction_code_hook": (
-                "src/processing/pattern/pattern_processing.py — "
-                "extract_platforms() / extract_technology_signals()"
-            ),
-            "coverage_note": None,
-            "cached": False,
-        }
+        raise HTTPException(status_code=503, detail="Technology revolver unavailable") from e
 
 
 @app.get("/api/cluster-groups")
@@ -3901,9 +3869,11 @@ async def cluster_groups_endpoint(request: Request, scope: CorpusScope = Query("
                 "Run scripts/run/precompute_clusters.py (runtime compute disabled).",
             },
         )
+    except HTTPException:
+        raise
     except Exception as e:
-        import traceback
-        return {"success": False, "error": str(e), "traceback": traceback.format_exc()}
+        logger.exception("cluster-groups failed: %s", e)
+        raise HTTPException(status_code=503, detail="Cluster groups unavailable") from e
 
 
 @app.get("/api/automated-analysis")
@@ -3988,9 +3958,11 @@ async def automated_analysis_endpoint(request: Request, scope: CorpusScope = Que
                 "Run scripts/run/precompute_clusters.py (runtime compute disabled).",
             },
         )
+    except HTTPException:
+        raise
     except Exception as e:
-        import traceback
-        return {"success": False, "error": str(e), "traceback": traceback.format_exc()}
+        logger.exception("automated-analysis failed: %s", e)
+        raise HTTPException(status_code=503, detail="Automated analysis unavailable") from e
 
 
 @app.get("/api")
@@ -4129,9 +4101,11 @@ def get_location_stats(request: Request, scope: CorpusScope = Query("all", descr
         set_cached(cache_key, location_data, ttl=3600)
         
         return location_data
+    except HTTPException:
+        raise
     except Exception as e:
-        # Fallback to empty list on error
-        return []
+        logger.exception("location-stats failed: %s", e)
+        raise HTTPException(status_code=503, detail="Location stats unavailable") from e
 
 
 @app.get("/search", response_class=HTMLResponse)

@@ -794,9 +794,9 @@
         pruneStatusEl.textContent = 'Loading value lists…';
         try {
             var r = await fetch('/api/facet-distinct');
-            var data = await r.json();
-            if (data.error) {
-                pruneStatusEl.textContent = 'Could not load value lists: ' + data.error;
+            var data = await r.json().catch(function () { return {}; });
+            if (!r.ok || data.error) {
+                pruneStatusEl.textContent = 'Could not load value lists: ' + (data.detail || data.error || ('HTTP ' + r.status));
                 renderPruneRows({});
                 populateSentenceDatalists({});
                 return;
@@ -1066,9 +1066,9 @@
         var q = buildFacetTreeQuery();
         try {
             var r = await fetch('/api/facet-tree' + q);
-            var data = await r.json();
-            if (data.error) {
-                host.innerHTML = '<div class="tree-error">Could not build tree: ' + esc(data.error) + '</div>';
+            var data = await r.json().catch(function () { return {}; });
+            if (!r.ok || data.error) {
+                host.innerHTML = '<div class="tree-error">Could not build tree: ' + esc(data.detail || data.error || ('HTTP ' + r.status)) + '</div>';
                 return;
             }
             var root = data.root;
