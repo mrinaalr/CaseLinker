@@ -140,6 +140,20 @@ def test_broken_provenance_sidecar_does_not_drop_the_case(tmp_path: Path):
     assert str(case_graph_iri(case_id)) in out.read_text(encoding="utf-8")
 
 
+def test_unusual_line_breaks_stay_inside_their_literal(tmp_path: Path):
+    from rdflib import Dataset, Graph, Literal, URIRef
+
+    text = "one\u2028two\u0085three\x0bfour\nfive"
+    graph = Graph()
+    graph.add((URIRef("http://ex.org/s"), URIRef("http://ex.org/p"), Literal(text)))
+    graph.serialize(tmp_path / "nj_ag_2017_001.ttl", format="turtle")
+    out = tmp_path / "out.nq"
+    build_nquads({"nj_ag_2017_001": tmp_path / "nj_ag_2017_001.ttl"}, out)
+    loaded = Dataset()
+    loaded.parse(out, format="nquads")
+    assert [str(value) for _, _, value, _ in loaded.quads()] == [text]
+
+
 def test_rebuild_lock_round_trip(monkeypatch, tmp_path: Path):
     run = ROOT / "run"
     if str(run) not in sys.path:

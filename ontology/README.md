@@ -123,7 +123,7 @@ Static files are public: `/ontology/graph_output/{pool}/{case_id}.ttl|.jsonld`.
 | Path | Role |
 |---|---|
 | [`features_to_cac.py`](pipeline/features_to_cac.py) | Feature dict → rdflib graph; SHACL validate; CLI for one case |
-| [`graph_generate.py`](pipeline/graph_generate.py) | Batch generate TTL/JSON-LD |
+| [`graph_generate.py`](pipeline/graph_generate.py) | Batch generate TTL/JSON-LD; `--workers N` builds in several processes |
 | [`graph_utils.py`](pipeline/graph_utils.py) | Shared RDF helpers |
 | [`oxigraph_rebuild.py`](pipeline/oxigraph_rebuild.py) | Canonical TTL → named-graph N-Quads |
 | [`merge_graph_cache.py`](pipeline/merge_graph_cache.py) | Merged node lists for Patterns |
@@ -164,8 +164,8 @@ See [`caselinker_mcp/README.md`](../caselinker_mcp/README.md). curl and the CASE
 ## Regenerate locally
 
 ```bash
-# Map all DB ids → graph_output/*.ttl + *.jsonld (SHACL on)
-python3 -c "from ontology.pipeline.graph_generate import generate_graphs; ..."  # or use features_to_cac CLI
+# Map all DB ids → graph_output/*.ttl + *.jsonld (SHACL on), in 8 processes. A stopped run continues from done.txt
+python3 ontology/pipeline/graph_generate.py --workers 8
 
 # Build the N-Quads for a reload; the load runs in the web service after a volume wipe (docs/SPARQL.md#reloading-the-store)
 python3 scripts/oxigraph/rebuild_oxigraph.py --output caselinker.nq.gz --no-load

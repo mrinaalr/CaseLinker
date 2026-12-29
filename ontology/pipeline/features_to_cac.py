@@ -112,8 +112,9 @@ def load_core_shapes_graph() -> Tuple[Graph, int]:
             f"or ensure pinned copies exist under {_VENDOR_DIR}."
         )
 
-    shapes_graph = Graph()
-    shapes_graph.parse(str(shapes_path), format="turtle")
+    from caselinker.graphs.shacl_validation import read_shapes
+
+    shapes_graph = read_shapes(shapes_path)
     shape_iris = set(shapes_graph.subjects(RDF.type, _SHACL_NS.NodeShape)) | set(
         shapes_graph.subjects(RDF.type, _SHACL_NS.PropertyShape)
     )
@@ -1156,27 +1157,16 @@ class CaseToCAC:
         """
         shapes_graph, _shape_count = load_core_shapes_graph()
 
+        from caselinker.graphs.shacl_validation import check_shapes, classify_report
+
         try:
-            from pyshacl import validate as shacl_validate
+            _conforms, results_graph, results_text = check_shapes(
+                (triple for ctx in graph.graphs() for triple in ctx), shapes_graph
+            )
         except ImportError as exc:
             raise RuntimeError(
                 "pyshacl is required for SHACL validation; pip install pyshacl"
             ) from exc
-
-        data_graph = Graph()
-        for ctx in graph.graphs():
-            for triple in ctx:
-                data_graph.add(triple)
-
-        _conforms, results_graph, results_text = shacl_validate(
-            data_graph=data_graph,
-            shacl_graph=shapes_graph,
-            inference="none",
-            advanced=False,
-            allow_infos=True,
-            abort_on_first=False,
-        )
-        from caselinker.graphs.shacl_validation import classify_report
 
         buckets = classify_report(results_graph)
         summary = "\n".join(
@@ -3084,7 +3074,7 @@ class CaseToCAC:
         try:
             CaseToCAC._storage_layer_dir()
             from caselinker.storage.storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
-            return PgCaseStorage()
+            return PgCaseStorage.read_only()   # export only reads: never write the corpus
         except Exception as exc:
             logger.warning("PostgreSQL open failed: %s", exc)
             return None
