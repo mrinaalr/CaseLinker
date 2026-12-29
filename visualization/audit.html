@@ -743,13 +743,15 @@
 
         /** A court case: the same kind of sections, read from its filings. The keys in FACTS_OF tie a row to its passages. */
         const FACTS_OF = {
-            'Offense Dates': ['offense_date'], 'District': ['district'], 'Victim Count': ['victim'], 'Victim Ages': ['victim_age'],
+            'Offense Dates': ['offense_date'], 'District': ['district'], 'Victim Ages': ['victim_age'],
             'Platforms Used': ['platform'], 'Agencies Involved': ['agency'], 'Charges': ['charge', 'plea', 'conviction'], 'Statutes': ['charge', 'plea', 'conviction'],
-            'Status': ['plea', 'conviction', 'guilt'], 'Sentences': ['prison_term', 'supervised_release', 'probation'], 'Conduct': ['conduct'], 'Investigation Type': ['investigation']
+            'Status': ['plea', 'conviction', 'guilt'], 'Sentences': ['prison_term', 'supervised_release', 'probation'], 'Conduct': ['conduct'],
+            'Investigation Type': ['investigation'], 'Steps Taken': ['investigation'], 'CyberTip From': ['investigation']
         };
         function getCourtSections(c) {
             const legal = c.legal_context || (c.extracted_features || {}).legal_context || {};
             const outcome = c.prosecution_outcome || {};
+            const steps = (c.extracted_features || {}).investigative_steps || {};
             const factValues = (field) => cleanAndDeduplicateArray(c.facts.filter(f => f.field === field).map(f => CL.factValue(f.value)));
             const range = (d) => d && (d.start || d.end) ? [d.start, d.end].filter((v, i, a) => v && a.indexOf(v) === i).join(' to ') : null;
             return [
@@ -759,7 +761,10 @@
                 } },
                 { title: 'Case Context', features: { 'Victim Count': c.victim_count, 'Victim Ages': factValues('victim_age'), 'Conduct': (c.conduct || []).map(v => v.replace(/_/g, ' ')) } },
                 { title: 'Technology & Platforms', features: { 'Platforms Used': cleanAndDeduplicateArray(c.platforms_used) } },
-                { title: 'Law Enforcement', features: { 'Investigation Type': c.investigation_types, 'Agencies Involved': cleanAndDeduplicateAgencies(c.agencies_involved) } },
+                { title: 'Law Enforcement', features: {
+                    'Investigation Type': c.investigation_types, 'Steps Taken': [steps.search_warrant && 'search warrant', ...(steps.devices || []).map(d => `${d} seized`), steps.forensic_exam && 'forensic examination'].filter(Boolean),
+                    'CyberTip From': ((c.extracted_features || {}).cybertip_reporter || {}).esps, 'Agencies Involved': cleanAndDeduplicateAgencies(c.agencies_involved)
+                } },
                 { title: 'Prosecution', features: {
                     'Charges': (outcome.charges || []).map(x => x.charge || x), 'Statutes': legal.statutes, 'Status': outcome.booking_status, 'Sentences': outcome.sentences
                 } },
