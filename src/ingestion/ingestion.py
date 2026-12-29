@@ -27,6 +27,7 @@ import warnings
 import logging
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import lru_cache
 
@@ -1083,11 +1084,12 @@ def _prepare_international_text(text: str, source: str) -> str:
     except InternationalTranslationError:
         raise
     if updated == text:
-        print(f"✓ International source {source}: English text left unchanged")
+        print(f"✓ International source {source}: English text left unchanged", file=sys.stderr)
     else:
         print(
             f"✓ International source {source}: translated to English locally "
-            f"({len(text):,} → {len(updated):,} characters)"
+            f"({len(text):,} → {len(updated):,} characters)",
+            file=sys.stderr,
         )
     return updated
 

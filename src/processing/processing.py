@@ -320,7 +320,7 @@ def process_cases(df, fingerprint_index=None, workers: int = 1):
         ner_extractor = None
         ner_backend = "none"
     if ner_backend != "none":
-        tqdm.write(f"NER backend: {ner_backend}")
+        tqdm.write(f"NER backend: {ner_backend}", file=sys.stderr)
 
     # Initialize semantic concepts detector (optional; ML deps may be missing)
     semantic_detector = None
@@ -375,7 +375,7 @@ def process_cases(df, fingerprint_index=None, workers: int = 1):
 
     semantic: List[Any] = [None] * len(raw_cases)
     if semantic_detector:
-        tqdm.write(f"Semantic concepts: batch-encoding {len(raw_cases)} cases…")
+        tqdm.write(f"Semantic concepts: batch-encoding {len(raw_cases)} cases…", file=sys.stderr)
         clock = time.perf_counter()
         try:
             found = semantic_detector.enhance_cases_with_concepts(
