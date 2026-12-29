@@ -202,9 +202,13 @@
   }
 
   function showCase(c, { el, openPanel, tex, AFF }) {
-    const offered = o => !o.platforms.length ? "\\varnothing" : `\\mathcal{O}(\\text{${o.platforms.join(", ")}})` +
-      (o.offered.length ? `=\\{\\text{${[...new Set(o.offered.map(a => AFF[a.affordance].label.toLowerCase()))].join(", ")}}\\}` : "");
-    const texts = c.offenses.slice(0, 6).map(o => `(\\text{${o.offense}},\\ ${offered(o)})`);
+    const shown = c.offenses.slice(0, 6);
+    const step = (o, i) => {
+      const end = i < shown.length - 1 ? ")," : c.offenses.length > shown.length ? "),\\ldots)" : "))";
+      const offered = [...new Set(o.offered.map(a => AFF[a.affordance].label.toLowerCase()))].join(", ");
+      const first = `${i ? "" : "L=("}(\\text{${o.offense}},\\ ` + (o.platforms.length ? `\\mathcal{O}(\\text{${o.platforms.join(", ")}})` : "\\varnothing");
+      return el("div", {}, offered ? [tex(first + "=\\{"), offered, tex("\\}" + end)] : tex(first + end)); // the set is text, so it can wrap
+    };
     openPanel([
       el("div", { class: "cl-eyebrow", text: "Court case" }),
       el("h3", { class: "detail-title detail-title--id", text: c.case_id }),
@@ -216,7 +220,7 @@
         : el("p", { class: "detail-none", text: "No filing we hold documents a stage." }),
       ...(c.offenses.length ? [
         el("div", { class: "detail-sub", text: "In the notation of Affordances for Harm" }),
-        el("div", { class: "court-notation" }, tex("L=("), ...texts.map((t, i) => tex(t + (i < texts.length - 1 ? "," : ""))), tex(c.offenses.length > 6 ? ",\\ldots)" : ")")),
+        el("div", { class: "court-notation" }, shown.map(step)),
         el("p", { class: "detail-note", text: "Each step is an offense charged and what its platform offered on those dates, which is not what was used; ∅ where the count names no platform. In AfH 2.0 a step is one act, with the affordance the record ties to it. Offenses whose dates overlap have no order between them." })] : []),
       caseLinks(c, el),
     ]);
