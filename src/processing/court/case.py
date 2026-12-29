@@ -15,7 +15,7 @@ from dataclasses import asdict
 from typing import Any, Dict, List, Sequence, Tuple
 
 from caselinker.linkage.court_links import court_keys
-from caselinker.processing.court.facts import CHARGING, JUDGMENTS, Fact, offense, read_facts
+from caselinker.processing.court.facts import CHARGING, JUDGMENTS, Fact, is_child_offense, offense, read_facts
 from caselinker.processing.court.snippets import Snippets
 
 READER_VERSION = "court-1.0.0"
@@ -78,6 +78,8 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
     topics = sorted({topic for f in stands for topic in _topics_of(f.value["statute"])})
     if any(f.value["what"] == "threat_to_expose" for f in stated("conduct")) and "sextortion" not in topics:
         topics = sorted([*topics, "sextortion"])
+    if not any(map(is_child_offense, statutes)):
+        topics = [topic for topic in topics if topic != "sextortion"]  # a threat by itself is not one
 
     sentences = [_term(f.value) for f in signed("prison_term") if not f.value.get("unknown_total")]
     sentences += [f"{_term(f.value)} supervised release" for f in signed("supervised_release")]

@@ -244,13 +244,20 @@ def test_an_advocates_argument_does_not_become_a_case_value():
     assert {f["standing"] for f in argued["facts"] if f["filing_id"] == "sentencing_memorandum"} == {"ADVOCACY"}
 
 
+def test_a_threat_is_sextortion_only_beside_a_child_offense():
+    threat = "COUNT ONE\nThe defendant sent a threat in violation of 18 U.S.C. § 875(d).\n"
+    enticing = "COUNT TWO\nThe defendant enticed a minor in violation of 18 U.S.C. § 2422(b).\n"
+    assert read_case(record(filing("indictment", CAPTION + threat)))["case_topics"] == []
+    assert read_case(record(filing("indictment", CAPTION + threat + enticing)))["case_topics"] == ["sextortion"]
+
+
 # --- the settled case ---------------------------------------------------------------------------------
 
 
 def test_case_has_the_shape_of_a_press_case():
     case = read_case(record(filing("indictment", INDICTMENT, FORFEITURE), judgment("240 months")))
     features = case["extracted_features"]
-    assert case["case_topics"] == ["enticement"]  # what the court convicted of, not everything charged
+    assert case["case_topics"] == []  # the court convicted of enticement, not of the files also charged
     assert features["prosecution_outcome"] == {
         "charges": [{"count": 1, "charge": "coercion and enticement of a minor"}],
         "booking_status": "sentenced",
@@ -332,6 +339,6 @@ def test_pipeline_returns_a_read_case(tmp_path: Path):
     made.save(path)
     (case,) = pipeline.process(str(path))
     assert case["id"] == "pacer_made_case_001" and case["document_kind"] == "pacer"
-    assert case["case_topics"] == ["csam", "distribution", "enticement"]
+    assert case["case_topics"] == ["csam", "distribution"]
     assert "MARDEN" not in json.dumps(case) and "00000" not in json.dumps(case)
     assert pacer.SOURCE == case["source"]
