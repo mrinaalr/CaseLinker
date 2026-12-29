@@ -9,13 +9,14 @@ import sys
 from pathlib import Path
 
 import pytest
-from rdflib import Graph, RDF, URIRef
+from rdflib import DCTERMS, Graph, RDF, URIRef
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "storage"))
 from test_document_store import CAPTION, INDICTMENT, JUDGMENT, STAMP, pdf, press_case  # noqa: E402
 
 from caselinker.graphs.graph_generate import generate_graphs, load_all_case_ids  # noqa: E402
 from caselinker.graphs.provenance_export import validate_provenance  # noqa: E402
+from caselinker.processing.court.case import states  # noqa: E402
 from caselinker.processing.document_kinds import cases_of_kind  # noqa: E402
 from caselinker.storage.storage import CaseStorage  # noqa: E402
 
@@ -79,6 +80,20 @@ def test_steps_of_the_investigation_are_the_nodes_a_press_case_has(built):
     assert ask(read(built, COURT), steps) == [("forensic-exam",), ("laptop",), ("search-warrant",)]
     stated = "SELECT ?filing ?step { ?filing dcterms:references ?step . FILTER(REGEX(STR(?step), '/step/|/cybertip')) }"
     assert ask(read(built, COURT), stated) == [("statement_of_facts", step) for step in ("cybertip", "forensic-exam", "google", "laptop", "search-warrant")]
+
+
+def test_a_court_case_is_in_the_state_of_its_district_like_a_press_case(built):
+    texas = "https://w3id.org/caselinker/resource/location/texas-tx"
+    assert {str(place) for place in read(built, COURT).objects(None, DCTERMS.spatial)} == {texas}
+    evidence = read(built, f"{COURT}.provenance")
+    assert evidence.query(PREFIXES + f'ASK {{ ?a dcterms:subject "district" ; core:object <{texas}> }}').askAnswer
+
+
+@pytest.mark.parametrize("district, state", [
+    ("Western District of Texas", "Texas"), ("District of Columbia", "District of Columbia"), ("District of New Jersey", "New Jersey"),
+])
+def test_the_state_of_a_federal_district(district, state):
+    assert states({"extracted_features": {"legal_context": {"federal_districts": [district]}}}) == [state]
 
 
 def test_a_release_with_no_court_case_has_no_such_edge(built):
