@@ -1,15 +1,66 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
+@prefix cacontology-production: <https://cacontology.projectvic.org/production#> .
+@prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372> a ns1:CACInvestigation,
-        <https://cacontology.projectvic.org/core#EnduringEntity> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    cacontology-temporal:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1> ;
+    cacontology-temporal:concernsAgeQuality cacontology-temporal:Age ;
+    cacontology-temporal:hasAgeInYears 42.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/role/offender/1/has-role> a uco-core:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2022_155/press/doj_safe_childhood_2022_372> a uco-core:Relationship ;
+    rdfs:label "same defendant and place" ;
+    uco-core:isDirectional false ;
+    uco-core:kindOfRelationship "Related_To" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2022_155> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "CEOS" ;
+    uco-core:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    uco-core:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/hsi> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "Homeland Security Investigations" ;
+    uco-core:name "Homeland Security Investigations" .
+
+<https://w3id.org/caselinker/resource/agency/new-york-state-police-ny> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:StateAgency ;
+    rdfs:label "New York State Police" ;
+    dcterms:identifier "ori:NY1010000" ;
+    uco-core:name "New York State Police" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    uco-core:name "U.S. Attorney's Office" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2022_372" ;
     dcterms:created "2026-12-26T14:14:31.653271"^^xsd:dateTime ;
     dcterms:date "2022-04-20"^^xsd:date ;
@@ -17,135 +68,103 @@
     dcterms:modified "2026-12-26T14:14:31.653271"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
+    dcterms:relation <https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2022_155> ;
     dcterms:source <https://www.justice.gov/usao-ndny/pr/delaware-county-man-pleads-guilty-sexual-exploitation-child-distribution-child> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/new-york-ny> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/phase/pleaded-guilty> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/phase/pleaded-guilty> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/distribution>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/phase/pleaded-guilty> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/phase/pleaded-guilty> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/production>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/legal-step/pleaded-guilty> ;
-    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/new-york-state-police-ny>,
         <https://w3id.org/caselinker/resource/agency/usao>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/agency/delaware-county-district-attorneys-office> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1>,
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1/age> a ns4:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns4:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1> ;
-    ns4:concernsAgeQuality ns4:Age ;
-    ns4:hasAgeInYears 42.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns2:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns2:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/hsi> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:FederalAgency ;
-    rdfs:label "Homeland Security Investigations" ;
-    ns2:name "Homeland Security Investigations" .
-
-<https://w3id.org/caselinker/resource/agency/new-york-state-police-ny> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:StateAgency ;
-    rdfs:label "New York State Police" ;
-    dcterms:identifier "ori:NY1010000" ;
-    ns2:name "New York State Police" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns2:name "U.S. Attorney's Office" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/agency/delaware-county-district-attorneys-office> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns5:StateAgency ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/agency/delaware-county-district-attorneys-office> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:StateAgency ;
     rdfs:label "Delaware County District Attorney's Office" ;
-    ns2:name "Delaware County District Attorney's Office" .
+    uco-core:name "Delaware County District Attorney's Office" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/1> a ns3:CriminalCharge,
-        ns3:StateCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/1> a cacontology-legal-outcomes:CriminalCharge,
+        cacontology-legal-outcomes:StateCharge ;
     rdfs:label "sexual exploitation of a child" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/2> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
-    rdfs:label "possession of child pornography" .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possession of CSAM" ;
+    skos:altLabel "possession of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/3> a ns3:CSAM_Distribution,
-        ns3:CriminalCharge ;
-    rdfs:label "distribution of child pornography" .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/3> a cacontology-legal-outcomes:CSAM_Distribution,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "distribution of CSAM" ;
+    skos:altLabel "distribution of child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/distribution> a <https://cacontology.projectvic.org/core#Event>,
-        ns3:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/distribution> a cac-core:Event,
+        cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/multi-jurisdiction> a <https://cacontology.projectvic.org/core#Event>,
-        ns5:MultiJurisdictionalInvestigation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/multi-jurisdiction> a cac-core:Event,
+        cacontology-multi:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/possession> a ns1:CSAMIncident,
-        <https://cacontology.projectvic.org/core#Event> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/production> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/production#ProductionOffense> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/production> a cac-core:Event,
+        cacontology-production:ProductionOffense ;
     rdfs:label "Production Offense · event/production" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/project-safe-childhood> a <https://cacontology.projectvic.org/core#Event>,
-        ns5:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/event/project-safe-childhood> a cac-core:Event,
+        cacontology-multi:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns3:chargeCount "3"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/1>,
+    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/charge/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/legal-step/pleaded-guilty> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding,
-        ns3:PleaBargaining ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/legal-step/pleaded-guilty> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding,
+        cacontology-legal-outcomes:PleaBargaining ;
     rdfs:label "Plea Bargaining · legal-step/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/role/offender/1> a ns1:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/role/offender/1> a cacontology:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/location/new-york-ny> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/new-york-ny> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "New York" ;
     dcterms:identifier "fips:36" ;
-    ns2:name "New York" .
+    uco-core:name "New York" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a <https://cacontology.projectvic.org/core#DigitalSystemEntity> ;
+<https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns6:platformType "generic-tag" ;
-    ns2:name "internet" .
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "internet" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/phase/pleaded-guilty> a <https://cacontology.projectvic.org/core#Phase>,
-        ns3:PreTrialPhase ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/phase/pleaded-guilty> a cac-core:Phase,
+        cacontology-legal-outcomes:PreTrialPhase ;
     rdfs:label "Pre Trial Phase · phase/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2022_155> a cac-core:EnduringEntity ;
+    rdfs:label "Case pacer_doj_safe_childhood_2022_155" ;
+    dcterms:identifier "pacer_doj_safe_childhood_2022_155" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_372/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 

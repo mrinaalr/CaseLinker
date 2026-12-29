@@ -1,45 +1,106 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://cacontology.projectvic.org#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/evidence-volume> a ns1:Annotation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/evidence-volume> a uco-core:Annotation ;
     rdfs:label "evidence volume" ;
-    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541> ;
-    ns1:statement "images=831; videos=79" ;
-    ns1:tag "evidence_volume" .
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541> ;
+    uco-core:statement "images=831; videos=79" ;
+    uco-core:tag "evidence_volume" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1/age> a ns5:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 43.0 .
+    cacontology-temporal:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> ;
+    cacontology-temporal:concernsAgeQuality cacontology-temporal:Age ;
+    cacontology-temporal:hasAgeInYears 43.0 .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/role/offender/1/has-role> a ns1:Relationship ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/role/offender/1/has-role> a uco-core:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/role/offender/1> .
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/agency/fbi> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns2:FederalAgency ;
+<https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2024_541/press/doj_safe_childhood_2024_541> a uco-core:Relationship ;
+    rdfs:label "same defendant and place" ;
+    uco-core:isDirectional false ;
+    uco-core:kindOfRelationship "Related_To" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2024_541> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541> .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
     rdfs:label "Federal Bureau of Investigation" ;
     skos:altLabel "FBI" ;
-    ns1:name "Federal Bureau of Investigation" .
+    uco-core:name "Federal Bureau of Investigation" .
 
-<https://w3id.org/caselinker/resource/agency/usao> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns2:FederalAgency ;
+<https://w3id.org/caselinker/resource/agency/usao> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
     rdfs:label "U.S. Attorney's Office" ;
-    ns1:name "U.S. Attorney's Office" .
+    uco-core:name "U.S. Attorney's Office" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541> a ns4:CACInvestigation,
-        <https://cacontology.projectvic.org/core#EnduringEntity> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possession of CSAM" ;
+    skos:altLabel "possession of child pornography" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/multi-jurisdiction> a cac-core:Event,
+        cacontology-multi:MultiJurisdictionalInvestigation ;
+    rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/charge/1> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/legal-step/convicted> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding,
+        cacontology-legal-outcomes:SentencingHearing ;
+    rdfs:label "Sentencing Hearing · legal-step/convicted" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/role/offender/1> a cacontology:OffenderRole ;
+    rdfs:label "Offender Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/possession> .
+
+<https://w3id.org/caselinker/resource/location/california-ca> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "California" ;
+    dcterms:identifier "fips:06" ;
+    uco-core:name "California" .
+
+<https://w3id.org/caselinker/resource/location/north-carolina-nc> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "North Carolina" ;
+    dcterms:identifier "fips:37" ;
+    uco-core:name "North Carolina" .
+
+<https://w3id.org/caselinker/resource/location/orange-county-ca> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Orange County" ;
+    dcterms:identifier "fips:06059" ;
+    uco-core:name "Orange County" .
+
+<https://w3id.org/caselinker/resource/location/santa-ana-city-ca> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Santa Ana city" ;
+    dcterms:identifier "fips:0669000" ;
+    skos:altLabel "Santa Ana" ;
+    uco-core:name "Santa Ana city" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2024_541" ;
     dcterms:created "2026-12-26T14:14:43.289141"^^xsd:dateTime ;
     dcterms:date "2024-11-06"^^xsd:date ;
@@ -47,80 +108,35 @@
     dcterms:modified "2026-12-26T14:14:43.289141"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
+    dcterms:relation <https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2024_541> ;
     dcterms:source <https://www.justice.gov/usao-cdca/pr/santa-ana-man-charged-possession-machine-guns-and-hundreds-images-and-videos-child> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/california-ca>,
         <https://w3id.org/caselinker/resource/location/north-carolina-nc>,
         <https://w3id.org/caselinker/resource/location/orange-county-ca>,
         <https://w3id.org/caselinker/resource/location/santa-ana-city-ca> ;
-    ns4:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/phase/convicted> ;
-    ns4:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/phase/convicted> ;
-    ns4:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/multi-jurisdiction>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/phase/convicted> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/phase/convicted> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/legal-step/convicted> ;
-    ns2:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> .
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
-    rdfs:label "possession of child pornography" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/multi-jurisdiction> a <https://cacontology.projectvic.org/core#Event>,
-        ns2:MultiJurisdictionalInvestigation ;
-    rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding ;
-    rdfs:label "Event · legal-proceeding" ;
-    ns3:chargeCount "2"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/charge/1> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/legal-step/convicted> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding,
-        ns3:SentencingHearing ;
-    rdfs:label "Sentencing Hearing · legal-step/convicted" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/role/offender/1> a ns4:OffenderRole ;
-    rdfs:label "Offender Role · role/offender/1" ;
-    ns4:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/possession> .
-
-<https://w3id.org/caselinker/resource/location/california-ca> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "California" ;
-    dcterms:identifier "fips:06" ;
-    ns1:name "California" .
-
-<https://w3id.org/caselinker/resource/location/north-carolina-nc> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "North Carolina" ;
-    dcterms:identifier "fips:37" ;
-    ns1:name "North Carolina" .
-
-<https://w3id.org/caselinker/resource/location/orange-county-ca> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "Orange County" ;
-    dcterms:identifier "fips:06059" ;
-    ns1:name "Orange County" .
-
-<https://w3id.org/caselinker/resource/location/santa-ana-city-ca> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "Santa Ana city" ;
-    dcterms:identifier "fips:0669000" ;
-    skos:altLabel "Santa Ana" ;
-    ns1:name "Santa Ana city" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/possession> a ns4:CSAMIncident,
-        <https://cacontology.projectvic.org/core#Event> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns4:severityLevel 3 .
+    cacontology:severityLevel 3 .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/phase/convicted> a <https://cacontology.projectvic.org/core#Phase>,
-        ns3:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/phase/convicted> a cac-core:Phase,
+        cacontology-legal-outcomes:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/convicted" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2024_541> a cac-core:EnduringEntity ;
+    rdfs:label "Case pacer_doj_safe_childhood_2024_541" ;
+    dcterms:identifier "pacer_doj_safe_childhood_2024_541" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2024_541/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
