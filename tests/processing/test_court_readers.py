@@ -1,0 +1,316 @@
+"""What the court readers take from a filing, and what they leave. Every filing here is made up."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pymupdf
+import pytest
+
+from caselinker import pipeline
+from caselinker.processing.court import facts as F
+from caselinker.processing.court.case import read_case
+from caselinker.processing.court.snippets import WITHHELD, Snippets
+from caselinker.processing.document_kinds import pacer
+
+CAPTION = "IN THE UNITED STATES DISTRICT COURT\nFOR THE WESTERN DISTRICT OF TEXAS\nUNITED STATES OF AMERICA\nv.\nQUILLON MARDEN\nDefendant.\n"
+
+
+def filing(doc_type, *pages, filing_id=None, entry=1):
+    return {
+        "filing_id": filing_id or doc_type, "doc_type": doc_type, "type_from": "title", "docket_entry": entry, "source_file": "made_up.pdf",
+        "first_page": 1, "last_page": len(pages), "pages": [{"page": i, "method": "text_layer", "text": t} for i, t in enumerate(pages, 1)],
+    }
+
+
+def record(*filings):
+    return {"id": "pacer_made_up", "source": "PACER", "source_files": ["made_up.pdf"], "document_kind": "pacer", "filings": list(filings)}
+
+
+def values(facts, field):
+    return [f.value for f in facts if f.field == field]
+
+
+def read(doc_type, *pages):
+    return F.read_facts(record(filing(doc_type, *pages)))
+
+
+# --- charges ----------------------------------------------------------------------------------
+
+
+def test_citation_forms():
+    text = (
+        "18 U.S.C. §§ 2251(a) and (e); Title 18, United States Code, Sections 2252A(a)(2)(A) and 2252A(b)(1); 18:2422(b); "
+        "18 U.S.C. § 2252(a)(l)"
+    )
+    assert [(t, s, sub) for t, s, sub, _, _ in F.statutes_in(text)] == [
+        ("18", "2251", "(a)"), ("18", "2251", "(e)"), ("18", "2252A", "(a)(2)(A)"), ("18", "2252A", "(b)(1)"), ("18", "2422", "(b)"), ("18", "2252", "(a)(1)"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "citation, charge",
+    [
+        (("18", "2251", "(a)"), "production of child pornography"),
+        (("18", "2251", "(d)(1)"), "advertising child pornography"),
+        (("18", "2252A", "(a)(5)(B)"), "possession of child pornography"),
+        (("18", "2252A", "(a)(2)(A)"), "receipt or distribution of child pornography"),
+        (("18", "2422", "(b)"), "coercion and enticement of a minor"),
+        (("18", "2251", "(e)"), None),  # the penalty subsection
+        (("18", "2253", ""), None),  # forfeiture
+        (("28", "2251", "(a)"), None),  # habeas, another title
+    ],
+)
+def test_offense_of_a_statute(citation, charge):
+    known = F.offense(*citation)
+    assert (known and known[0]) == charge
+
+
+INDICTMENT = (
+    CAPTION
+    + "INDICTMENT\nTHE GRAND JURY CHARGES:\nCOUNT ONE\nOn or about March 3, 2021, within the Western District of Texas, the defendant did knowingly persuade a minor.\n"
+    "In violation of Title 18, United States Code, Section 2422(b).\n"
+    "COUNT TWO\nFrom in or around May 2020 and continuing through in or around June 2021, in the Western District of Texas, the defendant did knowingly receive files.\n"
+    "In violation of Title 18, United States Code, Sections 2252A(a)(2)(A) and (b)(1).\n"
+)
+FORFEITURE = "NOTICE OF FORFEITURE\nUpon conviction the defendant shall forfeit property under a violation of Title 18, United States Code, Section 2251(a).\n"
+
+
+def test_indictment_gives_each_count_its_statute_and_dates():
+    facts = read("indictment", INDICTMENT, FORFEITURE)
+    assert [(f.count, f.value["statute"]) for f in facts if f.field == "charge"] == [(1, "18 U.S.C. 2422(b)"), (2, "18 U.S.C. 2252A(a)(2)(A)")]
+    assert [(f.count, f.value) for f in facts if f.field == "offense_date"] == [
+        (1, {"start": "2021-03-03", "end": "2021-03-03"}), (2, {"start": "2020-05", "end": "2021-06"}),
+    ]
+    assert {f.standing for f in facts} == {"ALLEGATION"}
+
+
+def test_complaint_leaves_out_the_affiants_authority_and_the_dates_of_the_story():
+    facts = read(
+        "complaint",
+        CAPTION + "I am authorized by law to enforce the laws of the United States, including 18 U.S.C. § 2251(a).\n"
+        "On or about August 8, 2021, a tip was sent to the police.\n"
+        "On or about May 2, 2021, in the Western District of Texas, the defendant violated 18 U.S.C. § 2252A(a)(5)(B).\n",
+    )
+    assert [v["statute"] for v in values(facts, "charge")] == ["18 U.S.C. 2252A(a)(5)(B)"]
+    assert values(facts, "offense_date") == [{"start": "2021-05-02", "end": "2021-05-02"}]
+
+
+def test_plea_names_the_offense_pleaded_to():
+    facts = read("plea_agreement", CAPTION + "The defendant agrees to plead guilty to Count One, a violation of 18 U.S.C. § 2252A(a)(5)(B).\n" + "x " * 600 + "The maximum under 18 U.S.C. § 2251(a) does not apply.")
+    assert [(f.value["statute"], f.standing) for f in facts if f.field == "plea"] == [("18 U.S.C. 2252A(a)(5)(B)", "ADMITTED")]
+
+
+# --- sentences --------------------------------------------------------------------------------
+
+
+def judgment(term, guilty="☒ pleaded guilty to count(s) 1 of the Indictment\n☐ was found guilty on count(s)\nafter a plea of not guilty."):
+    return filing(
+        "judgment",
+        CAPTION + f"JUDGMENT IN A CRIMINAL CASE\n{guilty}\nTitle & Section\nNature of Offense\n18 U.S.C. § 2422(b)\nEnticement\n03/03/2021\n1\n",
+        "IMPRISONMENT\nThe defendant is hereby committed to the custody of the Federal Bureau of Prisons to be imprisoned for a total term of:\n"
+        f"{term}\nThe court makes the following recommendations: 30 days of evaluation.\nSUPERVISED RELEASE\n"
+        "Upon release you will be on supervised release for a term of: 10 years\n",
+    )
+
+
+@pytest.mark.parametrize(
+    "term, value",
+    [
+        ("240 months", {"months": 240}),
+        ("TWENTY (20) YEARS", {"months": 240}),
+        ("LIFE", {"life": True}),
+        ("120 months on Count 1 and 60 months on Count 2, to run concurrently", {"months": 120}),
+        ("ten (10) years on count 1 and fifteen (15) years on count 2, consecutively. A total prison term of twenty-five (25) years", {"months": 300}),
+        ("360 months. This term consists of 180 months on Count 1 and 180 months on Count 5, consecutive to Count 1", {"months": 360}),
+    ],
+)
+def test_prison_term(term, value):
+    facts = F.read_facts(record(judgment(term)))
+    assert values(facts, "prison_term") == [value]
+    assert values(facts, "supervised_release") == [{"months": 120}]
+    assert values(facts, "guilt") == [{"by": "guilty_plea"}]
+
+
+def test_consecutive_terms_with_no_total_are_not_added_up():
+    made = judgment("x").copy()
+    made["pages"][1]["text"] = made["pages"][1]["text"].replace("total term of:\nx", "term of 120 months on Count 1 and 60 months on Count 2, consecutive to Count 1")
+    facts = F.read_facts(record(made))
+    assert values(facts, "prison_term") == [{"unknown_total": True}]
+    outcome = read_case(record(made))["extracted_features"]["prosecution_outcome"]
+    assert outcome["booking_status"] == "sentenced" and outcome["sentences"] == ["120 months supervised release"]
+
+
+def test_only_a_judgment_or_docket_states_a_sentence():
+    text = CAPTION + "The defendant faces a maximum of 30 years. He was committed to the custody of the state for 24 months in 2004.\n"
+    for doc_type in ("complaint", "indictment", "plea_agreement", "sentencing_memorandum", "statement_of_facts"):
+        assert not values(read(doc_type, text), "prison_term"), doc_type
+
+
+DOCKET = """U.S. District Court
+WESTERN DISTRICT OF TEXAS
+Defendant (1)
+QUILLON MARDEN
+Pending Counts
+Disposition
+18:2422(b) COERCION OR ENTICEMENT OF MINOR
+(1)
+Defendant sentenced to 168 months of imprisonment, followed by ten (10) years of Supervised Release.
+Highest Offense Level (Opening)
+Felony
+Terminated Counts
+Disposition
+18:2251(a) SEXUAL EXPLOITATION OF CHILDREN
+(2)
+DISMISSED ON GOVERNMENT MOTION
+Highest Offense Level (Terminated)
+Felony
+Defendant (2)
+SECOND PERSON
+Pending Counts
+Disposition
+18:2252A(a)(5)(B) POSSESSION OF CHILD PORNOGRAPHY
+(3-4)
+Highest Offense Level (Opening)
+"""
+
+
+def test_docket_sheet_gives_each_defendant_their_own_counts():
+    facts = read("docket", DOCKET)
+    assert [(f.count, f.value["statute"], f.value["defendant"]) for f in facts if f.field == "conviction"] == [(1, "18 U.S.C. 2422(b)", 1)]
+    assert [(f.count, f.value["statute"], f.value["defendant"]) for f in facts if f.field == "charge"] == [
+        (3, "18 U.S.C. 2252A(a)(5)(B)", 2), (4, "18 U.S.C. 2252A(a)(5)(B)", 2),
+    ]
+    assert values(facts, "prison_term") == [{"months": 168, "defendant": 1}]
+    assert values(facts, "supervised_release") == [{"months": 120, "defendant": 1}]
+
+
+# --- victims, platforms, conduct ------------------------------------------------------------------
+
+
+def test_victim_ages_leave_out_the_law_the_persona_and_the_files():
+    facts = read(
+        "complaint",
+        "Minor Victim 1 was 13 years old when the messages began. A person who has not attained the age of 16 is a minor.\n\n"
+        "The undercover officer said she was a 12-year-old girl. One video depicted a girl approximately 8 years old.\n\n"
+        "The defendant has been a teacher for 9 years.\n",
+    )
+    assert values(facts, "victim_age") == [{"age": 13, "who": "child"}, {"age": 12, "who": "persona"}, {"age": 8, "who": "in_material"}]
+    case = read_case(record(filing("complaint", "Minor Victim 1 was 13 years old. The undercover officer said she was a 12-year-old girl.")))
+    assert case["extracted_features"]["case_demographics"]["ages"] == [13]
+    assert case["victim_count"] == 1
+
+
+def test_platform_in_a_definition_is_not_a_platform_in_the_case():
+    facts = read("complaint", "Kik is a messaging application owned by a company in Canada.\n\nThe defendant wrote to Minor Victim 1 on Snapchat every day.\n")
+    assert [v["name"] for v in values(facts, "platform")] == ["Snapchat"]
+
+
+@pytest.mark.parametrize(
+    "sentence, conduct",
+    [
+        ("The defendant threatened to send the photos to her school.", ["threat_to_expose"]),
+        ("The defendant asked Minor Victim 1 to send nude photos.", ["asked_for_images"]),
+        ("The defendant drove from Ohio to meet Minor Victim 1.", ["traveled_to_meet"]),
+        ("The defendant pretended to be a teenage girl.", ["pretended_to_be_someone_else"]),
+        ("Offenders often threaten to send the photos to a school.", []),
+        ("The defendant did persuade, induce, entice, and coerce a minor to engage in sexually explicit conduct.", []),
+    ],
+)
+def test_conduct(sentence, conduct):
+    assert [v["what"] for v in values(read("statement_of_facts", sentence), "conduct")] == conduct
+
+
+def test_an_advocates_argument_does_not_become_a_case_value():
+    text = "The defendant threatened to send the photos to her school. Minor Victim 1 was 14 years old. They spoke on Snapchat."
+    assert read_case(record(filing("statement_of_facts", text)))["platforms_used"] == ["Snapchat"]
+    argued = read_case(record(filing("sentencing_memorandum", text)))
+    assert (argued["platforms_used"], argued["conduct"], argued["case_topics"], argued["extracted_features"]["case_demographics"]) == ([], [], [], None)
+    assert {f["standing"] for f in argued["facts"]} == {"ADVOCACY"}
+
+
+# --- the settled case ---------------------------------------------------------------------------------
+
+
+def test_case_has_the_shape_of_a_press_case():
+    case = read_case(record(filing("indictment", INDICTMENT, FORFEITURE), judgment("240 months")))
+    features = case["extracted_features"]
+    assert case["case_topics"] == ["enticement"]  # what the court convicted of, not everything charged
+    assert features["prosecution_outcome"] == {
+        "charges": [{"count": 1, "charge": "coercion and enticement of a minor"}],
+        "booking_status": "sentenced",
+        "sentences": ["240 months", "120 months supervised release"],
+    }
+    assert features["date_range"] == {"start": "2020-05", "end": "2021-06"}
+    assert features["legal_context"]["federal_districts"] == ["Western District of Texas"]
+    assert features["legal_context"]["statutes"] == ["18 U.S.C. 2252A(a)(2)(A)", "18 U.S.C. 2422(b)"]
+
+
+def test_superseding_indictment_does_not_double_the_counts():
+    case = read_case(record(filing("indictment", INDICTMENT), filing("superseding_indictment", INDICTMENT, entry=9)))
+    assert [c["count"] for c in case["extracted_features"]["prosecution_outcome"]["charges"]] == [1, 1]
+
+
+# --- snippets -------------------------------------------------------------------------------------------
+
+
+def masker(*texts):
+    return Snippets(record(filing("complaint", CAPTION + "\n".join(texts))))
+
+
+@pytest.mark.parametrize(
+    "text, secret",
+    [
+        ("On that day Marden wrote to the child.", "Marden"),
+        ("On that day MARDEN wrote to the child.", "MARDEN"),
+        ("The child told Brindlewick about it.", "Brindlewick"),
+        ("Special Agent Tolliver Quist opened the file.", "Quist"),
+        ("Hope said she was afraid. Later Hope called. The mother of Hope came.", "Hope"),
+        ("He used the username sunnyday to write.", "sunnyday"),
+        ("He wrote from sunny_day99 to her.", "sunny_day99"),
+        ("He wrote from marden@example.com to her.", "example"),
+        ("He called 555-010-0199 at noon.", "0199"),
+        ("They met at 41 Larkspur Lane at noon.", "Larkspur"),
+        ("He sent the case 1:20-cr-00000-ABC along.", "00000"),
+        ('She was known as "Bee" online.', "Bee"),
+    ],
+)
+def test_snippet_withholds(text, secret):
+    masked = masker(text).mask(text)
+    assert secret not in masked and WITHHELD in masked
+
+
+def test_snippet_keeps_the_words_that_explain_the_value():
+    text = "In the Western District of Texas, the Defendant threatened Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2251(a)."
+    assert masker(text).mask(text) == text
+
+
+def test_stored_case_holds_no_page_text():
+    page = "The defendant wrote to Minor Victim 1 on Snapchat. " + "Unrelated words fill this page. " * 60 + "The last line is far from any value."
+    case = read_case(record(filing("statement_of_facts", page)))
+    stored = json.dumps(case)
+    assert "last line" not in stored and "pages" not in case["filings"][0]
+    assert case["facts"] and all(len(f["snippet"]) < 400 for f in case["facts"])
+
+
+def test_repeated_value_is_stored_once_per_filing():
+    case = read_case(record(filing("statement_of_facts", "He wrote on Snapchat.", "He wrote on Snapchat again.")))
+    assert [(f["field"], f["page"]) for f in case["facts"]] == [("platform", 1)]
+
+
+# --- through the pipeline ------------------------------------------------------------------------------------
+
+
+def test_pipeline_returns_a_read_case(tmp_path: Path):
+    assert F.STANDING.keys() >= {"judgment", "docket"}
+    made = pymupdf.open()
+    for number, text in enumerate((INDICTMENT, FORFEITURE), 1):
+        made.new_page().insert_textbox((50, 50, 560, 780), f"Case 2:20-cr-00000-ABC   Document 1   Filed 01/02/20   Page {number} of 2\n{text}", fontsize=9)
+    path = tmp_path / "pacer_made_case_001_indictment.pdf"
+    made.save(path)
+    (case,) = pipeline.process(str(path))
+    assert case["id"] == "pacer_made_case_001" and case["document_kind"] == "pacer"
+    assert case["case_topics"] == ["csam", "distribution", "enticement"]
+    assert "MARDEN" not in json.dumps(case) and "00000" not in json.dumps(case)
+    assert pacer.SOURCE == case["source"]

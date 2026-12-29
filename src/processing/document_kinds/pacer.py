@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from caselinker.processing.court.case import read_case
 from caselinker.processing.document_kinds import register_kind
 
 SOURCE = "PACER"
@@ -493,4 +494,5 @@ register_kind(
     file_name=lambda name: bool(_NAME.match(name) or _RECAP_NAME.match(name)),
     first_page=is_court_filing,
     batch=batch,
+    read=read_case,
 )

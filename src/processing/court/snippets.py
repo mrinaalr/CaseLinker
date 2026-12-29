@@ -1,0 +1,156 @@
+"""The short piece of a court filing that is stored and shown beside a value.
+
+The text of a filing never leaves the machine that read it. A snippet is a few words around one value,
+and a word that could be a name, a handle, an address or a graphic detail is replaced by ``[withheld]``.
+The rule is to clear words, not to look for names: a capitalized word is kept only when it is on a short
+list or is plainly an ordinary word, so a name nobody foresaw is withheld too.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from typing import Any, Dict, List, Set
+
+from caselinker.linkage.districts import FEDERAL_DISTRICTS
+
+WITHHELD = "[withheld]"
+AROUND = 90
+
+_LEGAL = """
+act affidavit agent agents agreement alleged allegation allegations america amendment april assistant attachment attorney
+august bureau case chapter child children circuit city code complaint complaints conspiracy constitution count counts county court
+criminal customs cybercrime cybertip cybertipline data date december defendant defendants department depicts detective division district
+document enforcement enticement evidence exhibit exploitation factual facts fbi february federal filed forfeiture friday government grand
+guideline guidelines guilty hsi homeland immigration indictment information internet internal investigation investigations investigator
+investigators january judge judgment july june jury justice law magistrate march may mhz minor minors missing monday mv national
+ncmec nature november october offense offenses officer officers paragraph part penalties penalty plaintiff plea pornography probation
+production released revenue rule saturday secret section sections security sentencing september service sex sexual sheriff special state
+statement states statute sunday supervised task term thursday title tuesday unit united usc us u.s u.s.c victim victims violation
+wednesday iphone android samsung ipad macbook windows apple google microsoft
+""".split()
+_LABEL = re.compile(r"(?:MV|[Vv]ictim|[Mm]inor|[Dd]oe|COUNT|[Cc]ount)-?\d{1,2}|\d+(?:st|nd|rd|th|am|pm|GB|TB|MB)|\d+-year-old|\d{3,4}[A-Z]")  # not an account name
+_GRAPHIC = re.compile(
+    r"^(?:genital\w*|vagin\w*|penis\w*|penile|anal\w*|anus|oral|masturbat\w*|ejaculat\w*|penetrat\w*|erect\w*|breasts?|buttocks|nipples?|"
+    r"intercourse|sodom\w*|rap(?:e|ed|ing)|bestiality|sadis\w*|masochis\w*|bondage|clitor\w*|pubic|semen|digitally|fondl\w*)$",
+    re.I,
+)
+# E-mail, handle, link, case number, phone, social security number, long number, street address, initials, IP address.
+_IDENTIFIER = re.compile(
+    r"\S+@\S+|@\w+|\b(?:https?://|www\.)\S+|\b\S+\.(?:com|net|org|onion|gov)\b\S*|"
+    r"\b\d{1,2}:\d{2}-[A-Za-z]{2}-\S+|(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\b\d{3}-\d{2}-\d{4}\b|\b\d{7,}\b|"
+    r"\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z]\w+\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b\.?|"
+    r"(?<![A-Za-z.])(?!U\.\s?S\.)(?:[A-Z]\.\s?){2,4}|\b(?:\d+\.){3}\d+\b"
+)
+_ACCOUNT_CUE = re.compile(
+    r"\b(?:user\s?names?|user\s?ids?|screen\s?names?|handles?|accounts?|display\s+names?|monikers?|alias(?:es)?|a/?k/?a|passwords?|named|called|nicknames?)\b"
+    r"[\s:,]*(?:(?:is|was|of|as)\s+)?",
+    re.I,
+)
+_QUOTED = re.compile(r"[\"“]([^\"”]{1,30})[\"”]")
+_MIXED = re.compile(r"\b(?=\w*\d)(?=\w*[A-Za-z_])\w{4,}\b|\b\w+_\w*\b")  # letters with digits, as in an account name
+_WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
+_AFTER_TITLE = re.compile(
+    r"\b(?:Mr|Mrs|Ms|Dr|SA|TFO|Det|Sgt|Lt|Ofc|Hon)\.?\s+|\b(?:Agent|Detective|Officer|Judge|Attorney|Investigator|Sergeant|Deputy|Analyst|Trooper)\s+",
+    re.I,
+)
+_PARTY = re.compile(r"(?:^|\s)(?:v\.|vs\.|V\.)\s([\s\S]{0,400}?)(?:Defendants?\b|DEFENDANTS?\b|$)")
+_FUNCTION_WORDS = frozenset(
+    """a after all also am an and any are as at be been before but by called did do does during each for from had has have he her him his
+    if in into is it its known known no nor not of off on or other our over own same she so such than that the their them then there these
+    they this those through to under until up upon was were what when where which while who whom will with within without you your""".split()
+)
+
+
+def _allowed() -> Set[str]:
+    from caselinker.processing.pattern import pattern_processing as press
+
+    platforms = {w.lower() for label, _ in press._PLATFORM_SPECS for w in _WORD.findall(label)}
+    states = {w.lower() for state in FEDERAL_DISTRICTS for w in state.split()}
+    return set(_LEGAL) | platforms | states | {"northern", "southern", "eastern", "western", "middle", "central"}
+
+
+class Snippets:
+    """Cuts and masks snippets for one court case."""
+
+    def __init__(self, record: Dict[str, Any]) -> None:
+        self._pages = {(f["filing_id"], p["page"]): p["text"] for f in record["filings"] for p in f["pages"]}
+        self._allowed = _allowed()
+        self._lower: Counter = Counter()
+        self._upper: Counter = Counter()  # capitalized where a sentence does not begin
+        self._people: Set[str] = set()
+        for text in self._pages.values():
+            for word in _WORD.finditer(text):
+                if word[0].islower():
+                    self._lower[word[0]] += 1
+                elif not _starts_sentence(text[: word.start()][-6:], opens=word.start() == 0):
+                    self._upper[_bare(word[0])] += 1
+        for text in self._pages.values():
+            for party in _PARTY.finditer(text):
+                self._people |= {_bare(w) for w in _WORD.findall(party[1]) if w[0].isupper()} - self._known()
+            for title in _AFTER_TITLE.finditer(text):
+                run = re.match(r"(?:[A-Z][\w'’-]*\.?\s*){1,3}", text[title.end() : title.end() + 60])
+                if run:
+                    self._people |= {b for b in map(_bare, _WORD.findall(run[0])) if self._upper[b] > self._lower[b]} - self._known()
+
+    def _known(self) -> Set[str]:
+        return self._allowed | _FUNCTION_WORDS
+
+    def around(self, filing_id: str, page: int, start: int, end: int) -> str:
+        """The words around a span, masked."""
+        text = self._pages[(filing_id, page)]
+        left, right = max(0, start - AROUND), min(len(text), end + AROUND)
+        while left > 0 and not text[left - 1].isspace():
+            left -= 1
+        while right < len(text) and not text[right].isspace():
+            right += 1
+        return self.mask(text[left:right], opens=_starts_sentence(text[max(0, left - 6) : left], opens=left == 0))
+
+    def mask(self, text: str, *, opens: bool = True) -> str:
+        text = _QUOTED.sub(lambda m: m[0] if " " in m[1].strip() and m[1].islower() else WITHHELD, text)
+        text = _IDENTIFIER.sub(lambda m: WITHHELD + (" " if m[0][-1].isspace() else ""), text)
+        text = self._mask_accounts(text)
+        text = _MIXED.sub(lambda m: m[0] if _LABEL.fullmatch(m[0]) else WITHHELD, text)
+        out: List[str] = []
+        last = 0
+        for word in _WORD.finditer(text):
+            out.append(text[last : word.start()])
+            masked = text[max(0, word.start() - 1) : word.end() + 1] == WITHHELD
+            first = _starts_sentence(text[max(0, word.start() - 6) : word.start()], opens=opens and word.start() == 0)
+            out.append(word[0] if masked or self._clear(word[0], first) else WITHHELD)
+            last = word.end()
+        out.append(text[last:])
+        joined = re.sub(r"\s+", " ", "".join(out)).strip()
+        return re.sub(rf"{re.escape(WITHHELD)}(?:[\s,.'’&-]*{re.escape(WITHHELD)})+", WITHHELD, joined)
+
+    @staticmethod
+    def _mask_accounts(text: str) -> str:
+        """Withhold the word after "username", "account" and the like, unless it carries the sentence on."""
+        out, at = [], 0
+        for cue in _ACCOUNT_CUE.finditer(text):
+            token = re.match(r"[^\s,;.()]+", text[cue.end() :])
+            if cue.start() < at or not token or _bare(token[0]) in _FUNCTION_WORDS:
+                continue
+            if token[0].isalpha() and token[0].islower() and not re.search(r"name|handle|moniker|alias|a/?k/?a|password|id", cue[0], re.I):
+                continue  # "accounts used by": an ordinary word
+            out.append(text[at : cue.end()] + WITHHELD)
+            at = cue.end() + token.end()
+        return "".join(out) + text[at:]
+
+    def _clear(self, word: str, first: bool) -> bool:
+        bare = _bare(word)
+        if _GRAPHIC.match(bare) or bare in self._people:
+            return False
+        if word[0].islower() or bare in self._allowed or len(bare) == 1 or bare in _FUNCTION_WORDS:
+            return True
+        # Capitalized: ordinary only where a sentence or an all-capitals heading explains the capital.
+        return (first or word.isupper()) and self._lower[bare] > self._upper[bare]
+
+
+def _bare(word: str) -> str:
+    return re.sub(r"['’]s?$", "", word).lower()
+
+
+def _starts_sentence(before: str, *, opens: bool) -> bool:
+    before = before.rstrip()
+    return opens if not before else bool(re.search(r"[.!?:]$|\d\.$|[\])]$", before))
