@@ -1386,13 +1386,15 @@ _court_cache: Tuple[float, List[Dict[str, Any]], str] = (0.0, [], "")  # when re
 
 
 def _court_cases() -> List[Dict[str, Any]]:
-    """The stored court cases, read again after the time the case count is kept."""
+    """The stored court cases, read again after the time the case count is kept. A failed read keeps the last ones."""
     global _court_cache
     if time.time() - _court_cache[0] >= _CASE_COUNT_TTL:
         try:
             court = court_cases(storage)
             _court_cache = (time.time(), court, corpus_version(court))
         except Exception as exc:
+            if not _court_cache[0]:
+                raise
             logger.warning("court cases not read: %s", exc)
     return _court_cache[1]
 
@@ -1885,12 +1887,9 @@ def get_all_cases(request: Request, include_raw_data: bool = False, scope: Corpu
                 pass
 
         return result
-    except Exception:
-        # Last-resort fallback to direct database query
-        try:
-            return storage.get_all_cases(include_raw_data=include_raw_data) or []
-        except Exception:
-            return []
+    except Exception as e:
+        logger.exception("cases failed: %s", e)
+        raise HTTPException(status_code=503, detail="Cases unavailable") from e
 
 
 @app.get("/api/corpus")
