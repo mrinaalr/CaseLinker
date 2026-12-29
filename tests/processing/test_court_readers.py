@@ -294,6 +294,8 @@ def masker(*texts):
         ("He called 555-010-0199 at noon.", "0199"),
         ("They met at 41 Larkspur Lane at noon.", "Larkspur"),
         ("He sent the case 1:20-cr-00000-ABC along.", "00000"),
+        ("He was sentenced in County District Court, CR-2016-18, before.", "2016"),
+        ("The earlier case was 20-cr-00417 in Austin.", "00417"),
         ('She was known as "Bee" online.', "Bee"),
     ],
 )
