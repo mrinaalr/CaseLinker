@@ -76,3 +76,33 @@ def test_facetime_reaches_the_case_graph_as_a_messaging_service():
     from caselinker.graphs.features_to_cac import PLATFORM_MAP
 
     assert PLATFORM_MAP["FaceTime"][0] == PLATFORM_MAP["Skype"][0] == "MessagingService"
+
+
+# Issue #194: names added to the platform lexicon. Sentences are made up, with no person names.
+ADDED_PLATFORM_CASES = [
+    ("Google Photos", "He uploaded the images to Google Photos and shared a link with others."),
+    ("MeetMe", "He met the child on MeetMe and later sent messages to her."),
+    ("Backpage", "The advertisement was posted on Backpage with a contact number."),
+    ("Chatstep", "They exchanged messages in a Chatstep room."),
+    ("Musical.ly", "The videos were posted on Musical.ly and viewed by other users."),
+    ("Freenet", "Investigators found files shared through Freenet on the computer."),
+    ("LiveMe", "He streamed video on LiveMe and spoke with viewers."),
+    ("Viber", "They communicated on Viber to arrange the meeting."),
+]
+
+
+@pytest.mark.parametrize(("name", "sentence"), ADDED_PLATFORM_CASES)
+def test_added_platform_name_is_extracted(name, sentence):
+    assert name in platforms(sentence)
+
+
+@pytest.mark.parametrize("name", [case[0] for case in ADDED_PLATFORM_CASES])
+def test_added_platform_names_resolve_to_platforms_used_tag_category(name):
+    from caselinker_mcp.tag_categories import infer_tag_category
+
+    assert infer_tag_category(name) == "platforms_used"
+    assert infer_tag_category(name.lower()) == "platforms_used"
+
+
+def test_musically_adverb_is_not_musical_ly():
+    assert "Musical.ly" not in platforms("The film had a musically upbeat soundtrack.")
