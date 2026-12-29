@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pymupdf
@@ -105,6 +107,22 @@ def test_a_press_release_is_never_taken_for_a_filing(text):
 @pytest.mark.parametrize("name", ["recap_of_2024_arrests.pdf", "pacers_program.pdf", "az_ag_2020.pdf"])
 def test_a_word_in_a_press_file_name_is_not_a_court_file(name):
     assert kind_of(name, PRESS) == "press_release"
+
+
+def test_the_first_files_of_a_run_are_routed_alike_in_every_thread():
+    """Ingest reads four files at once. In a new process, all four ask before the kinds are loaded."""
+    code = (
+        "import importlib, sys, threading, time\n"
+        "from concurrent.futures import ThreadPoolExecutor\n"
+        "from caselinker.processing import document_kinds as d\n"
+        "real = importlib.import_module\n"
+        "d.importlib.import_module = lambda name: (time.sleep(0.2), real(name))[1]\n"
+        "ready = threading.Barrier(4)\n"
+        "ask = lambda n: (ready.wait(), d.kind_of(f'pacer_x_case_{n}.pdf'))[1]\n"
+        "print(set(ThreadPoolExecutor(4).map(ask, range(4))))\n"
+    )
+    done = subprocess.run([sys.executable, "-W", "ignore", "-c", code], capture_output=True, text=True, timeout=120)
+    assert done.stdout.strip() == "{'pacer'}", done.stderr
 
 
 # --- one PDF to its filings -------------------------------------------------------------------

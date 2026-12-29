@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
@@ -46,6 +47,7 @@ class DocumentKind:
 
 _KINDS: Dict[str, DocumentKind] = {}
 _loaded = False
+_loading = threading.RLock()  # ingest asks from several threads at once
 
 
 def register_kind(
@@ -67,11 +69,12 @@ def register_kind(
 
 def _kinds() -> List[DocumentKind]:
     global _loaded
-    if not _loaded:
-        _loaded = True
-        for module in sorted(pkgutil.iter_modules(__path__), key=lambda m: m.name):
-            importlib.import_module(f"{__name__}.{module.name}")
-    return list(_KINDS.values())
+    with _loading:
+        if not _loaded:
+            for module in sorted(pkgutil.iter_modules(__path__), key=lambda m: m.name):
+                importlib.import_module(f"{__name__}.{module.name}")
+            _loaded = True
+        return list(_KINDS.values())
 
 
 def kind_of(file_name: str, first_page: str = "") -> str:
