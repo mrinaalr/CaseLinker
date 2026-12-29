@@ -2007,6 +2007,7 @@ def _build_sources_stats() -> Dict[str, Any]:
             entry["years_by_id"][m.group(1)] = entry["years_by_id"].get(m.group(1), 0) + 1
     return {
         "case_count": len(rows),
+        "source_count": len({_source_count_key(key) for key in per}),
         "min_year": min(all_years) if all_years else None,
         "max_year": max(all_years) if all_years else None,
         "sources": per,
@@ -2020,7 +2021,8 @@ def sources_stats(request: Request):
     """
     Public per-source aggregate for the Sources page and external callers: case count,
     first/last year and per-year counts (year parsed from the case id) for every stored
-    source key, plus corpus totals. A few KB instead of the full summaries stream.
+    source key, plus corpus totals. source_count is the number of press sources, as in /api/stats:
+    DOJ archives count under CEOS and DOJ AI CSAM under Project Safe Childhood. A few KB instead of the full summaries stream.
     Cached in memory and Redis, keyed by case count so new ingests invalidate it.
     """
     global _sources_stats_mem, _sources_stats_mem_count
@@ -2030,7 +2032,7 @@ def sources_stats(request: Request):
         return JSONResponse(_sources_stats_mem, headers=headers)
     if REDIS_AVAILABLE:
         cached = get_cached(get_cache_key("sources-stats", version=count))
-        if isinstance(cached, dict) and cached.get("sources"):
+        if isinstance(cached, dict) and cached.get("sources") and "source_count" in cached:
             _sources_stats_mem, _sources_stats_mem_count = cached, count
             return JSONResponse(cached, headers=headers)
     try:
