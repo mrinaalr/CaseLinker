@@ -21,6 +21,7 @@ are cut only at a page that opens like a filing. When the pages do not say, the 
 from __future__ import annotations
 
 import hashlib
+import itertools
 import os
 import re
 import shutil
@@ -86,9 +87,34 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
+# "Order dismissing indictment" is about an indictment and is none. What parties argue stays an argument.
+_ABOUT = re.compile(
+    r"\b(?:motions?|orders?|notices?|respon[sd]\w*|repl(?:y|ies)|oppos\w*|resist\w*|objections?|requests?|petitions?|proposed|minutes?|"
+    r"hearings?|reports?|recommendations?|appeals?|dismiss\w*|withdraw\w*|vacat\w*|quash\w*)\b", re.I)
+_ENDS_ABOUT = re.compile(r"\b(?:hearing|detention|acquittal)\b", re.I)
+_MAY_BE_ABOUT = ("sentencing_memorandum", "trial_brief", "brief", "opinion", "transcript", "plea_transcript")
+
+
+# A docket often calls a superseding indictment an indictment. The title of the filing knows better.
+_MORE_EXACT = {
+    "indictment": "superseding_indictment", "information": "superseding_information", "judgment": "amended_judgment", "brief": "sentencing_memorandum",
+}
+
+
+def _about_a_filing(before: str, whole: str, kind: str) -> bool:
+    return kind not in _MAY_BE_ABOUT and bool(_ABOUT.search(before) or _ENDS_ABOUT.search(whole))
+
+
 def _type_in(label: str) -> Optional[str]:
+    """The type a docket description names: the first one it names, unless it only speaks about that filing."""
     words = f" {_slug(label).replace('_', ' ')} "
-    return next((kind for phrase, kind in _TYPE_WORDS if f" {phrase} " in words), None)
+    named = [(words.index(f" {phrase} "), -len(phrase), phrase, kind) for phrase, kind in _TYPE_WORDS if f" {phrase} " in words]
+    if not named:
+        return None
+    at, _, _, kind = min(named)
+    if _MORE_EXACT.get(kind) in {other for *_, other in named}:
+        kind = _MORE_EXACT[kind]
+    return None if _about_a_filing(words[:at], words, kind) else kind
 
 
 def read_name(name: str) -> Tuple[Optional[str], Optional[str], Optional[str]]:
@@ -234,7 +260,7 @@ _TITLES: Tuple[Tuple[str, str], ...] = (
     (r"indictment", "indictment"),
     (r"information(?!\s+(?:sheet|relative|form))", "information"),
 )
-_TITLE_RES = [(re.compile(rf"^\W*(?:[\w.'’]+\s+){{0,5}}(?:{words})\b", re.I), kind) for words, kind in _TITLES]
+_TITLE_RES = [(re.compile(rf"^\W*(?:[\w.'’]+\s+){{0,5}}(?P<title>{words})\b", re.I), kind) for words, kind in _TITLES]
 _BODY = (
     (re.compile(r"\bgrand\s+jury\b[^.]{0,80}\b(?:charges?|presents?)\b", re.I), "indictment"),
     (re.compile(r"\bUnited\s+States\s+Attorney\b[^.]{0,60}\bcharges\b", re.I), "information"),
@@ -281,8 +307,10 @@ def _titled(text: str) -> Optional[str]:
             if not letters or len(candidate) > 110 or sum(c.isupper() for c in letters) < 0.6 * len(letters):
                 continue
             for title, kind in _TITLE_RES:
-                if title.search(candidate):
-                    return kind
+                found = title.search(candidate)
+                if found and not _about_a_filing(candidate[: found.start("title")], candidate, kind):
+                    # An order of detention has a part called "Findings of Fact". They are about bail, not guilt.
+                    return None if kind == "findings_of_fact" and re.search(r"\bdetention\b", text[:_CAPTION_CHARS], re.I) else kind
     return next((kind for phrase, kind in _BODY if phrase.search(text[:4000])), None)
 
 
@@ -310,6 +338,7 @@ class CourtFile:
     key: Optional[str]
     docket: Optional[Tuple[str, Docket]]
     filings: List[Filing] = field(default_factory=list)
+    stamped: bool = False  # the number is in the court's own page stamp, not only printed on the page
 
 
 def _ocr(image: bytes) -> str:
@@ -408,7 +437,7 @@ def _docket_of(pages: Sequence[Page]) -> Optional[Tuple[str, Docket]]:
 def read_file(path: Path) -> CourtFile:
     pages = read_pages(path)
     key, named_type, named_entry = read_name(path.name)
-    court_file = CourtFile(path, key, _docket_of(pages))
+    court_file = CourtFile(path, key, _docket_of(pages), stamped=_own_docket(pages) is not None)
     for first, end, entry in split_filings(pages):
         court_file.filings.append(Filing(path, list(pages[first:end]), entry))
     for filing in court_file.filings:
@@ -417,18 +446,31 @@ def read_file(path: Path) -> CourtFile:
     if len(court_file.filings) == 1:  # a name that states one type describes a one-filing PDF
         only = court_file.filings[0]
         only.entry = only.entry or named_entry
-        if named_type:
+        if named_type and (only.doc_type is None or only.doc_type != _MORE_EXACT.get(named_type)):
             only.doc_type, only.type_from = named_type, "file_name"
     return court_file
 
 
 # --- files to court cases -----------------------------------------------------------------
 
-def _case_id(files: Sequence[CourtFile]) -> str:
+# A file named after its docket number or its parties. An id is public, so it takes neither.
+_TELLS = re.compile(r"(?:^|_)\d{2,4}_?(?:cr|mj|cv|mc)_?\d+|(?:^|_)vs?_")
+
+
+def _case_ids(groups: Sequence[Sequence[CourtFile]]) -> List[str]:
     """The case named in the file names. Otherwise a hash of the first PDF, because the court's own
-    number leads straight to the docket and has no place in an id, not even hashed."""
-    key = next((f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name)), None)
-    return f"pacer_{key or hashlib.sha256(files[0].path.read_bytes()).hexdigest()[:12]}"
+    number leads straight to the docket and has no place in an id, not even hashed.
+
+    A name given to several prosecutions goes to the first of them. The others take the next name on their
+    files, or that name with a number."""
+    ids: List[str] = []
+    for files in groups:
+        names = list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name) and not _TELLS.search(f.key)))
+        if not names:
+            names = [hashlib.sha256(files[0].path.read_bytes()).hexdigest()[:12]]
+        more = (f"{names[0]}_{n}" for n in itertools.count(2))
+        ids.append(next(f"pacer_{name}" for name in itertools.chain(names, more) if f"pacer_{name}" not in ids))
+    return ids
 
 
 def _with_office(files: Sequence[CourtFile]) -> Dict[int, Any]:
@@ -452,8 +494,13 @@ def _with_office(files: Sequence[CourtFile]) -> Dict[int, Any]:
 def group_files(files: Sequence[CourtFile]) -> List[List[CourtFile]]:
     """Files of one court case together. Two files belong together when they carry the same name key or print
     the same case number. One prosecution is one case, so two names for one number are one case under the
-    first name."""
+    first name, and a name given to several prosecutions is one case for each of them."""
     dockets = _with_office(files)
+    # The criminal numbers the court stamped on files of one name. A file without one stays with the first.
+    parts: Dict[str, List[Any]] = {}
+    for at, f in enumerate(files):
+        if f.key and f.stamped and at in dockets and dockets[at][1][2] == "cr" and dockets[at][1][1:] not in parts.setdefault(f.key, []):
+            parts[f.key].append(dockets[at][1][1:])
     keys_of: Dict[Any, List[str]] = {}
     for at, f in enumerate(files):
         if f.key and at in dockets and f.key not in keys_of.setdefault(dockets[at], []):
@@ -470,13 +517,18 @@ def group_files(files: Sequence[CourtFile]) -> List[List[CourtFile]]:
         docket = dockets.get(at)
         # A number with no courthouse can belong to two cases, so it does not join files with different names.
         sure = docket is not None and (docket[1][0] is not None or len(keys_of.get(docket, [])) < 2)
-        for mark in (f.key and ("name", f.key), docket if sure else None):
+        numbers = parts.get(f.key or "", [])
+        part = numbers.index(docket[1][1:]) if docket and docket[1][1:] in numbers else 0
+        for mark in (f.key and ("name", f.key, part), docket if sure else None):
             if mark:
                 a, b = sorted((lead(at), lead(first.setdefault(mark, at))))
                 leader[b] = a
     groups: Dict[int, List[CourtFile]] = {}
     for at, f in enumerate(files):
         groups.setdefault(lead(at), []).append(f)
+    for name, numbers in parts.items():
+        if len(numbers) > 1:
+            print(f"✓ files named {name} are from {len(numbers)} prosecutions, so they are {len(numbers)} court cases", file=sys.stderr)
     for group in groups.values():
         names = list(dict.fromkeys(f.key for f in group if f.key))
         if len(names) > 1:
@@ -484,7 +536,7 @@ def group_files(files: Sequence[CourtFile]) -> List[List[CourtFile]]:
     return list(groups.values())
 
 
-def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
+def _record(case_id: str, files: Sequence[CourtFile]) -> Dict[str, Any]:
     filings, seen, used = [], set(), Counter()
     for f in files:
         file_sha256 = hashlib.sha256(f.path.read_bytes()).hexdigest()
@@ -511,7 +563,7 @@ def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
                 }
             )
     return {
-        "id": _case_id(files),
+        "id": case_id,
         "source": SOURCE,
         "source_files": [f.path.name for f in files],
         "file_keys": list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name))),
@@ -537,8 +589,9 @@ def batch(paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
             files.append(court_file)
         else:
             print(f"⚠️  {path.name}: no pages", file=sys.stderr)
-    for group in group_files(files):
-        record = _record(group)
+    groups = group_files(files)
+    for case_id, group in zip(_case_ids(groups), groups):
+        record = _record(case_id, group)
         unread = sum(p["method"] == "none" for f in record["filings"] for p in f["pages"])
         if unread:
             print(f"⚠️  {record['id']}: {unread} page(s) have no text. Install tesseract to read scans.", file=sys.stderr)

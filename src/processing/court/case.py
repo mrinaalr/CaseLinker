@@ -42,7 +42,7 @@ def read_case(record: Dict[str, Any]) -> Dict[str, Any]:
     for fact in facts:  # a value repeated through a filing is kept once, where it first appears
         first.setdefault((fact.filing_id, fact.field, fact.count, tuple(sorted(fact.value.items()))), fact)
     case["facts"] = [
-        {**asdict(fact), "snippet": snippets.around(fact.filing_id, fact.page, fact.start, fact.end)} for fact in first.values()
+        {**asdict(fact), "snippet": snippets.around(fact.filing_id, fact.page, fact.start, fact.end, quoted=fact.field != "conduct")} for fact in first.values()
     ]
     return case
 
@@ -102,7 +102,10 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
     filed = sorted(filter(None, (f.get("filed") for f in record["filings"])))
     ranges = [f.value for f in get("offense_date")]
     ages = sorted({f.value["age"] for f in stated("victim_age") if f.value["who"] == "child"})
-    labels = {f.value["label"] for f in stated("victim")}
+    labels: Dict[Tuple[str, bool], set] = {}  # one filing says "Minor Victim 1" where another says "Jane Doe 1" or "Victim A"
+    for fact in stated("victim"):
+        kind, _, mark = fact.value["label"].rpartition(" ")
+        labels.setdefault((kind, mark.isdigit()), set()).add(mark)
     conduct = sorted({f.value["what"] for f in stated("conduct")})
     methods = sorted({f.value["what"] for f in stated("investigation")})
     districts = [name for name, _ in Counter(f.value["name"] for f in get("district")).most_common(1)]
@@ -112,7 +115,7 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
         "document_kind": record.get("document_kind", "pacer"),
         "case_topics": topics,
         "platforms_used": sorted({f.value["name"] for f in stated("platform")}),
-        "victim_count": len(labels) or None,
+        "victim_count": max(map(len, labels.values()), default=None),
         "severity_indicators": [],
         "conduct": conduct,
         "extracted_features": {
@@ -125,7 +128,7 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
             "prosecution_outcome": {
                 # A superseding indictment repeats the counts of the first, so filings are not added up.
                 "charges": [
-                    {"count": max(len(numbers - {None}) or 1 for numbers in filings.values()), "charge": label}
+                    {"count": max(len(numbers - {None}) for numbers in filings.values()) or None, "charge": label}  # a judgment often gives no number
                     for label, filings in sorted(counts.items())
                 ],
                 "booking_status": status,
