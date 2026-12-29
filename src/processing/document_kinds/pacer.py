@@ -534,4 +534,5 @@ register_kind(
     first_page=is_court_filing,
     batch=batch,
     read=read_case,
+    needs_release=True,
 )
