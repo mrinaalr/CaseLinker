@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import shutil
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -130,3 +132,11 @@ def test_a_database_from_before_the_court_tables_still_lists_its_cases(tmp_path)
             db.execute(f"drop table {table}")
     assert load_all_case_ids(tmp_path / "old.db") == [PRESS]
     assert CaseStorage.read_only(str(tmp_path / "old.db")).get_case(PRESS)["id"] == PRESS
+
+
+@pytest.mark.skipif(not (Path(__file__).resolve().parents[2] / ".git").exists() or not shutil.which("git"), reason="needs a git checkout")
+def test_git_ignores_the_file_that_quotes_filings_and_keeps_the_graph():
+    root = Path(__file__).resolve().parents[2]
+    ignored = lambda name: subprocess.run(["git", "check-ignore", "-q", "--no-index", f"ontology/graph_output/{name}"], cwd=root).returncode == 0
+    assert ignored(f"{COURT}.provenance.ttl") and ignored(f"analysis/{COURT}.provenance.ttl")
+    assert not ignored(f"{COURT}.ttl") and not ignored(f"{COURT}.jsonld") and not ignored(f"{PRESS}.provenance.ttl")
