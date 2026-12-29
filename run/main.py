@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional, Tuple
 import sys
+import difflib
 import json
 import os
 import re
@@ -591,7 +592,8 @@ async def log_requests(request: Request, call_next):
     
     return response
 
-# Initialize storage
+# Initialize storage. Precedence: caselinker serve --db, then DATABASE_URL
+# (PostgreSQL), then CASELINKER_DB, then config.DATABASE_PATH.
 if os.getenv("CASELINKER_SERVE") == "1" and os.getenv("CASELINKER_SERVE_DB", "").strip():
     from caselinker.serve import serve_database_path
 
@@ -601,6 +603,12 @@ elif os.getenv("DATABASE_URL"):
     # PostgreSQL - use DATABASE_URL directly
     storage = CaseStorage()
     db_path = None  # PostgreSQL doesn't use file path
+elif os.getenv("CASELINKER_DB", "").strip():
+    # SQLite at the path CASELINKER_DB names (same rule as src/main.py's
+    # get_database_path). Like the fallback below, a missing file is
+    # created empty; the graph builder is the one that errors on it.
+    db_path = Path(os.getenv("CASELINKER_DB", "").strip())
+    storage = CaseStorage(str(db_path))
 else:
     # SQLite - use file path
     try:
@@ -1127,27 +1135,40 @@ _facet_tree_cache_payload: Optional[Dict[str, Any]] = None
 _facet_tree_cache_key: Optional[tuple] = None
 
 
+def _facet_field_bad_request(message: str, unknown: List[str]) -> HTTPException:
+    """400 for a facet filter that names unknown fields or is malformed (never a silent no-filter)."""
+    return HTTPException(
+        status_code=400,
+        detail={
+            "error": message,
+            "unknown": unknown,
+            "allowed": [k for k, _ in DEFAULT_FACET_ORDER],
+        },
+    )
+
+
 def _parse_facet_constraints_param(raw: Optional[str]) -> Dict[str, List[str]]:
     """Query JSON: { field_key: [allowed values, ...], ... }; any tag on the case may match."""
     if not raw or not str(raw).strip():
         return {}
     try:
         obj = json.loads(raw)
-        if not isinstance(obj, dict):
-            return {}
-        valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
-        out: Dict[str, List[str]] = {}
-        for k, v in obj.items():
-            fk = str(k)
-            if fk not in valid_keys:
-                continue
-            if isinstance(v, list):
-                out[fk] = [str(x) for x in v if x is not None and str(x).strip() != ""]
-            elif v is not None and str(v).strip():
-                out[fk] = [str(v).strip()]
-        return out
-    except json.JSONDecodeError:
-        return {}
+    except json.JSONDecodeError as exc:
+        raise _facet_field_bad_request("facet_constraints must be a JSON object", []) from exc
+    if not isinstance(obj, dict):
+        raise _facet_field_bad_request("facet_constraints must be a JSON object", [])
+    valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
+    unknown = sorted(str(k) for k in obj if str(k) not in valid_keys)
+    if unknown:
+        raise _facet_field_bad_request("Unknown facet_constraints field(s)", unknown)
+    out: Dict[str, List[str]] = {}
+    for k, v in obj.items():
+        fk = str(k)
+        if isinstance(v, list):
+            out[fk] = [str(x) for x in v if x is not None and str(x).strip() != ""]
+        elif v is not None and str(v).strip():
+            out[fk] = [str(v).strip()]
+    return out
 
 
 def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
@@ -1155,6 +1176,7 @@ def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
 
     ``None`` (query param absent): full DEFAULT order.
     Present but empty (e.g. ``?include_facets=``): no partition fields — one cohort.
+    An unknown field name is a 400, not a silent drop.
     """
     if raw is None:
         return None
@@ -1163,8 +1185,10 @@ def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
         return []
     valid = {k for k, _ in DEFAULT_FACET_ORDER}
     parts = [p.strip() for p in s.split(",") if p.strip()]
-    filtered = [p for p in parts if p in valid]
-    return filtered or None
+    unknown = [p for p in parts if p not in valid]
+    if unknown:
+        raise _facet_field_bad_request("Unknown include_facets field(s)", unknown)
+    return parts or None
 
 
 def _redis_cache_payload_hash(obj: Any) -> str:
@@ -1945,27 +1969,31 @@ def sources_stats(request: Request):
     return JSONResponse(payload, headers=headers)
 
 
+_MAX_SUMMARY_IDS = 500
+
+
 @app.post("/api/cases-summaries-by-ids")
 @limiter.limit("120/minute")
 def cases_summaries_by_ids(request: Request, body: CaseIdsBody):
     """
     Public batched summaries for known case ids (e.g. cluster membership).
-    Caps at 500 ids per request; does not expose the whole database in one call.
+    More than 500 ids is a 400, not a shortened answer. Ids that match no case are listed in not_found (#204).
     """
-    raw = body.ids
-    seen = set()
-    ids: List[str] = []
-    for x in raw:
-        if isinstance(x, str) and x.strip() and x not in seen:
-            seen.add(x)
-            ids.append(x)
-        if len(ids) >= 500:
-            break
+    ids = list(dict.fromkeys(x for x in body.ids if x.strip()))
     if not ids:
         raise HTTPException(status_code=400, detail="Provide at least one case id")
+    if len(ids) > _MAX_SUMMARY_IDS:
+        raise HTTPException(
+            status_code=400,
+            detail={"error": "Too many case ids in one request", "sent": len(ids), "limit": _MAX_SUMMARY_IDS},
+        )
     try:
         cases = storage.get_cases_by_ids(ids, include_raw_data=False)
-        return {"summaries": [_case_summary_slim(c) for c in cases]}
+        found = {c.get("id") for c in cases}
+        return {
+            "summaries": [_case_summary_slim(c) for c in cases],
+            "not_found": [i for i in ids if i not in found],
+        }
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Case summaries unavailable") from exc
 
@@ -1994,8 +2022,8 @@ def get_case_count_endpoint(request: Request):
         if REDIS_AVAILABLE:
             set_cached(get_cache_key("case-count-slim"), out, ttl=60)
         return out
-    except Exception:
-        return {"count": 0}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Case count unavailable") from exc
 
 
 @app.get("/api/facet-distinct")
@@ -2117,6 +2145,8 @@ def get_facet_tree(
                 ttl=3600,
             )
         return payload
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-tree failed: %s", e)
         return {
@@ -2169,6 +2199,10 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
     small cohorts (n < 3) unless access_key matches the demo key.
     """
     try:
+        valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
+        unknown = sorted(str(k) for k in (body.facet_constraints or {}) if str(k) not in valid_keys)
+        if unknown:
+            raise _facet_field_bad_request("Unknown facet_constraints field(s)", unknown)
         current_count = get_case_count()
         rk = None
         if REDIS_AVAILABLE:
@@ -2217,6 +2251,8 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
         if REDIS_AVAILABLE and rk:
             set_cached(rk, out, ttl=3600)
         return out
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-cohort-members failed: %s", e)
         return {"error": str(e), "count": 0, "case_ids": None, "requires_access_key": False}
@@ -2712,6 +2748,16 @@ def _parse_age_range_bounds(age_range: str) -> tuple[int, int]:
     return age_min, age_max
 
 
+def _filter_key(value: Any) -> str:
+    """Form in which filter values are compared: capitals are ignored and `_` counts as a space."""
+    return " ".join(str(value).replace("_", " ").split()).casefold()
+
+
+def _closest_stored_values(wanted: str, stored: Dict[str, str]) -> List[str]:
+    """Up to three stored values that look like `wanted`. `stored` maps _filter_key to the value."""
+    return [stored[key] for key in difflib.get_close_matches(wanted, stored, n=3)]
+
+
 @app.get("/api/case-ids-by-filter")
 @limiter.limit("100/minute")
 def get_case_ids_by_filter(
@@ -2731,6 +2777,9 @@ def get_case_ids_by_filter(
 
     Requires at least one recognized filter. Empty / unknown-only queries no longer
     dump the full corpus (#27).
+
+    Text filters ignore capitals and treat `_` as a space. A value that no case has is a
+    400 that names the closest stored values (#207). A year or age range with no cases is 0.
     """
     try:
         organization = (organization or "").strip() or None
@@ -2785,7 +2834,7 @@ def get_case_ids_by_filter(
         rk = None
         if REDIS_AVAILABLE:
             ph = _redis_cache_payload_hash(applied)
-            rk = get_cache_key("case-ids-filter", h=ph, version=current_count)
+            rk = get_cache_key("case-ids-filter-v2", h=ph, version=current_count)
             cached = get_cached(rk)
             if cached is not None and "error" not in cached:
                 return cached
@@ -2802,40 +2851,53 @@ def get_case_ids_by_filter(
         
         filtered_cases = cases
         
-        # Filter by organization (exact match on stored agencies_involved)
-        if organization:
-            org_search = organization
-            filtered_cases = [
-                c for c in filtered_cases
-                if org_search in _agencies_involved_for_case(c, parse_field)
-            ]
-        
-        # Filter by relationship
-        if relationship:
-            filtered_cases = [
-                c for c in filtered_cases
-                if c.get('relationship_to_victim') == relationship
-            ]
-        
-        # Filter by prosecution status
-        if prosecution_status:
-            def normalize_prosecution_status(prosecution):
-                """
-                Mirror the logic used in stats aggregation so bar counts and
-                filtered case IDs stay in sync.
-                """
-                if not prosecution:
-                    return None
-                if isinstance(prosecution, dict):
-                    # A charges-only record has no stage. Do not call it prosecuted.
-                    return prosecution.get('booking_status') or prosecution.get('status') or None
-                return str(prosecution)
+        def prosecution_stage(case):
+            """Mirror the stats aggregation so bar counts and filtered case IDs stay in sync."""
+            prosecution = case.get("prosecution_outcome")
+            if isinstance(prosecution, dict):
+                # A charges-only record has no stage. Do not call it prosecuted.
+                return prosecution.get("booking_status") or prosecution.get("status")
+            return prosecution
 
-            filtered_cases = [
-                c for c in filtered_cases
-                if normalize_prosecution_status(c.get('prosecution_outcome')) == prosecution_status
-            ]
-        
+        text_filters = {
+            "organization": (organization, lambda c: _agencies_involved_for_case(c, parse_field)),
+            "relationship": (relationship, lambda c: [c.get("relationship_to_victim")]),
+            "prosecution_status": (prosecution_status, lambda c: [prosecution_stage(c)]),
+            "severity_indicator": (severity_indicator, lambda c: parse_field(c.get("severity_indicators", []))),
+            "platform": (platform, lambda c: parse_field(c.get("platforms_used", []))),
+            "investigation_type": (investigation_type, investigation_types_for_case),
+        }
+        unknown: Dict[str, str] = {}
+        suggestions: Dict[str, List[str]] = {}
+        for field, (value, values_of) in text_filters.items():
+            if not value:
+                continue
+            wanted = _filter_key(value)
+            stored: Dict[str, str] = {}
+            matching = set()
+            for c in cases:
+                for v in values_of(c):
+                    if not v:
+                        continue
+                    key = _filter_key(v)
+                    stored.setdefault(key, str(v))
+                    if key == wanted:
+                        matching.add(c.get("id"))
+            if not matching and cases:
+                unknown[field] = value
+                suggestions[field] = _closest_stored_values(wanted, stored)
+            filtered_cases = [c for c in filtered_cases if c.get("id") in matching]
+        if unknown:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": "No case has this value: " + ", ".join(f"{k}={v}" for k, v in unknown.items()),
+                    "unknown": unknown,
+                    "suggestions": suggestions,
+                    "hint": "GET /api/facet-distinct lists the stored platforms, severities, agencies and investigation types.",
+                },
+            )
+
         # Filter by age range (e.g., "25-29")
         # Match bubble chart logic: only count ages between 18-99
         if age_range is not None and age_min is not None and age_max is not None:
@@ -2851,24 +2913,6 @@ def get_case_ids_by_filter(
                 )
             ]
         
-        # Filter by severity indicator
-        if severity_indicator:
-            filtered_cases = [
-                c for c in filtered_cases
-                if severity_indicator in parse_field(c.get('severity_indicators', []))
-            ]
-        
-        # Filter by platform (case-insensitive; aligns with return_tagged_cases)
-        if platform:
-            plat_key = platform.lower()
-            filtered_cases = [
-                c for c in filtered_cases
-                if any(
-                    isinstance(p, str) and p.lower() == plat_key
-                    for p in parse_field(c.get('platforms_used', []))
-                )
-            ]
-        
         # Filter by year
         if year:
             filtered_cases = [
@@ -2877,14 +2921,6 @@ def get_case_ids_by_filter(
                    (isinstance(c.get('date_range'), dict) and 
                     c.get('date_range').get('start') and 
                     str(c.get('date_range').get('start'))[:4] == year)
-            ]
-        
-        # Filter by investigation type
-        if investigation_type:
-            inv_filter = investigation_type.lower()
-            filtered_cases = [
-                c for c in filtered_cases
-                if inv_filter in investigation_types_for_case(c)
             ]
         
         case_ids = [c.get('id') for c in filtered_cases if c.get('id')]
@@ -5378,7 +5414,7 @@ def _ontology_merged_for_lookup(pool_norm: str) -> Dict[str, Any]:
 
 
 def _ontology_class_case_ids_via_sparql(
-    class_token: str, limit: int = 5000
+    class_token: str,
 ) -> tuple[Optional[set[str]], bool]:
     """Resolve case IDs with a given CAC/UCO type from Oxigraph (full corpus).
 
@@ -5402,7 +5438,7 @@ def _ontology_class_case_ids_via_sparql(
         "    ?s a ?type .\n"
         f'    FILTER(STRENDS(STR(?type), "#{local}") || STRENDS(STR(?type), "/{local}"))\n'
         "  }\n"
-        f"}} LIMIT {int(limit)}\n"
+        "}\n"
     )
 
     def _post():

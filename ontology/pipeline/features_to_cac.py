@@ -401,19 +401,19 @@ PLATFORM_MAP: Dict[str, Tuple[str, Dict[str, Any]]] = {
     "Wickr":                    ("MessagingService",         {"encryptionLevel": "end-to-end"}),
     "Chat Avenue":              ("MessagingService",         {"platformType": "anonymous-chat"}),
     # --- Anonymous Chat ---
-    "Omegle":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "Whisper":                  ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "Monkey":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "Chatroulette":             ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "YouNow":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true"}),
+    "Omegle":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "Whisper":                  ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "Monkey":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "Chatroulette":             ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "YouNow":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": True}),
     "IRC":                      ("AnonymousChatPlatform",    {"platformType": "legacy"}),
     # --- Video Streaming ---
     "YouTube":                  ("VideoStreamingPlatform",   {}),
     "YouTube Live":             ("VideoStreamingPlatform",   {}),
     "Twitch":                   ("VideoStreamingPlatform",   {}),
-    "Webcam platform":          ("VideoStreamingPlatform",   {"allowsAnonymousChat": "true"}),
+    "Webcam platform":          ("VideoStreamingPlatform",   {"allowsAnonymousChat": True}),
     # --- Gaming ---
-    "Roblox":                   ("GamePlatform",             {"allowsAnonymousChat": "true"}),
+    "Roblox":                   ("GamePlatform",             {"allowsAnonymousChat": True}),
     "Minecraft":                ("GamePlatform",             {}),
     "Wizard 101":               ("GamePlatform",             {}),
     "Call of Duty":             ("GamePlatform",             {}),
@@ -873,11 +873,13 @@ PROPOSED_CHARGE_EVENT_PARALLELS: List[Dict[str, str]] = [
     },
 ]
 
+# First match wins. "lifetime term supervised release" is not a life sentence, so
+# supervised release comes before life.
 SENTENCE_PATTERN_MAP: List[Tuple[str, URIRef]] = [
+    ("supervised release",CAC_LEGAL.SupervisedRelease),
     ("life",              CAC_LEGAL.LifeImprisonmentSentence),
     ("mandatory minimum", CAC_LEGAL.MandatoryMinimumSentencing),
     ("probation",         CAC_LEGAL.ProbationSentence),
-    ("supervised release",CAC_LEGAL.SupervisedRelease),
     (r"\$",               CAC_LEGAL.MonetaryPenalty),
     ("year",              CAC_LEGAL.PrisonSentence),
     ("month",             CAC_LEGAL.PrisonSentence),
@@ -909,7 +911,7 @@ ROLE_MAP: Dict[str, Tuple[URIRef, URIRef]] = {
     # Specific family members
     "father":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.CaregiverRelationship),
     "mother":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.CaregiverRelationship),
-    "parent":       (CAC_CUSTODIAL.CaregiverRelationship,      CAC_CUSTODIAL.CaregiverRelationship),
+    "parent":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.CaregiverRelationship),
     "brother":      (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.FamilialRelationship),
     "sister":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.FamilialRelationship),
     "sibling":      (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.FamilialRelationship),
@@ -3037,10 +3039,18 @@ class CaseToCAC:
     def _open_local_sqlite() -> Any:
         """
         Open the local SQLite file case export reads, or None when that file
-        is absent. Repo-root caselinker.db, then config.DATABASE_PATH.
+        is absent. CASELINKER_DB when set, then repo-root caselinker.db, then
+        config.DATABASE_PATH. A CASELINKER_DB naming a missing file raises
+        FileNotFoundError instead of opening another database.
         """
-        db_path = _REPO_ROOT / "caselinker.db"
-        if not db_path.is_file():
+        env_db = os.getenv("CASELINKER_DB", "").strip()
+        if env_db:
+            db_path = Path(env_db)
+            if not db_path.is_file():
+                raise FileNotFoundError(f"CASELINKER_DB does not exist: {db_path}")
+        else:
+            db_path = _REPO_ROOT / "caselinker.db"
+        if not env_db and not db_path.is_file():
             try:
                 cfg_path = _REPO_ROOT / "config.py"
                 if cfg_path.is_file():
@@ -3110,7 +3120,8 @@ class CaseToCAC:
         Load a case dict from a database.
 
         Priority order:
-          1. Local SQLite (caselinker.db at repo root, configured via config.DATABASE_PATH)
+          1. Local SQLite (CASELINKER_DB when set, else caselinker.db at
+             repo root, configured via config.DATABASE_PATH)
           2. PostgreSQL via DATABASE_URL (when running against the cloud DB)
         Returns None if neither is available or the case is not found.
         """
@@ -3122,9 +3133,11 @@ class CaseToCAC:
     @staticmethod
     def _load_from_local_sqlite(case_id: str) -> Optional[Dict[str, Any]]:
         """
-        Load a case from the local SQLite DB (caselinker.db) using the
-        CaseLinker SQLite CaseStorage class. Returns None if the DB file is
-        absent, the module fails to import, or the case is not found.
+        Load a case from the local SQLite DB (CASELINKER_DB when set, else
+        caselinker.db) using the CaseLinker SQLite CaseStorage class.
+        Returns None if the DB file is absent, the module fails to import,
+        or the case is not found. A CASELINKER_DB naming a missing file
+        raises FileNotFoundError.
         """
         storage = CaseToCAC._open_local_sqlite()
         if storage is None:
@@ -3444,7 +3457,8 @@ def main() -> None:
     CLI entry point.
 
     Default behaviour: load real cases from the local SQLite DB
-    (caselinker.db at the repo root). PostgreSQL is used as a fallback
+    (CASELINKER_DB when set, else caselinker.db at the repo root).
+    PostgreSQL is used as a fallback
     when DATABASE_URL is set. The azicac_2011_006 fixture is the last
     resort and is only kept as training wheels for environments without
     any DB.
@@ -3461,8 +3475,8 @@ def main() -> None:
 
     case_ids: List[str] = sys.argv[1:] if len(sys.argv) > 1 else ["azicac_2011_006"]
 
-    print(f"Loading {len(case_ids)} case(s) from local SQLite DB at "
-          f"{_REPO_ROOT / 'caselinker.db'}")
+    local_db = os.getenv("CASELINKER_DB", "").strip() or str(_REPO_ROOT / "caselinker.db")
+    print(f"Loading {len(case_ids)} case(s) from local SQLite DB at {local_db}")
     print()
 
     overall_ok = True

@@ -120,3 +120,51 @@ def test_sheriff_span_takes_only_a_census_county_name():
     ]:
         start = text.index("Sheriff")
         assert stored_organization(text, start, len(text)) == want, text
+
+
+# --- location normalization in _merge_locations (#210) -----------------------
+
+from caselinker.processing.merge_processing import MergeProcessing  # noqa: E402
+
+
+def _merge_locs(locations):
+    return MergeProcessing()._merge_locations({}, {"locations": locations}).get("locations", [])
+
+
+def test_merge_locations_expands_dotted_states_and_keeps_la_as_city():
+    assert _merge_locs(["S.C.", "N.J.", "N.C.", "W.Va.", "L.A."]) == [
+        "L.A.",
+        "New Jersey",
+        "North Carolina",
+        "South Carolina",
+        "West Virginia",
+    ]
+
+
+def test_merge_locations_preserves_mixed_case_and_normalizes_all_caps_or_lower():
+    assert _merge_locs(
+        [
+            "DeKalb County",
+            "McHenry County",
+            "Miami-Dade County",
+            "WINSTON-SALEM",
+            "winston-salem",
+            "COLUMBIA",
+            "columbia",
+        ]
+    ) == [
+        "Columbia",
+        "DeKalb County",
+        "McHenry County",
+        "Miami-Dade County",
+        "Winston-Salem",
+    ]
+
+
+def test_merge_locations_city_state_and_dotted_state_dedup():
+    assert _merge_locs(["Charleston, S.C.", "Charleston, W.Va."]) == [
+        "Charleston, South Carolina",
+        "Charleston, West Virginia",
+    ]
+    assert _merge_locs(["South Carolina", "S.C."]) == ["South Carolina"]
+    assert _merge_locs(["S.C.", "South Carolina"]) == ["South Carolina"]

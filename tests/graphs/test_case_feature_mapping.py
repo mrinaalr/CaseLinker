@@ -9,8 +9,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
 from rdflib import Graph, Literal
-from rdflib.namespace import RDF, RDFS
+from rdflib.namespace import RDF, RDFS, XSD
 
 REPO = Path(__file__).resolve().parents[2]
 for sub in ("tests", "tests/graphs", "ontology/pipeline"):
@@ -18,7 +19,9 @@ for sub in ("tests", "tests/graphs", "ontology/pipeline"):
         sys.path.insert(0, str(REPO / sub))
 
 import ontology_fixtures as FX  # noqa: E402
-from caselinker.graphs.features_to_cac import CAC, CAC_LEGAL, CAC_UNDERCOVER, UCO_CORE, CaseToCAC  # noqa: E402
+from caselinker.graphs.features_to_cac import (  # noqa: E402
+    CAC, CAC_CUSTODIAL, CAC_LEGAL, CAC_PLATFORMS, CAC_UNDERCOVER, PLATFORM_MAP, UCO_CORE, CaseToCAC,
+)
 from caselinker.graphs.shacl_validation import full_validate  # noqa: E402
 from caselinker.graphs.term_resolution import undeclared_terms  # noqa: E402
 
@@ -148,3 +151,39 @@ def test_the_new_nodes_use_declared_terms_and_pass_shacl():
     buckets = full_validate(g)
     ours = {m: n for m, n in buckets.get("caselinker", {}).items()}
     assert not ours, ours
+
+
+@pytest.mark.parametrize("relationship", ["parent", "mother", "father"])
+def test_a_parent_is_a_familial_relationship_and_not_a_caregiver(relationship):
+    # CAC asks a caregiver for its responsibilities and supervision level. A
+    # release that says "parent" states neither.
+    g = _graph("rel_2024_001", relationship_to_victim=relationship, perpetrator_count=1, victim_count=1)
+    node = g.value(predicate=RDF.type, object=CAC_CUSTODIAL.FamilialRelationship)
+    assert node is not None
+    assert not list(g.subjects(RDF.type, CAC_CUSTODIAL.CaregiverRelationship))
+    assert list(g.objects(node, CAC_CUSTODIAL.relationshipType)) == [Literal("parent")]
+
+
+def test_platform_values_have_the_datatype_cac_declares():
+    ontology = Graph().parse(REPO / "ontology/vendor/cac-3.1.0/cacontology-platforms.ttl")
+    checked = 0
+    for name, (_cls, props) in PLATFORM_MAP.items():
+        for prop, value in props.items():
+            if ontology.value(CAC_PLATFORMS[prop], RDFS.range) == XSD.boolean:
+                assert Literal(value).datatype == XSD.boolean, f"{name}: {prop}"
+                checked += 1
+    assert checked
+
+
+def test_a_parent_case_on_boolean_platforms_passes_every_cac_shape():
+    g = _graph(
+        "rel_2024_002",
+        relationship_to_victim="parent",
+        perpetrator_count=1,
+        victim_count=1,
+        platforms_used=["Omegle", "Roblox", "Webcam platform"],
+    )
+    for prop, count in (("allowsAnonymousChat", 2), ("guestAccountsAllowed", 1)):
+        assert len(list(g.subjects(CAC_PLATFORMS[prop], Literal(True)))) == count
+    assert len(list(g.subjects(CAC_PLATFORMS.identityVerificationRequired, Literal(False)))) == 1
+    assert not full_validate(g).get("caselinker")

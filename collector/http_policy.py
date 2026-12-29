@@ -11,12 +11,12 @@ import re
 import time
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
-from urllib.robotparser import RobotFileParser
 
 COLLECTOR_UA = (
     "CaseLinkerCollector/1.0 "
     "(+https://github.com/mrinaalr/CaseLinker; public press-release harvest)"
 )
+_AGENT_PRODUCT = "caselinkercollector"
 
 # Used when a host publishes no Crawl-delay. Callers may wait longer.
 POLITE_GAP_S = 1.5
@@ -35,11 +35,17 @@ class BlockedHost(RuntimeError):
         super().__init__(f"blocked {status} {url}")
 
 
+@dataclass(frozen=True)
+class _Rule:
+    allow: bool
+    length: int
+    regex: re.Pattern[str]
+
+
 @dataclass
 class _HostRules:
-    parser: RobotFileParser
+    rules: tuple[_Rule, ...]
     crawl_delay: float
-    globs: tuple[str, ...] = ()
     blocked: bool = False
 
 
@@ -70,10 +76,9 @@ class HostPolicy:
         host = _host(url)
         if rules.blocked:
             raise BlockedHost(url, 403)
-        path = urlparse(url).path or "/"
-        if any(_glob_match(pattern, path) for pattern in rules.globs):
-            raise RobotsDenied(f"robots.txt disallows {url}")
-        if not rules.parser.can_fetch(COLLECTOR_UA, url):
+        parsed = urlparse(url)
+        target = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
+        if not _is_allowed(rules.rules, target):
             raise RobotsDenied(f"robots.txt disallows {url}")
         delay = max(self.gap_s, rules.crawl_delay)
         elapsed = time.monotonic() - self._last.get(host, 0.0)
@@ -103,19 +108,18 @@ class HostPolicy:
             raise BlockedHost(robots_url, 0) from exc
         status = int(getattr(response, "status_code", 0) or 0)
         if status == 403:
-            rules = _HostRules(parser=_empty_parser(origin), crawl_delay=0.0, blocked=True)
+            rules = _HostRules(rules=(), crawl_delay=0.0, blocked=True)
             self._rules[host] = rules
             raise BlockedHost(robots_url, 403)
+        if 500 <= status <= 599:
+            raise BlockedHost(robots_url, status)
         body = ""
         if status == 200:
             body = getattr(response, "text", "") or ""
-        parser = RobotFileParser()
-        parser.set_url(robots_url)
-        parser.parse(body.splitlines())
+        parsed_rules, crawl_delay = _parse_robots(body)
         rules = _HostRules(
-            parser=parser,
-            crawl_delay=_crawl_delay(body),
-            globs=_glob_disallows(body),
+            rules=parsed_rules,
+            crawl_delay=crawl_delay,
         )
         self._rules[host] = rules
         return rules
@@ -132,39 +136,41 @@ def _origin(url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
-def _empty_parser(origin: str) -> RobotFileParser:
-    parser = RobotFileParser()
-    parser.set_url(f"{origin}/robots.txt")
-    parser.parse(["User-agent: *", "Disallow:"])
-    return parser
+def _matches_self_agent(raw_agent: str) -> bool:
+    token = raw_agent.strip().lower()
+    if not token:
+        return False
+    product = token.split("/", 1)[0].strip()
+    return product == _AGENT_PRODUCT or token == COLLECTOR_UA.lower()
 
 
-def _glob_disallows(body: str) -> tuple[str, ...]:
-    """Disallow rules that contain ``*``, which RobotFileParser does not apply."""
-    found: list[str] = []
-    for raw in body.splitlines():
-        line = raw.split("#", 1)[0].strip()
-        if ":" not in line:
-            continue
-        key, value = line.split(":", 1)
-        if key.strip().lower() == "disallow" and "*" in value:
-            found.append(value.strip())
-    return tuple(found)
+def _compile_rule(allow: bool, raw_pattern: str) -> _Rule | None:
+    pattern = raw_pattern.strip()
+    if not pattern:
+        return None
+    if pattern.endswith("$"):
+        regex_text = "^" + re.escape(pattern[:-1]).replace(r"\*", ".*") + "$"
+    else:
+        regex_text = "^" + re.escape(pattern).replace(r"\*", ".*")
+    return _Rule(
+        allow=allow,
+        length=len(pattern.encode("utf-8")),
+        regex=re.compile(regex_text),
+    )
 
 
-def _glob_match(pattern: str, path: str) -> bool:
-    regex = "^" + re.escape(pattern).replace(r"\*", ".*") + "$"
-    # ``*.pdf`` is written against the whole path, not only a full-string match
-    # of a leading star, so also accept a match anywhere in the path.
-    if pattern.startswith("*"):
-        regex = re.escape(pattern).replace(r"\*", ".*") + "$"
-    return re.search(regex, path) is not None
+def _parse_robots(body: str) -> tuple[tuple[_Rule, ...], float]:
+    """Parse RFC 9309 groups/rules and Crawl-delay for our agent or ``*``."""
+    has_self_group = False
+    self_rules: list[_Rule] = []
+    star_rules: list[_Rule] = []
+    self_delay: float | None = None
+    star_delay: float | None = None
 
+    group_is_self = False
+    group_is_star = False
+    seen_rule = False
 
-def _crawl_delay(body: str) -> float:
-    """Crawl-delay for User-agent: * (non-standard, but published by these hosts)."""
-    agent = "*"
-    delay = 0.0
     for raw in body.splitlines():
         line = raw.split("#", 1)[0].strip()
         if not line or ":" not in line:
@@ -173,10 +179,65 @@ def _crawl_delay(body: str) -> float:
         key = key.strip().lower()
         value = value.strip()
         if key == "user-agent":
-            agent = value.lower()
-        elif key == "crawl-delay" and agent in {"*", COLLECTOR_UA.lower()}:
+            if seen_rule:
+                group_is_self = False
+                group_is_star = False
+                seen_rule = False
+            if value == "*":
+                group_is_star = True
+            elif _matches_self_agent(value):
+                group_is_self = True
+                has_self_group = True
+            continue
+
+        if not (group_is_self or group_is_star):
+            # Track whether a group exists even if it targets another agent so a later User-agent starts fresh.
+            seen_rule = True
+            continue
+
+        seen_rule = True
+        if key in ("allow", "disallow"):
+            rule = _compile_rule(key == "allow", value)
+            if rule is None:
+                continue
+            if group_is_self:
+                self_rules.append(rule)
+            if group_is_star:
+                star_rules.append(rule)
+        elif key == "crawl-delay":
             try:
-                delay = float(value)
+                parsed_delay = max(0.0, float(value))
             except ValueError:
                 continue
-    return max(0.0, delay)
+            if group_is_self:
+                self_delay = parsed_delay
+            if group_is_star:
+                star_delay = parsed_delay
+
+    selected_rules = tuple(self_rules if has_self_group else star_rules)
+    if has_self_group and self_delay is not None:
+        delay = self_delay
+    elif star_delay is not None:
+        delay = star_delay
+    else:
+        delay = 0.0
+    return selected_rules, delay
+
+
+def _is_allowed(rules: tuple[_Rule, ...], target: str) -> bool:
+    """Apply RFC 9309 longest-match precedence, with Allow winning ties."""
+    best_length = -1
+    best_allow = True
+    for rule in rules:
+        if rule.regex.search(target) is None:
+            continue
+        if rule.length > best_length or (rule.length == best_length and rule.allow and not best_allow):
+            best_length = rule.length
+            best_allow = rule.allow
+    return best_allow
+
+
+def _crawl_delay(body: str) -> float:
+    """Crawl-delay for our agent or ``*`` (non-standard, but published by these hosts)."""
+    _, delay = _parse_robots(body)
+    return delay

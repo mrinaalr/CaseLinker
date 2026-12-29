@@ -93,7 +93,7 @@ Trusted key does **not** change behavior (still subject to normal slowapi / publ
 |------|---------|-------|
 | `get_corpus_stats` | `GET /api/stats` | Corpus-wide counts |
 | `get_cases_page` | `GET /api/cases-summaries-chunk` | Paginated summaries |
-| `get_cases_by_ids` | `POST /api/cases-summaries-by-ids` | Batch summaries |
+| `get_cases_by_ids` | `POST /api/cases-summaries-by-ids` | Batch summaries, max 500 ids; `not_found` lists ids that match no case |
 | `get_field_disagreements` | `GET /api/assertions/disagreements` | Cases whose latest field resolution is `needs_review` / `disagreement` / `partial`, with contested mentions and per-field status counts; no person names |
 | `get_sentencing_stats` | MCP-only (local DB) | Imposed-only sentence summary for `case_ids` from the persisted sentence-kind buckets: per-case outcome or drop reason (`kind_unknown`, `statutory_max`, `pending`, …), custodial months, and the same counts under `by_jurisdiction` (`federal` / `state` / `unknown`, never merged); `interpretation_kind` `imposed_sentence_summary`. `prosecution_outcome.sentences` on a case payload is a flat list that mixes imposed terms with statutory maximums, supervised release, probation and fines: never average it |
 | `filter_cases_by_tags` | `POST /api/return-tagged-cases` | Tag intersection (fail-closed category inference + `resolved_tags`) |

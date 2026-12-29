@@ -651,9 +651,12 @@ async def get_cases_page(limit: int = 50, offset: int = 0) -> dict[str, Any]:
 
 @mcp.tool()
 async def get_cases_by_ids(case_ids: list[str]) -> dict[str, Any]:
-    """Batch-fetch summaries for specific case IDs (max 500 per call)."""
+    """Batch-fetch summaries for specific case IDs (max 500 per call).
+
+    `not_found` lists the ids that match no case. More than 500 ids is an error, so split the list.
+    """
     try:
-        ids = [cid.strip() for cid in case_ids if cid and cid.strip()][:500]
+        ids = [cid.strip() for cid in case_ids if cid and cid.strip()]
         if not ids:
             return {"error": "Provide at least one case id"}
         result = await api_post("/api/cases-summaries-by-ids", {"ids": ids})
@@ -1476,6 +1479,10 @@ async def get_case_ids_by_filter(
     Wraps GET /api/case-ids-by-filter. Requires at least one non-empty filter —
     empty calls no longer dump the full corpus. For topic+platform intersections
     use filter_cases_by_tags instead.
+
+    Text filters ignore capitals and treat `_` as a space. A value that no case has is an
+    error that names the closest stored values, so a count of 0 means no case matches every
+    filter, not that a value was misspelled. A year or age_range with no cases is 0.
     """
     try:
         params = {

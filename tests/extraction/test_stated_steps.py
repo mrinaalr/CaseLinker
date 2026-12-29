@@ -69,3 +69,22 @@ def test_reresolve_appends_the_new_fields():
     assert "investigative_steps" in fields
     assert "supervised_release" in fields
     assert all(a["span_ok"] for a in fresh if a["field"] in fields)
+
+
+def test_search_warrant_with_a_line_break_between_words_is_detected():
+    from caselinker.processing.pattern.assertion_patterns import investigative_step_assertions
+
+    assertions = investigative_step_assertions("Police served a search\nwarrant.")
+
+    assert [a["value"] for a in assertions] == ["search_warrant"]
+
+
+def test_supervised_release_with_a_line_break_between_words_is_detected_before_and_after_term():
+    from caselinker.processing.pattern.assertion_patterns import supervised_release_assertions
+
+    assertions = supervised_release_assertions(
+        "He received 10 years of supervised\nrelease. "
+        "The order imposed supervised\nrelease for 5 years."
+    )
+
+    assert [a["value"] for a in assertions] == ["10 years", "5 years"]
