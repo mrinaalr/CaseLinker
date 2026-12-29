@@ -257,9 +257,9 @@ Matching uses NFKC, casefold and straightened apostrophes; offsets always map ba
 
 The columns the API and graphs read hold the settled vote only. Decoy, claimed, statutory and depicted ages stay out of `perpetrator_age` and victim ages. "Faces up to" and prior-case terms stay out of `prosecution_outcome.sentences`. CyberTip origin counts only when the tip is about this case, not a "report a tip" footer. `date_range` takes the publication day when the batch date was only a year. `prior_history` holds one record per masked defendant (`p1`, `p2`): earlier conviction, registration or supervision at the time.
 
-Pattern extraction ([`pattern/pattern_processing.py`](src/processing/Pattern%20processing/pattern_processing.py)) still produces the wide feature set in one pass: platforms (named apps plus generic `online` / `chat` / `social media`), technology signals (investigation tooling, anonymization, P2P), topics (`production`, `possession`, `distribution`, `trafficking`, `csam`, `ai_csam`, `sextortion`, `hands_on` vs `online_only`, `family` vs `stranger`, `international`, `multi_state`, `project_safe_childhood`), severity indicators and phrases, victim count, relationship, prior record, charges and booking stage, evidence volume, investigation types, agencies, perpetrator admissions. Semantic concept scores from `all-MiniLM-L6-v2` ([`semantic_concepts.py`](src/processing/ML%20processing/semantic_concepts.py)) add `grooming` as a severity tag above 0.35 and otherwise stay as analysis features.
+Pattern extraction ([`pattern/pattern_processing.py`](src/processing/pattern/pattern_processing.py)) still produces the wide feature set in one pass: platforms (named apps plus generic `online` / `chat` / `social media`), technology signals (investigation tooling, anonymization, P2P), topics (`production`, `possession`, `distribution`, `trafficking`, `csam`, `ai_csam`, `sextortion`, `hands_on` vs `online_only`, `family` vs `stranger`, `international`, `multi_state`, `project_safe_childhood`), severity indicators and phrases, victim count, relationship, prior record, charges and booking stage, evidence volume, investigation types, agencies, perpetrator admissions. Semantic concept scores from `all-MiniLM-L6-v2` ([`semantic_concepts.py`](src/processing/ml/semantic_concepts.py)) add `grooming` as a severity tag above 0.35 and otherwise stay as analysis features.
 
-### The LLM, used narrowly ([`llm_extraction.py`](src/processing/ML%20processing/llm_extraction.py))
+### The LLM, used narrowly ([`llm_extraction.py`](src/processing/ml/llm_extraction.py))
 
 Reads up to eight sentence windows, not the document. Returns a role from a fixed enum and an exact quote that must occur once in its window and cover the mention; quotes that fail the gate are dropped. Confidence 0.6 sits under the 0.7 line, so it can confirm or veto a deterministic family but never store a value by itself. Replies are cached by provider, model digest, prompt hash and parameters; transport errors and truncated output are never cached. [`scripts/run/llm_residue_pass.py`](scripts/run/llm_residue_pass.py) runs it as a resumable pass over stored open mentions and counts its finals and vetoes separately. [`scripts/run/propose_compiled_rule.py`](scripts/run/propose_compiled_rule.py) drafts a regex from reviewer-confirmed quotes; the draft runs only after a person commits it to `APPROVED` in [`compiled_rules.py`](src/processing/field_assertions/compiled_rules.py). None are approved.
 
@@ -570,7 +570,7 @@ Six tools are trusted-key sensitive: `get_all_cases`, `get_lifecycle_cases` and 
 
 | Transport | Where | Auth |
 |---|---|---|
-| stdio | `python -m caselinker_mcp.server` (this repo's [`.mcp.json`](.mcp.json)) | `CASELINKER_KEY` env forwarded as `CaseLinker-Key` |
+| stdio | `python -m caselinker_mcp.server` (local `.mcp.json` file, not tracked in git) | `CASELINKER_KEY` env forwarded as `CaseLinker-Key` |
 | SSE | `https://caselinker.up.railway.app/mcp/sse` (+ `POST /mcp/messages`) | `Authorization: Bearer <MCP_ACCESS_KEY>`; optional per-request `CaseLinker-Key` header |
 | Streamable HTTP | `https://caselinker.up.railway.app/mcp-http/` | same |
 
@@ -583,6 +583,8 @@ Hand-off: [`caselinker_mcp/README.md`](caselinker_mcp/README.md) · [`caselinker
 ---
 
 ## 12. Deployment
+
+Intel Macs are not supported: `torch==2.13.0` has no Intel Mac build on PyPI. Apple silicon Macs, Linux, and Windows are supported.
 
 ```mermaid
 flowchart LR
@@ -740,7 +742,7 @@ CaseLinker/
 | [`collector/PRESS_RELEASE_COLLECTION.md`](collector/PRESS_RELEASE_COLLECTION.md) | Extractors, DOJ API behavior, troubleshooting |
 | [`search.md`](search.md) | Which discovery surface answers which question |
 | [`triage.md`](triage.md) | Rule layer, model, evaluation, live paste contract |
-| [`config/victim_age_overrides.README.md`](config/victim_age_overrides.README.md) | Human verdicts and how to apply them |
+| `config/victim_age_overrides.README.md` | Local file (not in git): human verdicts and how to apply them |
 | [`.github/RELEASE_v1.md`](.github/RELEASE_v1.md) … [`RELEASE_v4.md`](.github/RELEASE_v4.md) | What each phase shipped and measured |
 | [`scripts/verify/paper/claims.md`](scripts/verify/paper/claims.md) | Registered paper claims |
 
