@@ -307,7 +307,7 @@
     return Object.keys(v).filter(function (k) { return v[k] !== null && v[k] !== false; }).map(function (k) {
       if (k === 'months' || k === 'years') return v[k] + ' ' + k;
       if (typeof v[k] === 'number' || v[k] === true) return k.replace(/_/g, ' ') + (v[k] === true ? '' : ' ' + v[k]);
-      return String(v[k]);
+      return k === 'what' ? String(v[k]).replace(/_/g, ' ') : String(v[k]);
     }).join(' · ');
   }
 

@@ -22,6 +22,7 @@ assert.strictEqual(standing("JUDICIAL_FINDING"), "found by the court");
 assert.strictEqual(standing("UNKNOWN"), "");
 assert.strictEqual(standing("SOMETHING_NEW"), "something new");
 assert.strictEqual(factValue({ offense: "possession of child pornography", statute: "18 U.S.C. 2252A" }), "possession of CSAM · 18 U.S.C. 2252A");
+assert.strictEqual(factValue({ what: "device_seizure", device: "laptop" }), "device seizure · laptop");
 for (const [text, said] of [["Child Porn possession", "CSAM possession"], ["child  pornographic images", "CSAM"], ["adult pornography", "adult pornography"], ["a child pornographer", "a child pornographer"], [null, ""], [3, "3"]]) {
   assert.strictEqual(csam(text), said);
 }
