@@ -43,6 +43,11 @@ def test_what_the_platform_offered_on_those_dates(day, offered):
     assert {(o["affordance"], o["availability"]) for o in row["offenses"][0]["offered"]} == offered
 
 
+def test_the_page_says_csam():
+    (row,) = build_payload([case("pacer_1", counts=[("possession of child pornography", None, None)])], REGISTRY)["cases"]
+    assert row["offenses"][0]["offense"] == "possession of CSAM"
+
+
 def test_the_summary_counts_cases_and_the_days_between_stages():
     cases = [case("pacer_1", ("2020-06-01", "2020-06-11")), case("pacer_2", ("2020-06-01", "2020-07-01")), case("pacer_3", ("2020-06-01", None)),
              case("pacer_4", ("2020-06-01", "2020-01-01")), {"id": "pacer_5", "linked_case_ids": [], "filings": [], "facts": []}]

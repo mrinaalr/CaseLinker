@@ -16,6 +16,7 @@ from datetime import date
 from typing import Any, Dict, Iterable, List, Optional
 
 from caselinker.processing.court.sequence import STAGES, offenses, stages
+from caselinker.processing.terms import csam
 from state_machines.trajectories.affordances import Registry, _period_bound, load
 
 
@@ -35,7 +36,7 @@ def _grouped(charged: List[Dict[str, Any]], registry: Registry) -> List[Dict[str
     groups: Dict[tuple, Dict[str, Any]] = {}
     for count in charged:
         key = (count["offense"], count["start"], count["end"], tuple(count["platforms"]))
-        group = groups.setdefault(key, {**{k: v for k, v in count.items() if k not in ("count", "page", "statute")}, "counts": [], "pages": [], "statutes": []})
+        group = groups.setdefault(key, {**{k: v for k, v in count.items() if k not in ("count", "page", "statute")}, "offense": csam(count["offense"]), "counts": [], "pages": [], "statutes": []})
         for name, value in (("counts", count["count"]), ("pages", count["page"]), ("statutes", count["statute"])):
             if value not in group[name]:
                 group[name].append(value)

@@ -1788,6 +1788,12 @@
             return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }
 
+        /** A value in our words, with the source's own words on hover. The full text beside it is never changed. */
+        function shownValue(text) {
+            const ours = CL.csam(text);
+            return ours === String(text) ? escapeHtml(ours) : `<span title="In the document: ${escapeAttr(text)}">${escapeHtml(ours)}</span>`;
+        }
+
         function renderFeatureItem(label, value, caseText = '') {
             // Skip highlighting for metadata fields
             const isMetadata = ['Created At', 'Updated At', 'ID', 'Source'].includes(label);
@@ -1862,7 +1868,7 @@
                             const itemValue = String(item).trim();
                             const itemDataValue = isHighlightable ? `data-item-value="${escapeHtml(itemValue)}"` : '';
                             const itemClass = isHighlightable ? 'highlightable-item' : '';
-                            html += `<span class="${itemClass}" ${itemDataValue}>${escapeHtml(itemValue)}</span>`;
+                            html += `<span class="${itemClass}" ${itemDataValue}>${shownValue(itemValue)}</span>`;
                         });
                         html += `</div>`;
                     }
@@ -1934,7 +1940,7 @@
                 if (str.length === 0 || str === 'null' || str === 'undefined' || str === 'None' || str === 'none') {
                     html += `<span class="feature-value-null">Not extracted</span>`;
                 } else {
-                    html += escapeHtml(str);
+                    html += shownValue(str);
                 }
             }
 
@@ -1955,7 +1961,7 @@
                     return true;
                 });
                 if (filtered.length === 0) return '<span class="feature-value-null">null</span>';
-                return `[${filtered.join(', ')}]`;
+                return `[${filtered.map(shownValue).join(', ')}]`;
             }
             if (typeof value === 'object') {
                 // Filter out empty values from objects
@@ -1979,11 +1985,11 @@
                     }
                 });
                 if (Object.keys(filteredObj).length === 0) return '<span class="feature-value-null">null</span>';
-                return JSON.stringify(filteredObj, null, 2);
+                return CL.csam(JSON.stringify(filteredObj, null, 2));
             }
             const str = String(value).trim();
             if (str.length === 0 || str === 'null' || str === 'undefined') return '<span class="feature-value-null">null</span>';
-            return escapeHtml(str);
+            return shownValue(str);
         }
 
         function renderRawCaseText(caseData) {
