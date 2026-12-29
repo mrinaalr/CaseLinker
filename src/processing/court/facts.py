@@ -686,6 +686,45 @@ def read_conduct(filing: Dict[str, Any]) -> List[Fact]:
     return facts
 
 
+# A warrant that was got or carried out. An affidavit also asks for one, and lists those of the officer's career.
+_WARRANT_USED = re.compile(
+    r"\b(?:obtain|execut|serv|issu|authoriz|secur|sign|grant|conduct|seiz|search|recover|return|review|respon)(?:e|es|ed|ing|s|d)?\b|\b(?:pursuant\s+to|got|under|sought\s+and)\b", re.I)
+_EXAM_DONE = re.compile(r"\b(?:reveal|found|find|show|conduct|perform|complet|discover|contain|identif|locat|recover|confirm|yield|uncover|determin|detect|disclos|indicat|corroborat|extract)\w*\b", re.I)
+_NOT_THIS_CASE = re.compile(
+    r"\bin\s+support\s+of\b|\bpurpose\s+of\b|\bwithout\s+(?:a\s+|any\s+)?(?:search\s+)?warrants?\b|\bapplication\s+for\b|\b(?:request|seek)(?:s|ing)?\b|\bI\s+have\s+(?:also\s+)?(?:\w+\s+)?(?:participat|execut|conduct|investigat|assist|received|been|written|prepared|obtained|served)|"
+    r"\b(?:my|his|her)\s+(?:duties|career|training|experience)\b|\bnumerous\b|\bhundreds\b|\bdozens\b|\bexperience\s+(?:in|with)\b|\b(?:would|could|might|will)\b", re.I)
+
+
+def read_steps(filing: Dict[str, Any]) -> List[Fact]:
+    """Search warrants, seized devices, forensic examinations, and the service that sent a CyberTip, by the
+    wording a press release is read with."""
+    from caselinker.processing.pattern.assertion_patterns import cybertip_reporter_assertions, investigative_step_assertions
+
+    if not _stories(filing):
+        return []
+    facts: List[Fact] = []
+    for page, text in _pages(filing):
+        seen = set()
+        for step in investigative_step_assertions(text):
+            start, end, what = step["span_start"], step["span_end"], step["value"]
+            sentence = sentence_at(text, start, end)[2]
+            if what in seen or is_stock(sentence) or _NOT_THIS_CASE.search(sentence):
+                continue
+            done = {"search_warrant": _WARRANT_USED, "forensic_exam": _EXAM_DONE}.get(what)
+            if done and not done.search(sentence.replace(text[start:end], "")):
+                continue
+            seen.add(what)
+            value = {"what": "device_seizure", "device": what} if step["role"] == "device" else {"what": what}
+            facts.append(_fact(filing, "investigation", value, page, start, end))
+        for sent in cybertip_reporter_assertions(text):
+            start, end, name = sent["span_start"], sent["span_end"], sent["value"]
+            if sent["role"] != "named_esp" or name in seen or is_stock(sentence_at(text, start, end)[2]):
+                continue
+            seen.add(name)
+            facts.append(_fact(filing, "investigation", {"what": "cybertip_reporter", "name": name}, page, start, end))
+    return facts
+
+
 def read_agencies(filing: Dict[str, Any]) -> List[Fact]:
     """Federal agencies and national bodies the filing names, once each.
 
@@ -730,7 +769,7 @@ def read_district(filing: Dict[str, Any]) -> List[Fact]:
     return [_fact(filing, "district", {"name": named[0]}, page, start, start + len(found[0]) if found else start)]
 
 
-READERS = (read_district, read_charges, read_judgment, read_docket, read_offense_dates, read_victims, read_platforms, read_conduct, read_agencies)
+READERS = (read_district, read_charges, read_judgment, read_docket, read_offense_dates, read_victims, read_platforms, read_conduct, read_steps, read_agencies)
 
 
 def _tied_to_counts(filing: Dict[str, Any], facts: List[Fact]) -> List[Fact]:

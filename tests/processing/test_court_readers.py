@@ -356,6 +356,50 @@ def test_the_older_wording_of_a_date():
     assert values(read("indictment", text), "offense_date") == [{"start": "2021-05-11", "end": "2021-05-11"}]
 
 
+STEPS = [
+    ("On May 4, 2021, agents executed a search warrant at his home.", {"what": "search_warrant"}),
+    ("The affiant obtained search warrants for both accounts.", {"what": "search_warrant"}),
+    ("A forensic examination of the phone revealed 70 images.", {"what": "forensic_exam"}),
+    ("Officers seized his laptop that day.", {"what": "device_seizure", "device": "laptop"}),
+    ("The CyberTip was submitted to NCMEC by Kik on May 1, 2021.", {"what": "cybertip_reporter", "name": "Kik"}),
+]
+
+
+@pytest.mark.parametrize("said, value", STEPS)
+def test_steps_of_the_investigation(said, value):
+    assert value in [f.value for f in F.read_steps({**filing("complaint", said), "standing": "SWORN_AFFIDAVIT"})]
+
+
+@pytest.mark.parametrize("said", [
+    "I make this affidavit in support of a search warrant issued to search his home.",
+    "This is an application for a search warrant to seize the phone.",
+    "This affidavit is submitted for the limited purpose of securing a search warrant.",
+    "I have participated in the execution of numerous search warrants and seized computers.",
+    "Based on my training and experience, a search warrant executed on a home finds devices.",
+    "His property was subject to search, with or without a search warrant, by any officer.",
+    "A forensic examination may recover files that were deleted.",
+    "C. FORENSIC ANALYSIS\n21. ",
+    "A search warrant is a court order.",
+    "The CyberTip was submitted to NCMEC by a social media company on May 1, 2021.",
+])
+def test_a_step_that_was_not_taken_in_this_case_is_not_read(said):
+    assert F.read_steps({**filing("complaint", said), "standing": "SWORN_AFFIDAVIT"}) == []
+
+
+def test_a_judgment_states_no_step():
+    assert F.read_steps({**filing("judgment", STEPS[0][0]), "standing": "JUDICIAL_FINDING"}) == []
+
+
+def test_steps_fill_the_fields_a_press_case_has():
+    text = " ".join(said for said, _ in STEPS) + " An undercover officer wrote to him."
+    features = read_case(record(filing("complaint", CAPTION + text)))["extracted_features"]
+    assert features["investigation_types"] == ["cybertip", "undercover"]
+    assert features["investigative_steps"] == {"search_warrant": True, "device_seizure": True, "forensic_exam": True, "devices": ["laptop"]}
+    assert features["cybertip_reporter"] == {"kind": "esp", "esps": ["Kik"], "category": None}
+    argued = read_case(record(filing("sentencing_memorandum", CAPTION + text)))["extracted_features"]
+    assert (argued["investigation_types"], argued["investigative_steps"], argued["cybertip_reporter"]) == ([], None, None)
+
+
 def test_what_the_filings_call_the_material_is_counted():
     case = read_case(record(
         filing("indictment", CAPTION + "possession of child pornography, and child pornography"),
@@ -390,7 +434,13 @@ def test_what_a_filing_calls_a_child_is_counted_and_never_kept(label):
     assert "Snapchat" in kept and "13 years old" in kept and not re.search(re.escape(label.rstrip(".")), kept, re.I)
 
 
-@pytest.mark.parametrize("text", ["He wrote to a minor 14 years old.", "He met a girl 12 to 14 years old.", "The victim was a child 9 months ago.", "Enticement of a Minor 18 U.S.C. § 2422(b)"])
+@pytest.mark.parametrize("said", ["He asked Minor 2 to send him more.", "Two 13-year-old girls (Minor 2 and Minor 3) wrote to him.", "The boy (now identified as V1) is safe.", "He sent photos of V12."])
+def test_a_label_before_another_word_is_not_kept(said):
+    kept = Snippets({"filings": [filing("complaint", said)]}).mask(said)
+    assert not re.search(r"Minor \d|V\d", kept) and WITHHELD in kept
+
+
+@pytest.mark.parametrize("text", ["He wrote to a minor 14 years old.", "He met a girl 12 to 14 years old.", "The victim was a child 9 months ago.", "Enticement of a Minor 18 U.S.C. § 2422(b)", "He met a Child 12 to 14 years old."])
 def test_an_age_beside_the_word_child_is_kept(text):
     assert masker(text).mask(text) == text
 

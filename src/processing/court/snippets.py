@@ -80,7 +80,8 @@ _INITIAL = re.compile(
 # What a filing calls a child: "Minor Victim 1", "Victim A", "Jane Doe 2", "MV3". Not "a minor 14 years old".
 _CHILDS_LABEL = re.compile(
     r"\b(?:(?i:(?:minor|child)\s+victims?|victims?|(?:jane|john)\s+does?)[\s-]*(?i:no\.\s*|\#)?(?:\d{1,2}|[A-Z])\b(?![\d%])\.?|"
-    r"(?i:minor|child|girl|boy|juvenile|female|male)[\s-]+(?:[A-Z]\b\.?|\#?\s?\d{1,2}\b(?!\s?(?:%|-|:|U\.?\s?S|to\b|or\b|and\b|years?|yrs?|months?|days?)))|(?i:MV|CV|JD)[\s-]?\d{1,2}\b)")
+    r"(?i:minor|child|girl|boy|juvenile|female|male)[\s-]+(?:[A-Z]\b\.?|\#?\s?\d{1,2}\b(?!\s?(?:%|-|:|U\.?\s?S|to\b|or\b|and\b|years?|yrs?|months?|days?)))|"
+    r"(?:Minor|Child|Girl|Boy|Juvenile)\s\d{1,2}\b(?=\s(?:to|or|and)\b(?!\s\d))|(?i:MV|CV|JD)[\s-]?\d{1,2}\b|V\d{1,2}\b)")
 _ACCOUNT_CUE = re.compile(
     r"\b(?:user\s?names?|user\s?ids?|screen\s?names?|handles?|accounts?|display\s+names?|monikers?|alias(?:es)?|a/?k/?a|passwords?|named|called|nicknames?)\b"
     r"[\s:,]*(?:(?:is|was|of|as)\s+)?",
