@@ -752,7 +752,7 @@ def distinct_named_agencies(labels: Iterable[str]) -> List[str]:
     orgs (fire, child-welfare, education). Used for the public distinct-agency count.
     """
     expanded: List[str] = []
-    for label in labels:
+    for label in set(labels):
         if label and str(label).strip():
             expanded.extend(normalize_agency_label_for_ingest(str(label)))
     expanded = drop_non_le_agencies(dedupe_generic_state_police(expanded))
@@ -768,7 +768,6 @@ def distinct_named_agencies(labels: Iterable[str]) -> List[str]:
         if prev is None or _agency_display_rank(tidy) > _agency_display_rank(prev):
             kept[key] = tidy
     return sorted(kept.values(), key=str.casefold)
-
 
 def normalize_agency_label_for_ingest(label: str) -> List[str]:
     """

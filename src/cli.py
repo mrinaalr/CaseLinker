@@ -5,11 +5,20 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+
+
+def _version() -> str:
+    try:
+        return version("caselinker")
+    except PackageNotFoundError:
+        return "(not installed)"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="caselinker")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {_version()}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     aggregate = commands.add_parser("aggregate", help="Write one PDF and a provenance sidecar for a source")
@@ -70,6 +79,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # print ? for what the terminal cannot show
     args = build_parser().parse_args(argv)
     if args.command == "aggregate":
         from caselinker.pipeline import collect
@@ -80,7 +92,14 @@ def main(argv=None) -> int:
     if args.command == "process":
         from caselinker.pipeline import process
 
-        cases = process(args.pdf)
+        if not Path(args.pdf).is_file():
+            print(f"File not found: {args.pdf}", file=sys.stderr)
+            return 1
+        try:
+            cases = process(args.pdf)
+        except Exception as exc:
+            print(f"Cannot process {args.pdf}: {exc}", file=sys.stderr)
+            return 1
         if args.out:
             Path(args.out).write_text(
                 json.dumps(cases, ensure_ascii=False),
@@ -95,12 +114,18 @@ def main(argv=None) -> int:
     if args.command == "store":
         from caselinker.pipeline import store
 
-        cases = json.loads(Path(args.cases_json).read_text())
+        if not Path(args.cases_json).is_file():
+            print(f"File not found: {args.cases_json}", file=sys.stderr)
+            return 1
+        cases = json.loads(Path(args.cases_json).read_text(encoding="utf-8"))
         print(store(cases, args.db))
         return 0
     if args.command == "graph":
         from caselinker.graphs.graph_generate import graph
 
+        if not Path(args.db).is_file():
+            print(f"Database not found: {args.db}", file=sys.stderr)
+            return 1
         result = graph(args.case_ids, Path(args.out_dir), db_path=Path(args.db))
         print(len(result["generated"]))
         if result.get("nquads"):
@@ -108,7 +133,10 @@ def main(argv=None) -> int:
         failed = result["failed"]
         for failure in failed:
             print(f"FAIL {failure['case_id']}")
-        return 1 if failed else 0
+        missing = [r["case_id"] for r in result.get("skipped", []) if r.get("reason") == "not in DB"]
+        for case_id in missing:
+            print(f"Case not found in {args.db}: {case_id}", file=sys.stderr)
+        return 1 if failed or missing else 0
     if args.command == "graph-load":
         from caselinker.graphs.oxigraph_rebuild import graph_load
 

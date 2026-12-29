@@ -28,10 +28,12 @@ import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Tuple
+from threading import Lock, get_ident
+from typing import Dict, Iterable, List, Tuple
 
-from rdflib import Graph, Namespace, RDF
+from rdflib import Graph, Namespace, RDF, RDFS
 from rdflib.plugins.sparql import prepareQuery
+from rdflib.plugins.sparql.sparql import Query
 
 from caselinker.resources import packaged_dir
 
@@ -160,6 +162,47 @@ def load_ontologies() -> Graph:
     return ont
 
 
+# Reading a SHACL query or a shapes file takes far longer than using it, and
+# every case uses the same ones, so each is read once. A query keeps state while
+# it runs, so threads do not share one: the thread is part of both keys.
+
+
+@lru_cache(maxsize=256)
+def _read_query(text: str, prefixes: Tuple[Tuple[str, str], ...], thread: int) -> Query:
+    return prepareQuery(text, initNs=dict(prefixes))
+
+
+@lru_cache(maxsize=32)
+def _read_shapes(path: str, modified: int, thread: int) -> Graph:
+    return Graph().parse(path, format="turtle")
+
+
+def read_shapes(path: Path) -> Graph:
+    """The shapes in a Turtle file. The graph is shared, so callers must not change it."""
+    return _read_shapes(str(path), path.stat().st_mtime_ns, get_ident())
+
+
+class _DataGraph(Graph):
+    """The graph being checked. A query it has seen before is not read again."""
+
+    def query(self, query_object, *args, initNs=None, **kwargs):  # noqa: N803 (rdflib's name)
+        if isinstance(query_object, str):
+            prefixes = initNs or dict(self.namespaces())
+            key = tuple(sorted((prefix, str(iri)) for prefix, iri in prefixes.items()))
+            query_object = _read_query(query_object, key, get_ident())
+        return super().query(query_object, *args, initNs=initNs, **kwargs)
+
+
+def check_shapes(triples: Iterable[tuple], shapes: Graph) -> Tuple[bool, Graph, str]:
+    """Run SHACL without inference: (conforms, results graph, report text)."""
+    from pyshacl import validate
+
+    data = _DataGraph()
+    for triple in triples:
+        data.add(triple)
+    return validate(data, shacl_graph=shapes, inference="none", advanced=False, allow_infos=True, abort_on_first=False)
+
+
 def _bucket(message: str) -> str:
     for table, name in ((UNSTATED, "unstated"), (UPSTREAM, "upstream")):
         if any(message.startswith(prefix) for prefix in table):
@@ -183,26 +226,90 @@ def classify_report(report: Graph) -> Dict[str, Counter]:
     return out
 
 
+# RDFS inference over the ontologies takes seconds and gives the same answer for
+# every case, so it runs once. ``_infer`` then adds one case to that graph and
+# works out only what the case changes. The lock covers the shared graph.
+_ONTOLOGIES_LOCK = Lock()
+
+
+@lru_cache(maxsize=1)
+def _inferred_ontologies() -> Graph:
+    """The ontology terms pyshacl adds to a case, with everything RDFS infers from them."""
+    from owlrl import DeductiveClosure
+    from pyshacl.inference import CustomRDFSSemantics
+    from pyshacl.rdfutil import inoculate
+
+    graph = inoculate(_DataGraph(), load_ontologies())
+    DeductiveClosure(CustomRDFSSemantics).expand(graph)
+    return graph
+
+
+def _infer(graph: Graph, case: Iterable[tuple]) -> List[tuple]:
+    """Add ``case`` to ``graph``, which already holds all it infers, with whatever RDFS
+    infers from the addition. Returns every triple added."""
+    from pyshacl.inference import CustomRDFSSemantics
+
+    rdfs = CustomRDFSSemantics(graph, axioms=False, daxioms=False)
+    added: List[tuple] = []
+    new = {triple for triple in case if triple not in graph}
+    cycle = 1
+    while new:
+        added.extend(new)
+        for triple in new:
+            graph.add(triple)
+        rdfs.empty_stored_triples()
+        for triple in new:
+            s, p, o = triple
+            # owlrl looks for data that a schema triple applies to.
+            rdfs.rules(triple, cycle)
+            # The schema was there first, so also look for schema that applies to new data.
+            for kind in graph.objects(p, RDFS.domain):
+                rdfs.store_triple((s, RDF.type, kind))
+            for kind in graph.objects(p, RDFS.range):
+                rdfs.store_triple((o, RDF.type, kind))
+            for wider in graph.objects(p, RDFS.subPropertyOf):
+                rdfs.store_triple((s, wider, o))
+            if p == RDF.type:
+                for wider in graph.objects(o, RDFS.subClassOf):
+                    rdfs.store_triple((s, RDF.type, wider))
+            if p in (RDFS.subClassOf, RDFS.subPropertyOf):
+                for narrower in graph.subjects(p, s):
+                    rdfs.store_triple((narrower, p, o))
+        new = set(rdfs.added_triples)
+        cycle += 1
+    return added
+
+
 def full_validate(graph: Graph) -> Dict[str, Counter]:
     """Validate ``graph`` against every pinned shape; violations by bucket and message."""
     import pyshacl
-
+    from owlrl import DeductiveClosure
     from rdflib import term
 
     shapes, _removed = load_shapes()
-    # RDFS inference runs owlrl, which replaces rdflib's process-wide lexical
-    # conversions (owlrl.DatatypeHandling.use_Alt_lexical_conversions) and never
-    # restores them; later xsd:dateTime literals would then serialize differently.
-    saved = dict(term._toPythonMapping)
-    try:
-        _conforms, report, _text = pyshacl.validate(
-            graph,
-            shacl_graph=shapes,
-            ont_graph=load_ontologies(),
-            inference="rdfs",
-            allow_warnings=True,
-        )
-    finally:
-        term._toPythonMapping.clear()
-        term._toPythonMapping.update(saved)
+    # owlrl replaces rdflib's process-wide lexical conversions
+    # (owlrl.DatatypeHandling.use_Alt_lexical_conversions) and never restores
+    # them; later xsd:dateTime literals would then serialize differently.
+    with _ONTOLOGIES_LOCK:
+        saved = dict(term._toPythonMapping)
+        try:
+            everything = _inferred_ontologies()
+            # Messages name terms by prefix. As in pyshacl, the ontologies' prefixes win.
+            prefixes = dict(graph.namespaces())
+            for prefix, iri in [*prefixes.items(), *load_ontologies().namespaces()]:
+                if iri == prefixes.get(prefix, iri):
+                    everything.bind(prefix, iri)
+            added = _infer(everything, graph)
+            DeductiveClosure(None).expand(everything)  # only sets the conversions pyshacl expects
+            _conforms, report, _text = pyshacl.validate(
+                everything, shacl_graph=shapes, inference="none", inplace=True, allow_warnings=True
+            )
+            for triple in added:
+                everything.remove(triple)
+        except BaseException:
+            _inferred_ontologies.cache_clear()  # part of this case may still be in it
+            raise
+        finally:
+            term._toPythonMapping.clear()
+            term._toPythonMapping.update(saved)
     return classify_report(report)

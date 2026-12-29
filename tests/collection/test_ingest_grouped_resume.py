@@ -21,7 +21,8 @@ def _load():
 def _run(monkeypatch, tmp_path, list_file, done_file, fail_on=None, short_on=None):
     seen = []
 
-    def run_pipeline(group):
+    def run_pipeline(group, workers):
+        assert workers >= 1
         if fail_on and fail_on in group:
             raise RuntimeError("hang")
         seen.extend(group)

@@ -302,7 +302,7 @@ class NoiseFilter:
                 f"- `{plat}`: signal={ctr['signal']} ambiguous={ctr['ambiguous']} "
                 f"noise={ctr['noise']} (n={tot})"
             )
-        report.write_text("\n".join(lines) + "\n")
+        report.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return report
 
 

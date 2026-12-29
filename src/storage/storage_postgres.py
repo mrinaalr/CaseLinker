@@ -100,7 +100,13 @@ class CaseStorage:
             raise ValueError("DATABASE_URL environment variable must be set for PostgreSQL storage")
         
         self.init_database()
-    
+
+    @classmethod
+    def read_only(cls) -> "CaseStorage":
+        """Storage over an existing database, for callers that only read: no schema setup."""
+        return_connection(get_connection())   # raises when the database cannot be reached
+        return cls.__new__(cls)
+
     def init_database(self):
         """
         Initialize database tables.
@@ -961,17 +967,15 @@ class CaseStorage:
         Returns:
             Number of cases
         """
+        conn = get_connection()
         try:
-            conn = get_connection()
             cursor = conn.cursor()
             cursor.execute('SELECT COUNT(*) FROM cases')
             count = cursor.fetchone()[0]
             cursor.close()
-            return_connection(conn)
             return count
-        except Exception as e:
-            print(f"Error getting case count: {e}")
-            return 0
+        finally:
+            return_connection(conn)
     
     def get_all_cases(self, include_raw_data: bool = True) -> List[Dict[str, Any]]:
         """Retrieve all cases from the database."""

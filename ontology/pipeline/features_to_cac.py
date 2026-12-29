@@ -112,8 +112,9 @@ def load_core_shapes_graph() -> Tuple[Graph, int]:
             f"or ensure pinned copies exist under {_VENDOR_DIR}."
         )
 
-    shapes_graph = Graph()
-    shapes_graph.parse(str(shapes_path), format="turtle")
+    from caselinker.graphs.shacl_validation import read_shapes
+
+    shapes_graph = read_shapes(shapes_path)
     shape_iris = set(shapes_graph.subjects(RDF.type, _SHACL_NS.NodeShape)) | set(
         shapes_graph.subjects(RDF.type, _SHACL_NS.PropertyShape)
     )
@@ -400,19 +401,19 @@ PLATFORM_MAP: Dict[str, Tuple[str, Dict[str, Any]]] = {
     "Wickr":                    ("MessagingService",         {"encryptionLevel": "end-to-end"}),
     "Chat Avenue":              ("MessagingService",         {"platformType": "anonymous-chat"}),
     # --- Anonymous Chat ---
-    "Omegle":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "Whisper":                  ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "Monkey":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "Chatroulette":             ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true", "identityVerificationRequired": "false"}),
-    "YouNow":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": "true"}),
+    "Omegle":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "Whisper":                  ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "Monkey":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "Chatroulette":             ("AnonymousChatPlatform",    {"guestAccountsAllowed": True, "identityVerificationRequired": False}),
+    "YouNow":                   ("AnonymousChatPlatform",    {"guestAccountsAllowed": True}),
     "IRC":                      ("AnonymousChatPlatform",    {"platformType": "legacy"}),
     # --- Video Streaming ---
     "YouTube":                  ("VideoStreamingPlatform",   {}),
     "YouTube Live":             ("VideoStreamingPlatform",   {}),
     "Twitch":                   ("VideoStreamingPlatform",   {}),
-    "Webcam platform":          ("VideoStreamingPlatform",   {"allowsAnonymousChat": "true"}),
+    "Webcam platform":          ("VideoStreamingPlatform",   {"allowsAnonymousChat": True}),
     # --- Gaming ---
-    "Roblox":                   ("GamePlatform",             {"allowsAnonymousChat": "true"}),
+    "Roblox":                   ("GamePlatform",             {"allowsAnonymousChat": True}),
     "Minecraft":                ("GamePlatform",             {}),
     "Wizard 101":               ("GamePlatform",             {}),
     "Call of Duty":             ("GamePlatform",             {}),
@@ -872,11 +873,13 @@ PROPOSED_CHARGE_EVENT_PARALLELS: List[Dict[str, str]] = [
     },
 ]
 
+# First match wins. "lifetime term supervised release" is not a life sentence, so
+# supervised release comes before life.
 SENTENCE_PATTERN_MAP: List[Tuple[str, URIRef]] = [
+    ("supervised release",CAC_LEGAL.SupervisedRelease),
     ("life",              CAC_LEGAL.LifeImprisonmentSentence),
     ("mandatory minimum", CAC_LEGAL.MandatoryMinimumSentencing),
     ("probation",         CAC_LEGAL.ProbationSentence),
-    ("supervised release",CAC_LEGAL.SupervisedRelease),
     (r"\$",               CAC_LEGAL.MonetaryPenalty),
     ("year",              CAC_LEGAL.PrisonSentence),
     ("month",             CAC_LEGAL.PrisonSentence),
@@ -908,7 +911,7 @@ ROLE_MAP: Dict[str, Tuple[URIRef, URIRef]] = {
     # Specific family members
     "father":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.CaregiverRelationship),
     "mother":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.CaregiverRelationship),
-    "parent":       (CAC_CUSTODIAL.CaregiverRelationship,      CAC_CUSTODIAL.CaregiverRelationship),
+    "parent":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.CaregiverRelationship),
     "brother":      (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.FamilialRelationship),
     "sister":       (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.FamilialRelationship),
     "sibling":      (CAC_CUSTODIAL.FamilialRelationship,       CAC_CUSTODIAL.FamilialRelationship),
@@ -1156,27 +1159,16 @@ class CaseToCAC:
         """
         shapes_graph, _shape_count = load_core_shapes_graph()
 
+        from caselinker.graphs.shacl_validation import check_shapes, classify_report
+
         try:
-            from pyshacl import validate as shacl_validate
+            _conforms, results_graph, results_text = check_shapes(
+                (triple for ctx in graph.graphs() for triple in ctx), shapes_graph
+            )
         except ImportError as exc:
             raise RuntimeError(
                 "pyshacl is required for SHACL validation; pip install pyshacl"
             ) from exc
-
-        data_graph = Graph()
-        for ctx in graph.graphs():
-            for triple in ctx:
-                data_graph.add(triple)
-
-        _conforms, results_graph, results_text = shacl_validate(
-            data_graph=data_graph,
-            shacl_graph=shapes_graph,
-            inference="none",
-            advanced=False,
-            allow_infos=True,
-            abort_on_first=False,
-        )
-        from caselinker.graphs.shacl_validation import classify_report
 
         buckets = classify_report(results_graph)
         summary = "\n".join(
@@ -2985,7 +2977,7 @@ class CaseToCAC:
 
     @staticmethod
     def _bind_namespaces(g: Graph) -> None:
-        """Bind all namespace prefixes onto a graph."""
+        """Bind all namespace prefixes onto a graph, under the names CAC and UCO give them."""
         g.bind("caselinker", BASE)
         g.bind("cacontology", CAC)
         g.bind("cac-core", CAC_CORE)
@@ -3002,6 +2994,11 @@ class CaseToCAC:
         g.bind("cacontology-usa-federal", CAC_USA_FEDERAL)
         g.bind("cacontology-undercover", CAC_UNDERCOVER)
         g.bind("cacontology-physical", CAC_PHYSICAL)
+        g.bind("cacontology-legal", CAC_LEGAL_HARM)
+        g.bind("cacontology-ai", CAC_AI)
+        g.bind("cacontology-hotlines", CAC_HOTLINES)
+        g.bind("cacontology-temporal", CAC_TEMPORAL)
+        g.bind("cacontology-registry", CAC_REGISTRY)
         g.bind("uco-action", UCO_ACTION)
         g.bind("uco-core", UCO_CORE)
         g.bind("uco-identity", UCO_IDENTITY)
@@ -3042,15 +3039,23 @@ class CaseToCAC:
     def _open_local_sqlite() -> Any:
         """
         Open the local SQLite file case export reads, or None when that file
-        is absent. Repo-root caselinker.db, then config.DATABASE_PATH.
+        is absent. CASELINKER_DB when set, then repo-root caselinker.db, then
+        config.DATABASE_PATH. A CASELINKER_DB naming a missing file raises
+        FileNotFoundError instead of opening another database.
         """
-        db_path = _REPO_ROOT / "caselinker.db"
-        if not db_path.is_file():
+        env_db = os.getenv("CASELINKER_DB", "").strip()
+        if env_db:
+            db_path = Path(env_db)
+            if not db_path.is_file():
+                raise FileNotFoundError(f"CASELINKER_DB does not exist: {db_path}")
+        else:
+            db_path = _REPO_ROOT / "caselinker.db"
+        if not env_db and not db_path.is_file():
             try:
                 cfg_path = _REPO_ROOT / "config.py"
                 if cfg_path.is_file():
                     cfg_ns: Dict[str, Any] = {}
-                    exec(cfg_path.read_text(), cfg_ns)
+                    exec(cfg_path.read_text(encoding="utf-8"), cfg_ns)
                     configured = cfg_ns.get("DATABASE_PATH")
                     if configured:
                         candidate = Path(configured)
@@ -3079,7 +3084,7 @@ class CaseToCAC:
         try:
             CaseToCAC._storage_layer_dir()
             from caselinker.storage.storage_postgres import CaseStorage as PgCaseStorage  # type: ignore
-            return PgCaseStorage()
+            return PgCaseStorage.read_only()   # export only reads: never write the corpus
         except Exception as exc:
             logger.warning("PostgreSQL open failed: %s", exc)
             return None
@@ -3115,7 +3120,8 @@ class CaseToCAC:
         Load a case dict from a database.
 
         Priority order:
-          1. Local SQLite (caselinker.db at repo root, configured via config.DATABASE_PATH)
+          1. Local SQLite (CASELINKER_DB when set, else caselinker.db at
+             repo root, configured via config.DATABASE_PATH)
           2. PostgreSQL via DATABASE_URL (when running against the cloud DB)
         Returns None if neither is available or the case is not found.
         """
@@ -3127,9 +3133,11 @@ class CaseToCAC:
     @staticmethod
     def _load_from_local_sqlite(case_id: str) -> Optional[Dict[str, Any]]:
         """
-        Load a case from the local SQLite DB (caselinker.db) using the
-        CaseLinker SQLite CaseStorage class. Returns None if the DB file is
-        absent, the module fails to import, or the case is not found.
+        Load a case from the local SQLite DB (CASELINKER_DB when set, else
+        caselinker.db) using the CaseLinker SQLite CaseStorage class.
+        Returns None if the DB file is absent, the module fails to import,
+        or the case is not found. A CASELINKER_DB naming a missing file
+        raises FileNotFoundError.
         """
         storage = CaseToCAC._open_local_sqlite()
         if storage is None:
@@ -3288,8 +3296,11 @@ def flatten_dataset(dataset: Any) -> Graph:
 
     ``Dataset.serialize(format="turtle")`` emits only the default graph.
     Case triples are not in that graph, so the Turtle file is empty.
+    The prefixes come along, so the file names each vocabulary.
     """
     flat = Graph()
+    for prefix, namespace in dataset.namespaces():
+        flat.bind(prefix, namespace, replace=True)
     contexts = dataset.graphs() if hasattr(dataset, "graphs") else [dataset]
     for ctx in contexts:
         for triple in ctx:
@@ -3297,12 +3308,30 @@ def flatten_dataset(dataset: Any) -> Graph:
     return flat
 
 
+def _in_stable_order(graph: Graph) -> Graph:
+    """Copy a graph so rdflib writes it in the same order in every process.
+
+    rdflib keeps triples in sets, and Python orders a set differently in each
+    process. That order decides how values are listed and, for a vocabulary
+    without a name, which one becomes ``ns1``, so both are settled here.
+    """
+    ordered = Graph()
+    for prefix, namespace in graph.namespaces():
+        ordered.bind(prefix, namespace, replace=True)
+    for triple in sorted(graph, key=lambda triple: [term.n3() for term in triple]):
+        ordered.add(triple)
+    for predicate in sorted(set(graph.predicates())):
+        ordered.compute_qname(predicate)
+    return ordered
+
+
 def _write_serialized(graph: Graph, path: Path, fmt: str) -> None:
-    data = graph.serialize(format=fmt)
-    if isinstance(data, bytes):
-        path.write_bytes(data)
-    else:
-        path.write_text(data)
+    """Write a graph to ``path``. The same triples always give the same file."""
+    text = _in_stable_order(graph).serialize(format=fmt)
+    if fmt == "json-ld":
+        nodes = sorted(json.loads(text), key=lambda node: node["@id"])
+        text = json.dumps(nodes, indent=2, sort_keys=True, ensure_ascii=False)
+    path.write_text(text, encoding="utf-8")
 
 
 def run_test(case_dict: Dict[str, Any], output_dir: Path) -> None:
@@ -3327,12 +3356,7 @@ def run_test(case_dict: Dict[str, Any], output_dir: Path) -> None:
     ttl_path = output_dir / f"{case_id}.ttl"
     graph.serialize(destination=str(jsonld_path), format="json-ld", indent=2)
 
-    # Same flatten as export_case. Prefixes stay on this CLI path only;
-    # export_case leaves them unbound so the bytes match the Phase 3 export.
-    flat = flatten_dataset(graph)
-    for prefix, ns in graph.namespaces():
-        flat.bind(prefix, ns, replace=True)
-    _write_serialized(flat, ttl_path, "turtle")
+    _write_serialized(flatten_dataset(graph), ttl_path, "turtle")
 
     print(f"Output files written:")
     print(f"  {jsonld_path}")
@@ -3433,7 +3457,8 @@ def main() -> None:
     CLI entry point.
 
     Default behaviour: load real cases from the local SQLite DB
-    (caselinker.db at the repo root). PostgreSQL is used as a fallback
+    (CASELINKER_DB when set, else caselinker.db at the repo root).
+    PostgreSQL is used as a fallback
     when DATABASE_URL is set. The azicac_2011_006 fixture is the last
     resort and is only kept as training wheels for environments without
     any DB.
@@ -3450,8 +3475,8 @@ def main() -> None:
 
     case_ids: List[str] = sys.argv[1:] if len(sys.argv) > 1 else ["azicac_2011_006"]
 
-    print(f"Loading {len(case_ids)} case(s) from local SQLite DB at "
-          f"{_REPO_ROOT / 'caselinker.db'}")
+    local_db = os.getenv("CASELINKER_DB", "").strip() or str(_REPO_ROOT / "caselinker.db")
+    print(f"Loading {len(case_ids)} case(s) from local SQLite DB at {local_db}")
     print()
 
     overall_ok = True

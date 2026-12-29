@@ -599,7 +599,7 @@ class MergeProcessing:
         elif pattern_agencies:
             merged['organizations'] = sorted(list(pattern_agencies))
 
-        combined = list(pattern_agencies | set(law_enforcement_orgs))
+        combined = sorted(pattern_agencies | set(law_enforcement_orgs))
         if combined:
             gate_mod = _agency_context_gate()
             case_text = merged.get('case_text') or ''
@@ -1245,6 +1245,53 @@ class MergeProcessing:
         merged["locations"] = filtered if isinstance(filtered, list) else filtered[0]
         return merged
 
+    _STATE_ABBREV_MAP = {
+        'az': 'Arizona', 'ca': 'California', 'co': 'Colorado', 'fl': 'Florida',
+        'il': 'Illinois', 'ny': 'New York', 'tx': 'Texas', 'wa': 'Washington',
+        'or': 'Oregon', 'nv': 'Nevada', 'nm': 'New Mexico', 'ut': 'Utah',
+        'id': 'Idaho', 'mt': 'Montana', 'wy': 'Wyoming', 'nd': 'North Dakota',
+        'sd': 'South Dakota', 'ne': 'Nebraska', 'ks': 'Kansas', 'ok': 'Oklahoma',
+        'ar': 'Arkansas', 'mo': 'Missouri', 'ia': 'Iowa', 'mn': 'Minnesota',
+        'wi': 'Wisconsin', 'mi': 'Michigan', 'in': 'Indiana', 'oh': 'Ohio',
+        'ky': 'Kentucky', 'tn': 'Tennessee', 'al': 'Alabama', 'ms': 'Mississippi',
+        'la': 'Louisiana', 'ga': 'Georgia', 'sc': 'South Carolina', 'nc': 'North Carolina',
+        'va': 'Virginia', 'wv': 'West Virginia', 'md': 'Maryland', 'de': 'Delaware',
+        'nj': 'New Jersey', 'pa': 'Pennsylvania', 'ct': 'Connecticut', 'ri': 'Rhode Island',
+        'ma': 'Massachusetts', 'vt': 'Vermont', 'nh': 'New Hampshire', 'me': 'Maine',
+        'ak': 'Alaska', 'hi': 'Hawaii', 'dc': 'Washington DC',
+    }
+
+    def _expand_state_abbrev(self, text: str) -> Optional[str]:
+        """Expand postal or dotted US state abbreviations; keep city 'L.A.' unexpanded."""
+        cleaned = text.strip().lower()
+        if cleaned in ('l.a.', 'l. a.'):
+            return None
+        if cleaned in self._STATE_ABBREV_MAP:
+            return self._STATE_ABBREV_MAP[cleaned]
+        if '.' in cleaned:
+            compact = cleaned.replace('.', '').replace(' ', '')
+            if compact == 'wva':
+                return 'West Virginia'
+            return self._STATE_ABBREV_MAP.get(compact)
+        return None
+
+    @classmethod
+    def _normalize_location_word(cls, word: str) -> str:
+        """Normalize all-caps/all-lower tokens and hyphen halves without clobbering mixed case."""
+        if not word:
+            return word
+        if word.lower() in ('of', 'de', 'la', 'the'):
+            return word.lower()
+        if re.fullmatch(r"(?:[A-Z]\.)+[A-Z]?", word):  # initials such as L.A.
+            return word
+        if '-' in word:
+            return '-'.join(cls._normalize_location_word(part) for part in word.split('-'))
+        if word.isupper() or word.islower():
+            if word == 'DC':
+                return 'DC'
+            return word.capitalize()
+        return word
+
     def _merge_locations(
         self,
         merged: Dict[str, Any],
@@ -1277,48 +1324,39 @@ class MergeProcessing:
             
             # Clean up location text
             loc_clean = loc.strip()
-            loc_lower = loc_clean.lower()
+            raw_lower = loc_clean.lower()
+            loc_lower = raw_lower
             
             # Skip if already seen (case-insensitive)
             if loc_lower in seen:
                 continue
             
-            # Normalize common variations
-            # US state abbreviations -> full names
-            state_abbrev_map = {
-                'az': 'Arizona', 'ca': 'California', 'co': 'Colorado', 'fl': 'Florida',
-                'il': 'Illinois', 'ny': 'New York', 'tx': 'Texas', 'wa': 'Washington',
-                'or': 'Oregon', 'nv': 'Nevada', 'nm': 'New Mexico', 'ut': 'Utah',
-                'id': 'Idaho', 'mt': 'Montana', 'wy': 'Wyoming', 'nd': 'North Dakota',
-                'sd': 'South Dakota', 'ne': 'Nebraska', 'ks': 'Kansas', 'ok': 'Oklahoma',
-                'ar': 'Arkansas', 'mo': 'Missouri', 'ia': 'Iowa', 'mn': 'Minnesota',
-                'wi': 'Wisconsin', 'mi': 'Michigan', 'in': 'Indiana', 'oh': 'Ohio',
-                'ky': 'Kentucky', 'tn': 'Tennessee', 'al': 'Alabama', 'ms': 'Mississippi',
-                'la': 'Louisiana', 'ga': 'Georgia', 'sc': 'South Carolina', 'nc': 'North Carolina',
-                'va': 'Virginia', 'wv': 'West Virginia', 'md': 'Maryland', 'de': 'Delaware',
-                'nj': 'New Jersey', 'pa': 'Pennsylvania', 'ct': 'Connecticut', 'ri': 'Rhode Island',
-                'ma': 'Massachusetts', 'vt': 'Vermont', 'nh': 'New Hampshire', 'me': 'Maine',
-                'ak': 'Alaska', 'hi': 'Hawaii', 'dc': 'Washington DC'
-            }
-            
-            # Check if it's a state abbreviation
-            if loc_lower in state_abbrev_map:
-                loc_clean = state_abbrev_map[loc_lower]
+            # Check if it's a US state abbreviation (postal or dotted like S.C., W.Va.)
+            expanded = self._expand_state_abbrev(loc_clean)
+            if expanded is not None:
+                loc_clean = expanded
                 loc_lower = loc_clean.lower()
+                if loc_lower in seen:
+                    seen.add(raw_lower)
+                    continue
             
             # Normalize common location patterns
             # "City, State" -> keep both parts
             if ',' in loc_clean:
                 parts = [p.strip() for p in loc_clean.split(',')]
                 # If second part is a state abbreviation, expand it
-                if len(parts) == 2 and parts[1].lower() in state_abbrev_map:
-                    parts[1] = state_abbrev_map[parts[1].lower()]
+                if len(parts) == 2:
+                    expanded_part = self._expand_state_abbrev(parts[1])
+                    if expanded_part is not None:
+                        if parts[0].lower() == 'washington' and expanded_part == 'Washington DC':
+                            parts[1] = 'DC'
+                        else:
+                            parts[1] = expanded_part
                 loc_clean = ', '.join(parts)
             
-            # Capitalize properly (Title Case for locations)
+            # Normalize casing only on all-upper or all-lower words so mixed-case names survive
             words = loc_clean.split()
-            loc_normalized = ' '.join(word.capitalize() if word.lower() not in ['of', 'de', 'la', 'the'] else word.lower() 
-                                     for word in words)
+            loc_normalized = ' '.join(self._normalize_location_word(word) for word in words)
             # Handle special cases - normalize all US variations to "United States"
             loc_lower_clean = loc_normalized.lower().strip()
             if (loc_lower_clean in ['usa', 'u.s.a.', 'u.s.a', 'us'] or
@@ -1327,7 +1365,12 @@ class MergeProcessing:
                 loc_lower_clean.startswith('the ') and loc_lower_clean.replace('the ', '').strip() == 'united states'):
                 loc_normalized = 'United States'
             
+            if loc_normalized.lower() in seen:
+                seen.add(raw_lower)
+                seen.add(loc_lower)
+                continue
             normalized_locations.append(loc_normalized)
+            seen.add(raw_lower)
             seen.add(loc_lower)
             seen.add(loc_normalized.lower())
         
