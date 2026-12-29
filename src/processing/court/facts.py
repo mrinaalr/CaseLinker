@@ -155,6 +155,16 @@ def offense(title: str, section: str, subsections: str) -> Optional[Tuple[str, T
     return None
 
 
+# Sections whose victim is a child, or is in the cases this corpus is about.
+_CHILD_SECTIONS = frozenset("1466A 1470 1591 1594 2241 2243 2250 2251 2251A 2252 2252A 2260 2260A 2422 2423 2425".split())
+
+
+def is_child_offense(statute: str) -> bool:
+    """True for "18 U.S.C. 2252A(a)(2)", False for wire fraud."""
+    found = re.match(r"18 U\.S\.C\. (\d+[A-Z]?)", statute)
+    return bool(found) and found[1] in _CHILD_SECTIONS
+
+
 _COUNT_WORDS = {
     word: number
     for number, word in enumerate(
@@ -545,6 +555,7 @@ _STOCK = re.compile(
     r"\b(?:individuals?|persons?|people|offenders?|collectors?|traffickers|users?|subscribers?|customers)\s+(?:who|often|may|can|commonly|typically|frequently|use)\b|"
     r"\b(?:is|are)\s+(?:an?|the)\s+(?:\w+[\s-]){0,4}(?:application|app|service|network|website|platform|program|company|provider|protocol|software|forum|messenger)\b|"
     r"\b(?:refers?\s+to|is\s+defined|as\s+used\s+herein|means\s+any|includes\s+any)\b|\b(?:shall|must|may|agrees?\s+(?:to|not|that))\b|"
+    r"\b(?:sworn|attested|subscribed)\b[^.]{0,80}\bby\b|\bP\.\s*4\.1\b|"  # an affidavit signed over FaceTime
     r"\binduc\w+,\s+(?:and\s+)?(?:entic|coerc)\w+|\bfor\s+the\s+purpose\s+of\s+producing\b|"
     r"\bU\.?S\.?S\.?G\.?|\bguidelines?\b|\bF\.\s?(?:2d|3d|4th|Supp)|\bcustomers?\b",
     re.I,
@@ -576,13 +587,14 @@ CONDUCT: Tuple[Tuple[str, "re.Pattern[str]"], ...] = (
     ("paid_or_gave_gifts", re.compile(
         r"\b(?:paid|sent|gave|offered|promised|provided)\b[^.;]{0,80}(?:\bmoney\b|\bcash\b|\$\s?\d|\bgift\s+cards?\b|\bgifts?\b)[^.;]{0,100}\b(?:exchange|return|for\s+(?:nude|sex|images?|photos?|videos?|pictures?))\b", re.I)),
     ("asked_for_images", re.compile(
-        r"\b(?:ask\w*|request\w*|direct\w*|instruct\w*|told|solicit\w*|persuad\w*|convinc\w*|coerc\w*|entic\w*)\b[^.;]{0,110}\b(?:nude|naked|explicit|lascivious|masturbat\w*|genitals?|breasts?|vagina)\b", re.I)),
+        r"(?<!when )(?<!was )(?<!were )\b(?:ask\w*|request\w*|direct\w*|instruct\w*|told|solicit\w*|persuad\w*|convinc\w*|coerc\w*|entic\w*)\b[^.;]{0,110}\b(?:nude|naked|explicit|lascivious|masturbat\w*|genitals?|breasts?|vagina)\b", re.I)),
     ("traveled_to_meet", re.compile(
-        r"\b(?:travel(?:ed|led)|drove|flew)\b[^.;]{0,120}\b(?:meet|met|engage|sexual|minor|victim)\b|\barriv\w+\b[^.;]{0,60}\b(?:to\s+meet|meeting\s+location)\b", re.I)),
+        r"(?<!victim )(?<!minor )(?<!minor, )(?<!child )\b(?:travel(?:ed|led)|drove|flew)\b[^.;]{0,120}\b(?:to\s+meet|to\s+engage|sexual\w*|minor|victim)\b|"
+        r"\barriv\w+\b[^.;]{0,60}\b(?:to\s+meet|meeting\s+location)\b", re.I)),
     ("pretended_to_be_someone_else", re.compile(
         r"\b(?:pos(?:ed|ing)|pretend(?:ed|ing)|purport(?:ed|ing)|claim(?:ed|ing)|represent(?:ed|ing)\s+(?:himself|herself|themselves))\b[^.;]{0,40}\b(?:as|to\s+be)\b[^.;]{0,50}\b(?:teen\w*|girl|boy|female|male|minor|year[\s-]*old|student|celebrity)\b", re.I)),
 )
-_INVESTIGATOR = re.compile(r"\bundercover\b|\bUC\b|\bonline\s+covert\b", re.I)
+_INVESTIGATOR = re.compile(r"\bundercover\b|\bUC\b|\bonline\s+covert\b|\blaw\s+enforcement\b", re.I)
 
 
 def _stories(filing: Dict[str, Any]) -> bool:
@@ -625,9 +637,11 @@ def read_conduct(filing: Dict[str, Any]) -> List[Fact]:
                 start, end, sentence = sentence_at(text, found.start(), found.end())
                 if is_stock(sentence):
                     continue
+                if name == "pretended_to_be_someone_else" and _INVESTIGATOR.search(sentence):
+                    continue  # the officer's persona, not the offender's
                 facts.append(_fact(filing, "conduct", {"what": name}, page, found.start(), found.end()))
                 break
-        found = _INVESTIGATOR.search(text)
+        found = re.search(r"\bundercover\b|\bUC\b|\bonline\s+covert\b", text, re.I)
         if found and not is_stock(sentence_at(text, found.start(), found.end())[2]):
             facts.append(_fact(filing, "investigation", {"what": "undercover"}, page, found.start(), found.end()))
         found = re.search(r"\bCyber\s?Tip(?:line)?\b", text, re.I)
@@ -684,5 +698,11 @@ READERS = (read_district, read_charges, read_judgment, read_docket, read_offense
 
 
 def read_facts(record: Dict[str, Any]) -> List[Fact]:
-    """Everything the readers find in one court case, in filing and page order."""
-    return [fact for filing in record["filings"] for reader in READERS for fact in reader(filing)]
+    """Everything the readers find in one court case, in filing and page order.
+
+    The conduct wordings were written for child exploitation cases, so they are read only there.
+    """
+    facts = [fact for filing in record["filings"] for reader in READERS for fact in reader(filing)]
+    if any(is_child_offense(fact.value["statute"]) for fact in facts if fact.field in ("charge", "plea", "conviction")):
+        return facts
+    return [fact for fact in facts if fact.field != "conduct"]

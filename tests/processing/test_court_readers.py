@@ -203,7 +203,7 @@ def test_victim_ages_leave_out_the_law_the_persona_and_the_files():
 
 
 def test_platform_in_a_definition_is_not_a_platform_in_the_case():
-    facts = read("complaint", "Kik is a messaging application owned by a company in Canada.\n\nThe defendant wrote to Minor Victim 1 on Snapchat every day.\n")
+    facts = read("complaint", "Kik is a messaging application owned by a company in Canada.\n\nSworn to before me by FaceTime on May 3, 2021.\n\nThe defendant wrote to Minor Victim 1 on Snapchat every day.\n")
     assert [v["name"] for v in values(facts, "platform")] == ["Snapchat"]
 
 
@@ -213,21 +213,35 @@ def test_platform_in_a_definition_is_not_a_platform_in_the_case():
         ("The defendant threatened to send the photos to her school.", ["threat_to_expose"]),
         ("The defendant asked Minor Victim 1 to send nude photos.", ["asked_for_images"]),
         ("The defendant drove from Ohio to meet Minor Victim 1.", ["traveled_to_meet"]),
+        ("An undercover officer was posing as a 15-year-old girl.", []),
+        ("When asked about the nude image, he said nothing.", []),
+        ("The minor traveled alone to the United States to meet an aunt.", []),
         ("The defendant pretended to be a teenage girl.", ["pretended_to_be_someone_else"]),
         ("Offenders often threaten to send the photos to a school.", []),
         ("The defendant did persuade, induce, entice, and coerce a minor to engage in sexually explicit conduct.", []),
     ],
 )
 def test_conduct(sentence, conduct):
-    assert [v["what"] for v in values(read("statement_of_facts", sentence), "conduct")] == conduct
+    charged = filing("indictment", INDICTMENT)
+    facts = F.read_facts(record(charged, filing("statement_of_facts", sentence)))
+    assert [v["what"] for v in values(facts, "conduct")] == conduct
+
+
+def test_conduct_is_read_only_in_child_exploitation_cases():
+    fraud = filing("indictment", CAPTION + "COUNT ONE\nThe defendant sent false invoices in violation of 18 U.S.C. § 1343.\n")
+    story = filing("statement_of_facts", "The defendant threatened to send the photos to her employer.")
+    assert values(F.read_facts(record(fraud, story)), "conduct") == []
 
 
 def test_an_advocates_argument_does_not_become_a_case_value():
     text = "The defendant threatened to send the photos to her school. Minor Victim 1 was 14 years old. They spoke on Snapchat."
-    assert read_case(record(filing("statement_of_facts", text)))["platforms_used"] == ["Snapchat"]
-    argued = read_case(record(filing("sentencing_memorandum", text)))
-    assert (argued["platforms_used"], argued["conduct"], argued["case_topics"], argued["extracted_features"]["case_demographics"]) == ([], [], [], None)
-    assert {f["standing"] for f in argued["facts"]} == {"ADVOCACY"}
+    charged = filing("indictment", INDICTMENT)
+    told = read_case(record(charged, filing("statement_of_facts", text)))
+    argued = read_case(record(charged, filing("sentencing_memorandum", text)))
+    assert (told["platforms_used"], told["conduct"], "sextortion" in told["case_topics"]) == (["Snapchat"], ["threat_to_expose"], True)
+    assert (argued["platforms_used"], argued["conduct"], "sextortion" in argued["case_topics"]) == ([], [], False)
+    assert argued["extracted_features"]["case_demographics"] is None
+    assert {f["standing"] for f in argued["facts"] if f["filing_id"] == "sentencing_memorandum"} == {"ADVOCACY"}
 
 
 # --- the settled case ---------------------------------------------------------------------------------
