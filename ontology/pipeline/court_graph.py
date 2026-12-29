@@ -126,6 +126,8 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
             nodes.append(BASE[f"platform/{_slug(value['name'])}"])
         elif field == "district":
             nodes.append(BASE[f"jurisdiction/{_ascii_slug(value['name'])}"])
+            if value["name"] in ((case.get("extracted_features") or {}).get("legal_context") or {}).get("federal_districts", ()):
+                nodes += g.objects(inv_uri, DCTERMS.spatial)
         elif field == "victim_age" and value["who"] == "child":
             nodes += [ages[str(value["age"])]] if str(value["age"]) in ages else []
         elif field == "investigation":
