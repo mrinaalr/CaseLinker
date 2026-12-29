@@ -16,6 +16,8 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import DCTERMS, XSD
 
+from caselinker.processing.terms import csam
+
 BASE = Namespace("https://w3id.org/caselinker/resource/")
 CAC = Namespace("https://cacontology.projectvic.org#")
 CAC_CORE = Namespace("https://cacontology.projectvic.org/core#")
@@ -97,7 +99,7 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
         sentences[str(g.value(node, RDFS.label))].append(node)
     taken: Dict[Tuple[str, str], int] = defaultdict(int)
 
-    charge_of = lambda offense: charges.get(offense) or by_class.get(match_charge(offense, [])[0])
+    charge_of = lambda offense: charges.get(csam(offense)) or by_class.get(match_charge(offense, [])[0])
     map_stages(g, case, inv_uri)
     events = map_offenses(g, case, inv_uri, charge_of)
 
@@ -130,7 +132,7 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
         elif field == "investigation" and value["what"] == "cybertip":
             nodes += g.subjects(RDF.type, CAC_NCMEC.NCMECCybertipReport)
         for (filing_id, number), event in events.items():
-            convicted = field == "conviction" and str(g.value(event, DCTERMS.type)) == value["offense"]
+            convicted = field == "conviction" and str(g.value(event, DCTERMS.type)) == csam(value["offense"])
             if number == fact.get("count_number") and (filing_id == fact["filing_id"] or convicted):
                 nodes.append(event)
         supports += [(position, node) for node in nodes if (node, None, None) in g]
@@ -192,7 +194,7 @@ def map_offenses(g: Graph, case: Dict[str, Any], inv_uri: URIRef, charge_of: Any
     filing_id, charged = offenses(case)
     events = {}
     for count in charged:
-        number, offense = count["count"], count["offense"]
+        number, offense = count["count"], csam(count["offense"])
         event = events[(filing_id, number)] = BASE[f"case/{case['id']}/offense/{number}"]
         g.add((event, RDF.type, CAC_CORE.Event))
         g.add((event, RDFS.label, Literal(f"count {number} · {offense}")))
@@ -249,7 +251,7 @@ def build_evidence(case: Dict[str, Any], supports: Iterable[Tuple[int, URIRef]] 
         node = BASE[f"case/{case_id}/assertion/{position + 1}"]
         target, page, quote = (URIRef(f"{node}/{part}") for part in ("target", "page", "quote"))
         value = json.dumps(fact["value"], sort_keys=True)
-        title = f"{fact['field'].replace('_', ' ')} · {', '.join(str(v) for v in fact['value'].values())}"
+        title = csam(f"{fact['field'].replace('_', ' ')} · {', '.join(str(v) for v in fact['value'].values())}")
         g.add((node, RDF.type, OA.Annotation))
         g.add((node, RDF.type, CAC_CORE.AssessmentResult))
         g.add((node, RDFS.label, Literal(title)))
