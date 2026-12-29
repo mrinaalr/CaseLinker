@@ -38,7 +38,7 @@ _GRAPHIC = re.compile(
 # E-mail, handle, link, case number, phone, social security number, long number, street address, initials, IP address.
 _IDENTIFIER = re.compile(
     r"\S+@\S+|@\w+|\b(?:https?://|www\.)\S+|\b\S+\.(?:com|net|org|onion|gov)\b\S*|"
-    r"\b\d{1,2}:\d{2}-[A-Za-z]{2}-\S+|(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\b\d{3}-\d{2}-\d{4}\b|\b\d{7,}\b|"
+    r"\b\d{1,2}:\d{2}-[A-Za-z]{2}-\S+|\b(?:\d{1,4}[-:])?(?i:cr|cv|mj|sw|mag|crim|po)\.?[-–]\d[\w–-]*|(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\b\d{3}-\d{2}-\d{4}\b|\b\d{7,}\b|"
     r"\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z]\w+\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b\.?|"
     r"(?<![A-Za-z.])(?!U\.\s?S\.)(?:[A-Z]\.\s?){2,4}|\b(?:\d+\.){3}\d+\b"
 )
