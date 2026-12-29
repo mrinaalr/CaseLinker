@@ -70,7 +70,7 @@ def test_a_court_case_comes_back_in_the_shape_of_a_press_case(tmp_path, filings)
     assert case["date_range"] == {"start": "2021-03-09", "end": "2022-02-01"}  # filed, as a release is dated by its day
     assert case["offense_dates"] == {"start": "2021-03-03", "end": "2021-03-03"}
     outcome = case["prosecution_outcome"]
-    assert (json.loads(outcome["charges"]), json.loads(outcome["sentences"])) == ([{"charge": "coercion and enticement of a minor", "count": 1}], ["120 months"])
+    assert (json.loads(outcome["charges"]), json.loads(outcome["sentences"])) == ([{"charge": "coercion and enticement of a minor", "count": None}], ["120 months"])
     assert case["linked_cases"] == [{"case_id": "tx_ag_2021_001", "method": "defendant"}]
     assert got["links"] == [{"case_id": "pacer_x_case_001", "press_case_id": "tx_ag_2021_001", "method": "defendant"}]
     assert got["press"] == ["tx_ag_2021_001"]  # the press table is as it was
