@@ -14,6 +14,7 @@ from collections import Counter
 from dataclasses import asdict
 from typing import Any, Dict, List, Sequence, Tuple
 
+from caselinker.linkage.court_links import court_keys
 from caselinker.processing.court.facts import CHARGING, JUDGMENTS, Fact, offense, read_facts
 from caselinker.processing.court.snippets import Snippets
 
@@ -25,6 +26,9 @@ def read_case(record: Dict[str, Any]) -> Dict[str, Any]:
     facts = read_facts(record)
     snippets = Snippets(record)
     case = settle(record, facts)
+    # Keys that find the press releases about this case. They mean nothing outside this process and are not stored.
+    districts = case["extracted_features"]["legal_context"]["federal_districts"]
+    case["link_keys"] = court_keys(record, districts[0] if districts else None)
     case["source_files"] = list(record["source_files"])
     case["filings"] = [
         {

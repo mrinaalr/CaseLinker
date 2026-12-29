@@ -311,7 +311,7 @@ def test_a_mixed_run_hands_press_releases_the_frame_they_always_got(tmp_path, mo
     assert len(given) == 2  # no press release, no press readers
 
 
-def test_a_court_case_is_not_written_to_the_press_table(tmp_path, capsys):
+def test_a_court_case_is_not_written_to_the_press_table(tmp_path):
     import sqlite3
 
     from caselinker.pipeline import store
@@ -319,13 +319,11 @@ def test_a_court_case_is_not_written_to_the_press_table(tmp_path, capsys):
     [court] = cases(pdf(tmp_path / "pacer_x_case_001.pdf", INDICTMENT))
     press = {"id": "az_ag_2020_001", "source": "AZ_AG", "case_text": "A made-up release.", "raw_data": {}}
     db, counts = tmp_path / "t.db", {}
-    assert store([press, court], str(db), counts=counts) == 1
-    assert counts == {"attempted": 2, "stored": 1}  # a batch run must not mark the PDF done
-    assert "1 record(s) of kind pacer not stored" in capsys.readouterr().out
+    assert store([press, court], str(db), counts=counts) == 2
+    assert counts == {"attempted": 2, "stored": 2}
     with sqlite3.connect(db) as connection:
         assert connection.execute("select id from cases").fetchall() == [("az_ag_2020_001",)]
-    assert store([court], str(tmp_path / "none.db"), counts=counts) == 0
-    assert counts == {"attempted": 1, "stored": 0}
+        assert connection.execute("select id from document_cases").fetchall() == [("pacer_x_case_001",)]
 
 
 def test_process_prints_the_case_and_what_is_in_it(tmp_path, capsys):

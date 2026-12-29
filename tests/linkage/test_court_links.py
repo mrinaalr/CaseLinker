@@ -1,0 +1,94 @@
+"""Which releases a court case is linked to. Every name, number and release here is made up."""
+
+from __future__ import annotations
+
+import pytest
+
+from caselinker.linkage import court_links as L
+
+TEXAS = "Western District of Texas"
+CAPTION = "UNITED STATES DISTRICT COURT\nWESTERN DISTRICT OF TEXAS\nUNITED STATES OF AMERICA\nv.\nQUILLON B. MARDEN, Jr.,\nDefendant.\nCase No. 5:21-cr-00417-ABC\nINDICTMENT\n"
+NAMED = "Quillon Marden, 41, was charged."
+
+
+def court(case_id="pacer_x_case_001", caption=CAPTION, district=TEXAS, statutes=("18 U.S.C. 2422(b)",)):
+    record = {"filings": [{"pages": [{"text": caption}]}]}
+    legal = {"federal_districts": [district] if district else [], "statutes": list(statutes)}
+    return {"id": case_id, "link_keys": L.court_keys(record, district), "extracted_features": {"legal_context": legal}}
+
+
+def release(press_id="tx_ag_2021_001", text=NAMED, district=TEXAS, locations=(), url=""):
+    start = text.find("Quillon")
+    spans = [[start, text.index("Marden") + 6]] if start >= 0 else []
+    return press_id, url, {"legal_context": {"federal_districts": [district] if district else []}, "locations": list(locations), "person_spans": spans}, text
+
+
+@pytest.mark.parametrize(
+    "caption, names",
+    [
+        (CAPTION, ["Quillon Marden"]),
+        ("United States of America\nvs.\nQuillon Marden,\na/k/a\n\"Corwin Vale,\"\nand\nIsolde Farrow,\nDefendants.\nBefore Judge Percival Stone\n", ["Quillon Marden", "Isolde Farrow"]),
+        ("UNITED STATES v. ISOLDE FARROW\nPLEA AGREEMENT\nThe United States, by Percival Stone, agrees", ["Isolde Farrow"]),
+        ("CRIMINAL DOCKET\nDefendant (1)\nQuillon Marden\nrepresented by Percival Stone\nDefendant (2)\nIsolde Farrow\n", ["Quillon Marden", "Isolde Farrow"]),
+        ("UNITED STATES OF AMERICA V. ISOLDE FARROW\nINFORMATION\n", ["Isolde Farrow"]),
+        ("UNITED STATES OF AMERICA\nv.\nFILED UNDER SEAL\n", []),
+        ("Letter from Quillon V. Marden Farrow\n", []),
+    ],
+)
+def test_defendants_of_a_caption(caption, names):
+    assert L.caption_defendants(caption) == {L.name_key(n) for n in names}
+
+
+def test_one_person_one_key():
+    assert L.name_key("QUILLON B. MARDEN, Jr.") == L.name_key("Quillon Marden") != L.name_key("Quinn Marden")
+    assert L.name_key("Marden") is None
+
+
+@pytest.mark.parametrize(
+    "found, method",
+    [
+        (release(), "defendant"),
+        (release(text="The case is 5:21-cr-417."), "docket"),
+        (release(text=NAMED + " The case is 5:21-cr-417."), "docket"),  # the stronger reason is kept
+        (release(district=None, locations=["El Paso", "Texas"]), "defendant"),
+        (release(district="Northern District of Texas"), None),
+        (release(district=None, locations=["Ohio"]), None),
+        (release(district=None), None),  # a name with no place
+        (release(text="Quillon Farrow Marden's neighbour spoke."), "defendant"),
+        (release(text="A man was charged."), None),
+    ],
+)
+def test_reasons_to_link(found, method):
+    assert L.links_for([court()], [found]) == ([("pacer_x_case_001", "tx_ag_2021_001", method)] if method else [])
+
+
+def test_a_shared_name_is_not_enough_when_the_charges_are_about_something_else():
+    export = court(statutes=["50 U.S.C. 4819", "18 U.S.C. 1343"])
+    assert L.links_for([export], [release()]) == []
+    assert L.links_for([export], [release(text="The case is 5:21-cr-417.")])[0][2] == "docket"
+    assert L.links_for([court(statutes=[])], [release()])[0][2] == "defendant"  # charges not read, so nothing speaks against it
+
+
+def test_a_file_named_after_a_press_case():
+    named = court("pacer_tx_ag_2021_001", caption="No caption here.\n")
+    silent = "A man was charged."
+    assert L.links_for([named], [release(text=silent)]) == [("pacer_tx_ag_2021_001", "tx_ag_2021_001", "file_name")]
+    assert L.links_for([named], [release(text=silent, district=None)])[0][2] == "file_name"
+    assert L.links_for([named], [release(text=silent, district="District of Utah")]) == []
+    # The press id has changed since: the caption points to another release, and this one says nothing of its place.
+    renamed = court("pacer_tx_ag_2021_001")
+    assert L.links_for([renamed], [release(text=silent, district=None), release("tx_ag_2021_002")]) == [
+        ("pacer_tx_ag_2021_001", "tx_ag_2021_002", "defendant")
+    ]
+
+
+def test_a_case_with_no_district_is_linked_only_by_its_file_name():
+    lost = court("pacer_tx_ag_2021_001", district=None)
+    assert lost["link_keys"] == []
+    assert L.links_for([lost], [release(), release("tx_ag_2021_002")]) == [("pacer_tx_ag_2021_001", "tx_ag_2021_001", "file_name")]
+
+
+def test_keys_say_nothing_about_the_person():
+    keys = " ".join(court()["link_keys"])
+    assert len(court()["link_keys"]) == 3
+    assert not any(word in keys.lower() for word in ("quillon", "marden", "417", "texas"))

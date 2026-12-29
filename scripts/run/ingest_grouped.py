@@ -33,6 +33,22 @@ def _bootstrap_paths(repo_root: Path) -> None:
             sys.path.insert(0, s)
 
 
+def _groups(pdfs: list, size: int) -> list:
+    """Press releases ``size`` at a time. Then every PDF of another kind in one group: a court case is
+    several PDFs, and it is linked to the releases stored before it."""
+    from caselinker.processing.document_kinds import PRESS_RELEASE, kind_of_pdf
+
+    kinds: dict = {}
+    for pdf in pdfs:
+        try:
+            kind = kind_of_pdf(Path(pdf))
+        except Exception:  # an unreadable PDF fails in the pipeline, with its message
+            kind = PRESS_RELEASE
+        kinds.setdefault(kind, []).append(pdf)
+    press = kinds.pop(PRESS_RELEASE, [])
+    return [press[i : i + size] for i in range(0, len(press), size)] + [kinds[kind] for kind in sorted(kinds)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -44,7 +60,7 @@ def main() -> int:
         "--group-size",
         type=int,
         default=int(os.environ.get("INGEST_GROUP_SIZE", "1")),
-        help="PDFs per run_pipeline call (default 1 = one-by-one, models stay warm)",
+        help="press PDFs per run_pipeline call (default 1 = one-by-one, models stay warm); court PDFs always go together, last",
     )
     parser.add_argument(
         "--done-file",
@@ -97,11 +113,10 @@ def main() -> int:
     workers = args.workers or ingest_workers()
 
     t_all = time.perf_counter()
-    for start in range(0, len(pdfs), group_size):
-        group = pdfs[start : start + group_size]
-        n = start // group_size + 1
-        total_groups = (len(pdfs) + group_size - 1) // group_size
-        names = [Path(p).name for p in group]
+    groups = _groups(pdfs, group_size)
+    total_groups = len(groups)
+    for n, group in enumerate(groups, 1):
+        names = [Path(p).name for p in group[:5]] + ([f"{len(group) - 5} more"] if len(group) > 5 else [])
         print(f"\n>>> [{n}/{total_groups}] {names}", flush=True)
         t0 = time.perf_counter()
         try:

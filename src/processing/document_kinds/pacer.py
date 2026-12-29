@@ -442,6 +442,7 @@ def group_files(files: Sequence[CourtFile]) -> List[List[CourtFile]]:
 def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
     filings, seen, used = [], set(), Counter()
     for f in files:
+        file_sha256 = hashlib.sha256(f.path.read_bytes()).hexdigest()
         for filing in f.filings:
             text = hashlib.sha256("\f".join(p.text for p in filing.pages).encode()).hexdigest()
             has_text = any(p.text.strip() for p in filing.pages)
@@ -457,6 +458,7 @@ def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
                     "type_from": filing.type_from,
                     "docket_entry": filing.entry,
                     "source_file": filing.path.name,
+                    "file_sha256": file_sha256,
                     "first_page": filing.pages[0].number,
                     "last_page": filing.pages[-1].number,
                     "pages": [{"page": p.number, "method": p.method, "text": p.text} for p in filing.pages],

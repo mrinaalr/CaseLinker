@@ -95,6 +95,14 @@ def kind_of(file_name: str, first_page: str = "") -> str:
     return PRESS_RELEASE
 
 
+def kind_of_pdf(path: Path) -> str:
+    """The kind of a PDF that has not been ingested yet."""
+    import pymupdf
+
+    with pymupdf.open(path) as pdf:
+        return kind_of(Path(path).name, pdf[0].get_text() if len(pdf) else "")
+
+
 def batch_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
     """Records of one kind. Each says which kind it is."""
     _kinds()
