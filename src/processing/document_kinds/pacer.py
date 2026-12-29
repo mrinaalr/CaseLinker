@@ -83,9 +83,34 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
+# "Order dismissing indictment" is about an indictment and is none. What parties argue stays an argument.
+_ABOUT = re.compile(
+    r"\b(?:motions?|orders?|notices?|respon[sd]\w*|repl(?:y|ies)|oppos\w*|resist\w*|objections?|requests?|petitions?|proposed|minutes?|"
+    r"hearings?|reports?|recommendations?|appeals?|dismiss\w*|withdraw\w*|vacat\w*|quash\w*)\b", re.I)
+_ENDS_ABOUT = re.compile(r"\b(?:hearing|detention|acquittal)\b", re.I)
+_MAY_BE_ABOUT = ("sentencing_memorandum", "trial_brief", "brief", "opinion", "transcript", "plea_transcript")
+
+
+# A docket often calls a superseding indictment an indictment. The title of the filing knows better.
+_MORE_EXACT = {
+    "indictment": "superseding_indictment", "information": "superseding_information", "judgment": "amended_judgment", "brief": "sentencing_memorandum",
+}
+
+
+def _about_a_filing(before: str, whole: str, kind: str) -> bool:
+    return kind not in _MAY_BE_ABOUT and bool(_ABOUT.search(before) or _ENDS_ABOUT.search(whole))
+
+
 def _type_in(label: str) -> Optional[str]:
+    """The type a docket description names: the first one it names, unless it only speaks about that filing."""
     words = f" {_slug(label).replace('_', ' ')} "
-    return next((kind for phrase, kind in _TYPE_WORDS if f" {phrase} " in words), None)
+    named = [(words.index(f" {phrase} "), -len(phrase), phrase, kind) for phrase, kind in _TYPE_WORDS if f" {phrase} " in words]
+    if not named:
+        return None
+    at, _, _, kind = min(named)
+    if _MORE_EXACT.get(kind) in {other for *_, other in named}:
+        kind = _MORE_EXACT[kind]
+    return None if _about_a_filing(words[:at], words, kind) else kind
 
 
 def read_name(name: str) -> Tuple[Optional[str], Optional[str], Optional[str]]:
@@ -216,7 +241,7 @@ _TITLES: Tuple[Tuple[str, str], ...] = (
     (r"indictment", "indictment"),
     (r"information(?!\s+(?:sheet|relative|form))", "information"),
 )
-_TITLE_RES = [(re.compile(rf"^\W*(?:[\w.'’]+\s+){{0,5}}(?:{words})\b", re.I), kind) for words, kind in _TITLES]
+_TITLE_RES = [(re.compile(rf"^\W*(?:[\w.'’]+\s+){{0,5}}(?P<title>{words})\b", re.I), kind) for words, kind in _TITLES]
 _BODY = (
     (re.compile(r"\bgrand\s+jury\b[^.]{0,80}\b(?:charges?|presents?)\b", re.I), "indictment"),
     (re.compile(r"\bUnited\s+States\s+Attorney\b[^.]{0,60}\bcharges\b", re.I), "information"),
@@ -263,8 +288,10 @@ def _titled(text: str) -> Optional[str]:
             if not letters or len(candidate) > 110 or sum(c.isupper() for c in letters) < 0.6 * len(letters):
                 continue
             for title, kind in _TITLE_RES:
-                if title.search(candidate):
-                    return kind
+                found = title.search(candidate)
+                if found and not _about_a_filing(candidate[: found.start("title")], candidate, kind):
+                    # An order of detention has a part called "Findings of Fact". They are about bail, not guilt.
+                    return None if kind == "findings_of_fact" and re.search(r"\bdetention\b", text[:_CAPTION_CHARS], re.I) else kind
     return next((kind for phrase, kind in _BODY if phrase.search(text[:4000])), None)
 
 
@@ -390,12 +417,16 @@ def read_file(path: Path) -> CourtFile:
     if len(court_file.filings) == 1:  # a name that states one type describes a one-filing PDF
         only = court_file.filings[0]
         only.entry = only.entry or named_entry
-        if named_type:
+        if named_type and (only.doc_type is None or only.doc_type != _MORE_EXACT.get(named_type)):
             only.doc_type, only.type_from = named_type, "file_name"
     return court_file
 
 
 # --- files to court cases -----------------------------------------------------------------
+
+# A file named after its docket number or its parties. An id is public, so it takes neither.
+_TELLS = re.compile(r"(?:^|_)\d{2,4}_?(?:cr|mj|cv|mc)_?\d+|(?:^|_)vs?_")
+
 
 def _case_ids(groups: Sequence[Sequence[CourtFile]]) -> List[str]:
     """The case named in the file names. Otherwise a hash of the first PDF, because the court's own
@@ -405,7 +436,7 @@ def _case_ids(groups: Sequence[Sequence[CourtFile]]) -> List[str]:
     files, or that name with a number."""
     ids: List[str] = []
     for files in groups:
-        names = list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name)))
+        names = list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name) and not _TELLS.search(f.key)))
         if not names:
             names = [hashlib.sha256(files[0].path.read_bytes()).hexdigest()[:12]]
         more = (f"{names[0]}_{n}" for n in itertools.count(2))
