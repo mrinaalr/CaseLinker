@@ -21,6 +21,7 @@ are cut only at a page that opens like a filing. When the pages do not say, the 
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -33,13 +34,14 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from caselinker.parallel import default_workers, map_in_order
 from caselinker.processing.court.case import read_case
 from caselinker.processing.document_kinds import register_kind
 
 SOURCE = "PACER"
 # Fewer characters than this on a page, the court's stamp aside, means a scan.
 MIN_PAGE_CHARS = 100
-_OCR_THREADS = 4
+_ocr_threads = 0  # 0 takes what the machine has. Set to 1 where files are already read side by side.
 
 # --- file names -------------------------------------------------------------------------
 
@@ -314,7 +316,9 @@ def _ocr(image: bytes) -> str:
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder) / "page.png"
         file.write_bytes(image)
-        done = subprocess.run(["tesseract", str(file), "stdout", "--psm", "6"], capture_output=True, text=True)
+        # One core each. Tesseract's own threads slow each other down when several pages are read at once.
+        env = {**os.environ, "OMP_THREAD_LIMIT": "1"}
+        done = subprocess.run(["tesseract", str(file), "stdout", "--psm", "6"], capture_output=True, text=True, env=env)
     return done.stdout if done.returncode == 0 else ""
 
 
@@ -330,7 +334,7 @@ def read_pages(path: Path) -> List[Page]:
 
     can_ocr = shutil.which("tesseract") is not None
     pages, scans = [], {}
-    with pymupdf.open(str(path)) as pdf, ThreadPoolExecutor(_OCR_THREADS) as pool:
+    with pymupdf.open(str(path)) as pdf, ThreadPoolExecutor(_ocr_threads or default_workers(0.25)) as pool:
         for number, page in enumerate(pdf, 1):
             text = page.get_text()
             pages.append(Page(number, text, "text_layer" if text.strip() else "none"))
@@ -497,12 +501,20 @@ def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
     }
 
 
-def batch(paths: Sequence[Path]) -> List[Dict[str, Any]]:
-    """One record per court case."""
+def _one_page_at_a_time() -> None:
+    global _ocr_threads
+    _ocr_threads = 1
+
+
+def batch(paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
+    """One record per court case. The files are read in ``workers`` processes."""
     records = []
     files = []
-    for path in paths:
-        court_file = read_file(path)
+    if workers > 1 and len(paths) > 1:
+        read = map_in_order(read_file, paths, min(workers, len(paths)), setup=_one_page_at_a_time)
+    else:
+        read = map(read_file, paths)
+    for path, court_file in zip(paths, read):
         if court_file.filings:
             files.append(court_file)
         else:

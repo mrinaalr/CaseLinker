@@ -67,7 +67,7 @@ def process_frame(frame: Any, fingerprint_index: Any = None, workers: int = 1) -
     press = frame[frame["document_kind"].isna()].drop(columns=["document_kind", "source_path"]).reset_index(drop=True)
     cases = process_cases(press, fingerprint_index=fingerprint_index, workers=workers) if len(press) else []
     for kind, rows in other.groupby("document_kind", sort=True):
-        cases.extend(cases_of_kind(str(kind), list(rows["source_path"])))
+        cases.extend(cases_of_kind(str(kind), list(rows["source_path"]), workers))
     return cases
 
 

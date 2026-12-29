@@ -150,3 +150,10 @@ def test_the_corpus_export_carries_the_court_tables():
     from caselinker.storage.document_store import TABLES
 
     assert [t for t in CORPUS_TABLES if t in TABLES] == list(TABLES)  # and parents before children
+
+
+def test_a_kind_that_gives_only_an_id_and_a_source_is_stored_too(tmp_path):
+    storage = _sqlite(tmp_path)
+    assert storage.store_document_cases([{"id": "ticket_001", "source": "HELPDESK", "document_kind": "ticket"}]) == 1
+    [case] = storage.get_document_cases()
+    assert (case["document_kind"], case["platforms_used"], case["prosecution_outcome"], case["linked_cases"]) == ("ticket", [], {}, [])

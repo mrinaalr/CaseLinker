@@ -355,7 +355,7 @@ def ticket(monkeypatch):
         "ticket",
         file_name=lambda name: name.startswith("ticket_"),
         first_page=lambda text: "TICKET NUMBER" in text,
-        batch=lambda paths: [{"id": p.stem, "source": "HELPDESK"} for p in paths],
+        batch=lambda paths, workers: [{"id": p.stem, "source": "HELPDESK"} for p in paths],
     )
 
 
@@ -374,7 +374,7 @@ def test_a_new_kind_needs_no_change_to_press_or_court_code(ticket, tmp_path):
 def test_a_kind_cannot_replace_another(ticket):
     for name in ("ticket", "pacer", "press_release"):
         with pytest.raises(ValueError):
-            document_kinds.register_kind(name, batch=lambda _paths: [])
+            document_kinds.register_kind(name, batch=lambda _paths, _workers: [])
 
 
 def test_a_filing_is_dated_by_the_court_stamp():
@@ -390,3 +390,10 @@ def test_a_filing_is_dated_by_the_court_stamp():
     assert on("On 02/03/2020 the report was Filed 02/04/2020 with the police.") is None  # no court stamp
     assert on("Case 5:21-cr-00417 Document 1 Filed 13/45/21 Page 1 of 7") is None
     assert on("CRIMINAL DOCKET FOR CASE #: 5:21-cr-00417\nDate Filed: 03/10/2021\nDate Terminated: 05/01/2022", "docket") == "2021-03-10"
+
+
+def test_reading_in_several_processes_gives_the_same_records(tmp_path):
+    from caselinker.processing.document_kinds import batch_kind
+
+    files = [pdf(tmp_path / f"pacer_x_case_{n:03}.pdf", INDICTMENT) for n in (1, 2, 3)]
+    assert batch_kind("pacer", files, workers=2) == batch_kind("pacer", files)

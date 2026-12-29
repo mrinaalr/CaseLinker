@@ -7,7 +7,7 @@ file:
 
     from caselinker.processing.document_kinds import register_kind
 
-    def batch(paths):                       # every PDF of this kind in the run
+    def batch(paths, workers):              # every PDF of this kind in the run, and the processes it may use
         return [{"id": "ticket_001", "source": "HELPDESK", "text": ...}]
 
     def read(record):                       # one record as the case to keep
@@ -46,7 +46,7 @@ class DocumentKind:
     name: str
     file_name: Callable[[str], bool]
     first_page: Callable[[str], bool]
-    batch: Callable[[Sequence[Path]], List[Dict[str, Any]]]
+    batch: Callable[..., List[Dict[str, Any]]]
     read: Callable[[Dict[str, Any]], Dict[str, Any]]
 
 
@@ -58,7 +58,7 @@ _loading = threading.RLock()  # ingest asks from several threads at once
 def register_kind(
     name: str,
     *,
-    batch: Callable[[Sequence[Path]], List[Dict[str, Any]]],
+    batch: Callable[..., List[Dict[str, Any]]],
     file_name: Callable[[str], bool] = lambda _name: False,
     first_page: Callable[[str], bool] = lambda _text: False,
     read: Callable[[Dict[str, Any]], Dict[str, Any]] = lambda record: record,
@@ -103,19 +103,19 @@ def kind_of_pdf(path: Path) -> str:
         return kind_of(Path(path).name, pdf[0].get_text() if len(pdf) else "")
 
 
-def batch_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
+def batch_kind(name: str, paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
     """Records of one kind. Each says which kind it is."""
     _kinds()
-    records = _KINDS[name].batch([Path(p) for p in paths])
+    records = _KINDS[name].batch([Path(p) for p in paths], workers)
     for record in records:
         record["document_kind"] = name
     return records
 
 
-def cases_of_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
+def cases_of_kind(name: str, paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
     """The cases in the PDFs of one kind, read and ready to store."""
     cases = []
-    for record in batch_kind(name, paths):
+    for record in batch_kind(name, paths, workers):
         case = _KINDS[name].read(record)
         case["document_kind"] = name
         cases.append(case)
