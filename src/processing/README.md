@@ -126,6 +126,8 @@ Every PDF in the repo root, models kept warm, cluster rebuild skipped:
 
 The number of worker processes follows the machine's cores and memory; `INGEST_WORKERS=2` sets it. Stanza uses a GPU when PyTorch finds one; `STANZA_DEVICE=cpu` turns that off. What Stanza finds is saved in `stanza_cache.db` as entity types and positions, without the words, so a second run skips Stanza for texts that did not change. `CASELINKER_STANZA_CACHE` moves that file, and `0` turns it off.
 
+A run works offline once the models are on disk. Set `HF_HUB_OFFLINE=1` too, or the topic model spends about a minute asking Hugging Face for updates before it loads.
+
 `--no-aggregate` skips NCMEC and the large DOJ compilations. LLM stays off for that command unless `CASELINKER_LLM=1` is already set. Leave it off for a corpus ingest. Turn it on for a residue pass after deterministic resolution.
 
 Tests: `tests/extraction/test_field_assertions.py`. It runs real excerpts through extract → resolve → the legacy fields.
