@@ -8,7 +8,7 @@
 
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
-The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials and federal court filings. The processed corpus holds **14,564 case reports**, **347 court cases**, **348,821 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Each court case is linked to the press release about it, and **322** were found by searching RECAP for the case behind a release ([how court filings are read](https://github.com/mrinaalr/CaseLinker/blob/main/ARCHITECTURE.md#court-filings)). Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials and federal court filings. The processed corpus holds **14,564 case reports**, **347 court cases**, **348,821 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 
 ## Technical Reports
 
@@ -228,7 +228,7 @@ flowchart LR
   P --> D["src/main.py<br/>→ database"]
 ```
 
-For federal cases, `collector/pacer/releases2recap.py` finds the court case behind each stored release and saves its free RECAP filings, inside CourtListener's request limits. `collector/pacer/cases2records.py` collects one docket (paid PACER with `--charge-pacer` only). Court files stay on your machine.
+For federal cases, `collector/pacer/releases2recap.py` finds court cases behind stored releases and saves free RECAP filings, inside CourtListener's request limits. `collector/pacer/cases2records.py` collects one docket (paid PACER with `--charge-pacer` only). Court files stay on your machine.
 
 > Agents can orchestrate the same steps (`harvest_doj_press_topic`, `resolve_press_urls`, `build_press_pdf`, `search_courtlistener`, …) over MCP.
 
@@ -267,8 +267,6 @@ python3 src/main.py "2011 Cases and Arrests – AZICAC.ORG.pdf" "2020 Reports" "
 
 ./scripts/run/ingest_all_pdfs.sh --no-aggregate
 ```
-
-**Court filings** (PACER / RECAP) take the same commands. They are recognized by their first page, grouped into one case per prosecution, read by rules, and linked to the press release about it. The database keeps the values and short passages with names withheld, never the filing ([naming your files](https://github.com/mrinaalr/CaseLinker/blob/main/src/processing/README.md#court-filings)).
 
 Each press case runs through the four-layer extractor. Every layer writes its own assertion, the span gate checks each value against its source text, and `resolve_v3.0` stores only what the evidence supports. The optional local LLM adjudicates disputed extractions, quoting its source and never finalizing alone.
 
