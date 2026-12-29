@@ -75,7 +75,7 @@ def test_a_conspiracy_charge_is_an_event_and_the_charge_stays_a_charge():
     events = list(g.subjects(RDF.type, CAC.ConspiracyToCommitCSA))
     assert len(events) == 1
     charge_labels = [str(g.value(c, RDFS.label)) for c in g.subjects(RDF.type, CAC_LEGAL.CriminalCharge)]
-    assert "conspiracy to produce child pornography" in charge_labels
+    assert "conspiracy to produce CSAM" in charge_labels  # the release says child pornography
     assert "sexual exploitation of a minor" in charge_labels
 
 

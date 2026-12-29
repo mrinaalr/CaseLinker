@@ -153,7 +153,7 @@ def test_the_offenses_of_a_case_in_the_order_they_are_said_to_have_happened(buil
     query = f'''SELECT ?when ?offense {{ ?case dcterms:identifier "{COURT}" ; core:object ?event .
                ?event a <https://cacontology.projectvic.org/core#Event> ; dcterms:date ?when ; dcterms:type ?offense . }} ORDER BY ?when'''
     rows = [tuple(map(str, row)) for row in read(built, COURT).query(PREFIXES + query)]
-    assert rows == [("2021-03-03/2021-03-03", "coercion and enticement of a minor"), ("2021-03/2021-05", "possession of child pornography")]
+    assert rows == [("2021-03-03/2021-03-03", "coercion and enticement of a minor"), ("2021-03/2021-05", "possession of CSAM")]
     said = " ".join(str(o) for s, _, o in read(built, COURT) if "/offense/" in str(s))
     assert "ictim" not in said and "Marden" not in said
 
