@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/viz-assets/v4.css?v=4.1">
   <script src="/viz-assets/caselinker-api.js"></script>
-  <script src="/viz-assets/v4.js?v=4.2" defer></script>
+  <script src="/viz-assets/v4.js?v=4.3" defer></script>
   <style>
     .ask-box { background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow-1); padding: 12px 14px 10px; }
     .ask-box:focus-within { border-color: var(--accent-2); box-shadow: 0 0 0 4px rgba(46,107,184,.12); }
@@ -700,8 +700,8 @@
           var items = groups[s].filter(function (r) { var k = r.start.value + ':' + r.value.value; if (seen[k]) return false; seen[k] = 1; return true; });
           html += '<div class="ev-group"><h4>' + CL.esc(s.replace('_', ' ')) + ' <span class="cl-chip cl-chip--line">' + items.length + '</span></h4>' + items.map(function (r) {
             var m = r.method ? r.method.value.split('/').pop() : '';
-            var sid = r.a.value.split('/').slice(-2).join('-'); spans.push({ id: sid, quote: r.exact.value, start: +r.start.value, end: +r.end.value, label: s.replace('_', ' ') + ' ' + r.value.value });
-            return '<div class="ev-item" data-span="' + CL.esc(sid) + '"><div><blockquote class="cl-quote">' + CL.esc(r.exact.value) + '</blockquote><div class="ev-value">value <code>' + CL.esc(r.value.value) + '</code>' + (r.role ? ' · ' + CL.esc(r.role.value) : '') + '</div></div>' +
+            var sid = r.a.value.split('/').slice(-2).join('-'); spans.push({ id: sid, quote: r.exact.value, start: +r.start.value, end: +r.end.value, label: s.replace('_', ' ') + ' ' + CL.csam(r.value.value) });
+            return '<div class="ev-item" data-span="' + CL.esc(sid) + '"><div><blockquote class="cl-quote">' + CL.esc(r.exact.value) + '</blockquote><div class="ev-value">value <code>' + CL.esc(CL.csam(r.value.value)) + '</code>' + (r.role ? ' · ' + CL.esc(r.role.value) : '') + '</div></div>' +
               '<div class="ev-meta"><b>' + CL.esc(m) + '</b>' + (r.conf ? ' · ' + CL.esc(r.conf.value) : '') + '<br>chars ' + CL.esc(r.start.value) + '–' + CL.esc(r.end.value) + '<br><a href="/explore?iri=' + encodeURIComponent(r.a.value) + '">annotation</a></div></div>';
           }).join('') + '</div>';
         });

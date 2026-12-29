@@ -114,6 +114,18 @@
     return all;
   };
 
+  /** Court cases (PACER) as slim summaries. An empty list when the server has none. */
+  window.caselinkerLoadCourtSummaries = async function () {
+    var all = [];
+    for (;;) {
+      var r = await fetch('/api/cases-summaries-chunk?scope=pacer&limit=500&offset=' + all.length);
+      if (!r.ok) throw new Error('cases-summaries-chunk ' + r.status);
+      var rows = (await r.json()).summaries || [];
+      all = all.concat(rows);
+      if (rows.length < 500) return all;
+    }
+  };
+
   /** POST /api/cases-summaries-by-ids in batches (e.g. cluster membership). */
   window.caselinkerPostSummariesByIdsBatched = async function (ids, batchSize) {
     batchSize = batchSize || 500;
