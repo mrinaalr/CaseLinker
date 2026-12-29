@@ -355,6 +355,14 @@ def test_the_older_wording_of_a_date():
     assert values(read("indictment", text), "offense_date") == [{"start": "2021-05-11", "end": "2021-05-11"}]
 
 
+def test_what_the_filings_call_the_material_is_counted():
+    case = read_case(record(
+        filing("indictment", CAPTION + "possession of child pornography, and child pornography"),
+        filing("complaint", CAPTION + "child sexual abuse material (CSAM)", "child pornography", entry=2),
+    ))
+    assert case["extracted_features"]["wording"] == {"child_pornography": {"filings": 2, "mentions": 3}, "csam": {"filings": 1, "mentions": 2}}
+
+
 def test_a_count_carries_the_platform_it_names():
     text = (
         CAPTION + "COUNT ONE\nThe defendant enticed Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2422(b).\n"

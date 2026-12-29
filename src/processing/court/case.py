@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Sequence, Tuple
 
 from caselinker.processing.court.facts import CHARGING, JUDGMENTS, Fact, is_child_offense, offense, read_facts
 from caselinker.processing.court.snippets import Snippets
+from caselinker.processing.terms import wording
 
 READER_VERSION = "court-1.0.0"
 
@@ -129,9 +130,21 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
                 "booking_status": status,
                 "sentences": sentences,
             } if status else None,
+            "wording": _wording(record),
             "extraction_version": READER_VERSION,
         },
     }
+
+
+def _wording(record: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
+    """What the filings call the material, counted here because their text is not kept."""
+    said: Dict[str, Dict[str, int]] = {}
+    for filing in record["filings"]:
+        for name, times in wording("\n".join(page["text"] for page in filing["pages"])).items():
+            total = said.setdefault(name, {"filings": 0, "mentions": 0})
+            total["filings"] += 1
+            total["mentions"] += times
+    return said
 
 
 def _topics_of(statute: str) -> Tuple[str, ...]:
