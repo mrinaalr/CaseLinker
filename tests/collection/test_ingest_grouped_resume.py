@@ -78,3 +78,11 @@ def test_a_pdf_whose_cases_were_not_all_stored_is_retried(monkeypatch, tmp_path)
 
     code, seen = _run(monkeypatch, tmp_path, list_file, done_file)
     assert seen == pdfs[1:]
+
+
+def test_court_pdfs_go_together_after_the_press_releases(monkeypatch, tmp_path):
+    from caselinker.processing import document_kinds
+
+    monkeypatch.setattr(document_kinds, "kind_of_pdf", lambda path: "pacer" if path.name.startswith("pacer_") else "press_release")
+    pdfs = ["pacer_x_case_001_indictment.pdf", "a.pdf", "pacer_x_case_001_judgment.pdf", "b.pdf", "c.pdf"]
+    assert _load()._groups(pdfs, 2) == [["a.pdf", "b.pdf"], ["c.pdf"], ["pacer_x_case_001_indictment.pdf", "pacer_x_case_001_judgment.pdf"]]

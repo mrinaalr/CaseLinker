@@ -388,21 +388,21 @@ def test_a_mixed_run_hands_press_releases_the_frame_they_always_got(tmp_path, mo
     assert len(given) == 2  # no press release, no press readers
 
 
-def test_a_court_case_is_not_written_to_the_press_table(tmp_path, capsys):
+def test_a_court_case_is_not_written_to_the_press_table(tmp_path, monkeypatch):
     import sqlite3
+
+    monkeypatch.setenv("KEEP_UNLINKED_CASES", "1")
 
     from caselinker.pipeline import store
 
     [court] = cases(pdf(tmp_path / "pacer_x_case_001.pdf", INDICTMENT))
     press = {"id": "az_ag_2020_001", "source": "AZ_AG", "case_text": "A made-up release.", "raw_data": {}}
     db, counts = tmp_path / "t.db", {}
-    assert store([press, court], str(db), counts=counts) == 1
-    assert counts == {"attempted": 2, "stored": 1}  # a batch run must not mark the PDF done
-    assert "1 record(s) of kind pacer not stored" in capsys.readouterr().out
+    assert store([press, court], str(db), counts=counts) == 2
+    assert counts == {"attempted": 2, "stored": 2}
     with sqlite3.connect(db) as connection:
         assert connection.execute("select id from cases").fetchall() == [("az_ag_2020_001",)]
-    assert store([court], str(tmp_path / "none.db"), counts=counts) == 0
-    assert counts == {"attempted": 1, "stored": 0}
+        assert connection.execute("select id from document_cases").fetchall() == [("pacer_x_case_001",)]
 
 
 def test_process_prints_the_case_and_what_is_in_it(tmp_path, capsys):
@@ -434,7 +434,7 @@ def ticket(monkeypatch):
         "ticket",
         file_name=lambda name: name.startswith("ticket_"),
         first_page=lambda text: "TICKET NUMBER" in text,
-        batch=lambda paths: [{"id": p.stem, "source": "HELPDESK"} for p in paths],
+        batch=lambda paths, workers: [{"id": p.stem, "source": "HELPDESK"} for p in paths],
     )
 
 
@@ -453,4 +453,26 @@ def test_a_new_kind_needs_no_change_to_press_or_court_code(ticket, tmp_path):
 def test_a_kind_cannot_replace_another(ticket):
     for name in ("ticket", "pacer", "press_release"):
         with pytest.raises(ValueError):
-            document_kinds.register_kind(name, batch=lambda _paths: [])
+            document_kinds.register_kind(name, batch=lambda _paths, _workers: [])
+
+
+def test_a_filing_is_dated_by_the_court_stamp():
+    from caselinker.processing.document_kinds.pacer import Page, _filed_on
+
+    def on(text, kind="complaint"):
+        return _filed_on([Page(1, text, "text_layer")], kind)
+
+    assert on("Case 5:21-cr-00417-ABC   Document 1   Filed 03/09/21   Page 1 of 7\nCOMPLAINT") == "2021-03-09"
+    assert on("Case 5:21-cr-00417-ABC Document 1\nFiled 03/09/2021 Page 1 of 7\n") == "2021-03-09"  # wrapped
+    exhibit = "Case 2:19-cr-00001 Document 3 Filed 01/02/19 Page 1 of 1\nCase 5:21-cr-00417 Document 9 Filed 04/05/21 Page 2 of 7\nCase 5:21-cr-00417 Document 9 Filed 04/05/21 Page 2 of 7"
+    assert on(exhibit) == "2021-04-05"  # the other case's stamp was already on the exhibit
+    assert on("On 02/03/2020 the report was Filed 02/04/2020 with the police.") is None  # no court stamp
+    assert on("Case 5:21-cr-00417 Document 1 Filed 13/45/21 Page 1 of 7") is None
+    assert on("CRIMINAL DOCKET FOR CASE #: 5:21-cr-00417\nDate Filed: 03/10/2021\nDate Terminated: 05/01/2022", "docket") == "2021-03-10"
+
+
+def test_reading_in_several_processes_gives_the_same_records(tmp_path):
+    from caselinker.processing.document_kinds import batch_kind
+
+    files = [pdf(tmp_path / f"pacer_x_case_{n:03}.pdf", INDICTMENT) for n in (1, 2, 3)]
+    assert batch_kind("pacer", files, workers=2) == batch_kind("pacer", files)

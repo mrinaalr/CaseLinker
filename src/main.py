@@ -224,7 +224,7 @@ def store_cases(
         ingest_paths: Original PDF paths supplied to the ingest command. These
             retain the directories that case source_file basenames omit.
         counts: When given, filled with ``attempted`` (cases left after the
-            duplicate-URL gate) and ``stored``.
+            duplicate-URL gate, without the court cases no release is about) and ``stored``.
         
     Returns:
         Number of successfully stored cases
@@ -235,20 +235,14 @@ def store_cases(
         require_stored_case(case)
     from caselinker.processing.document_kinds import is_press_release
 
-    # A row in ``cases`` is one press release. Counting a court case there too would count it twice.
-    unstored = [case for case in cases if not is_press_release(case)]
-    if unstored:
-        cases = [case for case in cases if is_press_release(case)]
-        kinds = ", ".join(sorted({case["document_kind"] for case in unstored}))
-        print(f"⚠️  {len(unstored)} record(s) of kind {kinds} not stored: the database has no tables for them yet")
-        if not cases:
-            if counts is not None:
-                counts.update(attempted=len(unstored), stored=0)
-            return 0
     if db_path:
         storage = CaseStorage(db_path)  # SQLite
     else:
         storage = CaseStorage()  # PostgreSQL (uses DATABASE_URL)
+
+    # A row in ``cases`` is one press release. Other kinds have tables of their own, linked to it.
+    read_from_filings = [case for case in cases if not is_press_release(case)]
+    cases = [case for case in cases if is_press_release(case)]
 
     # Text-similarity novelty filter stays off (difflib over full case text).
     # Processing gate: do not write a case whose article URL is already held
@@ -290,9 +284,12 @@ def store_cases(
     except Exception as exc:
         print(f"⚠️  Provenance attach skipped (ingest continues): {exc}")
 
-    stored_count = storage.store_cases(cases_to_store)
+    stored_count = storage.store_cases(cases_to_store) if cases_to_store else 0
+    left_out: List[str] = []  # court cases that no release is about; nothing failed, so they are not attempts
+    if read_from_filings:
+        stored_count += storage.store_document_cases(read_from_filings, left_out)  # after the releases, so new ones are linked too
     if counts is not None:
-        counts.update(attempted=len(cases_to_store) + len(unstored), stored=stored_count)
+        counts.update(attempted=len(cases_to_store) + len(read_from_filings) - len(left_out), stored=stored_count)
     return stored_count
 
 

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import os
 import re
 import shutil
 import subprocess
@@ -30,16 +31,18 @@ import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from caselinker.parallel import default_workers, map_in_order
 from caselinker.processing.court.case import read_case
 from caselinker.processing.document_kinds import register_kind
 
 SOURCE = "PACER"
 # Fewer characters than this on a page, the court's stamp aside, means a scan.
 MIN_PAGE_CHARS = 100
-_OCR_THREADS = 4
+_ocr_threads = 0  # 0 takes what the machine has. Set to 1 where files are already read side by side.
 
 # --- file names -------------------------------------------------------------------------
 
@@ -145,6 +148,8 @@ _STAMP_CASE = re.compile(r"\bCase\s*(?:No\.?)?\s*:?\s*(\d{1,2}):(\d{2})-([a-z]{2
 _STAMP_DOCUMENT = re.compile(r"\b(?:Document|Doc\.?(?:ument)?\s*#?|ECF\s+No\.?|Dkt\.?)\s*:?\s*(\d+(?:-\d+)?)\b", re.I)
 _STAMP_PAGE = re.compile(r"\bPage\s*:?\s*(\d+)\s+of\s+(\d+)\b", re.I)
 
+_STAMP_FILED = re.compile(r"\bFiled\s*:?\s*(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b", re.I)
+
 # Office, year, type, number. A district may give the same number out in each of its offices, so the
 # office counts. Captions often leave it out. The judge's initials change over a case and are ignored.
 Docket = Tuple[Optional[int], int, str, int]
@@ -156,6 +161,19 @@ class Stamp:
     entry: str
     page: int
     pages: int
+    filed: Optional[str] = None
+
+
+def _filed(text: str) -> Optional[str]:
+    """The date after "Filed", as 2024-05-23."""
+    found = _STAMP_FILED.search(text)
+    if not found:
+        return None
+    month, day, year = map(int, found.groups())
+    try:
+        return date(year + 2000 if year < 100 else year, month, day).isoformat()
+    except ValueError:
+        return None
 
 
 def stamps_on(text: str) -> List[Stamp]:
@@ -170,7 +188,7 @@ def stamps_on(text: str) -> List[Stamp]:
             document, page = _STAMP_DOCUMENT.search(text_), _STAMP_PAGE.search(text_)
             if document and page:
                 docket = (int(case.group(1)), int(case.group(2)), case.group(3).lower(), int(case.group(4)))
-                found.append(Stamp(docket, document.group(1), int(page.group(1)), int(page.group(2))))
+                found.append(Stamp(docket, document.group(1), int(page.group(1)), int(page.group(2)), _filed(text_)))
                 break
     return found
 
@@ -327,7 +345,9 @@ def _ocr(image: bytes) -> str:
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder) / "page.png"
         file.write_bytes(image)
-        done = subprocess.run(["tesseract", str(file), "stdout", "--psm", "6"], capture_output=True, text=True)
+        # One core each. Tesseract's own threads slow each other down when several pages are read at once.
+        env = {**os.environ, "OMP_THREAD_LIMIT": "1"}
+        done = subprocess.run(["tesseract", str(file), "stdout", "--psm", "6"], capture_output=True, text=True, env=env)
     return done.stdout if done.returncode == 0 else ""
 
 
@@ -343,7 +363,7 @@ def read_pages(path: Path) -> List[Page]:
 
     can_ocr = shutil.which("tesseract") is not None
     pages, scans = [], {}
-    with pymupdf.open(str(path)) as pdf, ThreadPoolExecutor(_OCR_THREADS) as pool:
+    with pymupdf.open(str(path)) as pdf, ThreadPoolExecutor(_ocr_threads or default_workers(0.25)) as pool:
         for number, page in enumerate(pdf, 1):
             text = page.get_text()
             pages.append(Page(number, text, "text_layer" if text.strip() else "none"))
@@ -362,6 +382,14 @@ def read_pages(path: Path) -> List[Page]:
 def _own_docket(pages: Sequence[Page]) -> Optional[Docket]:
     counts = Counter(s.docket for page in pages for s in stamps_on(page.text))
     return counts.most_common(1)[0][0] if counts else None
+
+
+def _filed_on(pages: Sequence[Page], doc_type: Optional[str]) -> Optional[str]:
+    """When the filing was filed, from the court's stamp. A docket sheet states when the case was opened."""
+    if doc_type == "docket":
+        return _filed(pages[0].text)
+    own = _own_docket(pages)
+    return next((s.filed for page in pages for s in stamps_on(page.text) if s.docket == own and s.filed), None)
 
 
 def split_filings(pages: Sequence[Page]) -> List[Tuple[int, int, Optional[str]]]:
@@ -511,6 +539,7 @@ def group_files(files: Sequence[CourtFile]) -> List[List[CourtFile]]:
 def _record(case_id: str, files: Sequence[CourtFile]) -> Dict[str, Any]:
     filings, seen, used = [], set(), Counter()
     for f in files:
+        file_sha256 = hashlib.sha256(f.path.read_bytes()).hexdigest()
         for filing in f.filings:
             text = hashlib.sha256("\f".join(p.text for p in filing.pages).encode()).hexdigest()
             has_text = any(p.text.strip() for p in filing.pages)
@@ -525,7 +554,9 @@ def _record(case_id: str, files: Sequence[CourtFile]) -> Dict[str, Any]:
                     "doc_type": kind,
                     "type_from": filing.type_from,
                     "docket_entry": filing.entry,
+                    "filed": _filed_on(filing.pages, filing.doc_type),
                     "source_file": filing.path.name,
+                    "file_sha256": file_sha256,
                     "first_page": filing.pages[0].number,
                     "last_page": filing.pages[-1].number,
                     "pages": [{"page": p.number, "method": p.method, "text": p.text} for p in filing.pages],
@@ -535,16 +566,25 @@ def _record(case_id: str, files: Sequence[CourtFile]) -> Dict[str, Any]:
         "id": case_id,
         "source": SOURCE,
         "source_files": [f.path.name for f in files],
+        "file_keys": list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name))),
         "filings": filings,
     }
 
 
-def batch(paths: Sequence[Path]) -> List[Dict[str, Any]]:
-    """One record per court case."""
+def _one_page_at_a_time() -> None:
+    global _ocr_threads
+    _ocr_threads = 1
+
+
+def batch(paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
+    """One record per court case. The files are read in ``workers`` processes."""
     records = []
     files = []
-    for path in paths:
-        court_file = read_file(path)
+    if workers > 1 and len(paths) > 1:
+        read = map_in_order(read_file, paths, min(workers, len(paths)), setup=_one_page_at_a_time)
+    else:
+        read = map(read_file, paths)
+    for path, court_file in zip(paths, read):
         if court_file.filings:
             files.append(court_file)
         else:
@@ -565,4 +605,5 @@ register_kind(
     first_page=is_court_filing,
     batch=batch,
     read=read_case,
+    needs_release=True,
 )

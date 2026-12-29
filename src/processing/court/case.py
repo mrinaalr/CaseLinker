@@ -14,6 +14,7 @@ from collections import Counter
 from dataclasses import asdict
 from typing import Any, Dict, List, Sequence, Tuple
 
+from caselinker.linkage.court_links import court_keys, defendant_keys, opened
 from caselinker.processing.court.facts import CHARGING, JUDGMENTS, Fact, is_child_offense, offense, read_facts
 from caselinker.processing.court.snippets import Snippets
 from caselinker.processing.terms import wording
@@ -26,6 +27,13 @@ def read_case(record: Dict[str, Any]) -> Dict[str, Any]:
     facts = read_facts(record)
     snippets = Snippets(record)
     case = settle(record, facts)
+    # Keys that find the press releases about this case. They mean nothing outside this process and are not stored.
+    districts = case["extracted_features"]["legal_context"]["federal_districts"]
+    district = districts[0] if districts else None
+    case["link_keys"] = court_keys(record, district)
+    judgments = [filing for filing in record["filings"] if filing["doc_type"] in JUDGMENTS]
+    case["judged_keys"] = defendant_keys(judgments, district)
+    case["opened"], case["file_keys"] = opened(record), list(record.get("file_keys") or ())
     case["source_files"] = list(record["source_files"])
     case["filings"] = [
         {
@@ -56,8 +64,8 @@ def _term(value: Dict[str, Any]) -> str:
 def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
     """The case as the graph mapper and the app read it: the same fields a press case has.
 
-    Charges come from the judgment when there is one, then from the plea, then from the charging documents. Dates are
-    the offense dates, not the filing dates. What only an advocate argued is left out, and so is every
+    Charges come from the judgment when there is one, then from the plea, then from the charging documents. The date
+    is when the filings were filed, as a press case's is when the release came out. What only an advocate argued is left out, and so is every
     age that belongs to a persona or to a child seen in a seized file.
     """
     by_field: Dict[str, List[Fact]] = {}
@@ -97,6 +105,7 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
     else:
         status = None
 
+    filed = sorted(filter(None, (f.get("filed") for f in record["filings"])))
     ranges = [f.value for f in get("offense_date")]
     ages = sorted({f.value["age"] for f in stated("victim_age") if f.value["who"] == "child"})
     labels: Dict[Tuple[str, bool], set] = {}  # one filing says "Minor Victim 1" where another says "Jane Doe 1" or "Victim A"
@@ -119,7 +128,8 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
         "severity_indicators": [],
         "conduct": conduct,
         "extracted_features": {
-            "date_range": {"start": min(r["start"] for r in ranges), "end": max(r["end"] for r in ranges)} if ranges else None,
+            "date_range": {"start": filed[0], "end": filed[-1]} if filed else None,
+            "offense_dates": {"start": min(r["start"] for r in ranges), "end": max(r["end"] for r in ranges)} if ranges else None,
             "case_demographics": {"ages": ages, "age_range": None} if ages else None,
             "investigation_types": sorted(methods & {"cybertip", "undercover"}),
             "cybertip_reporter": {"kind": "esp" if senders else "unstated", "esps": senders, "category": None} if "cybertip" in methods else None,

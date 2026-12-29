@@ -7,7 +7,7 @@ file:
 
     from caselinker.processing.document_kinds import register_kind
 
-    def batch(paths):                       # every PDF of this kind in the run
+    def batch(paths, workers):              # every PDF of this kind in the run, and the processes it may use
         return [{"id": "ticket_001", "source": "HELPDESK", "text": ...}]
 
     def read(record):                       # one record as the case to keep
@@ -21,7 +21,8 @@ file:
         read=read,
     )
 
-Without ``read`` the record itself is the case.
+Without ``read`` the record itself is the case. With ``needs_release=True`` a case is stored only when a press
+release in the database is about it.
 
 The file name is asked first, for every kind, then the first page. A file no kind claims is a press
 release, as before.
@@ -46,8 +47,9 @@ class DocumentKind:
     name: str
     file_name: Callable[[str], bool]
     first_page: Callable[[str], bool]
-    batch: Callable[[Sequence[Path]], List[Dict[str, Any]]]
+    batch: Callable[..., List[Dict[str, Any]]]
     read: Callable[[Dict[str, Any]], Dict[str, Any]]
+    needs_release: bool = False
 
 
 _KINDS: Dict[str, DocumentKind] = {}
@@ -58,10 +60,11 @@ _loading = threading.RLock()  # ingest asks from several threads at once
 def register_kind(
     name: str,
     *,
-    batch: Callable[[Sequence[Path]], List[Dict[str, Any]]],
+    batch: Callable[..., List[Dict[str, Any]]],
     file_name: Callable[[str], bool] = lambda _name: False,
     first_page: Callable[[str], bool] = lambda _text: False,
     read: Callable[[Dict[str, Any]], Dict[str, Any]] = lambda record: record,
+    needs_release: bool = False,
 ) -> None:
     """Add a document kind. The name is then valid for ``register_detector`` too."""
     if name == PRESS_RELEASE:
@@ -70,7 +73,7 @@ def register_kind(
         raise ValueError(f"document kind {name!r} is already registered")
     if name not in detectors.DOCUMENT_KINDS:
         detectors.DOCUMENT_KINDS = (*detectors.DOCUMENT_KINDS, name)
-    _KINDS[name] = DocumentKind(name, file_name, first_page, batch, read)
+    _KINDS[name] = DocumentKind(name, file_name, first_page, batch, read, needs_release)
 
 
 def _kinds() -> List[DocumentKind]:
@@ -95,19 +98,27 @@ def kind_of(file_name: str, first_page: str = "") -> str:
     return PRESS_RELEASE
 
 
-def batch_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
+def kind_of_pdf(path: Path) -> str:
+    """The kind of a PDF that has not been ingested yet."""
+    import pymupdf
+
+    with pymupdf.open(path) as pdf:
+        return kind_of(Path(path).name, pdf[0].get_text() if len(pdf) else "")
+
+
+def batch_kind(name: str, paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
     """Records of one kind. Each says which kind it is."""
     _kinds()
-    records = _KINDS[name].batch([Path(p) for p in paths])
+    records = _KINDS[name].batch([Path(p) for p in paths], workers)
     for record in records:
         record["document_kind"] = name
     return records
 
 
-def cases_of_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
+def cases_of_kind(name: str, paths: Sequence[Path], workers: int = 1) -> List[Dict[str, Any]]:
     """The cases in the PDFs of one kind, read and ready to store."""
     cases = []
-    for record in batch_kind(name, paths):
+    for record in batch_kind(name, paths, workers):
         case = _KINDS[name].read(record)
         case["document_kind"] = name
         cases.append(case)
@@ -117,3 +128,10 @@ def cases_of_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
 def is_press_release(record: Dict[str, Any]) -> bool:
     kind: Optional[str] = record.get("document_kind")
     return not kind or kind == PRESS_RELEASE
+
+
+def needs_release(case: Dict[str, Any]) -> bool:
+    """Is this a kind of case that is kept only next to its press release?"""
+    _kinds()
+    kind = _KINDS.get(case.get("document_kind") or "")
+    return bool(kind and kind.needs_release)
