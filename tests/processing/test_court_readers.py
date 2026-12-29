@@ -265,6 +265,8 @@ def test_victim_ages_leave_out_the_law_the_persona_and_the_files():
         ("Minor Victim 2, a boy he knew to be approximately 13 years old, sent an image.", "child"),
         ("He sent another user a video file at 05:03:42 of a five- to 13-year-old male.", "in_material"),
         ("The images were of a girl who appeared to be 13 years old.", "in_material"),
+        ("An adult is seen in the video with a child 13 years old.", "in_material"),
+        ("The child is 13 years old, based on the size of the child.", "in_material"),
     ],
 )
 def test_a_child_in_a_file_is_not_a_victim_the_filing_knows(sentence, who):
