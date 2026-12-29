@@ -202,6 +202,32 @@ def test_victim_ages_leave_out_the_law_the_persona_and_the_files():
     assert case["victim_count"] == 1
 
 
+@pytest.mark.parametrize(
+    "sentence, who",
+    [
+        ("The defendant induced a thirteen year-old MINOR VICTIM 1 to make a video depicting herself.", "child"),  # the filing knows this child
+        ("Minor Victim 2, a boy he knew to be approximately 13 years old, sent an image.", "child"),
+        ("He sent another user a video file at 05:03:42 of a five- to 13-year-old male.", "in_material"),
+        ("The images were of a girl who appeared to be 13 years old.", "in_material"),
+    ],
+)
+def test_a_child_in_a_file_is_not_a_victim_the_filing_knows(sentence, who):
+    assert {"age": 13, "who": who} in values(read("complaint", sentence), "victim_age")
+
+
+@pytest.mark.parametrize(
+    "sentence, labels",
+    [
+        ("Minor Victim 1 and MV2 spoke to Victim A that day.", ["minor victim 1", "minor victim 2", "minor victim A"]),
+        ("He enticed a minor 2. To engage in conduct.", []),  # an item of a list
+        ("The recording was clear for Minor Victim 75%-93% of the time.", []),
+        ("He sent the minor victim a video.", []),
+    ],
+)
+def test_victim_labels(sentence, labels):
+    assert [value["label"] for value in values(read("complaint", sentence), "victim")] == labels
+
+
 def test_platform_in_a_definition_is_not_a_platform_in_the_case():
     facts = read("complaint", "Kik is a messaging application owned by a company in Canada.\n\nSworn to before me by FaceTime on May 3, 2021.\n\nThe defendant wrote to Minor Victim 1 on Snapchat every day.\n")
     assert [v["name"] for v in values(facts, "platform")] == ["Snapchat"]
@@ -297,6 +323,12 @@ def masker(*texts):
         ("He was sentenced in County District Court, CR-2016-18, before.", "2016"),
         ("The earlier case was 20-cr-00417 in Austin.", "00417"),
         ('She was known as "Bee" online.', "Bee"),
+        ("He told her, “the red bicycle is behind the old barn again” that day.", "bicycle"),
+        ("He told her, “the red bicycle is behind the old barn", "bicycle"),  # the snippet ends inside the quotation
+        ("bicycle is behind the old barn,” he told her that day.", "bicycle"),  # and begins inside one
+        ('He told her "the red bicycle is behind the old barn again" that day.', "bicycle"),
+        ("SUBJECT: did you see the red bicycle OCE: yes", "bicycle"),
+        ("The picture showed her naked.", "naked"),
     ],
 )
 def test_snippet_withholds(text, secret):
@@ -311,6 +343,18 @@ def test_snippet_keeps_the_words_that_explain_the_value():
 
 @pytest.mark.parametrize("text", ["(Receipt of Child Pornography) (Possession with Intent to Distribute)", "The Forensic analysis covered Sexually Explicit Images."])
 def test_snippet_keeps_ordinary_words_a_title_capitalizes(text):
+    assert masker(text).mask(text) == text
+
+
+def test_a_value_inside_a_quotation_is_all_that_is_kept_of_it():
+    text = "He wrote, “meet me on Snapchat behind the barn” that day."
+    made = masker(text)
+    at = text.index("Snapchat")
+    assert made.mask(text, value=(at, at + 8)) == f"He wrote, {WITHHELD} Snapchat {WITHHELD} that day."
+
+
+@pytest.mark.parametrize("text", ["the Federal Bureau of Investigation (“FBI”) searched", 'images of "child pornography" were found', "COUNT 2: the defendant received images."])
+def test_snippet_keeps_quoted_legal_words_and_headings(text):
     assert masker(text).mask(text) == text
 
 

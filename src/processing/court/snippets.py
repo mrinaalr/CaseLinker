@@ -2,6 +2,7 @@
 
 The text of a filing never leaves the machine that read it. A snippet is a few words around one value,
 and a word that could be a name, a handle, an address or a graphic detail is replaced by ``[withheld]``.
+So is what people wrote or said to each other: a quotation, or the lines of a chat.
 The rule is to clear words, not to look for names: a capitalized word is kept only when it is on a short
 list or is plainly an ordinary word, so a name nobody foresaw is withheld too.
 """
@@ -10,7 +11,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, Iterator, List, Set, Tuple
 
 from caselinker.linkage.districts import FEDERAL_DISTRICTS
 
@@ -52,7 +53,9 @@ twelve two ultimately user username verdict violations violence visual website y
 _LABEL = re.compile(r"(?:MV|[Vv]ictim|[Mm]inor|[Dd]oe|COUNT|[Cc]ount)-?\d{1,2}|\d+(?:st|nd|rd|th|am|pm|GB|TB|MB)|\d+-year-old|\d{3,4}[A-Z]")  # not an account name
 _GRAPHIC = re.compile(
     r"^(?:genital\w*|vagin\w*|penis\w*|penile|anal(?:ly)?|anus|oral|masturbat\w*|ejaculat\w*|penetrat\w*|erect\w*|breasts?|buttocks|nipples?|"
-    r"intercourse|sodom\w*|rap(?:e|ed|ing)|bestiality|sadis\w*|masochis\w*|bondage|clitor\w*|pubic|semen|digitally|fondl\w*)$",
+    r"intercourse|sodom\w*|rap(?:e|ed|ing)|bestiality|sadis\w*|masochis\w*|bondage|clitor\w*|pubic|semen|digitally|fondl\w*|fuck\w*|"
+    r"nud(?:e|es|ity)|naked|topless|shirtless|hardcore|testic\w*|scrotum|crotch|groin|thighs?|panties|underwear|bikini|puberty|orgasm\w*|dildo\w*|vibrator|"
+    r"dick|cock|puss(?:y|ies)|cum(?:ming)?|suck\w*|lick\w*|blowjobs?|handjobs?|horny|shit\w*|bitch\w*)$",
     re.I,
 )
 # E-mail, handle, link, case number, phone, social security number, long number, street address, initials, IP address.
@@ -67,7 +70,10 @@ _ACCOUNT_CUE = re.compile(
     r"[\s:,]*(?:(?:is|was|of|as)\s+)?",
     re.I,
 )
-_QUOTED = re.compile(r"[\"“]([^\"”]{1,30})[\"”]")
+_QUOTE = re.compile(r"[“”\"]")
+# "SUBJECT: how old are you": a chat line is a speaker, a colon and words to or about oneself.
+_CHAT = re.compile(r"(?:^|(?<=\s))[\[(]?[A-Za-z][\w.'’-]*[\])]?(?:\s\d{1,2})?\s?:\s")
+_TO_EACH_OTHER = re.compile(r"\b(?:I|I['’]\w+|you|your|ur|u|me|my|we|lol|yes|yeah|hey|hi)\b", re.I)
 _MIXED = re.compile(r"\b(?=\w*\d)(?=\w*[A-Za-z_])\w{4,}\b|\b\w+_\w*\b")  # letters with digits, as in an account name
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
 _AFTER_TITLE = re.compile(
@@ -124,10 +130,10 @@ class Snippets:
             left -= 1
         while right < len(text) and not text[right].isspace():
             right += 1
-        return self.mask(text[left:right], opens=_starts_sentence(text[max(0, left - 6) : left], opens=left == 0))
+        return self.mask(text[left:right], opens=_starts_sentence(text[max(0, left - 6) : left], opens=left == 0), value=(start - left, end - left))
 
-    def mask(self, text: str, *, opens: bool = True) -> str:
-        text = _QUOTED.sub(lambda m: m[0] if " " in m[1].strip() and m[1].islower() else WITHHELD, text)
+    def mask(self, text: str, *, opens: bool = True, value: Tuple[int, int] = (0, 0)) -> str:
+        text = self._withhold_speech(text, value)
         text = _IDENTIFIER.sub(lambda m: WITHHELD + (" " if m[0][-1].isspace() else ""), text)
         text = self._mask_accounts(text)
         text = _MIXED.sub(lambda m: m[0] if _LABEL.fullmatch(m[0]) else WITHHELD, text)
@@ -142,6 +148,38 @@ class Snippets:
         out.append(text[last:])
         joined = re.sub(r"\s+", " ", "".join(out)).strip()
         return re.sub(rf"{re.escape(WITHHELD)}(?:[\s,.'’&-]*{re.escape(WITHHELD)})+", WITHHELD, joined)
+
+    def _withhold_speech(self, text: str, value: Tuple[int, int]) -> str:
+        """Withhold quotations and chat lines, except the value the snippet is about."""
+        spoken = [*self._quotations(text), *_chat_lines(text)]
+        out, at = [], 0
+        for start, end in sorted(spoken):
+            if end <= at:
+                continue
+            start = max(start, at)
+            out.append(text[at:start] + WITHHELD)
+            if start <= value[0] < value[1] <= end:
+                out.append(f" {text[slice(*value)]} {WITHHELD}")
+            at = end
+        return "".join(out) + text[at:]
+
+    def _quotations(self, text: str) -> Iterator[Tuple[int, int]]:
+        """Quotations, also one that begins before the snippet or ends after it. A quoted legal phrase or
+        abbreviation of up to three words stays."""
+        opened = None
+        for mark in _QUOTE.finditer(text):
+            before, after = text[: mark.start()][-1:], text[mark.end() :][:1]
+            opens = mark[0] == "“" or (mark[0] == '"' and opened is None and (not before or before in " \n([-") and after.strip() != "")
+            if opens:
+                opened = mark.start() if opened is None else opened
+            else:
+                start, opened = opened or 0, None
+                words = _WORD.findall(text[start : mark.start()])
+                plain = len(words) <= 3 and all(_bare(w) in self._known() or (len(words) > 1 and w.islower()) for w in words)
+                if not plain or re.search(r"\d|@", text[start : mark.start()]):
+                    yield start, mark.end()
+        if opened is not None:
+            yield opened, len(text)
 
     @staticmethod
     def _mask_accounts(text: str) -> str:
@@ -174,3 +212,10 @@ def _bare(word: str) -> str:
 def _starts_sentence(before: str, *, opens: bool) -> bool:
     before = before.rstrip()
     return opens if not before else bool(re.search(r"[.!?:]$|\d\.$|[\])]$", before))
+
+
+def _chat_lines(text: str) -> Iterator[Tuple[int, int]]:
+    turns = [turn.start() for turn in _CHAT.finditer(text)] + [len(text)]
+    for start, end in zip(turns, turns[1:]):
+        if _TO_EACH_OTHER.search(text[start:end].split(":", 1)[1]):
+            yield start, end
