@@ -8,6 +8,7 @@ court records have. It uses CAC, UCO, Dublin Core and PROV terms and mints none.
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -16,10 +17,12 @@ from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
 from rdflib.namespace import DCTERMS, XSD
 
 BASE = Namespace("https://w3id.org/caselinker/resource/")
+CAC = Namespace("https://cacontology.projectvic.org#")
 CAC_CORE = Namespace("https://cacontology.projectvic.org/core#")
 CAC_LEGAL = Namespace("https://cacontology.projectvic.org/legal-outcomes#")
 CAC_NCMEC = Namespace("https://cacontology.projectvic.org/us/ncmec#")
 UCO_CORE = Namespace("https://ontology.unifiedcyberontology.org/uco/core/")
+GUFO = Namespace("http://purl.org/nemo/gufo#")
 
 # Every other filing is a cac-core:Artifact. CAC's ConvictionRecord asks for how the conviction came about
 # and its date, which are not read, so a judgment is not typed as one.
@@ -30,6 +33,15 @@ FILING_CLASSES = {
     "information": CAC_LEGAL.CriminalInformation,
     "superseding_information": CAC_LEGAL.CriminalInformation,
 }
+# The stages a filing documents, in the order the law sets. A case shows the ones its filings show.
+STAGES = (
+    ("charged", ("complaint", "information", "superseding_information"), CAC.LegalProcessPhase),
+    ("indicted", ("indictment", "superseding_indictment"), CAC.LegalProcessPhase),
+    ("pleaded_guilty", ("plea_agreement", "plea_transcript"), CAC_LEGAL.PreTrialPhase),
+    ("sentenced", ("judgment", "amended_judgment"), CAC_LEGAL.SentencingPhase),
+)
+# Of several charging documents, the last one says what the case is about.
+_LATEST = ("complaint", "indictment", "superseding_indictment", "information", "superseding_information")
 _LINK_LABELS = {
     "docket": "same case number and district",
     "defendant": "same defendant and place",
@@ -93,12 +105,16 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
         sentences[str(g.value(node, RDFS.label))].append(node)
     taken: Dict[Tuple[str, str], int] = defaultdict(int)
 
+    charge_of = lambda offense: charges.get(offense) or by_class.get(match_charge(offense, [])[0])
+    map_stages(g, case, inv_uri)
+    events = map_offenses(g, case, inv_uri, charge_of)
+
     supports: List[Tuple[int, URIRef]] = []
     counts: Dict[str, set] = defaultdict(set)
     for position, fact in enumerate(facts):
         field, value, nodes = fact["field"], fact["value"], []
         if field in ("charge", "plea", "conviction"):
-            charge = charges.get(value["offense"]) or by_class.get(match_charge(value["offense"], [])[0])
+            charge = charge_of(value["offense"])
             if charge is not None:
                 nodes.append(charge)
                 g.add((charge, RDF.type, CAC_LEGAL.FederalCharge))
@@ -121,6 +137,10 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
             nodes += [ages[str(value["age"])]] if str(value["age"]) in ages else []
         elif field == "investigation" and value["what"] == "cybertip":
             nodes += g.subjects(RDF.type, CAC_NCMEC.NCMECCybertipReport)
+        for (filing_id, number), event in events.items():
+            convicted = field == "conviction" and str(g.value(event, DCTERMS.type)) == value["offense"]
+            if number == fact.get("count_number") and (filing_id == fact["filing_id"] or convicted):
+                nodes.append(event)
         supports += [(position, node) for node in nodes if (node, None, None) in g]
 
     filed = case.get("filings") or []
@@ -146,6 +166,79 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
         g.add((filing_iri(case_id, later[0]["filing_id"]), CAC_LEGAL.supersedes, filing_iri(case_id, first[0]["filing_id"])))
         g.add((filing_iri(case_id, first[0]["filing_id"]), CAC_LEGAL.supersededBy, filing_iri(case_id, later[0]["filing_id"])))
     return supports
+
+
+def map_stages(g: Graph, case: Dict[str, Any], inv_uri: URIRef) -> None:
+    """The legal stages the filings document, each with the day its first filing was entered, and the step to the next.
+
+    No step is stated against the dates: with several defendants one can be sentenced before another pleads.
+    """
+    found = []
+    for name, kinds, phase in STAGES:
+        filings = [f for f in case.get("filings") or () if f["doc_type"] in kinds]
+        if filings:
+            found.append((name, phase, filings, min((f["filed"] for f in filings if f.get("filed")), default="")))
+    if len(found) > 1 and found[0][0] == "charged" and found[1][0] == "indicted" and found[0][3] > found[1][3] > "":
+        found[:2] = found[1::-1]  # an information that came after the indictment
+    before: Optional[Tuple[URIRef, str]] = None
+    for name, phase, filings, entered in found:
+        node = BASE[f"case/{case['id']}/phase/{name}"]
+        for kind in (phase, CAC_CORE.Phase):
+            g.add((node, RDF.type, kind))
+        g.add((node, RDFS.label, Literal(name.replace("_", " "))))
+        g.add((inv_uri, CAC.hasPhase, node))
+        if entered:
+            g.add((node, GUFO.hasBeginPointInXSDDate, Literal(entered, datatype=XSD.date)))
+        for filing in filings:
+            g.add((filing_iri(case["id"], filing["filing_id"]), DCTERMS.references, node))
+        if before and not before[1] > entered > "":
+            g.add((before[0], CAC_LEGAL.transitionsToPhase, node))
+        before = (node, entered)
+
+
+def map_offenses(g: Graph, case: Dict[str, Any], inv_uri: URIRef, charge_of: Any) -> Dict[Tuple[str, int], URIRef]:
+    """One event for each numbered count of the last charging document: the offense, when it is said to have
+    happened, and the platform it names. What is charged is alleged. Nothing here says who was harmed.
+
+    Returns the event of each (filing, count number).
+    """
+    from caselinker.graphs.features_to_cac import _slug
+
+    counted = {fact["filing_id"] for fact in case.get("facts") or () if fact["field"] == "charge" and fact.get("count_number")}
+    charging = [f for f in case.get("filings") or () if f["filing_id"] in counted and f["doc_type"] in _LATEST]
+    if not charging:
+        return {}
+    filing_id = max(charging, key=lambda f: (f.get("filed") or "", _LATEST.index(f["doc_type"])))["filing_id"]
+    counts: Dict[int, Dict[str, List[Dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
+    for fact in case["facts"]:
+        if fact["filing_id"] == filing_id and fact.get("count_number"):
+            counts[fact["count_number"]][fact["field"]].append(fact["value"])
+    events = {}
+    for number, said in sorted(counts.items()):
+        if not said["charge"]:
+            continue
+        offense = said["charge"][0]["offense"]
+        event = events[(filing_id, number)] = BASE[f"case/{case['id']}/offense/{number}"]
+        g.add((event, RDF.type, CAC_CORE.Event))
+        g.add((event, RDFS.label, Literal(f"count {number} · {offense}")))
+        g.add((event, DCTERMS.identifier, Literal(number, datatype=XSD.integer)))
+        g.add((event, DCTERMS.type, Literal(offense)))
+        g.add((inv_uri, UCO_CORE.object, event))
+        g.add((filing_iri(case["id"], filing_id), DCTERMS.references, event))
+        charge = charge_of(offense)
+        if charge is not None:
+            g.add((charge, DCTERMS.subject, event))
+        if len(said["offense_date"]) == 1:  # a count with several ranges is a list of dates, and no one span
+            start, end = said["offense_date"][0]["start"], said["offense_date"][0]["end"]
+            g.add((event, DCTERMS.date, Literal(f"{start}/{end}")))  # an ISO 8601 interval, as exact as the count is
+            for point, day in ((GUFO.hasBeginPointInXSDDate, start), (GUFO.hasEndPointInXSDDate, end)):
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+                    g.add((event, point, Literal(day, datatype=XSD.date)))
+        for platform in said["platform"]:
+            node = BASE[f"platform/{_slug(platform['name'])}"]
+            if (node, None, None) in g:
+                g.add((event, CAC.usesChannel, node))
+    return events
 
 
 def build_evidence(case: Dict[str, Any], supports: Iterable[Tuple[int, URIRef]] = ()) -> Graph:
