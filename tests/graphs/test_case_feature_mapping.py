@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 from rdflib import Graph, Literal
-from rdflib.namespace import RDF, RDFS, XSD
+from rdflib.namespace import RDF, RDFS, SKOS, XSD
 
 REPO = Path(__file__).resolve().parents[2]
 for sub in ("tests", "tests/graphs", "ontology/pipeline"):
@@ -75,7 +75,8 @@ def test_a_conspiracy_charge_is_an_event_and_the_charge_stays_a_charge():
     events = list(g.subjects(RDF.type, CAC.ConspiracyToCommitCSA))
     assert len(events) == 1
     charge_labels = [str(g.value(c, RDFS.label)) for c in g.subjects(RDF.type, CAC_LEGAL.CriminalCharge)]
-    assert "conspiracy to produce CSAM" in charge_labels  # the release says child pornography
+    assert "conspiracy to produce CSAM" in charge_labels
+    assert Literal("conspiracy to produce child pornography") in set(g.objects(None, SKOS.altLabel))  # the words of the release
     assert "sexual exploitation of a minor" in charge_labels
 
 
