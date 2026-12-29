@@ -1895,6 +1895,8 @@ class CaseToCAC:
 
         # Collapse synonym charge strings that map to the same CAC class/cluster
         # (e.g. "child porn" + "child pornography" + "possession of child pornography").
+        # A judgment that does not number its counts gives no total.
+        uncounted = any(isinstance(charge, dict) and charge.get("count", 1) is None for charge in charges_raw)
         charges_raw = self._collapse_duplicate_charges(charges_raw, warnings)
 
         has_charges = bool(charges_raw)
@@ -1948,7 +1950,7 @@ class CaseToCAC:
             self._evidence("charge", "conspiracy", "conspiracy", evt_uri)
 
         # CAC has no per-charge count; chargeCount is the proceeding's total.
-        if proceeding_uri is not None and total_counts:
+        if proceeding_uri is not None and total_counts and not uncounted:
             g.add((proceeding_uri, CAC_LEGAL.chargeCount,
                    Literal(total_counts, datatype=XSD.nonNegativeInteger)))
 
