@@ -34,6 +34,7 @@ _LINK_LABELS = {
     "docket": "same case number and district",
     "defendant": "same defendant and place",
     "file_name": "court file named after the release",
+    "codefendant": "release about another defendant of the case",
 }
 _SENTENCES = {"prison_term": "", "supervised_release": " supervised release", "probation": " probation"}
 

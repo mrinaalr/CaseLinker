@@ -102,6 +102,24 @@ def test_the_year_of_a_case_is_the_earliest_number_its_filings_print():
     assert L.opened({"filings": [{"pages": [{"text": "No number.\n"}]}]}) is None
 
 
+@pytest.mark.parametrize(
+    "judgment_names, method",
+    [
+        (["ISOLDE FARROW"], "codefendant"),  # the sentence is someone else's
+        (["QUILLON MARDEN"], "defendant"),
+        (["ISOLDE FARROW", "QUILLON MARDEN"], "defendant"),
+        ([], "defendant"),  # a judgment whose caption cannot be read says nothing
+    ],
+)
+@pytest.mark.parametrize("text", [NAMED, NAMED + " The case is 5:21-cr-417."])
+def test_a_release_about_another_defendant_is_marked(judgment_names, method, text):
+    caption = "UNITED STATES OF AMERICA\nv.\n{}\nDefendants.\nCase No. 5:21-cr-00417\n"
+    case = court(caption=caption.format("QUILLON MARDEN,\nISOLDE FARROW,"))
+    case["judged_keys"] = L.defendant_keys([{"pages": [{"text": caption.format(",\n".join(judgment_names))}]}], TEXAS)
+    [(_, _, found)] = L.links_for([case], [release(text=text)])
+    assert found == ("docket" if method == "defendant" and "cr-417" in text else method)
+
+
 def test_a_file_name_does_not_link_a_case_about_something_else():
     export = court("pacer_tx_ag_2021_001", caption="No caption here.\n", statutes=["50 U.S.C. 4819"])
     assert L.links_for([export], [release(text="A man was charged.")]) == []
