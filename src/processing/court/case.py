@@ -104,7 +104,10 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
         kind, _, mark = fact.value["label"].rpartition(" ")
         labels.setdefault((kind, mark.isdigit()), set()).add(mark)
     conduct = sorted({f.value["what"] for f in stated("conduct")})
-    methods = sorted({f.value["what"] for f in stated("investigation")})
+    methods = {f.value["what"] for f in stated("investigation")}
+    senders = sorted({f.value["name"] for f in stated("investigation") if f.value["what"] == "cybertip_reporter"})
+    devices = sorted({f.value["device"] for f in stated("investigation") if "device" in f.value})
+    steps = {step: step in methods for step in ("search_warrant", "device_seizure", "forensic_exam")}
     districts = [name for name, _ in Counter(f.value["name"] for f in get("district")).most_common(1)]
     return {
         "id": record["id"],
@@ -118,7 +121,9 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
         "extracted_features": {
             "date_range": {"start": min(r["start"] for r in ranges), "end": max(r["end"] for r in ranges)} if ranges else None,
             "case_demographics": {"ages": ages, "age_range": None} if ages else None,
-            "investigation_types": methods,
+            "investigation_types": sorted(methods & {"cybertip", "undercover"}),
+            "cybertip_reporter": {"kind": "esp" if senders else "unstated", "esps": senders, "category": None} if "cybertip" in methods else None,
+            "investigative_steps": {**steps, **({"devices": devices} if devices else {})} if any(steps.values()) else None,
             "agencies_involved": sorted({f.value["name"] for f in get("agency")}),
             "legal_context": {"statutes": statutes, "federal_districts": districts, "operations": []},
             "prosecution_outcome": {
