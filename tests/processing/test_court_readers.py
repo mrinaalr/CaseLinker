@@ -372,7 +372,7 @@ def test_steps_of_the_investigation(said, value):
 
 @pytest.mark.parametrize("said", [
     "I make this affidavit in support of a search warrant issued to search his home.",
-    "This is an application for a search warrant to seize the phone.",
+    "Agents wrote an application for a search warrant to seize the phone.",
     "This affidavit is submitted for the limited purpose of securing a search warrant.",
     "I have participated in the execution of numerous search warrants and seized computers.",
     "Based on my training and experience, a search warrant executed on a home finds devices.",
