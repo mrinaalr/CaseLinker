@@ -450,6 +450,7 @@
           <p>CaseLinker is a project designed to group and visualize statistical and contextual information from cases involving Internet Crimes Against Children.</p>
           <div class="stats">
             <div class="stat"><b>14,564</b><span>case reports</span></div>
+            <div class="stat"><b>347</b><span>court cases</span></div>
             <div class="stat"><b>348,821</b><span>extracted features</span></div>
             <div class="stat"><b>4,000+</b><span>agencies</span></div>
             <div class="stat"><b>76</b><span>sources</span></div>
@@ -778,15 +779,18 @@
         kicker: "Deeper · court records",
         nav: "PACER / RECAP",
         title: "PACER / RECAP collection",
-        lede: "Federal dockets are a court-record overlay beside the 10,362 press-release case graphs. Collection goes through CourtListener’s RECAP archive.",
+        lede: "Press releases give breadth, court filings give depth. Filings come from CourtListener’s RECAP archive and are linked to the release about the same case.",
         points: [
+          ["From release to court case", "releases2recap.py finds the federal case behind each stored release and saves its free filings. ingest_cases.py reads them by rules into charges, dates, pleas, sentences and investigation steps, with names withheld, and links the case to its release."],
           ["Who might have a docket", "corpus2pacer.py. Tier A: federal ingestion source. B: federal prosecuting or investigating agency. C: narrative signals (U.S. District Court, federal indictment language, criminal docket pattern). Any tier includes the case; confidence is high / medium / low."],
           ["Fetch", "cases2records.py. By default downloads only free docs already in RECAP (is_available=True). PACER purchases are off unless you pass --charge-pacer. Court records run $3–5 each; the pacer-v1 dataset holds 30 cases and 98 documents. --key-docs pulls indictment / plea / sentencing, max 4 per case. --dry-run audits free vs needs PACER with no downloads and no charges."],
           ["What stays local", "PDFs land in ontology/PACER/ on your machine; they are never committed."],
-          ["Coding and graphs", "Cases are coded into evidence bundles under state_machines/ (events, participants, order, sources). Each dataset emits CASE/UCO/CAC graphs, loaded as urn:caselinker:pacer:<case>:evidence, :trajectories and :observations by rebuild_oxigraph.py --pacer-release."]
+          ["Affordances for Harm", "30 cases are coded act by act into evidence bundles under state_machines/ (events, participants, order, sources). Each dataset emits CASE/UCO/CAC graphs, loaded as urn:caselinker:pacer:<case>:evidence, :trajectories and :observations by rebuild_oxigraph.py --pacer-release."]
         ],
         figure: "corpus2pacer.py  →  cases2records.py (RECAP, free default)  →  coded bundles  →  release graphs  →  Oxigraph  ·  /lifecycle",
         links: [
+          repo("collector/pacer/releases2recap.py", "releases2recap.py"),
+          repo("ARCHITECTURE.md#court-filings", "ARCHITECTURE.md · Court filings"),
           repo("collector/pacer/corpus2pacer.py", "corpus2pacer.py"),
           repo("collector/pacer/cases2records.py", "cases2records.py"),
           repo("ontology/PACER/BULK_FOLDER/pacer_cost.csv", "pacer_cost.csv"),
