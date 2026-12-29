@@ -13,9 +13,9 @@ from caselinker.linkage.districts import district_from_court_id
 TEXAS = "Western District of Texas"
 
 
-def release(press_id, name, district=TEXAS):
+def release(press_id, name, district=TEXAS, date="2021-06-01"):
     text = f"{name}, 41, was sentenced."
-    return press_id, "", {"person_spans": [[0, len(name)]], "legal_context": {"federal_districts": [district]}}, text
+    return press_id, "", {"person_spans": [[0, len(name)]], "legal_context": {"federal_districts": [district]}, "date_range": {"start": date}}, text
 
 
 INDEX = [release("tx_ag_2021_001", "Quillon Marden"), release("tx_ag_2021_002", "Isolde Farrow"), release("tx_ag_2021_003", "Quillon Marden"),
@@ -66,6 +66,22 @@ def test_only_dockets_about_a_release_are_saved(tmp_path):
     assert sorted((c["case_id"], c["releases"]) for c in state["cases"].values()) == [
         ("tx_ag_2021_001", ["tx_ag_2021_001", "tx_ag_2021_003"]), ("ut_ag_2021_001", ["ut_ag_2021_001"])]
     assert sorted(p.parent.name for p in tmp_path.rglob("*.pdf")) == ["tx_ag_2021_001"] * 2 + ["ut_ag_2021_001"] * 2
+
+
+def test_a_case_listed_under_two_docket_ids_is_saved_once(tmp_path):
+    first, again, other = docket(1, "Quillon Marden"), docket(2, "Quillon Marden"), docket(3, "Isolde Farrow")
+    first["docketNumber"], again["docketNumber"] = "5:21-cr-00417-ABC", "5:21-cr-00417"
+    assert [c["case_id"] for c in run(Client(([first, again, other], None)), tmp_path)["cases"].values()] == ["tx_ag_2021_001", "tx_ag_2021_002"]
+    third = docket(4, "Quillon Marden")
+    third["docketNumber"] = "5:21-cr-417-ABC-1"
+    (tmp_path / R.STATE).write_text((tmp_path / R.STATE).read_text().replace('"next": ""', '"next": "more/"'))
+    assert len(run(Client(([third], None)), tmp_path)["cases"]) == 2  # a later run knows what was saved
+
+
+def test_a_case_opened_long_after_the_release_is_not_about_it(tmp_path):
+    late = docket(1, "Quillon Marden")
+    late["docketNumber"] = "5:25-cr-00417-ABC"
+    assert run(Client(([late], None)), tmp_path)["cases"] == {}
 
 
 def test_file_names_say_which_release_they_belong_to_so_ingest_groups_them(tmp_path):

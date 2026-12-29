@@ -22,12 +22,13 @@ import sqlite3
 import sys
 from contextlib import closing
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Set, Tuple
+from typing import Any, Dict, Iterable, List, Tuple
 
 from caselinker.collector.pacer.cases2records import CourtListenerClient, _load_dotenv, save_filings, save_free_filings
 from caselinker.collector.pacer.recap_limits import RecapLimitReached
-from caselinker.linkage.court_links import docket_keys, press_keys
+from caselinker.linkage.court_links import case_year, docket_keys, press_keys, too_old
 from caselinker.linkage.districts import district_from_court_id, resolve_district
+from caselinker.linkage.engine import extract_dockets
 from caselinker.storage.document_store import iter_releases
 
 SUBJECT = '("child pornography" OR "sexual exploitation of a minor" OR "coercion and enticement" OR "child sexual abuse material")'
@@ -35,25 +36,31 @@ STATE = "releases2recap.json"
 MAX_PAGES = 150  # longer files are trial transcripts and exhibits
 
 
-def release_index(releases: Iterable[Tuple[str, str, Dict[str, Any], str]]) -> Dict[str, Set[str]]:
-    """Match key -> ids of the releases that name a person, or print a case number, in that district."""
-    index: Dict[str, Set[str]] = {}
+def release_index(releases: Iterable[Tuple[str, str, Dict[str, Any], str]]) -> Dict[str, Dict[str, Any]]:
+    """Match key -> the releases that name a person, or print a case number, in that district, each with its date."""
+    index: Dict[str, Dict[str, Any]] = {}
     for release_id, url, features, text in releases:
         stored = tuple((features.get("legal_context") or {}).get("federal_districts") or ())
         for key in press_keys(text, features.get("person_spans") or (), resolve_district(url, stored, text)):
-            index.setdefault(key, set()).add(release_id)
+            index.setdefault(key, {})[release_id] = (features.get("date_range") or {}).get("start")
     return index
 
 
-def matches(dockets: Iterable[Dict[str, Any]], index: Dict[str, Set[str]]) -> List[Tuple[Dict[str, Any], List[str]]]:
+def matches(dockets: Iterable[Dict[str, Any]], index: Dict[str, Dict[str, Any]]) -> List[Tuple[Dict[str, Any], List[str]]]:
     """The dockets that are about one of the releases, with the ids of those releases."""
     found = []
     for docket in dockets:
         keys = docket_keys(docket.get("party") or (), docket.get("docketNumber") or "", district_from_court_id(docket.get("court_id") or ""))
-        releases = sorted(set().union(*(index.get(key, ()) for key in keys)))
+        year = case_year(docket.get("docketNumber") or "")
+        releases = sorted({release for key in keys for release, released in index.get(key, {}).items() if not too_old(released, year)})
         if releases:
             found.append((docket, releases))
     return found
+
+
+def _number(court: str, docket_number: str) -> Tuple[Any, ...]:
+    """A case number without the judge's initials. CourtListener lists some cases twice, under two docket ids."""
+    return court, *(extract_dockets(docket_number)[:1] or (docket_number,))
 
 
 def free_files(docket: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -71,21 +78,23 @@ def save_state(out: Path, state: Dict[str, Any]) -> None:
     draft.replace(out / STATE)
 
 
-def sweep(client: Any, index: Dict[str, Set[str]], out: Path, *, cases: int, filed_after: str) -> Dict[str, Any]:
+def sweep(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, cases: int, filed_after: str) -> Dict[str, Any]:
     """List dockets page by page until ``cases`` are saved. The state is written after each page."""
     state = load_state(out)
     first = {"type": "r", "q": SUBJECT, "docket_number": "cr", "available_only": "on", "order_by": "score desc", "filed_after": filed_after}
     taken = {row["case_id"] for row in state["cases"].values()}
+    held = {_number(row["court"], row["docket_number"]) for row in state["cases"].values()}
     while len(state["cases"]) < cases and state["next"] != "":
         page = client._request("GET", state["next"] or "search/", **({} if state["next"] else {"params": first})).json()
         for docket, releases in matches(page.get("results") or (), index):
-            files, key = free_files(docket), str(docket["docket_id"])
+            files, key, number = free_files(docket), str(docket["docket_id"]), _number(docket["court_id"], docket["docketNumber"])
             case_id = next((r for r in releases if r not in taken), None)
-            if not files or key in state["cases"] or case_id is None or len(state["cases"]) >= cases:
+            if not files or key in state["cases"] or number in held or case_id is None or len(state["cases"]) >= cases:
                 continue
             saved, errors = save_filings(client, files, case_id=case_id, out_dir=out / case_id)
             if saved:
                 taken.add(case_id)
+                held.add(number)
                 state["cases"][key] = {
                     "case_id": case_id, "releases": releases, "court": docket["court_id"], "docket_number": docket["docketNumber"],
                     "files": len(saved), "failed": len(errors), "complete": not (docket.get("meta") or {}).get("more_docs"),
