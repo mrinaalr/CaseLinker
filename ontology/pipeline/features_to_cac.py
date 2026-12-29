@@ -3039,10 +3039,18 @@ class CaseToCAC:
     def _open_local_sqlite() -> Any:
         """
         Open the local SQLite file case export reads, or None when that file
-        is absent. Repo-root caselinker.db, then config.DATABASE_PATH.
+        is absent. CASELINKER_DB when set, then repo-root caselinker.db, then
+        config.DATABASE_PATH. A CASELINKER_DB naming a missing file raises
+        FileNotFoundError instead of opening another database.
         """
-        db_path = _REPO_ROOT / "caselinker.db"
-        if not db_path.is_file():
+        env_db = os.getenv("CASELINKER_DB", "").strip()
+        if env_db:
+            db_path = Path(env_db)
+            if not db_path.is_file():
+                raise FileNotFoundError(f"CASELINKER_DB does not exist: {db_path}")
+        else:
+            db_path = _REPO_ROOT / "caselinker.db"
+        if not env_db and not db_path.is_file():
             try:
                 cfg_path = _REPO_ROOT / "config.py"
                 if cfg_path.is_file():
@@ -3112,7 +3120,8 @@ class CaseToCAC:
         Load a case dict from a database.
 
         Priority order:
-          1. Local SQLite (caselinker.db at repo root, configured via config.DATABASE_PATH)
+          1. Local SQLite (CASELINKER_DB when set, else caselinker.db at
+             repo root, configured via config.DATABASE_PATH)
           2. PostgreSQL via DATABASE_URL (when running against the cloud DB)
         Returns None if neither is available or the case is not found.
         """
@@ -3124,9 +3133,11 @@ class CaseToCAC:
     @staticmethod
     def _load_from_local_sqlite(case_id: str) -> Optional[Dict[str, Any]]:
         """
-        Load a case from the local SQLite DB (caselinker.db) using the
-        CaseLinker SQLite CaseStorage class. Returns None if the DB file is
-        absent, the module fails to import, or the case is not found.
+        Load a case from the local SQLite DB (CASELINKER_DB when set, else
+        caselinker.db) using the CaseLinker SQLite CaseStorage class.
+        Returns None if the DB file is absent, the module fails to import,
+        or the case is not found. A CASELINKER_DB naming a missing file
+        raises FileNotFoundError.
         """
         storage = CaseToCAC._open_local_sqlite()
         if storage is None:
@@ -3446,7 +3457,8 @@ def main() -> None:
     CLI entry point.
 
     Default behaviour: load real cases from the local SQLite DB
-    (caselinker.db at the repo root). PostgreSQL is used as a fallback
+    (CASELINKER_DB when set, else caselinker.db at the repo root).
+    PostgreSQL is used as a fallback
     when DATABASE_URL is set. The azicac_2011_006 fixture is the last
     resort and is only kept as training wheels for environments without
     any DB.
@@ -3463,8 +3475,8 @@ def main() -> None:
 
     case_ids: List[str] = sys.argv[1:] if len(sys.argv) > 1 else ["azicac_2011_006"]
 
-    print(f"Loading {len(case_ids)} case(s) from local SQLite DB at "
-          f"{_REPO_ROOT / 'caselinker.db'}")
+    local_db = os.getenv("CASELINKER_DB", "").strip() or str(_REPO_ROOT / "caselinker.db")
+    print(f"Loading {len(case_ids)} case(s) from local SQLite DB at {local_db}")
     print()
 
     overall_ok = True

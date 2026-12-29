@@ -591,7 +591,8 @@ async def log_requests(request: Request, call_next):
     
     return response
 
-# Initialize storage
+# Initialize storage. Precedence: caselinker serve --db, then DATABASE_URL
+# (PostgreSQL), then CASELINKER_DB, then config.DATABASE_PATH.
 if os.getenv("CASELINKER_SERVE") == "1" and os.getenv("CASELINKER_SERVE_DB", "").strip():
     from caselinker.serve import serve_database_path
 
@@ -601,6 +602,12 @@ elif os.getenv("DATABASE_URL"):
     # PostgreSQL - use DATABASE_URL directly
     storage = CaseStorage()
     db_path = None  # PostgreSQL doesn't use file path
+elif os.getenv("CASELINKER_DB", "").strip():
+    # SQLite at the path CASELINKER_DB names (same rule as src/main.py's
+    # get_database_path). Like the fallback below, a missing file is
+    # created empty; the graph builder is the one that errors on it.
+    db_path = Path(os.getenv("CASELINKER_DB", "").strip())
+    storage = CaseStorage(str(db_path))
 else:
     # SQLite - use file path
     try:

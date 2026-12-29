@@ -3,8 +3,9 @@
 
 Writes a case graph and, by default, its provenance sidecar. Turtle is taken
 from the mapped triples, not from a Dataset's empty default graph. When
-DATABASE_URL is set, cases are read from Postgres. A ``done.txt`` in the
-output directory lets a stopped run continue.
+DATABASE_URL is set, cases are read from Postgres; otherwise the local
+SQLite file is CASELINKER_DB when set, else ``caselinker.db`` in the repo
+root. A ``done.txt`` in the output directory lets a stopped run continue.
 """
 
 from __future__ import annotations
@@ -32,11 +33,27 @@ _REJECTED_IRIS = (
 
 
 
+def _local_sqlite_path() -> Path:
+    """The local SQLite file: CASELINKER_DB when set, else repo-root caselinker.db.
+
+    A CASELINKER_DB naming a missing file raises FileNotFoundError instead
+    of opening another database.
+    """
+    env_db = os.getenv("CASELINKER_DB", "").strip()
+    if env_db:
+        db_path = Path(env_db)
+        if not db_path.is_file():
+            raise FileNotFoundError(f"CASELINKER_DB does not exist: {db_path}")
+        return db_path
+    return REPO_ROOT / "caselinker.db"
+
+
 def _open_export_storage(*, postgres_only: Optional[bool] = None) -> Tuple[Any, str]:
     """Postgres when DATABASE_URL is set, otherwise the local SQLite file.
 
-    A local ``caselinker.db`` must not hide the production corpus while
-    DATABASE_URL is set. Pass ``postgres_only=False`` to force SQLite.
+    A local SQLite file must not hide the production corpus while
+    DATABASE_URL is set. Pass ``postgres_only=False`` to force SQLite
+    (CASELINKER_DB when set, else repo-root caselinker.db).
     """
     from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
 
@@ -48,7 +65,9 @@ def _open_export_storage(*, postgres_only: Optional[bool] = None) -> Tuple[Any, 
         return storage, "postgres"
     storage = CaseToCAC._open_local_sqlite()
     if storage is None:
-        raise FileNotFoundError("No local caselinker.db and DATABASE_URL is not set")
+        raise FileNotFoundError(
+            "No local caselinker.db and neither DATABASE_URL nor CASELINKER_DB is set"
+        )
     return storage, "sqlite"
 
 
@@ -380,7 +399,11 @@ def generate_graph_for_ids(case_ids: List[str]) -> Dict[str, Any]:
 
 
 def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional[bool] = None) -> List[str]:
-    """Case ids in storage order. Postgres when DATABASE_URL is set."""
+    """Case ids in storage order.
+
+    Postgres when DATABASE_URL is set; otherwise the SQLite file at
+    ``db_path``, else CASELINKER_DB, else repo-root caselinker.db.
+    """
     use_postgres = postgres_only if postgres_only is not None else bool(os.getenv("DATABASE_URL"))
     if use_postgres and db_path is None:
         from caselinker.graphs.features_to_cac import CaseToCAC  # noqa: E402
@@ -397,7 +420,7 @@ def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional
             return_connection(conn)
     import sqlite3
 
-    db = db_path or (REPO_ROOT / "caselinker.db")
+    db = db_path or _local_sqlite_path()
     if not db.is_file():
         raise FileNotFoundError(f"Database not found: {db}")
     conn = sqlite3.connect(str(db))
@@ -408,11 +431,17 @@ def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional
 
 
 def _year_fixes() -> Dict[str, Dict[str, Any]]:
-    """Publication-year corrections from the local corpus (same rule as the AfH numbers)."""
+    """Publication-year corrections from the local corpus (same rule as the AfH numbers).
+
+    Reads CASELINKER_DB when set, else repo-root caselinker.db.
+    """
     import sqlite3
     sys.path.insert(0, str(ONTOLOGY / "platform_affordance_evidence" / "afh_manifest"))
     from afhq1.labels import year_corrections  # noqa: E402
-    conn = sqlite3.connect(f"file:{REPO_ROOT / 'caselinker.db'}?mode=ro", uri=True)
+    db_path = _local_sqlite_path()
+    if not db_path.is_file():
+        raise FileNotFoundError(f"Database not found: {db_path}")
+    conn = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro", uri=True)
     try:
         return year_corrections(conn)
     finally:
@@ -439,7 +468,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_GRAPH_DIR, help="output directory")
     parser.add_argument("--ids", nargs="*", help="case ids (default: every case in the database)")
-    parser.add_argument("--sqlite", action="store_true", help="read caselinker.db even if DATABASE_URL is set")
+    parser.add_argument("--sqlite", action="store_true", help="read the local SQLite database (CASELINKER_DB or caselinker.db) even if DATABASE_URL is set")
     parser.add_argument("--no-provenance", action="store_true")
     parser.add_argument("--no-resume", action="store_true")
     parser.add_argument("--no-shacl", action="store_true")
