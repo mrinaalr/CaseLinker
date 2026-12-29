@@ -73,6 +73,7 @@
         </div>
 
         <p class="src-note cl-small cl-muted">Public records only; independent research tool, not affiliated with NCMEC, any ICAC task force or agency. UMass Amherst HRPO Determination #7668.</p>
+        <p class="src-note cl-small" id="src-court" hidden></p>
 
         <div class="cl-toolbar src-toolbar">
             <div class="src-toolbar__left">
@@ -92,6 +93,14 @@
 
     <script src="/viz-assets/sources-search.js?v=1"></script>
     <script>
+        // Court cases have no card: a filing comes from a court, not from an agency's news page.
+        fetch('/api/stats?scope=pacer').then((r) => (r.ok ? r.json() : null)).then((s) => {
+            const line = document.getElementById('src-court');
+            const { pacer, linked } = (s && s.corpus) || {};
+            if (!pacer) return;
+            line.innerHTML = `Beside these, the corpus holds <b>${srcFmt(pacer)}</b> federal court cases read from PACER and RECAP filings. ${srcFmt(linked)} of the releases are about one of them. <a href="/lifecycle">See the cases</a>.`;
+            line.hidden = false;
+        }).catch(() => {});
         // Load sources from Cases file and API
         async function loadSources() {
             // Static sources from Cases file
