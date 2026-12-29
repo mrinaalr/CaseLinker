@@ -91,7 +91,7 @@ def test_a_stored_answer_of_one_scope_is_never_read_as_another():
     ids = ["tx_ag_2021_001", "tx_ag_2021_002"]
     keys = {scope: scope_key(scope, ids, [court(), court("pacer_alone", ())]) for scope in ("press", "all", "pacer")}
     assert keys["press"][0] == 2 and len({k[0] for k in keys.values()}) == len({k[1] for k in keys.values()}) == 3
-    assert {s: len(k[2]) for s, k in keys.items()} == {"press": 2, "all": 3, "pacer": 2}
+    assert {s: set(k[2]) for s, k in keys.items()} == {"press": set(ids), "all": {*ids, "pacer_alone"}, "pacer": {"pacer_x", "pacer_alone"}}
 
 
 def test_the_version_follows_what_court_cases_say_and_not_when_they_were_stored():
