@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+from caselinker.analysis.scope import SCOPES, cases_in_scope  # noqa: E402
 from caselinker.storage.facet_tree import DEFAULT_FACET_ORDER, build_facet_tree, count_nodes, primary_bucket  # noqa: E402
 from caselinker.storage.storage import CaseStorage  # noqa: E402
 
@@ -55,7 +56,7 @@ def _text_len(case: Dict[str, Any]) -> int:
     return len(t) if isinstance(t, str) else 0
 
 
-def run_report(db_path: Path) -> str:
+def run_report(db_path: Path, scope: str = "all") -> str:
     if not db_path.exists():
         return (
             f"Database not found: {db_path}\n"
@@ -63,7 +64,7 @@ def run_report(db_path: Path) -> str:
         )
 
     storage = CaseStorage(str(db_path))
-    cases = storage.get_all_cases(include_raw_data=True)
+    cases = cases_in_scope(storage, scope, include_raw_data=True)
     lines: List[str] = []
 
     def out(s: str = "") -> None:
@@ -72,6 +73,7 @@ def run_report(db_path: Path) -> str:
     n = len(cases)
     out("=== CaseLinker — Interesting ICAC stats ===")
     out(f"Database: {db_path}")
+    out(f"Documents read: {scope}")
     out(f"Total cases: {n}")
     out()
 
@@ -262,6 +264,7 @@ def main() -> None:
         default=None,
         help="Path to caselinker.db (default: repo root caselinker.db or CASELINKER_DB)",
     )
+    parser.add_argument("--scope", choices=SCOPES, default="all", help="Press releases and court cases, or one of them")
     args = parser.parse_args()
     db = args.db
     if db is None:
@@ -270,7 +273,7 @@ def main() -> None:
     else:
         db = db.resolve()
 
-    report = run_report(db)
+    report = run_report(db, args.scope)
     print(report)
 
 

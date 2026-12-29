@@ -5403,7 +5403,7 @@ _ontology_feature_rows_count: int = -1
 def _ontology_feature_rows_cached() -> List[Dict[str, Any]]:
     """Lean id/platform/agency rows; invalidated when corpus case count changes."""
     global _ontology_feature_rows_mem, _ontology_feature_rows_count
-    count = get_case_count()
+    count = scope_version()
     if (
         _ontology_feature_rows_mem is not None
         and _ontology_feature_rows_count == count
