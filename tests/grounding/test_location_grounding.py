@@ -141,3 +141,30 @@ def test_svicac_releases_default_to_california():
     from caselinker.processing.location_grounding import source_default_state
 
     assert source_default_state("SVICAC") == "CA"
+
+
+_DATELINE_CASES = [
+    # (place, sentence, expected status, expected FIPS prefix or None)
+    ("Birmingham", "WASHINGTON – A Birmingham, Ala., man and a Davenport, Fla., man were sentenced today.", "grounded", "01"),
+    ("Davenport", "WASHINGTON – A Birmingham, Ala., man and a Davenport, Fla., man were sentenced today.", "grounded", "12"),
+    ("Davenport", "A Davenport, Fla. County Sheriff deputy was charged.", "grounded", "12"),
+    ("Kansas City", "Kansas City, Mo., police arrested a man.", "grounded", "29"),
+    ("Seattle", "WASHINGTON – A Pennsylvania man and a Seattle, Wash., man were sentenced.", "grounded", "53"),
+    ("Seattle", "WASHINGTON – A Seattle, Wash., man was sentenced.", "grounded", "53"),
+    ("Washington", "WASHINGTON – The Justice Department announced charges.", "grounded", "11"),
+    ("Portland", "Portland, Maine, and Portland, Ore., men were charged.", "ambiguous", None),
+    ("Beaver, Washington Counties", "Pennsylvania prosecutors charged residents of Beaver, Washington Counties.", "ungrounded", None),
+]
+
+
+@pytest.mark.parametrize(("place", "sentence", "status", "fips_prefix"), _DATELINE_CASES)
+def test_printed_state_and_washington_dateline(lg, place, sentence, status, fips_prefix):
+    # Issue #225: the state printed after a place wins over other states in the sentence,
+    # a "WASHINGTON –" dateline is D.C. for "Washington" only, and a county list is not a state.
+    r = lg.ground_case_locations([place], source=None, case_text=sentence, case_id="t225")[0]
+    assert r["status"] == status, r
+    if fips_prefix is None:
+        assert not (r["fips"] or "").startswith("53"), r
+        assert r["fips"] != "2360545", r
+    else:
+        assert (r["fips"] or "")[:2] == fips_prefix, r
