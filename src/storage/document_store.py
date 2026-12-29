@@ -14,6 +14,7 @@ filings, every fact read from them, and the press cases about the same prosecuti
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
@@ -140,12 +141,23 @@ def _stored_id(cursor: Any, dialect: str, case: Dict[str, Any]) -> Optional[str]
 
 
 def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: str = "sqlite") -> int:
-    """Store court cases and link them. Storing a case again replaces what its last reading said."""
+    """Store court cases and link them. Storing a case again replaces what its last reading said.
+
+    A court case is kept next to its press release, so one that no stored release is about is left out.
+    ``KEEP_UNLINKED_CASES=1`` stores it anyway, for a database of court cases alone.
+    """
     from caselinker.linkage.court_links import links_for
+    from caselinker.processing.document_kinds import needs_release
 
     now = datetime.now().isoformat()
     ids = [_stored_id(cursor, dialect, case) for case in cases]
     cases = [{**case, "id": case_id} for case, case_id in zip(cases, ids) if case_id]
+    links = links_for(cases, _releases(cursor, dialect))
+    linked = {case_id for case_id, _, _ in links}
+    alone = [] if os.getenv("KEEP_UNLINKED_CASES") == "1" else sorted(c["id"] for c in cases if c["id"] not in linked and needs_release(c))
+    if alone:
+        print(f"✓ left out {len(alone)} court case(s) that no stored press release is about: {', '.join(alone)}. KEEP_UNLINKED_CASES=1 stores them.")
+        cases = [case for case in cases if case["id"] not in alone]
     for case in cases:
         case_id = case["id"]
         features = case.get("extracted_features") or {}
@@ -183,7 +195,6 @@ def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: 
                 for position, fact in enumerate(case.get("facts") or ())
             ],
         )
-    links = links_for(cases, _releases(cursor, dialect))
     if links:
         cursor.executemany(_sql(dialect, "INSERT INTO document_case_links VALUES (?, ?, ?)"), links)
     return len(cases)

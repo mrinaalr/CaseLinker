@@ -311,8 +311,10 @@ def test_a_mixed_run_hands_press_releases_the_frame_they_always_got(tmp_path, mo
     assert len(given) == 2  # no press release, no press readers
 
 
-def test_a_court_case_is_not_written_to_the_press_table(tmp_path):
+def test_a_court_case_is_not_written_to_the_press_table(tmp_path, monkeypatch):
     import sqlite3
+
+    monkeypatch.setenv("KEEP_UNLINKED_CASES", "1")
 
     from caselinker.pipeline import store
 
