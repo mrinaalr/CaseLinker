@@ -1123,10 +1123,18 @@ def save_free_filings(
     Filings already on disk are not downloaded again.
     """
     filings = client.free_filings(court, docket_number)
+    saved, errors = save_filings(client, filings[:max_docs], case_id=case_id, out_dir=out_dir)
+    return {"case_id": case_id, "free_filings": len(filings), "saved": saved, "errors": errors}
+
+
+def save_filings(
+    client: CourtListenerClient, filings: List[Dict[str, Any]], *, case_id: str, out_dir: Path
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Download free filings that are not on disk yet. Returns (on disk, failed)."""
     used_names: Dict[str, int] = {}
     saved, errors = [], []
     out_dir.mkdir(parents=True, exist_ok=True)
-    for doc in filings[:max_docs]:
+    for doc in filings:
         description = (doc.get("short_description") or doc.get("description") or "").strip()
         number = doc.get("document_number")
         attachment = doc.get("attachment_number")
@@ -1153,7 +1161,7 @@ def save_free_filings(
                 continue
             path.write_bytes(content)
         saved.append(row)
-    return {"case_id": case_id, "free_filings": len(filings), "saved": saved, "errors": errors}
+    return saved, errors
 
 
 def _spec_from_args(args: argparse.Namespace) -> CaseSpec:

@@ -103,7 +103,7 @@ def _rows(cursor: Any) -> List[Dict[str, Any]]:
     return [dict(row) if isinstance(row, dict) else dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
-def _releases(cursor: Any, dialect: str) -> Iterator[Tuple[str, str, Dict[str, Any], str]]:
+def iter_releases(cursor: Any, dialect: str) -> Iterator[Tuple[str, str, Dict[str, Any], str]]:
     """Every press case with its text, a page at a time. The text is compared and dropped."""
     last = ""
     while True:
@@ -154,7 +154,7 @@ def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: 
     now = datetime.now(timezone.utc).isoformat()
     ids = [_stored_id(cursor, dialect, case) for case in cases]
     cases = [{**case, "id": case_id} for case, case_id in zip(cases, ids) if case_id]
-    links = links_for(cases, _releases(cursor, dialect))
+    links = links_for(cases, iter_releases(cursor, dialect))
     linked = {case_id for case_id, _, _ in links}
     alone = [] if os.getenv("KEEP_UNLINKED_CASES") == "1" else sorted(c["id"] for c in cases if c["id"] not in linked and needs_release(c))
     if alone:

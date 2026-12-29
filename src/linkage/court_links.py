@@ -106,11 +106,16 @@ def _names_in(line: str) -> Set[str]:
 
 def opened(record: Dict[str, Any]) -> Optional[int]:
     """The year in the case number a filing prints first, the earliest when the filings print several."""
-    found = (_CASE_YEAR.search(filing["pages"][0]["text"]) for filing in record["filings"])
-    return min((2000 + int(year[1]) for year in found if year), default=None)
+    return min(filter(None, (case_year(filing["pages"][0]["text"]) for filing in record["filings"])), default=None)
 
 
-def _too_old(released: Any, year: Optional[int]) -> bool:
+def case_year(text: str) -> Optional[int]:
+    """The year in the first case number of a text."""
+    found = _CASE_YEAR.search(text)
+    return 2000 + int(found[1]) if found else None
+
+
+def too_old(released: Any, year: Optional[int]) -> bool:
     """Whether a release came out before the year in front of the case. An arrest can be news a year before the
     federal case number."""
     written = str(released or "")[:4]
@@ -136,6 +141,14 @@ def court_keys(record: Dict[str, Any], district: Optional[str]) -> List[str]:
         for docket in extract_dockets(filing["pages"][0]["text"])[:1]:  # the filing's own number comes first
             keys.add(_key("docket", ".".join(map(str, docket)), district))
     return sorted(keys)
+
+
+def docket_keys(parties: Iterable[str], docket_number: str, district: Optional[str]) -> List[str]:
+    """The same keys for a docket that is only listed, such as a RECAP search result."""
+    if not district:
+        return []
+    keys = [_key("defendant", name, district) for name in map(name_key, parties) if name]
+    return keys + [_key("docket", ".".join(map(str, number)), district) for number in extract_dockets(docket_number)[:1]]
 
 
 def press_keys(text: str, spans: Iterable[Sequence[int]], district: Optional[str], states: Iterable[str] = ()) -> Dict[str, str]:
@@ -182,14 +195,14 @@ def links_for(cases: Sequence[Dict[str, Any]], releases: Iterable[Tuple[str, str
         district = resolve_district(url or "", stored, text)
         released = (features.get("date_range") or {}).get("start")
         states = () if district else sorted(set(_STATE.findall(" ".join(map(str, features.get("locations") or ())))))
-        if press_id in named and named[press_id] not in by_number_only and not _too_old(released, year[named[press_id]]):
+        if press_id in named and named[press_id] not in by_number_only and not too_old(released, year[named[press_id]]):
             court = place[named[press_id]]
             known = bool(court and (district or states))
             by_file[(named[press_id], press_id)] = (district == court if district else _state(court)[6:] in states) if known else None
         keys = press_keys(text, features.get("person_spans") or (), district, states)
         for key, method in keys.items():
             for case_id in wanted.get(key, ()):
-                if method == "defendant" and (case_id in by_number_only or _too_old(released, year[case_id])):
+                if method == "defendant" and (case_id in by_number_only or too_old(released, year[case_id])):
                     continue
                 found[(case_id, press_id)] = method  # a docket number comes after the names, so it wins
         for case_id in {case_id for key, method in keys.items() if method == "defendant" for case_id in wanted.get(key, ())}:
