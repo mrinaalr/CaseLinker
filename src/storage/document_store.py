@@ -140,10 +140,11 @@ def _stored_id(cursor: Any, dialect: str, case: Dict[str, Any]) -> Optional[str]
     return held[0]
 
 
-def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: str = "sqlite") -> int:
+def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: str = "sqlite", left_out: Optional[List[str]] = None) -> int:
     """Store court cases and link them. Storing a case again replaces what its last reading said.
 
-    A court case is kept next to its press release, so one that no stored release is about is left out.
+    A court case is kept next to its press release, so one that no stored release is about is left out, and its
+    id goes into ``left_out`` when that is given.
     ``KEEP_UNLINKED_CASES=1`` stores it anyway, for a database of court cases alone.
     """
     from caselinker.linkage.court_links import links_for
@@ -158,6 +159,8 @@ def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: 
     if alone:
         print(f"✓ left out {len(alone)} court case(s) that no stored press release is about: {', '.join(alone)}. KEEP_UNLINKED_CASES=1 stores them.")
         cases = [case for case in cases if case["id"] not in alone]
+        if left_out is not None:
+            left_out.extend(alone)
     for case in cases:
         case_id = case["id"]
         features = case.get("extracted_features") or {}
