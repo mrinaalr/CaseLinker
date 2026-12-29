@@ -240,12 +240,27 @@ def test_two_names_with_one_case_number_are_one_case_under_the_first_name(tmp_pa
 
 
 def test_names_and_numbers_join_a_case_through_each_other(tmp_path):
-    other = filing("INDICTMENT", 1, 1, "2:21-cr-00077-ABC")
+    bare = [f"{CAPTION}STATEMENT OF FACTS\n{BODY}"]  # prints no number
     paths = [
-        pdf(tmp_path / "pacer_x_case_001_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_002.pdf", other),
-        pdf(tmp_path / "pacer_x_case_001_judgment.pdf", filing("JUDGMENT", 9, 1, "2:21-cr-00077-ABC")), pdf(tmp_path / "pacer_x_case_003.pdf", filing("INDICTMENT", 1, 1, "2:21-cr-00078-ABC")),
+        pdf(tmp_path / "pacer_x_case_002_judgment.pdf", JUDGMENT), pdf(tmp_path / "pacer_x_case_001_statement of facts.pdf", bare),
+        pdf(tmp_path / "pacer_x_case_001_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_003.pdf", filing("INDICTMENT", 1, 1, "2:21-cr-00078-ABC")),
     ]
-    assert [(c["id"], len(c["filings"])) for c in cases(*paths)] == [("pacer_x_case_001", 3), ("pacer_x_case_003", 1)]
+    assert [(c["id"], len(c["filings"])) for c in cases(*paths)] == [("pacer_x_case_002", 3), ("pacer_x_case_003", 1)]
+
+
+def test_one_name_for_several_prosecutions_is_a_case_for_each(tmp_path, capsys):
+    second, third = "2:21-cr-00077-ABC", "2:21-cr-00078-ABC"
+    paths = [
+        pdf(tmp_path / "pacer_topic_complaint.pdf", filing("CRIMINAL COMPLAINT", 1, 1, "2:20-mj-00005")),  # no criminal number yet
+        pdf(tmp_path / "pacer_topic_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_topic_judgment.pdf", JUDGMENT),
+        pdf(tmp_path / "pacer_topic_plea agreement.pdf", filing("PLEA AGREEMENT", 2, 1, second)),
+        pdf(tmp_path / "pacer_topic_information.pdf", filing("INFORMATION", 1, 1, third)),
+        pdf(tmp_path / "pacer_x_case_002_judgment.pdf", filing("JUDGMENT", 9, 1, second)),
+    ]
+    assert {c["id"]: [f["doc_type"] for f in c["filings"]] for c in cases(*paths)} == {
+        "pacer_topic": ["complaint", "indictment", "judgment"], "pacer_x_case_002": ["plea_agreement", "judgment"], "pacer_topic_2": ["information"],
+    }
+    assert "files named topic are from 3 prosecutions" in capsys.readouterr().err
 
 
 def test_two_names_with_one_number_and_no_courthouse_stay_apart(tmp_path):
