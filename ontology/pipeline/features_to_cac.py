@@ -1929,6 +1929,8 @@ class CaseToCAC:
             if charge_class != CAC_LEGAL.CriminalCharge:
                 g.add((charge_uri, RDF.type, CAC_LEGAL.CriminalCharge))
             g.add((charge_uri, RDFS.label, Literal(csam(charge_str))))
+            if csam(charge_str) != charge_str:
+                g.add((charge_uri, SKOS.altLabel, Literal(charge_str)))  # as the document or statute words it
             if _CONSPIRACY_CHARGE.search(charge_str):
                 conspiracy_charges.append(charge_uri)
             if cluster in CONTACT_ABUSE_CLUSTERS:
@@ -2602,7 +2604,7 @@ class CaseToCAC:
             label = quote if len(quote) <= 120 else f"{quote[:117]}..."
 
             g.add((adm_uri, RDF.type, CAC_UNDERCOVER.IncriminatingStatement))
-            g.add((adm_uri, RDFS.label, Literal(label)))
+            g.add((adm_uri, RDFS.label, Literal(csam(label))))  # the description quotes the release
             g.add((adm_uri, UCO_CORE.description, Literal(quote)))
             if source_url:
                 g.add((adm_uri, DCTERMS.source, _source_url_term(str(source_url))))
