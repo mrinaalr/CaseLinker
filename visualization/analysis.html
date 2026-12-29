@@ -700,8 +700,8 @@
           var items = groups[s].filter(function (r) { var k = r.start.value + ':' + r.value.value; if (seen[k]) return false; seen[k] = 1; return true; });
           html += '<div class="ev-group"><h4>' + CL.esc(s.replace('_', ' ')) + ' <span class="cl-chip cl-chip--line">' + items.length + '</span></h4>' + items.map(function (r) {
             var m = r.method ? r.method.value.split('/').pop() : '';
-            var sid = r.a.value.split('/').slice(-2).join('-'); spans.push({ id: sid, quote: r.exact.value, start: +r.start.value, end: +r.end.value, label: s.replace('_', ' ') + ' ' + r.value.value });
-            return '<div class="ev-item" data-span="' + CL.esc(sid) + '"><div><blockquote class="cl-quote">' + CL.esc(r.exact.value) + '</blockquote><div class="ev-value">value <code>' + CL.esc(r.value.value) + '</code>' + (r.role ? ' · ' + CL.esc(r.role.value) : '') + '</div></div>' +
+            var sid = r.a.value.split('/').slice(-2).join('-'); spans.push({ id: sid, quote: r.exact.value, start: +r.start.value, end: +r.end.value, label: s.replace('_', ' ') + ' ' + CL.csam(r.value.value) });
+            return '<div class="ev-item" data-span="' + CL.esc(sid) + '"><div><blockquote class="cl-quote">' + CL.esc(r.exact.value) + '</blockquote><div class="ev-value">value <code>' + CL.esc(CL.csam(r.value.value)) + '</code>' + (r.role ? ' · ' + CL.esc(r.role.value) : '') + '</div></div>' +
               '<div class="ev-meta"><b>' + CL.esc(m) + '</b>' + (r.conf ? ' · ' + CL.esc(r.conf.value) : '') + '<br>chars ' + CL.esc(r.start.value) + '–' + CL.esc(r.end.value) + '<br><a href="/explore?iri=' + encodeURIComponent(r.a.value) + '">annotation</a></div></div>';
           }).join('') + '</div>';
         });

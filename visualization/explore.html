@@ -313,11 +313,11 @@
       (items.length ? items.map(function (it) {
         var subj = typeof it.subject === 'string' && it.subject.indexOf('http') === 0 ? curie(it.subject) : it.subject;
         return '<div class="prov-item' + (it.aside ? ' is-aside' : '') + '" data-span="' + CL.esc(it.id.split('/').slice(-2).join('-')) + '"><div class="pos">' + (it.start != null ? CL.esc(it.start + '–' + it.end) : '') + '</div><div><div class="subj">' + CL.esc(subj || '') + (it.role ? ' · ' + CL.esc(it.role) : '') + (it.aside ? ' <span class="aside">no role assigned, not in the resolved value</span>' : '') + '</div>' +
-          (it.quote != null ? '<blockquote class="cl-quote">' + CL.esc(it.quote) + '</blockquote>' : '') + '<div class="cl-small cl-muted" style="margin-top:4px">value <code>' + CL.esc(it.value) + '</code></div></div>' +
+          (it.quote != null ? '<blockquote class="cl-quote">' + CL.esc(it.quote) + '</blockquote>' : '') + '<div class="cl-small cl-muted" style="margin-top:4px">value <code>' + CL.esc(CL.csam(it.value)) + '</code></div></div>' +
           '<div class="meta">' + (it.method ? CL.esc(curie(it.method).replace('extractor/', '')) : '') + (it.conf != null ? ' · ' + CL.esc(it.conf) : '') + '<br><a href="/explore?iri=' + encodeURIComponent(it.id) + '" data-iri="' + CL.esc(it.id) + '" data-in="0">' + CL.esc(curie(it.id).split('/').slice(-2).join('/')) + '</a></div></div>';
       }).join('') : '<div class="cl-empty">No annotations in this provenance graph.</div>') + '</div><div id="prov-text"></div></div></section>';
     if (rest.length) html += renderNodes(rest, null).replace('Nodes in this graph', 'Grounding, resolutions and the run');
-    pendingSpans = items.map(function (it) { return { id: it.id.split('/').slice(-2).join('-'), quote: it.quote, start: it.start, end: it.end, label: (typeof it.subject === 'string' ? it.subject.split(/[#/]/).pop() : '') + ' ' + it.value }; });
+    pendingSpans = items.map(function (it) { return { id: it.id.split('/').slice(-2).join('-'), quote: it.quote, start: it.start, end: it.end, label: (typeof it.subject === 'string' ? it.subject.split(/[#/]/).pop() : '') + ' ' + CL.csam(it.value) }; });
     return html;
   }
 
