@@ -62,12 +62,12 @@ def free_files(docket: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def load_state(out: Path) -> Dict[str, Any]:
     path = out / STATE
-    return json.loads(path.read_text()) if path.is_file() else {"next": None, "listed": 0, "requests": 0, "cases": {}}
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"next": None, "listed": 0, "requests": 0, "cases": {}}
 
 
 def save_state(out: Path, state: Dict[str, Any]) -> None:
     draft = out / (STATE + ".part")
-    draft.write_text(json.dumps(state, indent=1))
+    draft.write_text(json.dumps(state, indent=1), encoding="utf-8")
     draft.replace(out / STATE)
 
 
