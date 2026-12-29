@@ -232,13 +232,26 @@ def test_a_caption_without_its_courthouse_joins_the_only_match(tmp_path):
     assert len(cases(*paths)) == 3  # two courthouses fit, so nothing is guessed
 
 
-def test_two_names_with_one_case_number_stay_apart_and_say_so(tmp_path, capsys):
-    found = cases(
-        pdf(tmp_path / "pacer_x_case_001.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_002.pdf", JUDGMENT)
-    )
-    assert [c["id"] for c in found] == ["pacer_x_case_001", "pacer_x_case_002"]
-    assert "same case number" in capsys.readouterr().err
+def test_two_names_with_one_case_number_are_one_case_under_the_first_name(tmp_path, capsys):
+    first, second = pdf(tmp_path / "pacer_x_case_002.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_001.pdf", JUDGMENT)
+    [case] = cases(first, second)
+    assert case["id"] == "pacer_x_case_002" and [f["doc_type"] for f in case["filings"]] == ["indictment", "judgment"]
+    assert "one court case" in capsys.readouterr().err
 
+
+def test_names_and_numbers_join_a_case_through_each_other(tmp_path):
+    other = filing("INDICTMENT", 1, 1, "2:21-cr-00077-ABC")
+    paths = [
+        pdf(tmp_path / "pacer_x_case_001_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_002.pdf", other),
+        pdf(tmp_path / "pacer_x_case_001_judgment.pdf", filing("JUDGMENT", 9, 1, "2:21-cr-00077-ABC")), pdf(tmp_path / "pacer_x_case_003.pdf", filing("INDICTMENT", 1, 1, "2:21-cr-00078-ABC")),
+    ]
+    assert [(c["id"], len(c["filings"])) for c in cases(*paths)] == [("pacer_x_case_001", 3), ("pacer_x_case_003", 1)]
+
+
+def test_two_names_with_one_number_and_no_courthouse_stay_apart(tmp_path):
+    bare = f"{CAPTION}No. 20-cr-00000\nPLEA AGREEMENT\n{BODY}"
+    paths = [pdf(tmp_path / "pacer_x_case_001.pdf", [bare]), pdf(tmp_path / "pacer_x_case_002.pdf", [bare + " Again."])]
+    assert [c["id"] for c in cases(*paths)] == ["pacer_x_case_001", "pacer_x_case_002"]
 
 def test_the_docket_number_is_in_no_id_and_no_field(tmp_path):
     found = cases(
