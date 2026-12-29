@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import os
 import sys
@@ -83,6 +84,27 @@ def test_spoofed_forwarded_for_is_not_local(main):
     assert c.get("/api/lifecycle/cases", headers=SPOOF).status_code == 403
     one = c.get("/api/cases/c1", headers=SPOOF).json()
     assert "raw_data" not in one and "raw_data" not in one["extracted_features"]
+
+
+def test_full_exports_are_logged_without_the_key(main, monkeypatch, caplog):
+    monkeypatch.setattr(main, "iter_corpus_json", lambda storage: iter(["{}"]))
+    caplog.set_level("INFO", logger=main.logger.name)
+
+    def exports():
+        found = [r.getMessage() for r in caplog.records if "Full corpus export" in r.getMessage()]
+        caplog.clear()
+        return found
+
+    c = _remote(main)
+    for path in ("/api/corpus", "/api/cases"):
+        assert c.get(path).status_code == 403
+        assert c.get(path, headers={"CaseLinker-Key": "wrong"}).status_code == 403
+        assert exports() == []
+        assert c.get(path, headers={"CaseLinker-Key": "k-test"}).status_code == 200
+        fingerprint = hashlib.sha256(b"k-test").hexdigest()[:8]
+        assert exports() == [f"Full corpus export: {path} by key {fingerprint}"]
+    assert _loopback(main).get("/api/corpus").status_code == 200
+    assert exports() == ["Full corpus export: /api/corpus by local"]
 
 
 def test_spoofed_forwarded_for_does_not_skip_daily_caps(main):

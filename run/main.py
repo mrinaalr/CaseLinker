@@ -329,6 +329,15 @@ def _has_bulk_corpus_access(request: Request) -> bool:
     return _is_local_request(request) or _has_trusted_case_export_key(request)
 
 
+def _log_full_export(request: Request) -> None:
+    """Record a full corpus export. The key itself is never logged, only a fingerprint of it."""
+    key = (request.headers.get("CaseLinker-Key") or "").strip()
+    who = "local"
+    if key in CASELINKER_TRUSTED_KEYS:
+        who = "key " + hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
+    logger.info("Full corpus export: %s by %s", request.url.path, who)
+
+
 def _enforce_case_id_daily_limit(request: Request) -> None:
     """
     Per-IP daily cap on GET /api/cases/{case_id} (midnight UTC reset).
@@ -1767,6 +1776,7 @@ def get_all_cases(request: Request, include_raw_data: bool = False):
 
     if not _has_bulk_corpus_access(request):
         raise HTTPException(status_code=403, detail=_BULK_CASES_FORBIDDEN_DETAIL)
+    _log_full_export(request)
 
     try:
         # Get current case count for cache versioning
@@ -1834,6 +1844,7 @@ def get_corpus(request: Request):
     """
     if not _has_bulk_corpus_access(request):
         raise HTTPException(status_code=403, detail=_CORPUS_FORBIDDEN_DETAIL)
+    _log_full_export(request)
     return StreamingResponse(
         iter_corpus_json(storage),
         media_type="application/json",
@@ -1862,6 +1873,7 @@ def get_frozen_snapshot(request: Request, era: str):
     path = Path(base) / f"{era}.sqlite" if base else None
     if path is None or not path.is_file():
         raise HTTPException(status_code=404, detail=f"snapshot {era!r} is not hosted on this server")
+    _log_full_export(request)
     return FileResponse(str(path), media_type="application/vnd.sqlite3", filename=f"{era}.sqlite",
                         headers={"Cache-Control": "no-store", "X-Snapshot-SHA256": eras[era]["sha256"]})
 

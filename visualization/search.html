@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/viz-assets/search.css">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="/viz-assets/v4.js?v=4.2" defer></script>
+    <script src="/viz-assets/cohort-csv.js?v=1"></script>
 </head>
 <body>
     <div id="cl-nav" data-active="search"></div>
@@ -117,9 +118,10 @@
             </div>
             <div class="cohort-modal-ids-wrap" id="cohort-modal-ids-wrap" hidden>
                 <div id="cohort-modal-id-links" class="cohort-modal-id-links" aria-label="Open case in audit"></div>
-                <p class="cohort-modal-ids-note cl-small cl-muted">Each link opens the case in Audit. SPARQL returns each case with its source, platforms, agencies, phase, steps, charges, and sentences. Graphs opens the same cases.</p>
+                <p class="cohort-modal-ids-note cl-small cl-muted">Each link opens the case in Audit. CSV has one row per case, with its source link. SPARQL returns each case with its source, platforms, agencies, phase, steps, charges, and sentences. Graphs opens the same cases.</p>
                 <div class="cohort-modal-actions">
                     <button type="button" class="cohort-modal-copy cl-btn cl-btn--sm" id="cohort-modal-copy">Copy IDs</button>
+                    <button type="button" class="cohort-modal-csv cl-btn cl-btn--sm" id="cohort-modal-csv">Download CSV</button>
                     <button type="button" class="cohort-modal-sparql cl-btn cl-btn--sm" id="cohort-modal-sparql">Copy SPARQL</button>
                     <button type="button" class="cohort-modal-patterns cl-btn cl-btn--sm cl-btn--accent" id="cohort-modal-patterns">Open in graphs</button>
                 </div>
@@ -971,6 +973,42 @@
         navigator.clipboard.writeText(t).then(function () {
             flashCohortButton(document.getElementById('cohort-modal-copy'), 'Copied');
         }).catch(function () {});
+    });
+    document.getElementById('cohort-modal-csv').addEventListener('click', async function () {
+        var btn = document.getElementById('cohort-modal-csv');
+        var ids = cohortModalIds();
+        var label = cohortModalLabel();
+        var picked = Object.values(getMergedFacetConstraints()).flat();
+        if (!ids.length) return;
+        var text = btn.textContent;
+        var result = 'Failed';
+        btn.disabled = true;
+        try {
+            var csv = window.CaseLinkerCohortCsv;
+            var summaries = await csv.summariesFor(ids, async function (batch) {
+                var r = await fetch('/api/cases-summaries-by-ids', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: batch })
+                });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }, function (done, total) {
+                btn.textContent = total > 500 ? done + ' of ' + total : 'Preparing…';
+            });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv.toCsv(summaries)], { type: 'text/csv;charset=utf-8' }));
+            a.download = csv.fileName(label, picked, summaries.length);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+            result = 'Downloaded';
+        } catch (e) {
+            console.error('Cohort CSV failed', e);
+        } finally {
+            btn.textContent = text;
+            btn.disabled = false;
+            flashCohortButton(btn, result);
+        }
     });
     document.getElementById('cohort-modal-sparql').addEventListener('click', async function () {
         var btn = document.getElementById('cohort-modal-sparql');
