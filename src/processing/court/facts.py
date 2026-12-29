@@ -11,7 +11,7 @@ A docket sheet records court business and states no conduct. ``STANDING`` carrie
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
@@ -469,7 +469,8 @@ def read_docket(filing: Dict[str, Any]) -> List[Fact]:
 
 _MONTHS = "January February March April May June July August September October November December".split()
 _MONTH = "|".join(_MONTHS)
-_DATE = rf"(?:(?P<m>{_MONTH})\s+(?:(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+)?(?:of\s+)?(?P<y>(?:19|20)\d\d))"
+# "May 11, 2024", "May of 2024" and the older "11th day of May, 2024".
+_DATE = rf"(?:(?:(?P<o>\d{{1,2}})(?:st|nd|rd|th)?\s+day\s+of\s+)?(?P<m>{_MONTH}),?\s+(?:(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+)?(?:of\s+)?(?P<y>(?:19|20)\d\d))"
 _ANY_DATE = re.compile(_DATE, re.I)
 _WHEN = re.compile(r"\b(?:on\s+or\s+about|in\s+or\s+about|in\s+or\s+around|on\s+or\s+between|between|beginning|from)\b", re.I)
 
@@ -485,8 +486,8 @@ def _day(month: str, day: str, year: str) -> Optional[str]:
 def _iso(found: "re.Match[str]") -> str:
     month = [m.lower() for m in _MONTHS].index(found["m"].lower()) + 1
     year = found["y"]
-    if found["d"]:
-        return _day(str(month), found["d"], year) or f"{year}-{month:02d}"
+    if found["d"] or found["o"]:
+        return _day(str(month), found["d"] or found["o"], year) or f"{year}-{month:02d}"
     return f"{year}-{month:02d}"
 
 
@@ -732,13 +733,38 @@ def read_district(filing: Dict[str, Any]) -> List[Fact]:
 READERS = (read_district, read_charges, read_judgment, read_docket, read_offense_dates, read_victims, read_platforms, read_conduct, read_agencies)
 
 
+def _tied_to_counts(filing: Dict[str, Any], facts: List[Fact]) -> List[Fact]:
+    """The platform a numbered count of a charging document names, with the number of that count."""
+    if filing["doc_type"] not in CHARGING:
+        return facts
+    numbers: Dict[int, List[Tuple[int, Tuple[int, ...]]]] = {}  # page -> where each count begins on it, and its numbers
+    carried: Tuple[int, ...] = ()
+    for page, text in _pages(filing):
+        starts = [(0, carried)]
+        for heading in _COUNT_HEADING.finditer(text):
+            first, last = _number(heading[1]), _number(heading[2] or heading[1])
+            starts.append((heading.start(), tuple(range(first, last + 1)) if 0 < last - first < 30 else (first,)))
+        stop = _FORFEITURE.search(text)
+        if stop:
+            starts = [start for start in starts if start[0] < stop.start()] + [(stop.start(), ())]
+        numbers[page], carried = starts, starts[-1][1]
+    tied: List[Fact] = []
+    for fact in facts:
+        here = [found for at, found in numbers.get(fact.page, ()) if at <= fact.start]
+        if fact.field == "platform" and here and here[-1]:
+            tied += [replace(fact, count=number) for number in here[-1]]
+        else:
+            tied.append(fact)
+    return tied
+
+
 def read_facts(record: Dict[str, Any]) -> List[Fact]:
     """Everything the readers find in one court case, in filing and page order.
 
     The conduct wordings were written for child exploitation cases, so they are read only there.
     """
     filings = [{**filing, "standing": standing_of(filing)} for filing in record["filings"]]
-    facts = [fact for filing in filings for reader in READERS for fact in reader(filing)]
+    facts = [fact for filing in filings for reader in READERS for fact in _tied_to_counts(filing, reader(filing))]
     if any(is_child_offense(fact.value["statute"]) for fact in facts if fact.field in ("charge", "plea", "conviction")):
         return facts
     return [fact for fact in facts if fact.field != "conduct"]

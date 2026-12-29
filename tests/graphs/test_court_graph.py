@@ -21,8 +21,8 @@ from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 COURT, PRESS = "pacer_x_case_001", "tx_ag_2021_001"
 SUPERSEDING = (
-    STAMP.format(12, "06/02/21") + CAPTION + "SUPERSEDING INDICTMENT\nTHE GRAND JURY CHARGES:\nCOUNT ONE\nThe defendant enticed a minor.\n"
-    "In violation of Title 18, United States Code, Section 2422(b).\nCOUNT TWO\nThe defendant did knowingly possess files.\n"
+    STAMP.format(12, "06/02/21") + CAPTION + "SUPERSEDING INDICTMENT\nTHE GRAND JURY CHARGES:\nCOUNT ONE\nOn or about March 3, 2021, in the Western District of Texas, the defendant enticed Minor Victim 1 on Snapchat.\n"
+    "In violation of Title 18, United States Code, Section 2422(b).\nCOUNT TWO\nFrom in or about March 2021 to in or about May 2021, in the Western District of Texas, the defendant did knowingly possess files.\n"
     "In violation of Title 18, United States Code, Section 2252A(a)(5)(B).\n"
 )
 AFFIDAVIT = (
@@ -32,7 +32,7 @@ AFFIDAVIT = (
 PREFIXES = """
 PREFIX cac: <https://cacontology.projectvic.org#> PREFIX legal: <https://cacontology.projectvic.org/legal-outcomes#>
 PREFIX dcterms: <http://purl.org/dc/terms/> PREFIX core: <https://ontology.unifiedcyberontology.org/uco/core/>
-PREFIX oa: <http://www.w3.org/ns/oa#> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX gufo: <http://purl.org/nemo/gufo#> PREFIX oa: <http://www.w3.org/ns/oa#> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 """
 
 
@@ -147,3 +147,46 @@ def test_no_number_of_charges_where_the_judgment_gives_none(built):
                OPTIONAL {{ ?proceeding legal:chargeCount ?n }} }}'''
     found = ask(read(built, COURT), "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>" + query)
     assert found and {n for _, n in found} == {"None"}
+
+
+def test_the_offenses_of_a_case_in_the_order_they_are_said_to_have_happened(built):
+    query = f'''SELECT ?when ?offense {{ ?case dcterms:identifier "{COURT}" ; core:object ?event .
+               ?event a <https://cacontology.projectvic.org/core#Event> ; dcterms:date ?when ; dcterms:type ?offense . }} ORDER BY ?when'''
+    rows = [tuple(map(str, row)) for row in read(built, COURT).query(PREFIXES + query)]
+    assert rows == [("2021-03-03/2021-03-03", "coercion and enticement of a minor"), ("2021-03/2021-05", "possession of child pornography")]
+    said = " ".join(str(o) for s, _, o in read(built, COURT) if "/offense/" in str(s))
+    assert "ictim" not in said and "Marden" not in said
+
+
+def test_an_offense_carries_its_charge_platform_days_and_evidence(built):
+    graph, evidence = read(built, COURT), Graph().parse(built[0] / "out" / f"{COURT}.provenance.ttl")
+    first, second = (URIRef(f"https://w3id.org/caselinker/resource/case/{COURT}/offense/{n}") for n in (1, 2))
+    assert ask(graph, f"SELECT ?label {{ ?charge dcterms:subject <{first}> ; <http://www.w3.org/2000/01/rdf-schema#label> ?label }}") == [("coercion and enticement of a minor",)]
+    assert ask(graph, f"SELECT ?platform {{ <{first}> cac:usesChannel ?platform }}") == [("snapchat",)]
+    assert ask(graph, f"SELECT ?a ?b {{ <{first}> gufo:hasBeginPointInXSDDate ?a ; gufo:hasEndPointInXSDDate ?b }}") == [("2021-03-03", "2021-03-03")]
+    assert ask(graph, f"SELECT ?a {{ <{second}> gufo:hasBeginPointInXSDDate ?a }}") == []  # a month is not a day
+    who = f"SELECT DISTINCT ?standing {{ ?note core:object <{first}> ; dcterms:type ?standing }}"
+    assert ask(evidence, who) == [("ALLEGATION",)]
+
+
+def test_the_legal_stages_lead_from_one_to_the_next(built):
+    steps = f'''SELECT ?day ?from ?to {{ ?case dcterms:identifier "{COURT}" ; cac:hasPhase ?from . ?from legal:transitionsToPhase ?to ; gufo:hasBeginPointInXSDDate ?day }}'''
+    assert ask(read(built, COURT), steps) == [("2021-03-09", "indicted", "sentenced")]
+
+
+@pytest.mark.parametrize(
+    "filings, steps",
+    [
+        ([("complaint", "2021-01-02"), ("indictment", "2021-02-03"), ("plea_agreement", "2021-05-01"), ("judgment", "2021-09-01")],
+         [("charged", "indicted"), ("indicted", "pleaded_guilty"), ("pleaded_guilty", "sentenced")]),
+        ([("indictment", "2021-02-03"), ("information", "2021-04-01"), ("plea_agreement", None)], [("charged", "pleaded_guilty"), ("indicted", "charged")]),
+        ([("plea_agreement", "2021-05-01"), ("judgment", "2021-03-01")], []),  # the judgment is another defendant's
+        ([("other", "2021-05-01")], []),
+    ],
+)
+def test_a_step_between_stages_never_runs_against_the_dates(filings, steps):
+    from caselinker.graphs import court_graph
+
+    graph, case = Graph(), {"id": COURT, "filings": [{"filing_id": kind, "doc_type": kind, "filed": filed} for kind, filed in filings]}
+    court_graph.map_stages(graph, case, court_graph.case_iri(COURT))
+    assert ask(graph, "SELECT ?a ?b { ?a legal:transitionsToPhase ?b }") == steps

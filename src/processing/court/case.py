@@ -43,6 +43,8 @@ def read_case(record: Dict[str, Any]) -> Dict[str, Any]:
     ]
     first: Dict[Tuple[Any, ...], Fact] = {}
     for fact in facts:  # a value repeated through a filing is kept once, where it first appears
+        if fact.field == "victim":
+            continue  # what a filing calls a child is read to count the children, and never kept
         first.setdefault((fact.filing_id, fact.field, fact.count, tuple(sorted(fact.value.items()))), fact)
     case["facts"] = [
         {**asdict(fact), "snippet": snippets.around(fact.filing_id, fact.page, fact.start, fact.end, quoted=fact.field != "conduct")} for fact in first.values()
