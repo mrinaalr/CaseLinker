@@ -1994,8 +1994,8 @@ def get_case_count_endpoint(request: Request):
         if REDIS_AVAILABLE:
             set_cached(get_cache_key("case-count-slim"), out, ttl=60)
         return out
-    except Exception:
-        return {"count": 0}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Case count unavailable") from exc
 
 
 @app.get("/api/facet-distinct")
