@@ -12,6 +12,8 @@ import hashlib
 import json
 from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
+from caselinker.processing.court.case import states
+
 SCOPES = ("all", "press", "pacer")
 _LISTS = ("platforms_used", "agencies_involved", "investigation_types", "severity_indicators", "case_topics", "locations")
 _STAGES = ("arrested", "booked", "charged", "indicted", "pleaded_guilty", "convicted", "sentenced")
@@ -21,8 +23,7 @@ def court_cases(storage: Any) -> List[Dict[str, Any]]:
     """The court cases of a database, each placed in the state of its district."""
     cases = storage.get_document_cases()
     for case in cases:
-        legal = (case.get("extracted_features") or {}).get("legal_context") or {}
-        case["locations"] = sorted({district.partition("District of ")[2] for district in legal.get("federal_districts") or ()} - {""})
+        case["locations"] = states(case)
     return cases
 
 
