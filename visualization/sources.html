@@ -73,7 +73,6 @@
         </div>
 
         <p class="src-note cl-small cl-muted">Public records only; independent research tool, not affiliated with NCMEC, any ICAC task force or agency. UMass Amherst HRPO Determination #7668.</p>
-        <p class="src-note cl-small" id="src-court" hidden></p>
 
         <div class="cl-toolbar src-toolbar">
             <div class="src-toolbar__left">
@@ -93,14 +92,6 @@
 
     <script src="/viz-assets/sources-search.js?v=1"></script>
     <script>
-        // Court cases have no card: a filing comes from a court, not from an agency's news page.
-        fetch('/api/stats?scope=pacer').then((r) => (r.ok ? r.json() : null)).then((s) => {
-            const line = document.getElementById('src-court');
-            const { pacer, linked } = (s && s.corpus) || {};
-            if (!pacer) return;
-            line.innerHTML = `Beside these, the corpus holds <b>${srcFmt(pacer)}</b> federal court cases read from PACER and RECAP filings. ${srcFmt(linked)} of the releases are about one of them. <a href="/lifecycle">See the cases</a>.`;
-            line.hidden = false;
-        }).catch(() => {});
         // Load sources from Cases file and API
         async function loadSources() {
             // Static sources from Cases file
@@ -143,7 +134,7 @@
                 {
                     name: "Georgia Bureau of Investigation - CEACC Press Releases",
                     url: "https://gbi.georgia.gov/search/results?query=CEACC",
-                    description: "Press releases from the GBI Child Exploitation and Computer Crimes Unit (CEACC) and Georgia ICAC Task Force, compiled from press released from over 15 years.",
+                    description: "Press releases from the GBI Child Exploitation and Computer Crimes Unit (CEACC) and Georgia ICAC Task Force, compiled from press releases over 15 years.",
                     type: "Official Website",
                     yearLinks: [
                         {
@@ -208,7 +199,7 @@
                 {
                     name: "Tennessee Bureau of Investigation – Newsroom",
                     url: "https://tbinewsroom.com/?s=ICAC",
-                    description: "Press releases Tennessee Bureau of Investigation’s Internet Crimes Against Children (child) Task Force.",
+                    description: "Press releases from the Tennessee Bureau of Investigation’s Internet Crimes Against Children (ICAC) Task Force.",
                     type: "Official website",
                     yearLinks: [
                         {
@@ -366,7 +357,7 @@
                 {
                     name: "Seattle Police Department (SPD) – News Search (ICAC)",
                     url: "https://spdblotter.seattle.gov/?s=ICAC&btnSearch=Search",
-                    description: "SPD search results for ICAC, including Internet Crimes Against Children Task Force press releases and arrests",
+                    description: "SPD search results for ICAC, including Internet Crimes Against Children Task Force press releases and arrests.",
                     type: "Official website",
                     yearLinks: [
                         {
@@ -509,7 +500,7 @@
                 {
                     name: "Sedgwick County Sheriff's Office –  News releases (child)",
                     url: "https://www.sedgwickcounty.org/search/?query=child",
-                    description: "Sedgwick County Sheriff's Office press releases (child exploitation / ICAC-adjacent prosecutions);",
+                    description: "Sedgwick County Sheriff's Office press releases (child exploitation / ICAC-adjacent prosecutions).",
                     type: "Official website",
                     yearLinks: [
                         {
