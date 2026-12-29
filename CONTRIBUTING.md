@@ -40,6 +40,7 @@ The roadmap is a compass, and a rough one at that. Ideas within CaseLinker are w
 - **Fork the repo and branch from `main`**, and keep each pull request to one small, reviewable change.
 - **Write commit messages that say what shipped**, with the PR reference, for example `Add fidelity check for entity links (#123)`.
 - **Document testing in the PR**: what you ran and what you saw. The PR is the record other people click through to.
+- **Automated tests run on every Pull Request** via GitHub Actions (`.github/workflows/tests.yml`).
 - **Match the existing style** of the code and docs around your change.
 - **Or just wow us with a big PR**: If you have a new idea and would like us to take a look without the paperwork, feel free to open a PR directly. The review may take longer, but we are open to it.
 

@@ -1,0 +1,140 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            path: tests/api
+            fetch_depth: 1
+          - name: collection
+            path: tests/collection
+            fetch_depth: 1
+          - name: extraction
+            path: tests/extraction
+            fetch_depth: 1
+          - name: graphs
+            path: tests/graphs
+            fetch_depth: 1
+          - name: grounding
+            path: tests/grounding
+            fetch_depth: 1
+          - name: linkage
+            path: tests/linkage
+            fetch_depth: 1
+          - name: mcp
+            path: tests/mcp
+            fetch_depth: 1
+          - name: pacer
+            path: tests/pacer
+            fetch_depth: 0
+          - name: privacy
+            path: tests/privacy
+            fetch_depth: 1
+          - name: research
+            path: tests/research
+            fetch_depth: 1
+          - name: storage
+            path: tests/storage
+            fetch_depth: 1
+            postgres: true
+          - name: production-guard
+            path: tests/test_production_guard.py
+            fetch_depth: 1
+
+    steps:
+      - name: Checkout repository (excluding ontology/graph_output)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ matrix.fetch_depth }}
+          sparse-checkout: |
+            /*
+            !ontology/graph_output/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-sdk.txt
+
+      - name: Ensure local PostgreSQL binaries on PATH for storage parity tests
+        if: matrix.postgres == true
+        shell: bash
+        run: |
+          if ! command -v initdb >/dev/null 2>&1; then
+            PG_BIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -z "$PG_BIN" ]; then
+              sudo apt-get update
+              sudo apt-get install -y --no-install-recommends postgresql
+              PG_BIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -n 1 || true)
+            fi
+            if [ -n "$PG_BIN" ]; then
+              echo "$PG_BIN" >> "$GITHUB_PATH"
+            fi
+          fi
+
+      - name: Install dependencies (CPU PyTorch + core + SDK + editable package)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.13.0
+          python -m pip install -r requirements.txt -r requirements-sdk.txt
+          python -m pip install -e . --no-deps
+
+      - name: Verify spaCy en_core_web_sm 3.8.0
+        run: python -c "import spacy; nlp = spacy.load('en_core_web_sm'); assert nlp.meta['version'] == '3.8.0', nlp.meta"
+
+      - name: Run pytest
+        env:
+          DATABASE_URL: ""
+          REDIS_URL: ""
+          CASELINKER_NO_WARMUP: "1"
+        run: python -m pytest -q ${{ matrix.path }}
+
+  ui:
+    name: ui (Node.js)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (excluding ontology/graph_output)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !ontology/graph_output/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run UI JavaScript tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(tests/ui/*.js)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No JavaScript test files found under tests/ui/" >&2
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "Running $f"
+            node "$f"
+          done
+
