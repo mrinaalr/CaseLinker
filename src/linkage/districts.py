@@ -98,6 +98,11 @@ def district_from_court_id(court_id: str) -> Optional[str]:
     return canonical_district(_DIV.get(division), state)
 
 
+def court_id_from_district(district: str) -> Optional[str]:
+    """The other way round: ``Middle District of Florida`` → ``flmd``."""
+    return next((state + div for state in _POSTAL for div in ("d", *_DIV) if district_from_court_id(state + div) == district), None)
+
+
 def district_from_url(url: str) -> Optional[str]:
     """The USAO slug in a justice.gov URL, if it names one district."""
     found = []
