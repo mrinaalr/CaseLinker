@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -243,3 +244,30 @@ def test_an_analysis_of_both_leaves_the_kept_court_cases_as_they_are():
     court = [{"id": "pacer_x_case_009", "linked_cases": [], "locations": ["Texas"]}]
     join([{"id": PRESS}], court)[-1]["locations"] = ["changed"]
     assert court[0]["locations"] == ["Texas"]
+
+
+def test_what_documents_call_the_material_is_counted_from_each_kind(client, mcp, tmp_path, monkeypatch, capsys):
+    from caselinker.cli import main as cli
+    from caselinker.storage.storage import CaseStorage
+
+    main = sys.modules["caselinker_court_views_app"]
+    shutil.copy(main.storage.db_path, tmp_path / "said.db")
+    with sqlite3.connect(tmp_path / "said.db") as db:
+        db.execute("UPDATE cases SET raw_data = ? WHERE id = ?", (json.dumps({"case_text": "He had child pornography. The child porn was CSAM."}), PRESS))
+        features = json.loads(db.execute("SELECT extracted_features FROM document_cases").fetchone()[0])
+        assert features["wording"] == {}
+        features["wording"] = {"child_pornography": {"filings": 1, "mentions": 4}}
+        db.execute("UPDATE document_cases SET extracted_features = ?", (json.dumps(features),))
+    monkeypatch.setattr(main, "storage", CaseStorage(str(tmp_path / "said.db")))
+    monkeypatch.setattr(main, "_wording", (None, {}))
+    counts = client.get("/api/wording").json()
+    assert (counts["press"]["documents"], counts["pacer"]["documents"]) == (2, 3)
+    said = {kind: {name: n for name, n in counts[kind]["wording"].items() if n["documents"]} for kind in counts}
+    assert said == {
+        "press": {"child_pornography": {"documents": 1, "mentions": 2}, "csam": {"documents": 1, "mentions": 1}},
+        "pacer": {"child_pornography": {"documents": 1, "mentions": 4}},
+    }
+    assert run(mcp.get_wording_counts()) == counts
+    capsys.readouterr()
+    assert cli(["analyze", "wording", "--db", str(tmp_path / "said.db")]) == 0
+    assert json.loads(capsys.readouterr().out) == counts
