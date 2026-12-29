@@ -105,3 +105,14 @@ def test_dc_counts_once_however_often_it_is_named():
     assert "multi_state" in proc.extract_topics({"case_text": two_states})
     dc_and_state = "He drove from Washington, D.C. to Maryland."
     assert "multi_state" in proc.extract_topics({"case_text": dc_and_state})
+
+
+def test_under_12_accepts_hyphens_plurals_and_word_ages():
+    for text in (
+        "The victim was a 10-year-old child.",
+        "The victim was 10 years old.",
+        "The victim was a 10 year old child.",
+        "The victim was a six-year-old child.",
+    ):
+        assert "under_12" in proc.extract_severity({"case_text": text}), text
+    assert "under_12" not in proc.extract_severity({"case_text": "The victim was a 12-year-old child."})
