@@ -10,7 +10,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from mcp.server.mcpserver import MCPServer
@@ -1392,8 +1392,15 @@ async def get_trajectory_analysis(case_id: str = "", threshold: str = "INFERRED"
 
 
 @mcp.tool()
-async def get_lifecycle_cases() -> dict[str, Any]:
+async def get_lifecycle_cases(source: Literal["afh", "court"] = "afh") -> dict[str, Any]:
     """Documented PACER event graphs and derived trajectories (trusted key required).
+
+    source="court" gives every court case in the database instead, read by rules: the legal
+    stages its filings document with their dates, and each offense charged with its dates,
+    platform and what that platform offered then (``offered``: availability, never use). An
+    offense there is as charged, so alleged. A missing stage may only mean we hold no filing
+    for it. ``summary`` has the counts and the median days between stages. The rest of this
+    text is about source="afh".
 
     Wraps GET /api/lifecycle/cases: for each case in the current release, the coded events
     (action, roles, evidence status, legal standing, dates, affordances, harms, page
@@ -1423,7 +1430,7 @@ async def get_lifecycle_cases() -> dict[str, Any]:
     try:
         if err := require_caselinker_key():
             return err
-        result = await api_get("/api/lifecycle/cases", timeout=DEFAULT_TIMEOUT)
+        result = await api_get("/api/lifecycle/cases", {"source": source}, timeout=DEFAULT_TIMEOUT)
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_lifecycle_cases failed")

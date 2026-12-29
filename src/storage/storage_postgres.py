@@ -674,6 +674,9 @@ class CaseStorage:
     def get_document_case(self, case_id: str) -> Optional[Dict[str, Any]]:
         return self._read_documents(lambda cursor: document_store.read_document_case(cursor, case_id, "postgres"))
 
+    def get_document_sequences(self) -> List[Dict[str, Any]]:
+        return self._read_documents(document_store.read_document_sequences)
+
     def get_document_links(self) -> List[Dict[str, str]]:
         return self._read_documents(document_store.read_links)
 

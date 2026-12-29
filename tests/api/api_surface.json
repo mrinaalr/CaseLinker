@@ -830,12 +830,32 @@
     },
     "/api/lifecycle/cases": {
       "get": {
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "enum": [
+                "afh",
+                "court"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": null,
         "responses": {
           "200": {
             "content": {
               "application/json": {}
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
             }
           }
         }

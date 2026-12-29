@@ -35,7 +35,7 @@
     co_offender_network: "co-offender network", case_procedure: "case procedure" };
   const L = { label: 210, col: 196, w: 176, h: 42, row: 52, top: 40, pad: 16 };
 
-  const state = { payload: null, view: "documented", open: new Set() };
+  const state = { payload: null, court: null, view: "documented", open: new Set() };
 
   // ---------- helpers ----------
   const el = (tag, attrs = {}, ...kids) => {
@@ -58,6 +58,7 @@
     else span.textContent = src;
     return span;
   };
+  const kv = (k, v) => el("div", { class: "kv" }, el("span", { class: "k", text: k }), el("span", { class: "v", text: v }));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
   const live = s => s === "DIRECT" || s === "INFERRED";
   const shortDate = ev => {
@@ -459,7 +460,7 @@
 
   // registry entries for the act's platform: availability for the act's dates, never use. Supported and
   // uncertain are listed apart so an undated act never reads as having had the capability.
-  function capabilityRows(ev, kv) {
+  function capabilityRows(ev) {
     const caps = ev.capabilities || [];
     if (!caps.length) return [];
     const line = c => `${AFF[c.affordance] ? AFF[c.affordance].label : c.affordance} on ${c.platform}` +
@@ -474,7 +475,6 @@
   }
 
   function showDetail(ev, means = []) {
-    const kv = (k, v) => el("div", { class: "kv" }, el("span", { class: "k", text: k }), el("span", { class: "v", text: v }));
     const when = ev.time.length
       ? ev.time.map(a => `${a.earliest === a.latest ? a.earliest : a.earliest + " – " + a.latest} (${a.precision}, ${a.basis.replace(/_/g, " ")}, ${a.status.toLowerCase()})`).join("; ") + (ev.time_conflict ? "; dates conflict" : "")
       : "undated";
@@ -497,7 +497,7 @@
       ev.harms.length ? kv("Harms", ev.harms.map(h => `${h.code.replace("HARM_", "").replace(/_/g, " ").toLowerCase()}${h.h0 ? " · " + h.h0 : ""} (${h.victim_kind})`).join("; ")) : null,
       ev.platforms.length ? kv("Platforms", ev.platforms.map(p => `${p.key} (${p.mode}, ${p.audience})`).join("; ") + a) : null,
       ev.mentions.length ? kv("Named", ev.mentions.join(", ") + a) : null,
-      ...capabilityRows(ev, kv),
+      ...capabilityRows(ev),
       (ev.same_act || []).length ? kv("Possibly the same act as", ev.same_act.map(s => s.event).join(", ") +
         " · same action, overlapping dates; linked by rule, not merged; chains list each alternative") : null,
       (ev.cross_track_order || []).length ? kv("Stated order across tracks", ev.cross_track_order.map(o =>
@@ -510,16 +510,39 @@
 
   // ---------- shell ----------
   function render() {
-    for (const v of ["documented", "theory"]) document.getElementById("view-" + v).hidden = state.view !== v;
-    if (state.view === "documented") renderDocumented(); else renderTheory();
+    for (const v of ["court", "documented", "theory"]) document.getElementById("view-" + v).hidden = state.view !== v;
+    document.getElementById("lede").textContent = lede(state.view);
+    if (state.view === "documented") renderDocumented();
+    else if (state.view === "theory") renderTheory();
+    else if (!state.court.drawn) {
+      state.court.drawn = true;
+      window.CourtMachines.render(document.getElementById("court-machines"), state.court, { el, sv, svText, tex, clip, kv, openPanel, AFF, colors: CASE_COLORS });
+    }
+  }
+
+  function lede(view) {
+    if (view === "court") {
+      const s = state.court.summary;
+      return s ? `${s.cases} court cases · ${s.dated_offenses} with dated offenses` : "";
+    }
+    const cases = state.payload.cases;
+    return cases.length ? `${cases.length} federal cases · ${cases.reduce((n, c) => n + c.summary.events, 0)} documented events` : "";
+  }
+
+  function show(view) {
+    state.view = view;
+    document.querySelectorAll("#view-tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.view === view)));
+    render();
+  }
+
+  function embedded(id) {
+    const tag = document.getElementById(id);
+    try { return tag ? JSON.parse(tag.textContent) : { cases: [] }; } catch (e) { return { cases: [] }; }
   }
 
   function boot() {
-    const tag = document.getElementById("lifecycle-payload");
-    try { state.payload = tag ? JSON.parse(tag.textContent) : { release: null, cases: [] }; } catch (e) { state.payload = { release: null, cases: [] }; }
-    const p = state.payload;
-    const events = p.cases.reduce((n, c) => n + c.summary.events, 0);
-    document.getElementById("lede").textContent = p.cases.length ? `${p.cases.length} federal cases · ${events} documented events` : "";
+    const p = state.payload = embedded("lifecycle-payload");
+    state.court = embedded("court-payload");
     const mode = p.release && (p.release.review_mode || (p.release.adjudicated ? "adjudicated" : "preview"));
     if (mode === "preview") {   // a machine or adjudicated release needs no label; the review mode is in the manifest and the release graph
       const b = document.getElementById("release-banner");
@@ -528,13 +551,9 @@
       b.textContent = "Preview · not reviewed";
       b.title = `${p.release.id} · schema ${p.release.schema_version} · codebook ${p.release.codebook_version}`;
     }
-    document.querySelectorAll("#view-tabs button").forEach(b => b.addEventListener("click", () => {
-      state.view = b.dataset.view;
-      document.querySelectorAll("#view-tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-      render();
-    }));
+    document.querySelectorAll("#view-tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
     renderLegend();
-    render();
+    show(state.court.cases.length ? "court" : "documented");
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

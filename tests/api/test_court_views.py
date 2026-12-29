@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from caselinker.processing.document_kinds import cases_of_kind  # noqa: E402
 from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 COURT, PRESS = "pacer_x_case_001", "tx_ag_2021_001"
+KEY = {"CaseLinker-Key": "k-test"}
 AFFIDAVIT = STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nQuillon Marden wrote to Minor Victim 1 on Snapchat.\nHe drove to El Paso to meet Minor Victim 1.\n"
 
 
@@ -43,6 +46,7 @@ def client(tmp_path_factory):
         patch.setitem(sys.modules, spec.name, main)
         spec.loader.exec_module(main)
         patch.setattr(main, "_graph_output", folder / "out")
+        patch.setattr(main, "CASELINKER_TRUSTED_KEYS", {"k-test"})
         yield TestClient(main.app)
 
 
@@ -87,3 +91,20 @@ def test_the_graph_page_lists_court_cases_when_no_coded_release_is_installed(cli
     monkeypatch.setattr(payload, "release_dir", lambda: None)
     answer = client.get("/api/ontology/pacer").json()
     assert answer["release"] is None and [row["id"] for row in answer["investigations"]] == [COURT]
+
+
+def test_the_state_machines_page_carries_stages_and_offenses_and_no_name_or_label(client):
+    page = client.get("/lifecycle")
+    embedded = json.loads(re.search(r'<script id="court-payload"[^>]*>(.*?)</script>', page.text, re.S)[1])
+    assert embedded == client.get("/api/lifecycle/cases?source=court", headers=KEY).json()
+    (row,) = embedded["cases"]
+    assert (row["case_id"], row["releases"]) == (COURT, [PRESS])
+    assert [s["stage"] for s in row["stages"]] == ["indicted", "sentenced"] and row["offenses"]
+    assert not re.search(r"marden|quillon|victim|snippet", json.dumps(embedded), re.I)
+
+
+def test_the_afh_release_stays_what_the_state_machines_api_gives_by_default(client):
+    afh = client.get("/api/lifecycle/cases", headers=KEY).json()
+    assert afh == client.get("/api/lifecycle/cases?source=afh", headers=KEY).json() and afh["release"]
+    assert client.get("/api/lifecycle/cases?source=other", headers=KEY).status_code == 422
+    assert client.get("/api/lifecycle/cases?source=court").status_code == 403
