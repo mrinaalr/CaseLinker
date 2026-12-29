@@ -55,19 +55,19 @@ def collect(url_file: str, out_dir: str, *, out_name: str = "collected.pdf", lim
 def process_frame(frame: Any, fingerprint_index: Any = None, workers: int = 1) -> List[Dict[str, Any]]:
     """Press releases go through the processing wrapper, in ``workers`` processes.
 
-    A PDF of another kind (``caselinker.processing.document_kinds``) goes to that kind's batcher.
+    A PDF of another kind (``caselinker.processing.document_kinds``) goes to that kind's batcher and reader.
     """
     from caselinker.processing.processing import process_cases
 
     if "document_kind" not in getattr(frame, "columns", ()):
         return process_cases(frame, fingerprint_index=fingerprint_index, workers=workers)
-    from caselinker.processing.document_kinds import batch_kind
+    from caselinker.processing.document_kinds import cases_of_kind
 
     other = frame[frame["document_kind"].notna()]
     press = frame[frame["document_kind"].isna()].drop(columns=["document_kind", "source_path"]).reset_index(drop=True)
     cases = process_cases(press, fingerprint_index=fingerprint_index, workers=workers) if len(press) else []
     for kind, rows in other.groupby("document_kind", sort=True):
-        cases.extend(batch_kind(str(kind), list(rows["source_path"])))
+        cases.extend(cases_of_kind(str(kind), list(rows["source_path"])))
     return cases
 
 
