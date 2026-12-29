@@ -1282,7 +1282,7 @@ class MergeProcessing:
             return word
         if word.lower() in ('of', 'de', 'la', 'the'):
             return word.lower()
-        if '.' in word and word.isupper():
+        if re.fullmatch(r"(?:[A-Z]\.)+[A-Z]?", word):  # initials such as L.A.
             return word
         if '-' in word:
             return '-'.join(cls._normalize_location_word(part) for part in word.split('-'))

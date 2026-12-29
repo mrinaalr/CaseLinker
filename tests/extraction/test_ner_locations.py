@@ -161,6 +161,12 @@ def test_merge_locations_preserves_mixed_case_and_normalizes_all_caps_or_lower()
     ]
 
 
+def test_merge_locations_normalizes_all_caps_abbreviations():
+    assert _merge_locs(["ST. LOUIS"]) == ["St. Louis"]
+    assert _merge_locs(["KAN."]) == ["Kan."]
+    assert _merge_locs(["PORT ST. LUCIE"]) == ["Port St. Lucie"]
+
+
 def test_merge_locations_city_state_and_dotted_state_dedup():
     assert _merge_locs(["Charleston, S.C.", "Charleston, W.Va."]) == [
         "Charleston, South Carolina",
