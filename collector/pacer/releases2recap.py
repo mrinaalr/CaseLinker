@@ -9,6 +9,14 @@ same answer. ``--complete`` then asks for the rest, one request per 20 filings.
     python collector/pacer/releases2recap.py --out local/recap --cases 400
     python collector/pacer/releases2recap.py --out local/recap --complete
 
+That list starts with the dockets that match the words best, which favors a few districts and recent years. For a
+sample spread over time and place, name the years. Each year is read in weeks drawn at random (``--seed``), all
+years in turn, until it has its number of cases, and no district gives a year more than its share:
+
+    python collector/pacer/releases2recap.py --years 2013-2021 --per-year 50 --per-district 3 --cases 1243
+
+``--per-year 0`` keeps every match of a year, for years with few releases.
+
 Nothing is bought. The requests stay inside the account's own limits (recap_limits.py). Stop it at any time:
 the next run goes on where it ended. Court files are never committed, so keep ``--out`` in an ignored folder.
 """
@@ -18,11 +26,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sqlite3
 import sys
+from collections import Counter
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Sequence, Tuple
 
 from caselinker.collector.pacer.cases2records import CourtListenerClient, _load_dotenv, save_filings, save_free_filings
 from caselinker.collector.pacer.recap_limits import RecapLimitReached
@@ -78,33 +89,100 @@ def save_state(out: Path, state: Dict[str, Any]) -> None:
     draft.replace(out / STATE)
 
 
+def _query(filed_after: str, order_by: str = "score desc", **more: str) -> Dict[str, str]:
+    return {"type": "r", "q": SUBJECT, "docket_number": "cr", "available_only": "on", "order_by": order_by, "filed_after": filed_after, **more}
+
+
+def _keep(client: Any, page: Dict[str, Any], index: Dict[str, Dict[str, Any]], out: Path, state: Dict[str, Any], wanted: Callable[[str, str], bool]) -> None:
+    """Save the free filings of the dockets on a page that are about a release and still wanted."""
+    taken = {row["case_id"] for row in state["cases"].values()}
+    held = {_number(row["court"], row["docket_number"]) for row in state["cases"].values()}
+    for docket, releases in matches(page.get("results") or (), index):
+        court, docket_number = docket["court_id"], docket["docketNumber"]
+        files, key, number = free_files(docket), str(docket["docket_id"]), _number(court, docket_number)
+        case_id = next((r for r in releases if r not in taken), None)
+        if not files or key in state["cases"] or number in held or case_id is None or not wanted(court, docket_number):
+            continue
+        saved, errors = save_filings(client, files, case_id=case_id, out_dir=out / case_id)
+        if saved:
+            taken.add(case_id)
+            held.add(number)
+            state["cases"][key] = {
+                "case_id": case_id, "releases": releases, "court": court, "docket_number": docket_number,
+                "files": len(saved), "failed": len(errors), "complete": not (docket.get("meta") or {}).get("more_docs"),
+            }
+
+
+def _report(state: Dict[str, Any]) -> None:
+    print(f"{state['requests']} requests, {state['listed']} dockets listed, {len(state['cases'])} cases saved", flush=True)
+
+
 def sweep(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, cases: int, filed_after: str) -> Dict[str, Any]:
     """List dockets page by page until ``cases`` are saved. The state is written after each page."""
     state = load_state(out)
-    first = {"type": "r", "q": SUBJECT, "docket_number": "cr", "available_only": "on", "order_by": "score desc", "filed_after": filed_after}
-    taken = {row["case_id"] for row in state["cases"].values()}
-    held = {_number(row["court"], row["docket_number"]) for row in state["cases"].values()}
     while len(state["cases"]) < cases and state["next"] != "":
-        page = client._request("GET", state["next"] or "search/", **({} if state["next"] else {"params": first})).json()
-        for docket, releases in matches(page.get("results") or (), index):
-            files, key, number = free_files(docket), str(docket["docket_id"]), _number(docket["court_id"], docket["docketNumber"])
-            case_id = next((r for r in releases if r not in taken), None)
-            if not files or key in state["cases"] or number in held or case_id is None or len(state["cases"]) >= cases:
-                continue
-            saved, errors = save_filings(client, files, case_id=case_id, out_dir=out / case_id)
-            if saved:
-                taken.add(case_id)
-                held.add(number)
-                state["cases"][key] = {
-                    "case_id": case_id, "releases": releases, "court": docket["court_id"], "docket_number": docket["docketNumber"],
-                    "files": len(saved), "failed": len(errors), "complete": not (docket.get("meta") or {}).get("more_docs"),
-                }
+        page = client._request("GET", state["next"] or "search/", **({} if state["next"] else {"params": _query(filed_after)})).json()
+        _keep(client, page, index, out, state, lambda _court, _docket_number: len(state["cases"]) < cases)
         state["requests"] += 1
         if len(state["cases"]) < cases:  # else the rest of this page is still to be read
             state["listed"] += len(page.get("results") or ())
             state["next"] = page.get("next") or ""
         save_state(out, state)
-        print(f"{state['requests']} requests, {state['listed']} dockets listed, {len(state['cases'])} cases saved", flush=True)
+        _report(state)
+    return state
+
+
+def weeks(year: int, seed: int) -> List[List[str]]:
+    """The weeks of a year as first and last day, in an order drawn from the seed."""
+    first, last = date(year, 1, 1), date(year, 12, 31)
+    spans = [(day, min(day + timedelta(6), last)) for day in (first + timedelta(7 * n) for n in range((last - first).days // 7 + 1))]
+    random.Random(f"{seed} {year}").shuffle(spans)
+    return [[f"{day:%m/%d/%Y}" for day in span] for span in spans]
+
+
+def spread(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, years: Sequence[int], per_year: int, per_district: int, cases: int, seed: int) -> Dict[str, Any]:
+    """Read one page of each year in turn, until the year has ``per_year`` cases or no pages.
+
+    Every week of a year is opened once before a second page of any week is read. A year is the one in the case
+    number, so cases that are already saved count toward it. The pages still to read are in the state.
+    """
+    state = load_state(out)
+    plan = state.setdefault("years", {})
+    for year in years:
+        plan.setdefault(str(year), weeks(year, seed) if per_year else [[f"01/01/{year}", f"12/31/{year}"]])
+
+    def saved(court: str = "", year: int = 0) -> int:
+        return sum((not court or row["court"] == court) and case_year(row["docket_number"]) == year for row in state["cases"].values())
+
+    def full(year: int) -> bool:
+        return bool(per_year) and saved(year=year) >= per_year
+
+    def wanted(court: str, docket_number: str) -> bool:
+        year = case_year(docket_number) or 0
+        return len(state["cases"]) < cases and year in years and not full(year) and not (per_district and saved(court, year) >= per_district)
+
+    while len(state["cases"]) < cases:
+        reading = [year for year in years if plan[str(year)] and not full(year)]
+        if not reading:
+            break
+        for year in reading:
+            if len(state["cases"]) >= cases:
+                break
+            window = plan[str(year)][0]
+            if isinstance(window, str):
+                page = client._request("GET", window).json()
+            else:
+                page = client._request("GET", "search/", params=_query(window[0], "dateFiled asc", filed_before=window[1])).json()
+            _keep(client, page, index, out, state, wanted)
+            state["requests"] += 1
+            if len(state["cases"]) < cases:  # else the rest of this page is still to be read
+                state["listed"] += len(page.get("results") or ())
+                plan[str(year)] = plan[str(year)][1:] + ([page["next"]] if page.get("next") else [])
+            save_state(out, state)
+            _report(state)
+    held = Counter(case_year(row["docket_number"]) for row in state["cases"].values())
+    for year in years:
+        print(f"{year}: {held[year]} cases" + ("" if full(year) or not per_year else f" of {per_year}, " + ("more to read" if plan[str(year)] else "nothing left")), flush=True)
     return state
 
 
@@ -122,6 +200,14 @@ def complete(client: Any, out: Path) -> Dict[str, Any]:
     return state
 
 
+def _years(text: str) -> List[int]:
+    first, _, last = text.partition("-")
+    years = list(range(int(first), int(last or first) + 1))
+    if not years or years[0] < 2000:
+        raise argparse.ArgumentTypeError("give the first and the last year, such as 2013-2021")
+    return years
+
+
 def main(argv: Any = None) -> int:
     _load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -129,6 +215,10 @@ def main(argv: Any = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("local/recap"), help="folder for the PDFs, one per case (default: %(default)s)")
     parser.add_argument("--cases", type=int, default=100, help="stop when this many court cases are saved (default: %(default)s)")
     parser.add_argument("--filed-after", default="01/01/2022", help="only dockets opened after this day, MM/DD/YYYY (default: %(default)s)")
+    parser.add_argument("--years", type=_years, help="spread the cases over these years, such as 2013-2021")
+    parser.add_argument("--per-year", type=int, default=50, help="with --years: cases for each year, 0 for every match (default: %(default)s)")
+    parser.add_argument("--per-district", type=int, default=0, help="with --years: most cases from one district in a year, 0 for no limit (default: %(default)s)")
+    parser.add_argument("--seed", type=int, default=0, help="with --years: draws the weeks (default: %(default)s)")
     parser.add_argument("--complete", action="store_true", help="fetch the remaining free filings of the cases found so far")
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -139,7 +229,10 @@ def main(argv: Any = None) -> int:
         else:
             with closing(sqlite3.connect(f"file:{args.db.resolve()}?mode=ro", uri=True)) as db:
                 index = release_index(iter_releases(db.cursor(), "sqlite"))
-            sweep(client, index, args.out, cases=args.cases, filed_after=args.filed_after)
+            if args.years:
+                spread(client, index, args.out, years=args.years, per_year=args.per_year, per_district=args.per_district, cases=args.cases, seed=args.seed)
+            else:
+                sweep(client, index, args.out, cases=args.cases, filed_after=args.filed_after)
     except RecapLimitReached as exc:
         print(f"STOPPED: {exc}", file=sys.stderr)
         return 1
