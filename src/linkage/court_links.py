@@ -42,6 +42,9 @@ _VERSUS = re.compile(
 _PARTIES_END = re.compile(
     r"\bdefendants?\b|\battorneys?\b|\bjudge\W*$|\bgrand\s+jury\b|\bassigned\b|\breferred\b|\bcounsel\b|\bagent\b|\bUSM\b|\bcomes?\s+now\b|"
     r"\bthe\s+(?:united|parties)\b|^\W*(?-i:I)\s?,", re.I)
+# On pleading paper the first name after the "v." can be the prosecutor's: a bar number beside it, the office below it.
+_COUNSEL = re.compile(r"^[^\n]*\([^)\n]*\d{5,6}\)|^[^\n]*\n\s*(?:acting\s+)?(?:assistant\s+)?(?:united\s+states|u\.?\s?s\.?)\s+attorney\b", re.I)
+_APPEARS = re.compile(r"\bby\s*:\s*$", re.I)  # "UNITED STATES OF AMERICA by:" lists who came to court
 # A title ends the parties too, but some forms print it between the "v." and the name.
 _TITLE = re.compile(r"\bjudge\b|\b(?:judgment|indictment|information|complaint|memorandum|agreement|plea|order)\b|\bdate\s+filed\b", re.I)
 _NUMBER_OR_STAMP = re.compile(
@@ -51,9 +54,11 @@ _CASE_YEAR = re.compile(r"\b(\d{2})\s?-\s?(?:cr|mj)\s?-\s?\d", re.I)
 _DOCKET_PARTY = re.compile(r"\bDefendant\s*\(\d+\)\s*\n\s*([^\n]+)")
 _ALIAS = re.compile(r"\b(?:a/?k/?a|also\s+known\s+as|aka|d/?b/?a|f/?k/?a)\b[^\n]*(?:\n\s*[\"“][^\n]*)*", re.I)
 _NAME = re.compile(r"^[A-Z][A-Za-z'’.-]*(?:\s+[A-Z][A-Za-z'’.-]*){1,4}$")
+# A release thanks its prosecutor and names its judge. An "attorney" or an "officer" can be the defendant.
+_OFFICIAL = re.compile(r"\b(?:(?:united\s+states|u\.?\s?s\.?|district|state['’]?s)\s+attorney|attorney\s+general|judge|special\s+agent(?:\s+in\s+charge)?)\s+$", re.I)
 _NOT_A_NAME = frozenset(
     """case cr crim criminal no number filed under seal court district division united states of america indictment information complaint
-    judge magistrate count counts violations violation the and in for section title usc grand jury charges sealed document page judgment
+    doe judge magistrate count counts violations violation the and in for section title usc grand jury charges sealed document page judgment
     docket honorable hon southern northern eastern western middle central superseding offense plaintiff""".split()
 )
 
@@ -76,7 +81,10 @@ def caption_defendants(text: str) -> Set[str]:
         return {key for line in listed for key in _names_in(line)}
     versus = _VERSUS.search(text[:3000])
     keys: Set[str] = set()
-    for line in _ALIAS.sub("\n", text[versus.end() : versus.end() + 600]).split("\n") if versus else ():
+    lines = _ALIAS.sub("\n", text[versus.end() : versus.end() + 600]).split("\n") if versus else []
+    for at, line in enumerate(lines):
+        if _COUNSEL.match("\n".join(lines[at : at + 2])) or _APPEARS.search(line):
+            break
         end, title, number = (pattern.search(line) for pattern in (_PARTIES_END, _TITLE, _NUMBER_OR_STAMP))
         keys |= _names_in(line[: min((found.start() for found in (end, title, number) if found), default=len(line))])
         if end or (title and keys):
@@ -132,6 +140,8 @@ def press_keys(text: str, spans: Iterable[Sequence[int]], district: Optional[str
     places = [district] if district else ["state " + state for state in states]
     keys = {}
     for start, end in spans if places else ():
+        if _OFFICIAL.search(text[max(0, int(start) - 60) : int(start)]):
+            continue
         name = name_key(re.sub(r"['’]s$", "", text[int(start) : int(end)]))
         if name:
             keys.update({_key("defendant", name, place): "defendant" for place in places})
