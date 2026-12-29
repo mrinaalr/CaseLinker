@@ -1134,6 +1134,23 @@ def extract_pdf_text(pdf_path: str) -> str:
         raise Exception(f"Error extracting text from PDF: {str(e)}") from e
 
 
+def _other_kind_row(path: Path, text: str) -> Optional[Dict[str, Any]]:
+    """The row of a PDF that is not a press release, or None. Its kind reads the file itself."""
+    from caselinker.processing.document_kinds import PRESS_RELEASE, kind_of
+
+    kind = kind_of(path.name, text)
+    if kind == PRESS_RELEASE:
+        return None
+    return {
+        "source_file": path.name,
+        "extracted_text": text,
+        "source": kind,
+        "source_url": None,
+        "document_kind": kind,
+        "source_path": str(path),
+    }
+
+
 def ingest_file(file_path: str, file_type: Optional[str] = None, source_url: Optional[str] = None) -> pd.DataFrame:
     """
     Ingest a file and return a DataFrame.
@@ -1155,6 +1172,9 @@ def ingest_file(file_path: str, file_type: Optional[str] = None, source_url: Opt
     
     if file_type == 'pdf':
         text = extract_pdf_text(str(path))
+        other = _other_kind_row(path, text)
+        if other:
+            return pd.DataFrame([other])
         source = detect_source_from_content(text, path.name)
         text = _prepare_international_text(text, source)
         detected_source_url = extract_source_url_from_text(text)
@@ -1208,6 +1228,10 @@ def _ingest_one_pdf_row(
 
     try:
         text = extract_pdf_text(str(path))
+        other = _other_kind_row(path, text)
+        if other:
+            print(f"✓ Ingested: {path.name} ({len(text):,} characters) - Document kind: {other['document_kind']}")
+            return other
 
         org_name = detect_source_from_content(text, path.name)
         text = _prepare_international_text(text, org_name)

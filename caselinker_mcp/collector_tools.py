@@ -749,6 +749,9 @@ def download_free_recap(
     dest = out / raw_name
     import httpx
 
+    from caselinker.collector.pacer.recap_limits import limiter_for
+
+    limiter_for().acquire_file()
     with httpx.Client(timeout=60.0, follow_redirects=True) as client:
         resp = client.get(
             str(download_url),
@@ -901,6 +904,8 @@ def fetch_free_key_docs(
         }
     max_docs = max(1, min(int(max_docs), 4))
 
+    from caselinker_mcp.public_records import RECAP_TOOL_WAIT_S
+
     mod = _load_module("cases2records_mcp", _COLLECTOR / "pacer" / "cases2records.py")
     mod._load_dotenv()
     token = (os.getenv("COURTLISTENER_API_TOKEN") or os.getenv("COURTLISTENER_TOKEN") or "").strip()
@@ -912,7 +917,7 @@ def fetch_free_key_docs(
             "docket_id": did,
         }
 
-    client = mod.CourtListenerClient(token, min_interval=1.5)
+    client = mod.CourtListenerClient(token, max_wait_s=RECAP_TOOL_WAIT_S)
     descriptions = client.list_docket_entry_descriptions(did)
     targets = mod.select_key_entry_targets(descriptions, max_docs=max_docs)
     out = _ensure_out(out_dir or (_REPO / "collector_output" / "recap" / str(did)))
