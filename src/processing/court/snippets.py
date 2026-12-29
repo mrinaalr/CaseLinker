@@ -34,6 +34,7 @@ statement states statute sunday supervised task term thursday title tuesday unit
 adjudged affiant amend amends applicant attachment contendere depose deposes duly excerpt foregoing hereafter hereby herein hereinafter imposes
 inclusive incorporated inserted intends laying nolo notional observations paragraph paragraphs proffered re-alleged realleged recommends
 respectfully reserves screenname seq submits summarized telephonically undersigned versus vs waives
+twenty thirty forty fifty sixty seventy eighty ninety hundred
 wednesday iphone android samsung ipad macbook windows apple google microsoft
 """.split()
 # Ordinary words that filings capitalize in titles and headings. No word that is also a common surname.
