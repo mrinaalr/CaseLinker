@@ -691,6 +691,45 @@
         '<span class="legend-item"><span class="legend-swatch" style="background:transparent;border:2.5px solid #f59e0b"></span>Shared across cases</span>';
     }
 
+    // ---------- Press release <-> court case ----------
+    const RELATION = 'http://purl.org/dc/terms/relation';
+
+    /** The cases an investigation node is linked to, and itself when it belongs to a case that is not open yet. */
+    function linkedCaseIds(node) {
+        const own = /\/case\/([^/]+)$/.exec(node.id || '');
+        if (!own) return [];
+        const refs = [].concat((node.raw && node.raw[RELATION]) || []).map(r => caseIdFromNodeUri(r && r['@id']));
+        if (!isCaseOpenedOnCanvas(own[1])) refs.push(own[1]);
+        return [...new Set(refs.filter(Boolean))].sort();
+    }
+
+    /** Open a linked case next to what is on the canvas, so the two graphs join on the nodes they share. */
+    async function addLinkedCase(caseId) {
+        await openLinkedCase(caseId);
+        if (!isCaseOpenedOnCanvas(caseId)) return;
+        document.querySelectorAll('[data-linked-case="' + caseId + '"]').forEach(btn => {
+            btn.disabled = true;
+            btn.textContent = 'On the graph';
+        });
+    }
+
+    async function openLinkedCase(caseId) {
+        const open = CURRENT_CASE_ID;
+        const single = MODE === 'single';
+        MODE = 'compare';
+        try { sessionStorage.setItem(LS_MODE_KEY, MODE); } catch (_) { /* ignore */ }
+        if (CORPUS_SOURCE === 'pacer') {
+            await openPacerPaths([caseEntryFromId(caseId).path]);
+            syncChipState();
+            return;
+        }
+        if (single && open) {
+            rememberSessionCases([caseEntryFromId(open)]);
+            SELECTED_CASES = new Set([open]);
+        }
+        await loadLookupCases([caseId]);
+    }
+
     // ---------- Detail panel ----------
     function showNodeDetail(node, idToLabel) {
         const placeholder = document.getElementById('detail-placeholder');
@@ -720,8 +759,15 @@
               node.cases.map(escapeHtml).join(', ') + '</p>'
             : '';
 
+        const linked = linkedCaseIds(node);
+        const linkedBlock = linked.length
+            ? '<div class="detail-linked"><span class="cl-label">Same prosecution</span>' + linked.map(id =>
+                '<div class="detail-linked__row"><span>' + escapeHtml(id) + '</span>' +
+                '<button type="button" class="cl-btn cl-btn--sm" data-linked-case="' + escapeHtml(id) + '"' +
+                (isCaseOpenedOnCanvas(id) ? ' disabled>On the graph' : '>Add to graph') + '</button></div>').join('') + '</div>'
+            : '';
+
         const typeHint = shortType(raw['@type']);
-        const openCaseId = resolveNodeCaseId(node);
         const actions =
             '<div class="detail-actions">' +
               '<button type="button" class="btn" id="detail-find-similar" data-type="' +
@@ -735,6 +781,7 @@
             '<span class="spine-badge" style="background:' + colors.fill + '">' +
                 escapeHtml(colors.label) + '</span>' + nlpBadge + sharedBadge +
             sharedBlock +
+            linkedBlock +
             actions +
             (rows ? '<table class="prop-table"><tbody>' + rows + '</tbody></table>' : '');
 
@@ -757,12 +804,9 @@
                 runOntologyLookup();
             });
         }
-        const openBtn = document.getElementById('detail-open-case');
-        if (openBtn) {
-            openBtn.addEventListener('click', () => {
-                window.open(caseVizUrl(openBtn.getAttribute('data-case')), '_blank', 'noopener');
-            });
-        }
+        content.querySelectorAll('[data-linked-case]').forEach(btn => {
+            btn.addEventListener('click', () => addLinkedCase(btn.getAttribute('data-linked-case')));
+        });
     }
 
     // ---------- D3 force-directed render ----------
@@ -2723,7 +2767,7 @@
         try {
             // pool=full → every staging graph_output/*.jsonld (~10k). Cap listed results;
             // Load on graph still respects MAX_COMPARE_CASES (2000).
-            const params = new URLSearchParams({ pool: 'full', limit: String(MAX_COMPARE_CASES) });
+            const params = new URLSearchParams({ pool: 'full', scope: 'press', limit: String(MAX_COMPARE_CASES) });
             if (className) params.set('class_name', className);
             if (platform) params.set('platform', platform);
             if (agency) params.set('agency', agency);
@@ -3067,11 +3111,11 @@
             const preferred = [
                 'CACInvestigation', 'Investigation', 'CSAMIncident', 'OnlineGrooming',
                 'CriminalCharge', 'FederalCharge', 'InvestigativeAction', 'CriminalProceeding',
-                'Organization', 'Message', 'ChildVictim'
+                'Organization', 'Message', 'ChildVictim', 'Indictment', 'SupersedingIndictment', 'CriminalComplaint', 'PrisonSentence'
             ];
-            const facets = Array.isArray(payload.class_facets) ? payload.class_facets : [];
-            const names = new Set(facets.map(f => f.name));
-            preferred.forEach(n => names.add(n));
+            // Offer only classes some graph in the list has.
+            const present = new Set(PACER_CATALOG.flatMap(item => item.classes || []));
+            const names = new Set(preferred.filter(n => !present.size || present.has(n)));
             classSelect.innerHTML = '<option value="">Any</option>' +
                 [...names].sort().map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>').join('');
             if (current) classSelect.value = current;
@@ -3080,10 +3124,13 @@
         runPacerLookup();
     }
 
+    const PACER_LISTED = 100;
+
     function runPacerLookup() {
         const className = ((document.getElementById('pacer-class') || {}).value || '').trim();
         const platform = ((document.getElementById('pacer-platform') || {}).value || '').trim().toLowerCase();
         const agency = ((document.getElementById('pacer-agency') || {}).value || '').trim().toLowerCase();
+        const caseId = ((document.getElementById('pacer-case-id') || {}).value || '').trim().toLowerCase();
         const status = document.getElementById('pacer-status');
 
         PACER_MATCHES = PACER_CATALOG.filter(item => {
@@ -3094,13 +3141,15 @@
             const hay = (item.search_text || '') + ' ' + (item.agencies || []).join(' ').toLowerCase();
             if (platform && !hay.includes(platform)) return false;
             if (agency && !hay.includes(agency)) return false;
+            if (caseId && !item.id.toLowerCase().includes(caseId)) return false;
             return true;
         });
 
         renderPacerResults(PACER_MATCHES);
         if (status) {
             status.textContent = PACER_MATCHES.length
-                ? PACER_MATCHES.length + ' match' + (PACER_MATCHES.length === 1 ? '' : 'es')
+                ? PACER_MATCHES.length + ' match' + (PACER_MATCHES.length === 1 ? '' : 'es') +
+                    (PACER_MATCHES.length > PACER_LISTED ? ', first ' + PACER_LISTED + ' listed' : '')
                 : 'No matches';
         }
     }
@@ -3109,18 +3158,26 @@
         const ul = document.getElementById('pacer-results');
         if (!ul) return;
         ul.innerHTML = '';
-        items.slice(0, 40).forEach(item => {
+        items.slice(0, PACER_LISTED).forEach(item => {
             const li = document.createElement('li');
             const span = document.createElement('span');
-            span.textContent = item.id;
+            span.textContent = span.title = item.id;
+            const kind = document.createElement('small');
+            kind.textContent = item.kind;
+            span.appendChild(kind);
             const btn = document.createElement('button');
             btn.type = 'button';
-            styleOpenButton(btn, item.id);
-            btn.addEventListener('click', () => togglePacerCase(item.path, item.id));
+            styleOpenButton(btn, pacerKey(item));
+            btn.addEventListener('click', () => togglePacerCase(item.path, pacerKey(item)));
             li.appendChild(span);
             li.appendChild(btn);
             ul.appendChild(li);
         });
+    }
+
+    /** A court case and the coded events of the same case are two graphs, so the second kind says so. */
+    function pacerKey(item) {
+        return item.kind === 'coded events' ? item.id + ' · coded events' : item.id;
     }
 
     /** Flatten compact CASE-UCO @graph JSON-LD (PACER) into the same shape as CAC graphs. */
@@ -3141,8 +3198,10 @@
         if (!resp.ok) throw new Error('HTTP ' + resp.status + ' for ' + path);
         const doc = await resp.json();
         const file = decodeURIComponent(String(path || '').split('?')[0].split('/').pop() || '');
-        const id = file.replace(/-investigation\.jsonld$/i, '').replace(/\.evidence\.jsonld$/i, '') || path;
-        return { id, path, flat: flattenCompactJsonLd(doc) };
+        const listed = PACER_CATALOG.find(item => item.path === path);
+        const id = listed ? pacerKey(listed) : file.replace(/(\.evidence)?\.jsonld$/i, '') || path;
+        const named = Array.isArray(doc) && doc.some(isNamedGraphDoc);
+        return { id, path, flat: named ? mergeNamedGraphs(doc) : flattenCompactJsonLd(doc) };
     }
 
     function renderPacerLoaded(entries) {
@@ -3266,7 +3325,7 @@
                 else applyCanvasFilter();
             });
         });
-        ['pacer-platform', 'pacer-agency', 'pacer-class'].forEach(id => {
+        ['pacer-platform', 'pacer-agency', 'pacer-case-id', 'pacer-class'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
             el.addEventListener(id === 'pacer-class' ? 'change' : 'keydown', (ev) => {

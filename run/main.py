@@ -12,7 +12,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
-from typing import List, Dict, Any, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple
 import sys
 import difflib
 import json
@@ -71,6 +71,7 @@ if os.getenv("DATABASE_URL"):
 else:
     from caselinker.storage.storage import CaseStorage
     print("✅ Using SQLite database (local development)")
+from caselinker.linkage.court_links import ID_PREFIX as COURT_ID_PREFIX
 from case_jurisdiction import derive_jurisdiction
 from corpus_export import iter_corpus_json
 from platform_affordance_evidence_freshness import (
@@ -552,6 +553,10 @@ def _case_summary_slim(case: Dict[str, Any]) -> Dict[str, Any]:
         "perpetrator_registered_sex_offender": case.get("perpetrator_registered_sex_offender"),
     }
     return out
+
+
+# Press releases and court cases, or one of the two.
+CorpusScope = Literal["all", "press", "pacer"]
 
 
 class CaseIdsBody(BaseModel):
@@ -1884,9 +1889,10 @@ def cases_summaries_chunk(
     request: Request,
     offset: int = Query(0, ge=0),
     limit: int = Query(300, ge=1, le=500),
+    scope: Literal["press", "pacer"] = Query("press", description="press | pacer"),
 ):
     """
-    Public paginated case summaries (slim fields, no raw narratives).
+    Public paginated case summaries (slim fields, no raw narratives): press releases, or court cases (PACER).
     Lets timelines load the full corpus via many small responses instead of one bulk JSON.
     Bounded concurrency (Phase 1d: 16 parallel chunks were a material RSS contributor).
     """
@@ -1894,7 +1900,7 @@ def cases_summaries_chunk(
     if not acquired:
         raise HTTPException(status_code=503, detail="Chunk endpoint busy; retry shortly")
     try:
-        slice_cases = storage.get_cases_slim_chunk(offset, limit)
+        slice_cases = storage.get_cases_slim_chunk(offset, limit) if scope == "press" else storage.get_document_cases()[offset : offset + limit]
         return {
             "offset": offset,
             "limit": limit,
@@ -5144,59 +5150,49 @@ def _pacer_literal(value: Any) -> str:
     return ""
 
 
-def _pacer_investigations(root: Path, case_ids: List[str]) -> List[Dict[str, Any]]:
-    """Catalog rows the graph page already opens: one evidence graph per case."""
-    stamp = str(root / "manifest.json")
+_INVESTIGATION_SKIP = {
+    "Relationship", "UcoObject", "ObservableObject", "ProvenanceRecord", "FunctionalComplex",
+}
+
+
+def _investigation_row(case_id: str, path: str, file: Path, kind: str) -> Dict[str, Any]:
+    """What the graph page searches a PACER graph by: its classes, agencies and labels."""
     try:
-        key = f"{stamp}:{int((root / 'manifest.json').stat().st_mtime)}"
-    except OSError:
-        key = stamp
-    hit = _pacer_investigation_mem.get(key)
-    if hit is not None:
-        return hit
-    skip = {
-        "Relationship", "UcoObject", "ObservableObject", "ProvenanceRecord", "FunctionalComplex",
-    }
-    rows: List[Dict[str, Any]] = []
-    for case_id in case_ids:
-        path = root / "graphs" / f"{case_id}.evidence.jsonld"
-        if not path.is_file():
+        doc = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        doc = {}
+    classes: set = set()
+    agencies: set = set()
+    text_bits = [case_id]
+    for node in (doc.get("@graph") or [] if isinstance(doc, dict) else doc):
+        if not isinstance(node, dict):
             continue
-        try:
-            doc = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            doc = {}
-        classes: set = set()
-        agencies: List[str] = []
-        text_bits = [case_id]
-        for node in doc.get("@graph") or []:
-            if not isinstance(node, dict):
-                continue
-            types = node.get("@type")
-            type_list = types if isinstance(types, list) else [types]
-            locals_ = []
-            for typ in type_list:
-                local = _pacer_local_type(typ)
-                if not local or local in skip:
-                    continue
-                locals_.append(local)
-                classes.add(local)
-            name = _pacer_literal(node.get("uco-core:name") or node.get("http://www.w3.org/2000/01/rdf-schema#label"))
-            if name:
-                text_bits.append(name)
-                if "Organization" in locals_:
-                    agencies.append(name)
-        rows.append({
-            "id": case_id,
-            "path": f"/api/ontology/pacer/{case_id}.evidence.jsonld",
-            "label": case_id,
-            "classes": sorted(classes),
-            "agencies": sorted(set(agencies)),
-            "search_text": " ".join(text_bits).casefold(),
-        })
-    _pacer_investigation_mem.clear()
-    _pacer_investigation_mem[key] = rows
-    return rows
+        types = node.get("@type")
+        local = {_pacer_local_type(typ) for typ in (types if isinstance(types, list) else [types])} - _INVESTIGATION_SKIP - {""}
+        classes |= local
+        name = _pacer_literal(node.get("uco-core:name") or node.get("http://www.w3.org/2000/01/rdf-schema#label"))
+        if name:
+            text_bits.append(name)
+            if any(t == "Organization" or t.endswith("Agency") for t in local):
+                agencies.add(name)
+    return {
+        "id": case_id, "kind": kind, "path": path, "label": case_id, "classes": sorted(classes), "agencies": sorted(agencies),
+        "search_text": " ".join(text_bits).casefold(),
+    }
+
+
+def _pacer_investigations(root: Optional[Path], case_ids: List[str]) -> List[Dict[str, Any]]:
+    """Catalog rows the graph page opens: a graph per court case, then the coded events of each released case."""
+    court = [(cid, meta["path"], _graph_output / f"{cid}.jsonld", "court case")
+             for cid, meta in sorted(_ontology_graph_case_entries_cached("full").items()) if cid.startswith(COURT_ID_PREFIX)]
+    coded = [(cid, f"/api/ontology/pacer/{cid}.evidence.jsonld", root / "graphs" / f"{cid}.evidence.jsonld", "coded events")
+             for cid in case_ids] if root else []
+    files = [(row, row[2].stat().st_mtime_ns) for row in court + coded if row[2].is_file()]
+    key = hashlib.sha256(repr([(row[0], row[1], at) for row, at in files]).encode()).hexdigest()
+    if key not in _pacer_investigation_mem:
+        _pacer_investigation_mem.clear()
+        _pacer_investigation_mem[key] = [_investigation_row(*row) for row, _at in files]
+    return _pacer_investigation_mem[key]
 
 
 @app.get("/api/ontology/pacer/{case_id}.evidence.jsonld")
@@ -5222,13 +5218,14 @@ def api_ontology_pacer():
     The current PACER graph release: one entry per case with its named graphs
     (urn:caselinker:pacer:<case_id>:evidence, :trajectories and, where the release has them, :observations), review mode, SHACL conformance and
     review status, read from the release manifest (state_machines/graphs/release.py).
+    ``investigations`` lists every graph the page can open, the graphs of ingested court cases first.
     """
     from fastapi.responses import JSONResponse
     from state_machines.trajectories.payload import release_dir
 
     root = release_dir()
     if root is None:
-        return JSONResponse(content={"release": None, "cases": [], "n": 0},
+        return JSONResponse(content={"release": None, "cases": [], "n": 0, "investigations": _pacer_investigations(None, [])},
                             headers={"Cache-Control": "public, max-age=300"})
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     # Only graphs a store holds: an empty trajectory or observation graph is not loaded.
@@ -5339,7 +5336,7 @@ def _ontology_feature_rows_cached() -> List[Dict[str, Any]]:
         return _ontology_feature_rows_mem
     getter = getattr(storage, "get_ontology_lookup_rows", None)
     if callable(getter):
-        rows = getter() or []
+        rows = (getter() or []) + storage.get_document_cases()
     else:
         # Fallback for older storage builds: still better than full get_all_cases path
         # when demographics joins dominate, but prefer the lean method.
@@ -5504,9 +5501,12 @@ def api_ontology_lookup(
     shared_only: bool = Query(False),
     pool: str = Query("full"),
     limit: int = Query(120, ge=1, le=2000),
+    scope: CorpusScope = Query("all", description="all | press | pacer"),
 ):
     """
     Case lookup for Ontology & Graphs.
+
+    ``scope`` keeps to press releases or to court cases (PACER).
 
     Default ``pool=full`` searches every staging graph (``graph_output/*.jsonld``).
     Platform / agency / free-text ``q`` filter lean stored features.
@@ -5529,6 +5529,8 @@ def api_ontology_lookup(
     if pool_norm == "compare":
         compare_ids = set(_compare_pool_id_order())
         entries = {cid: meta for cid, meta in entries.items() if cid in compare_ids}
+    if scope != "all":
+        entries = {cid: meta for cid, meta in entries.items() if cid.startswith(COURT_ID_PREFIX) == (scope == "pacer")}
 
     matched_cases: Optional[set[str]] = None
     need_feature_filter = bool(plat or ag or query)
