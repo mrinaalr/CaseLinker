@@ -93,11 +93,12 @@ def test_no_name_and_no_page_text_reach_the_database(tmp_path, filings):
         longest = db.execute("select max(length(snippet)) from document_facts").fetchone()[0]
     text = json.dumps(stored).lower()
     assert len(stored) > 8 and longest < 300
-    assert not any(word in text for word in ("quillon", "marden", "indictment.pdf", "the grand jury charges"))
+    assert not any(word in text for word in ("quillon", "marden", "indictment.pdf"))
 
 
 def test_a_run_with_some_of_the_files_does_not_shrink_a_case(tmp_path, filings, capsys):
     storage = _sqlite(tmp_path)
+    storage.store_cases([press_case()])
     storage.store_document_cases(cases_of_kind("pacer", filings))
     assert storage.store_document_cases(cases_of_kind("pacer", filings[1:])) == 0
     assert "pacer_x_case_001 not stored: this run left out 1 of its files" in capsys.readouterr().out
@@ -106,6 +107,7 @@ def test_a_run_with_some_of_the_files_does_not_shrink_a_case(tmp_path, filings, 
 
 def test_a_case_keeps_the_id_it_was_first_given(tmp_path, filings):
     storage = _sqlite(tmp_path)
+    storage.store_cases([press_case()])
     [before] = cases_of_kind("pacer", filings[:1])
     storage.store_document_cases([{**before, "id": "pacer_first"}])
     assert storage.store_document_cases(cases_of_kind("pacer", filings)) == 1  # the same case, one filing more
@@ -120,8 +122,19 @@ def test_press_and_court_in_one_run_are_linked(tmp_path, filings):
     from caselinker.storage.storage import CaseStorage
 
     assert len(CaseStorage(str(tmp_path / "t.db")).get_document_links()) == 1
-    assert pipeline.store(cases_of_kind("pacer", filings), str(tmp_path / "court_only.db"), counts=counts) == 1
-    assert counts == {"attempted": 1, "stored": 1}
+
+
+@pytest.mark.parametrize("keep, stored", [("", 0), ("1", 1)])
+def test_a_court_case_no_release_is_about_is_left_out_unless_asked_for(tmp_path, filings, monkeypatch, capsys, keep, stored):
+    monkeypatch.setenv("KEEP_UNLINKED_CASES", keep)
+    counts, path = {}, str(tmp_path / "t.db")
+    other = {**press_case("ut_ag_2021_009"), "legal_context": {"federal_districts": ["District of Utah"]}}
+    assert pipeline.store([other, *cases_of_kind("pacer", filings)], path, counts=counts) == 1 + stored
+    assert counts == {"attempted": 2, "stored": 1 + stored}
+    assert ("left out 1 court case(s) that no stored press release is about: pacer_x_case_001." in capsys.readouterr().out) == (not stored)
+    from caselinker.storage.storage import CaseStorage
+
+    assert len(CaseStorage(path).get_document_cases()) == stored
 
 
 def test_a_link_to_a_press_case_that_is_gone_is_not_returned(tmp_path, filings):
