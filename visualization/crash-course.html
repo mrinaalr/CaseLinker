@@ -784,7 +784,7 @@
           ["From release to court case", "releases2recap.py finds the federal case behind each stored release and saves its free filings. ingest_cases.py reads them by rules into charges, dates, pleas, sentences and investigation steps, with names withheld, and links the case to its release."],
           ["Who might have a docket", "corpus2pacer.py. Tier A: federal ingestion source. B: federal prosecuting or investigating agency. C: narrative signals (U.S. District Court, federal indictment language, criminal docket pattern). Any tier includes the case; confidence is high / medium / low."],
           ["Fetch", "cases2records.py. By default downloads only free docs already in RECAP (is_available=True). PACER purchases are off unless you pass --charge-pacer. Court records run $3–5 each; the pacer-v1 dataset holds 30 cases and 98 documents. --key-docs pulls indictment / plea / sentencing, max 4 per case. --dry-run audits free vs needs PACER with no downloads and no charges."],
-          ["What stays local", "PDFs land in ontology/PACER/ on your machine; they are never committed."],
+          ["What stays local", "Court PDFs land in local/ or ontology/PACER/ on your machine. Git ignores both, and no page text is stored."],
           ["Affordances for Harm", "30 cases are coded act by act into evidence bundles under state_machines/ (events, participants, order, sources). Each dataset emits CASE/UCO/CAC graphs, loaded as urn:caselinker:pacer:<case>:evidence, :trajectories and :observations by rebuild_oxigraph.py --pacer-release."]
         ],
         figure: "corpus2pacer.py  →  cases2records.py (RECAP, free default)  →  coded bundles  →  release graphs  →  Oxigraph  ·  /lifecycle",
@@ -936,10 +936,10 @@
         kicker: "Deeper · SPARQL",
         nav: "Pools and rebuild",
         title: "Pools, PACER overlay, rebuild",
-        lede: "Two PACER named-graph families. Do not treat them as one store.",
+        lede: "Case graphs for the whole corpus, and the coded graphs of the 30 AfH cases.",
         points: [
-          ["Press-release graphs", "10,362 CACInvestigation graphs, one named graph per case, from ontology/graph_output/. Wholesale reload: python3 scripts/oxigraph/rebuild_oxigraph.py (PUT /store). Remap-and-overwrite, not incremental."],
-          ["PACER graphs", "urn:caselinker:pacer:<case>:evidence and :trajectories, from a PACER release (state_machines/graphs/release.py). rebuild_oxigraph.py --pacer-release loads them with the corpus and --verify checks the store against the release manifest."],
+          ["Case graphs", "14,564 press and 347 court case graphs, one named graph per case, from ontology/graph_output/. Wholesale reload: python3 scripts/oxigraph/rebuild_oxigraph.py (PUT /store). Remap-and-overwrite, not incremental."],
+          ["AfH 2.0 graphs", "urn:caselinker:pacer:<case>:evidence and :trajectories, from a PACER release (state_machines/graphs/release.py). rebuild_oxigraph.py --pacer-release loads them with the corpus and --verify checks the store against the release manifest."],
           ["Viz pools", "Viz pools and Big Bang are accessible on Ontology & Graphs."],
         ],
         links: [repo("ontology/README.md#graph-pools", "Graph pools"), repo("ontology/docs/SPARQL.md#pacer-graphs", "PACER graphs"), repo("scripts/oxigraph/rebuild_oxigraph.py", "rebuild_oxigraph.py"), app("/patterns", "Ontology & Graphs")]
@@ -1186,7 +1186,7 @@
         kicker: "Deeper · framing",
         nav: "Reports and ethics",
         title: "Reports, ethics, public domain",
-        lede: "Five technical reports. Public press material only. HRPO Determination #7668.",
+        lede: "Five technical reports. Public press releases and court records only. HRPO Determination #7668.",
         points: [
           ["Reports", "#1 prototype (arXiv 2603.18020). #2 NER + 207 cases. #3 five sources / facet tree. #4 four-era case-study framework. #5 visual briefing on the scaled corpus."],
           ["Ethics", "No PII processed. Sources already public and redacted. UMass Amherst HRPO: this research does not contain private or identifiable information under 45 CFR 46.102(e)(1), (4)."],

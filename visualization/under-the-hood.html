@@ -68,7 +68,7 @@
         </div>
         <div class="detail" id="d-source">
           <strong>Public case reports from <span data-k="source_count">76</span> agencies and task forces</strong>
-          <p>ICAC task force and police releases, state attorneys general, DOJ and NCMEC reports, and federal court records from PACER. Everything was public before CaseLinker read it.</p>
+          <p>ICAC task force and police releases, state attorneys general, DOJ and NCMEC reports, and federal court filings from PACER and RECAP. Everything was public before CaseLinker read it.</p>
           <ul>
             <li><span data-k="source_count">76</span> sources. Each listing is fetched, every URL probed, and only public documents are downloaded</li>
             <li>Each case keeps its source, URL and fetch time, so any value can be traced back to a document</li>
@@ -95,6 +95,7 @@ cases = case_batching(text, org=<span class="k">"azicac"</span>)   <span class="
           <ul>
             <li>PDFs and web releases become one plain-text format, so every later step reads the same thing</li>
             <li>Boilerplate and links are stripped, then each source's date and heading pattern splits the text into one case per release</li>
+            <li>Court filings are recognized by their first page and grouped into one case per prosecution</li>
             <li>A content fingerprint stops the same release entering the corpus twice</li>
             <li>Person names are masked in everything public; only their character offsets are kept</li>
           </ul>
