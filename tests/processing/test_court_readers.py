@@ -389,7 +389,13 @@ def test_what_a_filing_calls_a_child_is_counted_and_never_kept(label):
     assert "Snapchat" in kept and "13 years old" in kept and not re.search(re.escape(label.rstrip(".")), kept, re.I)
 
 
-@pytest.mark.parametrize("text", ["He wrote to a minor 14 years old.", "He met a girl 12 to 14 years old.", "The victim was a child 9 months ago.", "Enticement of a Minor 18 U.S.C. § 2422(b)"])
+@pytest.mark.parametrize("said", ["He asked Minor 2 to send him more.", "Two 13-year-old girls (Minor 2 and Minor 3) wrote to him.", "The boy (now identified as V1) is safe.", "He sent photos of V12."])
+def test_a_label_before_another_word_is_not_kept(said):
+    kept = Snippets({"filings": [filing("complaint", said)]}).mask(said)
+    assert not re.search(r"Minor \d|V\d", kept) and WITHHELD in kept
+
+
+@pytest.mark.parametrize("text", ["He wrote to a minor 14 years old.", "He met a girl 12 to 14 years old.", "The victim was a child 9 months ago.", "Enticement of a Minor 18 U.S.C. § 2422(b)", "He met a Child 12 to 14 years old."])
 def test_an_age_beside_the_word_child_is_kept(text):
     assert masker(text).mask(text) == text
 
