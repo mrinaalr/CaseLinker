@@ -276,8 +276,7 @@ class NERExtractor:
                 self.stanza_pipeline = None
             else:
                 # Stanza extracts DATE entities (includes dates and sometimes ages)
-                # Important: do NOT set download_method=None here; in ingest we want a
-                # deterministic primary stanza backend even when models are missing.
+                # StanzaBatches downloads the models when they are missing.
                 try:
                     from caselinker.processing.ml.stanza_batches import StanzaBatches
                     self.stanza_pipeline = StanzaBatches()
@@ -921,6 +920,12 @@ def create_primary_ner_extractor() -> Optional["NERExtractor"]:
             return _primary_ner_extractor
     except Exception:
         pass
+    import sys as _sys
+    print(
+        "WARNING: Stanza did not load. Cases in this run have no organizations, "
+        "and many are missing locations and person_spans.",
+        file=_sys.stderr,
+    )
     _primary_ner_extractor = None
     _primary_ner_extractor_probed = True
     return None

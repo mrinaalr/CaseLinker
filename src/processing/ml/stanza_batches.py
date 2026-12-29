@@ -55,8 +55,14 @@ class StanzaBatches:
         import stanza
 
         where = device()
+        # Use the models on disk without asking the internet for a newer list, so an offline
+        # run works. Missing models are still downloaded. Stanza keeps a folder per version.
         self._pipeline = stanza.Pipeline(
-            "en", processors="tokenize,ner", device=where, ner_batch_size=_BATCH_SENTENCES
+            "en",
+            processors="tokenize,ner",
+            device=where,
+            ner_batch_size=_BATCH_SENTENCES,
+            download_method=stanza.DownloadMethod.REUSE_RESOURCES,
         )
         self._before = [step for name, step in self._pipeline.processors.items() if name != "ner"]
         self._ner = self._pipeline.processors["ner"]
