@@ -1969,27 +1969,31 @@ def sources_stats(request: Request):
     return JSONResponse(payload, headers=headers)
 
 
+_MAX_SUMMARY_IDS = 500
+
+
 @app.post("/api/cases-summaries-by-ids")
 @limiter.limit("120/minute")
 def cases_summaries_by_ids(request: Request, body: CaseIdsBody):
     """
     Public batched summaries for known case ids (e.g. cluster membership).
-    Caps at 500 ids per request; does not expose the whole database in one call.
+    More than 500 ids is a 400, not a shortened answer. Ids that match no case are listed in not_found (#204).
     """
-    raw = body.ids
-    seen = set()
-    ids: List[str] = []
-    for x in raw:
-        if isinstance(x, str) and x.strip() and x not in seen:
-            seen.add(x)
-            ids.append(x)
-        if len(ids) >= 500:
-            break
+    ids = list(dict.fromkeys(x for x in body.ids if x.strip()))
     if not ids:
         raise HTTPException(status_code=400, detail="Provide at least one case id")
+    if len(ids) > _MAX_SUMMARY_IDS:
+        raise HTTPException(
+            status_code=400,
+            detail={"error": "Too many case ids in one request", "sent": len(ids), "limit": _MAX_SUMMARY_IDS},
+        )
     try:
         cases = storage.get_cases_by_ids(ids, include_raw_data=False)
-        return {"summaries": [_case_summary_slim(c) for c in cases]}
+        found = {c.get("id") for c in cases}
+        return {
+            "summaries": [_case_summary_slim(c) for c in cases],
+            "not_found": [i for i in ids if i not in found],
+        }
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Case summaries unavailable") from exc
 

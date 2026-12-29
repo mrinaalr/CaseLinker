@@ -526,7 +526,7 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - `GET /api/corpus` - Full sqlite rebuild (localhost or `CaseLinker-Key` in `CASELINKER_TRUSTED_KEYS`). One JSON object of table rows. `scripts/run/import_corpus_from_api.py` calls this.
 - `GET /api/cases` - Case list export (localhost or `CaseLinker-Key` in `CASELINKER_TRUSTED_KEYS`)
 - `GET /api/cases-summaries-chunk` - Public paginated summaries (`offset`, `limit` ≤ 500); UI loads the full timeline via many small responses, not one bulk JSON
-- `POST /api/cases-summaries-by-ids` - Public batched summaries (max 500 ids per request) for cluster membership and similar flows
+- `POST /api/cases-summaries-by-ids` - Public batched summaries (max 500 ids per request, more is a 400) for cluster membership and similar flows; `not_found` lists ids that match no case
 - `GET /api/cases/{case_id}` - Single case. Public responses omit `raw_data` and `case_text` and serve the release as `case_text_redacted` with every person masked; localhost and trusted keys get the raw text
 - `GET /api/case-count` - Total case count (public, rate limited)
 - `GET /api/sources-stats` - Per-source case counts, first and last year, and per-year counts for every stored source key, plus corpus totals (public, cached; drives the Sources page)
