@@ -246,8 +246,11 @@ def read_judged_terms(cursor: Any, dialect: str = "sqlite") -> Dict[str, List[An
 
 
 def count_values(cursor: Any) -> int:
-    """How many values were read from filings, each counted once for a case however many filings repeat it."""
-    cursor.execute("SELECT COUNT(*) AS n FROM (SELECT DISTINCT case_id, field, value FROM document_facts) AS kept")
+    """How many values were read from filings, each counted once for a case however many filings repeat it.
+
+    Conduct is left out: it is kept as evidence, and too many of its values are wrong to count them as extracted.
+    """
+    cursor.execute("SELECT COUNT(*) AS n FROM (SELECT DISTINCT case_id, field, value FROM document_facts WHERE field <> 'conduct') AS kept")
     return int(_rows(cursor)[0]["n"])
 
 

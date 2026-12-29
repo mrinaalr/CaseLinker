@@ -18,7 +18,7 @@ from caselinker.processing.document_kinds import cases_of_kind  # noqa: E402
 from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 COURT, PRESS = "pacer_x_case_001", "tx_ag_2021_001"
-AFFIDAVIT = STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nQuillon Marden wrote to Minor Victim 1 on Snapchat.\n"
+AFFIDAVIT = STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nQuillon Marden wrote to Minor Victim 1 on Snapchat.\nHe drove to El Paso to meet Minor Victim 1.\n"
 
 
 @pytest.fixture(scope="module")

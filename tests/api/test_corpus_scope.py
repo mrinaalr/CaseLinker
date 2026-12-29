@@ -41,8 +41,10 @@ def test_stats_count_a_prosecution_once(client, scope, total, sources):
 def test_features_of_both_documents_are_counted_and_a_repeated_value_once(client):
     count = {scope: get(client, "/api/stats", scope).json()["unique_features"] for scope in ("all", "press", "pacer")}
     facts = client.get(f"/api/cases/{COURT}").json()["facts"]
-    distinct = {(fact["field"], json.dumps(fact["value"], sort_keys=True)) for fact in facts}
-    assert count["pacer"] == len(distinct) < len(facts)
+    assert "conduct" in {fact["field"] for fact in facts}  # kept as evidence, and not counted
+    distinct = {(fact["field"], json.dumps(fact["value"], sort_keys=True)) for fact in facts if fact["field"] != "conduct"}
+    assert count["pacer"] == len(distinct)
+    assert len(distinct) < sum(fact["field"] != "conduct" for fact in facts)
     assert count["all"] == count["press"] + count["pacer"]
 
 
