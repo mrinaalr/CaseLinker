@@ -1760,6 +1760,14 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Stable Diffusion", r"\bStable\s+Diffusion\b"),
     ("Midjourney", r"\bMidjourney\b"),
     ("DALL-E", r"\bDALL[\s-]?E\b"),
+    ("Google Photos", r"\bGoogle\s+Photos\b"),
+    ("MeetMe", r"\bMeetMe\b"),
+    ("Backpage", r"\bBackpage\b"),
+    ("Chatstep", r"\bChatstep\b"),
+    ("Musical.ly", r"\bMusical\.ly\b"),
+    ("Freenet", r"\bFreenet\b"),
+    ("LiveMe", r"\bLiveMe\b"),
+    ("Viber", r"\bViber\b"),
     # Generics (after named brands)
     ("online", r"\bonline\b"),
     (
