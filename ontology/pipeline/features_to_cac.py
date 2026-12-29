@@ -873,11 +873,13 @@ PROPOSED_CHARGE_EVENT_PARALLELS: List[Dict[str, str]] = [
     },
 ]
 
+# First match wins. "lifetime term supervised release" is not a life sentence, so
+# supervised release comes before life.
 SENTENCE_PATTERN_MAP: List[Tuple[str, URIRef]] = [
+    ("supervised release",CAC_LEGAL.SupervisedRelease),
     ("life",              CAC_LEGAL.LifeImprisonmentSentence),
     ("mandatory minimum", CAC_LEGAL.MandatoryMinimumSentencing),
     ("probation",         CAC_LEGAL.ProbationSentence),
-    ("supervised release",CAC_LEGAL.SupervisedRelease),
     (r"\$",               CAC_LEGAL.MonetaryPenalty),
     ("year",              CAC_LEGAL.PrisonSentence),
     ("month",             CAC_LEGAL.PrisonSentence),

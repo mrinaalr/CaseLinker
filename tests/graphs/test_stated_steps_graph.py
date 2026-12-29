@@ -96,3 +96,29 @@ def test_a_supervised_release_sentence_is_not_minted_twice():
     nodes = _typed(graph, CAC_LEGAL.SupervisedRelease)
     labels = sorted(str(graph.value(n, RDFS.label)) for n in nodes)
     assert labels == ["10 years supervised release", "3 years"]
+
+
+def test_lifetime_supervised_release_is_not_a_life_sentence():
+    match = CaseToCAC._match_sentence
+    assert match("lifetime term supervised release") == CAC_LEGAL.SupervisedRelease
+    assert match("life supervised release") == CAC_LEGAL.SupervisedRelease
+    assert match("10 years supervised release") == CAC_LEGAL.SupervisedRelease
+    assert match("sentenced to life") == CAC_LEGAL.LifeImprisonmentSentence
+    assert match("life in prison") == CAC_LEGAL.LifeImprisonmentSentence
+    assert match("120 months") == CAC_LEGAL.PrisonSentence
+
+
+def test_lifetime_supervised_release_is_one_node_beside_the_prison_term():
+    _, graph = _graph(
+        "steps_2024_003",
+        supervised_release={"terms": ["life"], "life": True},
+        prosecution_outcome={
+            "booking_status": "sentenced",
+            "charges": [],
+            "sentences": ["240 months", "lifetime term supervised release"],
+        },
+    )
+    assert not _typed(graph, CAC_LEGAL.LifeImprisonmentSentence)
+    assert len(_typed(graph, CAC_LEGAL.PrisonSentence)) == 1
+    nodes = _typed(graph, CAC_LEGAL.SupervisedRelease)
+    assert [str(graph.value(n, RDFS.label)) for n in nodes] == ["lifetime term supervised release"]
