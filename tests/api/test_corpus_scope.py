@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import json
 import sqlite3
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_court_views import COURT, PRESS, client  # noqa: E402,F401
 
@@ -170,3 +172,33 @@ def test_the_command_line_follows_the_scope(mcp, scope, expected, capsys):
     assert cli(["analyze", "auto", "--db", main.storage.db_path, "--scope", scope, "--tags", "platforms_used:Snapchat"]) == 0
     assert expected in capsys.readouterr().out
     assert sqlite3.connect(main.storage.db_path).execute("SELECT COUNT(*) FROM cases").fetchone() == (2,)
+
+
+def test_the_precompute_script_stores_a_row_the_api_finds_for_press_and_for_both(client, monkeypatch):
+    import caselinker_court_views_app as main
+    from caselinker.storage import storage_postgres
+
+    rows = {}
+
+    class Recorder:
+        def store_automated_analysis_slim(self, analysis, row):
+            rows[row] = analysis["summary"]["total_cases"]
+            return True
+
+        def store_precomputed_clusters(self, analysis, row):
+            return row in rows
+
+        def get_cluster_groups_slim(self, row):
+            return []
+
+    monkeypatch.setattr(storage_postgres, "CaseStorage", Recorder)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://nowhere.invalid/none")
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(sys, "argv", ["precompute_clusters.py", "--db", main.storage.db_path, "--skip-revolver"])
+    spec = importlib.util.spec_from_file_location("precompute_clusters_scopes", ROOT / "scripts" / "run" / "precompute_clusters.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    assert script.main() == 0
+    asked = {scope: main.scoped_corpus(scope)[0] for scope in ("press", "all")}
+    assert rows == {asked["press"]: 2, asked["all"]: 2} and asked["press"] == 2
