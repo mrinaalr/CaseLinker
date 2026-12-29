@@ -224,7 +224,7 @@ def store_cases(
         ingest_paths: Original PDF paths supplied to the ingest command. These
             retain the directories that case source_file basenames omit.
         counts: When given, filled with ``attempted`` (cases left after the
-            duplicate-URL gate) and ``stored``.
+            duplicate-URL gate, without the court cases no release is about) and ``stored``.
         
     Returns:
         Number of successfully stored cases
@@ -285,10 +285,11 @@ def store_cases(
         print(f"⚠️  Provenance attach skipped (ingest continues): {exc}")
 
     stored_count = storage.store_cases(cases_to_store) if cases_to_store else 0
+    left_out: List[str] = []  # court cases that no release is about; nothing failed, so they are not attempts
     if read_from_filings:
-        stored_count += storage.store_document_cases(read_from_filings)  # after the releases, so new ones are linked too
+        stored_count += storage.store_document_cases(read_from_filings, left_out)  # after the releases, so new ones are linked too
     if counts is not None:
-        counts.update(attempted=len(cases_to_store) + len(read_from_filings), stored=stored_count)
+        counts.update(attempted=len(cases_to_store) + len(read_from_filings) - len(left_out), stored=stored_count)
     return stored_count
 
 
