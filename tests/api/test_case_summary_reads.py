@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import sqlite3
 import sys
@@ -54,6 +55,42 @@ def test_summary_reads_keep_successful_empty_results(summary_api, by_ids):
     assert found.status_code == empty.status_code == 200
     assert [case["id"] for case in found.json()["summaries"]] == ["synthetic_case"]
     assert empty.json()["summaries"] == []
+
+
+def test_by_ids_lists_the_ids_that_match_no_case(summary_api):
+    ids = ["no_such_case", "synthetic_case", "no_such_case", "another_missing"]
+    response = summary_api.post("/api/cases-summaries-by-ids", json={"ids": ids})
+    assert response.status_code == 200
+    assert [case["id"] for case in response.json()["summaries"]] == ["synthetic_case"]
+    assert response.json()["not_found"] == ["no_such_case", "another_missing"]
+
+
+def test_by_ids_refuses_more_than_500_instead_of_shortening_the_answer(summary_api):
+    ids = [f"case_{n}" for n in range(500)]
+    at_limit = summary_api.post("/api/cases-summaries-by-ids", json={"ids": ids + ids})
+    assert at_limit.status_code == 200
+    assert at_limit.json()["not_found"] == ids
+
+    over = summary_api.post("/api/cases-summaries-by-ids", json={"ids": ids + ["synthetic_case"]})
+    assert over.status_code == 400
+    assert over.json()["detail"] == {"error": "Too many case ids in one request", "sent": 501, "limit": 500}
+
+
+def test_mcp_tool_sends_every_id_and_shows_what_is_missing(summary_api, monkeypatch):
+    from caselinker_mcp import server
+
+    async def api_post(path, body, **_kwargs):
+        response = summary_api.post(path, json=body)
+        if response.status_code >= 400:
+            raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
+        return response.json()
+
+    monkeypatch.setattr(server, "api_post", api_post)
+    out = asyncio.run(server.get_cases_by_ids(["synthetic_case", " no_such_case "]))
+    assert out["not_found"] == ["no_such_case"]
+    too_many = asyncio.run(server.get_cases_by_ids([f"case_{n}" for n in range(501)]))
+    assert '"sent":501' in too_many["error"] and '"limit":500' in too_many["error"]
+    assert "not_found" in server.get_cases_by_ids.__doc__
 
 
 @pytest.mark.parametrize("by_ids", [False, True], ids=["chunk", "by-ids"])
