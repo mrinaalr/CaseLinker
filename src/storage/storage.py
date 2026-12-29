@@ -795,6 +795,16 @@ class CaseStorage:
             return conn.cursor().execute('SELECT COUNT(*) FROM cases').fetchone()[0]
         finally:
             conn.close()
+
+    def get_cases_last_updated(self) -> Optional[str]:
+        """Latest updated_at timestamp across stored cases (fast query for cache invalidation)."""
+        conn = get_connection(self.db_path)
+        try:
+            row = conn.cursor().execute('SELECT MAX(updated_at) FROM cases').fetchone()
+            val = row[0] if row else None
+            return val.isoformat() if hasattr(val, 'isoformat') else (str(val) if val is not None else None)
+        finally:
+            conn.close()
     
     def get_all_cases(self, include_raw_data: bool = True) -> List[Dict[str, Any]]:
         """

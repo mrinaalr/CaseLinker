@@ -19,6 +19,7 @@ import shutil
 import sqlite3
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -111,6 +112,7 @@ def apply_backfill(dest: Path) -> dict:
     slug_changes = Counter()
     bare_before = Counter()
     bare_after = Counter()
+    now = datetime.now().isoformat()
     for row in rows:
         try:
             features = json.loads(row["extracted_features"] or "{}")
@@ -136,8 +138,8 @@ def apply_backfill(dest: Path) -> dict:
             continue
         features["locations"] = after
         conn.execute(
-            "UPDATE cases SET extracted_features = ? WHERE id = ?",
-            (json.dumps(features, ensure_ascii=False), row["id"]),
+            "UPDATE cases SET extracted_features = ?, updated_at = ? WHERE id = ?",
+            (json.dumps(features, ensure_ascii=False), now, row["id"]),
         )
         changed_cases.append(row["id"])
         for old, new in zip(old_slugs, new_slugs):
