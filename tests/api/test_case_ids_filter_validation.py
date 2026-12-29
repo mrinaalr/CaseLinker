@@ -14,7 +14,6 @@ def _load_parse_helper():
     src = MAIN.read_text(encoding="utf-8")
     assert "_parse_age_range_bounds" in src
     assert "Provide at least one filter" in src
-    assert "plat_key = platform.lower()" in src
 
     def _parse_age_range_bounds(age_range: str) -> tuple[int, int]:
         parts = age_range.strip().split("-")

@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional, Tuple
 import sys
+import difflib
 import json
 import os
 import re
@@ -2736,6 +2737,16 @@ def _parse_age_range_bounds(age_range: str) -> tuple[int, int]:
     return age_min, age_max
 
 
+def _filter_key(value: Any) -> str:
+    """Form in which filter values are compared: capitals are ignored and `_` counts as a space."""
+    return " ".join(str(value).replace("_", " ").split()).casefold()
+
+
+def _closest_stored_values(wanted: str, stored: Dict[str, str]) -> List[str]:
+    """Up to three stored values that look like `wanted`. `stored` maps _filter_key to the value."""
+    return [stored[key] for key in difflib.get_close_matches(wanted, stored, n=3)]
+
+
 @app.get("/api/case-ids-by-filter")
 @limiter.limit("100/minute")
 def get_case_ids_by_filter(
@@ -2755,6 +2766,9 @@ def get_case_ids_by_filter(
 
     Requires at least one recognized filter. Empty / unknown-only queries no longer
     dump the full corpus (#27).
+
+    Text filters ignore capitals and treat `_` as a space. A value that no case has is a
+    400 that names the closest stored values (#207). A year or age range with no cases is 0.
     """
     try:
         organization = (organization or "").strip() or None
@@ -2809,7 +2823,7 @@ def get_case_ids_by_filter(
         rk = None
         if REDIS_AVAILABLE:
             ph = _redis_cache_payload_hash(applied)
-            rk = get_cache_key("case-ids-filter", h=ph, version=current_count)
+            rk = get_cache_key("case-ids-filter-v2", h=ph, version=current_count)
             cached = get_cached(rk)
             if cached is not None and "error" not in cached:
                 return cached
@@ -2826,40 +2840,53 @@ def get_case_ids_by_filter(
         
         filtered_cases = cases
         
-        # Filter by organization (exact match on stored agencies_involved)
-        if organization:
-            org_search = organization
-            filtered_cases = [
-                c for c in filtered_cases
-                if org_search in _agencies_involved_for_case(c, parse_field)
-            ]
-        
-        # Filter by relationship
-        if relationship:
-            filtered_cases = [
-                c for c in filtered_cases
-                if c.get('relationship_to_victim') == relationship
-            ]
-        
-        # Filter by prosecution status
-        if prosecution_status:
-            def normalize_prosecution_status(prosecution):
-                """
-                Mirror the logic used in stats aggregation so bar counts and
-                filtered case IDs stay in sync.
-                """
-                if not prosecution:
-                    return None
-                if isinstance(prosecution, dict):
-                    # A charges-only record has no stage. Do not call it prosecuted.
-                    return prosecution.get('booking_status') or prosecution.get('status') or None
-                return str(prosecution)
+        def prosecution_stage(case):
+            """Mirror the stats aggregation so bar counts and filtered case IDs stay in sync."""
+            prosecution = case.get("prosecution_outcome")
+            if isinstance(prosecution, dict):
+                # A charges-only record has no stage. Do not call it prosecuted.
+                return prosecution.get("booking_status") or prosecution.get("status")
+            return prosecution
 
-            filtered_cases = [
-                c for c in filtered_cases
-                if normalize_prosecution_status(c.get('prosecution_outcome')) == prosecution_status
-            ]
-        
+        text_filters = {
+            "organization": (organization, lambda c: _agencies_involved_for_case(c, parse_field)),
+            "relationship": (relationship, lambda c: [c.get("relationship_to_victim")]),
+            "prosecution_status": (prosecution_status, lambda c: [prosecution_stage(c)]),
+            "severity_indicator": (severity_indicator, lambda c: parse_field(c.get("severity_indicators", []))),
+            "platform": (platform, lambda c: parse_field(c.get("platforms_used", []))),
+            "investigation_type": (investigation_type, investigation_types_for_case),
+        }
+        unknown: Dict[str, str] = {}
+        suggestions: Dict[str, List[str]] = {}
+        for field, (value, values_of) in text_filters.items():
+            if not value:
+                continue
+            wanted = _filter_key(value)
+            stored: Dict[str, str] = {}
+            matching = set()
+            for c in cases:
+                for v in values_of(c):
+                    if not v:
+                        continue
+                    key = _filter_key(v)
+                    stored.setdefault(key, str(v))
+                    if key == wanted:
+                        matching.add(c.get("id"))
+            if not matching and cases:
+                unknown[field] = value
+                suggestions[field] = _closest_stored_values(wanted, stored)
+            filtered_cases = [c for c in filtered_cases if c.get("id") in matching]
+        if unknown:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": "No case has this value: " + ", ".join(f"{k}={v}" for k, v in unknown.items()),
+                    "unknown": unknown,
+                    "suggestions": suggestions,
+                    "hint": "GET /api/facet-distinct lists the stored platforms, severities, agencies and investigation types.",
+                },
+            )
+
         # Filter by age range (e.g., "25-29")
         # Match bubble chart logic: only count ages between 18-99
         if age_range is not None and age_min is not None and age_max is not None:
@@ -2875,24 +2902,6 @@ def get_case_ids_by_filter(
                 )
             ]
         
-        # Filter by severity indicator
-        if severity_indicator:
-            filtered_cases = [
-                c for c in filtered_cases
-                if severity_indicator in parse_field(c.get('severity_indicators', []))
-            ]
-        
-        # Filter by platform (case-insensitive; aligns with return_tagged_cases)
-        if platform:
-            plat_key = platform.lower()
-            filtered_cases = [
-                c for c in filtered_cases
-                if any(
-                    isinstance(p, str) and p.lower() == plat_key
-                    for p in parse_field(c.get('platforms_used', []))
-                )
-            ]
-        
         # Filter by year
         if year:
             filtered_cases = [
@@ -2901,14 +2910,6 @@ def get_case_ids_by_filter(
                    (isinstance(c.get('date_range'), dict) and 
                     c.get('date_range').get('start') and 
                     str(c.get('date_range').get('start'))[:4] == year)
-            ]
-        
-        # Filter by investigation type
-        if investigation_type:
-            inv_filter = investigation_type.lower()
-            filtered_cases = [
-                c for c in filtered_cases
-                if inv_filter in investigation_types_for_case(c)
             ]
         
         case_ids = [c.get('id') for c in filtered_cases if c.get('id')]

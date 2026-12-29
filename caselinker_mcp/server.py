@@ -1476,6 +1476,10 @@ async def get_case_ids_by_filter(
     Wraps GET /api/case-ids-by-filter. Requires at least one non-empty filter —
     empty calls no longer dump the full corpus. For topic+platform intersections
     use filter_cases_by_tags instead.
+
+    Text filters ignore capitals and treat `_` as a space. A value that no case has is an
+    error that names the closest stored values, so a count of 0 means no case matches every
+    filter, not that a value was misspelled. A year or age_range with no cases is 0.
     """
     try:
         params = {
