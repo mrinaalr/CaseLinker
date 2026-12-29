@@ -647,11 +647,11 @@ class CaseStorage:
             if conn is not None:
                 return_connection(conn)
 
-    def store_document_cases(self, cases: List[Dict[str, Any]]) -> int:
+    def store_document_cases(self, cases: List[Dict[str, Any]], left_out: Optional[List[str]] = None) -> int:
         """Store cases read from filings (``storage.document_store``), all or none."""
         conn = get_connection()
         try:
-            stored = document_store.write_document_cases(conn.cursor(), cases, "postgres")
+            stored = document_store.write_document_cases(conn.cursor(), cases, "postgres", left_out)
             conn.commit()
             return stored
         except Exception:
