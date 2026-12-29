@@ -151,6 +151,12 @@ def settle(record: Dict[str, Any], facts: Sequence[Fact]) -> Dict[str, Any]:
     }
 
 
+def states(case: Dict[str, Any]) -> List[str]:
+    """The state each federal district of a stored case lies in."""
+    legal = (case.get("extracted_features") or {}).get("legal_context") or {}
+    return sorted({name if name == "District of Columbia" else name.partition("District of ")[2] for name in legal.get("federal_districts") or ()} - {""})
+
+
 def _wording(record: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
     """What the filings call the material, counted here because their text is not kept."""
     said: Dict[str, Dict[str, int]] = {}

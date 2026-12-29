@@ -660,7 +660,7 @@ class CaseStorage:
             
             if not row:
                 conn.close()
-                return None
+                return self.get_document_case(case_id)
             
             columns = [desc[0] for desc in cursor.description]
             case_dict = dict(zip(columns, row))
@@ -727,6 +727,9 @@ class CaseStorage:
                     }
             
             hydrate_case_text_from_raw_data(case_dict)
+            linked = document_store.read_press_links(cursor, case_id, "sqlite")
+            if linked:
+                case_dict['linked_cases'] = linked
             
             conn.close()
             return case_dict

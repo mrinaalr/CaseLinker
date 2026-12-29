@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+import sqlite3
+from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from caselinker.storage.case_storage_utils import merge_extracted_feature_fields
@@ -150,7 +151,7 @@ def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: 
     from caselinker.linkage.court_links import links_for
     from caselinker.processing.document_kinds import needs_release
 
-    now = datetime.now().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     ids = [_stored_id(cursor, dialect, case) for case in cases]
     cases = [{**case, "id": case_id} for case, case_id in zip(cases, ids) if case_id]
     links = links_for(cases, _releases(cursor, dialect))
@@ -241,6 +242,9 @@ def read_document_case(cursor: Any, case_id: str, dialect: str = "sqlite") -> Op
     if not found:
         return None
     case = found[0]
+    # A single press case comes with its outcome as stored, so this one does too.
+    case["prosecution_outcomes"] = [case["prosecution_outcome"]] if case["prosecution_outcome"] else []
+    case["prosecution_outcome"] = case["extracted_features"].get("prosecution_outcome") or {}
     cursor.execute(_sql(dialect, "SELECT * FROM document_filings WHERE case_id = ? ORDER BY position"), (case_id,))
     case["filings"] = [{k: v for k, v in row.items() if k not in ("case_id", "position")} for row in _rows(cursor)]
     cursor.execute(_sql(dialect, "SELECT * FROM document_facts WHERE case_id = ? ORDER BY position"), (case_id,))
@@ -255,4 +259,13 @@ def read_links(cursor: Any) -> List[Dict[str, str]]:
     cursor.execute(
         "SELECT case_id, press_case_id, method FROM document_case_links WHERE press_case_id IN (SELECT id FROM cases) ORDER BY case_id, press_case_id"
     )
+    return _rows(cursor)
+
+
+def read_press_links(cursor: Any, press_case_id: str, dialect: str = "sqlite") -> List[Dict[str, str]]:
+    """The court cases about one press case."""
+    try:
+        cursor.execute(_sql(dialect, "SELECT case_id, method FROM document_case_links WHERE press_case_id = ? ORDER BY case_id"), (press_case_id,))
+    except sqlite3.OperationalError:  # a file opened read-only that predates these tables
+        return []
     return _rows(cursor)
