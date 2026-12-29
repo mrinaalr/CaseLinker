@@ -123,6 +123,10 @@ def judgment(term, guilty="☒ pleaded guilty to count(s) 1 of the Indictment\n�
         ("LIFE", {"life": True}),
         ("120 months on Count 1 and 60 months on Count 2, to run concurrently", {"months": 120}),
         ("ten (10) years on count 1 and fifteen (15) years on count 2, consecutively. A total prison term of twenty-five (25) years", {"months": 300}),
+        ("60 months as to Count One of the Superseding Indictment and 120 months as to Count Two, concurrently", {"months": 120}),
+        ("120 months on Count 1, consecutive to the sentence in another case", {"months": 120}),
+        ("120 months on Count 1 and 60 months on Count 2, to run consecutively", {"unknown_total": True}),
+        ("240 months on each of Counts One and Two, consecutively", {"unknown_total": True}),
         ("360 months. This term consists of 180 months on Count 1 and 180 months on Count 5, consecutive to Count 1", {"months": 360}),
     ],
 )
@@ -184,6 +188,57 @@ def test_docket_sheet_gives_each_defendant_their_own_counts():
     ]
     assert values(facts, "prison_term") == [{"months": 168, "defendant": 1}]
     assert values(facts, "supervised_release") == [{"months": 120, "defendant": 1}]
+
+
+# --- what a filing mentions and does not charge ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Before that he was convicted in the District of Oregon, in another case, of production of child pornography, in violation of 18 U.S.C. § 2251(a).",
+        "Upon conviction of any offense in violation of 18 U.S.C. § 2251(a), he shall forfeit all property used.",
+    ],
+)
+def test_an_earlier_conviction_is_not_a_charge(sentence):
+    facts = read("indictment", CAPTION + "COUNT ONE\nThe defendant enticed a minor in violation of 18 U.S.C. § 2422(b).\n" + sentence)
+    assert values(facts, "charge") == [{"statute": "18 U.S.C. 2422(b)", "offense": "coercion and enticement of a minor"}]
+
+
+@pytest.mark.parametrize(
+    "count",
+    [
+        "The defendant, having been convicted of a sex offense, did knowingly produce images, in violation of 18 U.S.C. § 2251(a).",
+        "He had one prior conviction. All in violation of 18 U.S.C. § 2251(a).",
+    ],
+)
+def test_a_count_that_opens_with_an_earlier_conviction_is_a_charge(count):
+    assert [v["statute"] for v in values(read("indictment", CAPTION + "COUNT ONE\n" + count), "charge")] == ["18 U.S.C. 2251(a)"]
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        "The United States will move to dismiss Count One, production in violation of 18 U.S.C. § 2251(a).",
+        "Count One, production in violation of 18 U.S.C. § 2251(a), will be dismissed at sentencing.",
+        "On May 2, 2023, a grand jury returned an indictment charging production in violation of 18 U.S.C. § 2251(a).",
+    ],
+)
+def test_a_count_that_is_dismissed_is_not_pleaded(rest):
+    facts = read("plea_agreement", CAPTION + "The defendant agrees to plead guilty to Count Two, possession in violation of 18 U.S.C. § 2252A(a)(5)(B). " + rest)
+    assert [v["statute"] for v in values(facts, "plea")] == ["18 U.S.C. 2252A(a)(5)(B)"]
+
+
+@pytest.mark.parametrize(
+    "text, standing",
+    [
+        ("Your affiant is a special agent. Minor Victim 1 was 13 years old.", "SWORN_AFFIDAVIT"),
+        ("Had this matter gone to trial, the United States would show that Minor Victim 1 was 13 years old. There was probable cause.", "ADMITTED"),
+        ("Minor Victim 1 was 13 years old.", "ADMITTED"),
+    ],
+)
+def test_an_agents_statement_of_facts_is_sworn_and_not_admitted(text, standing):
+    assert {f.standing for f in read("statement_of_facts", text)} == {standing}
 
 
 # --- victims, platforms, conduct ------------------------------------------------------------------
@@ -285,13 +340,24 @@ def test_case_has_the_shape_of_a_press_case():
     features = case["extracted_features"]
     assert case["case_topics"] == []  # the court convicted of enticement, not of the files also charged
     assert features["prosecution_outcome"] == {
-        "charges": [{"count": 1, "charge": "coercion and enticement of a minor"}],
+        "charges": [{"count": None, "charge": "coercion and enticement of a minor"}],  # the judgment does not number it
         "booking_status": "sentenced",
         "sentences": ["240 months", "120 months supervised release"],
     }
     assert features["date_range"] == {"start": "2020-05", "end": "2021-06"}
     assert features["legal_context"]["federal_districts"] == ["Western District of Texas"]
     assert features["legal_context"]["statutes"] == ["18 U.S.C. 2252A(a)(2)(A)", "18 U.S.C. 2422(b)"]
+
+
+def test_a_child_named_two_ways_is_one_victim():
+    filings = [filing("complaint", "Minor Victim 1 and Minor Victim 2 spoke to Victim A that day."), filing("indictment", "Jane Doe 1 was enticed.")]
+    assert read_case(record(*filings))["victim_count"] == 2
+
+
+def test_a_sentence_dated_in_may_is_read():
+    for month in ("May 3, 2021", "May of 2021", "June 3, 2021"):
+        assert values(read("complaint", f"On {month}, the defendant wrote to her on Snapchat."), "platform") == [{"name": "Snapchat"}], month
+    assert not values(read("complaint", "A user may write to others on Snapchat."), "platform")
 
 
 def test_superseding_indictment_does_not_double_the_counts():
@@ -329,6 +395,9 @@ def masker(*texts):
         ('He told her "the red bicycle is behind the old barn again" that day.', "bicycle"),
         ("SUBJECT: did you see the red bicycle OCE: yes", "bicycle"),
         ("The picture showed her naked.", "naked"),
+        ("CHILD: please dont post it", "please"),
+        ("He wrote as smallgrayfox to the child.", "smallgrayfox"),  # a handle in small letters
+        ("He called smallgrayfox. Smallgrayfox answered.", "Smallgrayfox"),
     ],
 )
 def test_snippet_withholds(text, secret):
@@ -344,6 +413,34 @@ def test_snippet_keeps_the_words_that_explain_the_value():
 @pytest.mark.parametrize("text", ["(Receipt of Child Pornography) (Possession with Intent to Distribute)", "The Forensic analysis covered Sexually Explicit Images."])
 def test_snippet_keeps_ordinary_words_a_title_capitalizes(text):
     assert masker(text).mask(text) == text
+
+
+def test_a_snippet_from_the_middle_of_a_long_message_shows_nothing_of_it():
+    message = "“" + "the gate by the river is open again " * 6 + "on Snapchat " + "and the bridge is closed for the winter " * 6 + "”"
+    made = masker("He wrote to her:\n\n" + message + "\n\nThe platform was Snapchat.")
+    page = CAPTION + "He wrote to her:\n\n" + message
+    at = page.index("Snapchat")
+    assert made.around("complaint", 1, at, at + 8) == f"{WITHHELD} Snapchat {WITHHELD}"
+    assert made.around("complaint", 1, at, at + 8, quoted=False) == WITHHELD
+
+
+def test_a_conversation_on_the_page_is_withheld_where_the_snippet_shows_one_turn():
+    page = CAPTION + "SUBJECT: " + "the gate by the river is open again " * 4 + "on Snapchat " + "and closed later " * 8 + "\nCHILD: the bridge\n"
+    at = page.index("Snapchat")
+    assert Snippets(record(filing("complaint", page))).around("complaint", 1, at, at + 8) == f"{WITHHELD} Snapchat {WITHHELD}"
+
+
+def test_the_words_of_an_act_are_not_kept_from_a_quotation():
+    said = "He wrote to the child: “ok last chance, i will post your pictures on the school page unless you do it”"
+    case = read_case(record(filing("indictment", INDICTMENT), filing("statement_of_facts", said)))
+    [threat] = [f for f in case["facts"] if f["field"] == "conduct"]
+    assert threat["value"] == {"what": "threat_to_expose"} and "pictures" not in threat["snippet"] and "school" not in threat["snippet"]
+
+
+def test_a_passage_that_describes_the_abuse_keeps_only_its_value():
+    text = "On Snapchat he sent files named naked, topless and nude by the river."
+    at = text.index("Snapchat")
+    assert masker(text).mask(text, value=(at, at + 8)) == f"{WITHHELD} Snapchat {WITHHELD}"
 
 
 def test_a_value_inside_a_quotation_is_all_that_is_kept_of_it():

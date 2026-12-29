@@ -3,15 +3,18 @@
 The text of a filing never leaves the machine that read it. A snippet is a few words around one value,
 and a word that could be a name, a handle, an address or a graphic detail is replaced by ``[withheld]``.
 So is what people wrote or said to each other: a quotation, or the lines of a chat.
-The rule is to clear words, not to look for names: a capitalized word is kept only when it is on a short
-list or is plainly an ordinary word, so a name nobody foresaw is withheld too.
+The rule is to clear words, not to look for names: a word is kept only when it is on a short list or is
+an ordinary word, one that many press releases use (``ordinary_words.txt``). A name nobody foresaw is
+withheld too, and so is a handle typed in small letters.
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
-from typing import Any, Dict, Iterator, List, Set, Tuple
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Dict, FrozenSet, Iterable, Iterator, List, Set, Tuple
 
 from caselinker.linkage.districts import FEDERAL_DISTRICTS
 
@@ -28,6 +31,9 @@ investigators january judge judgment july june jury justice law magistrate march
 ncmec nature november october offense offenses officer officers paragraph part penalties penalty plaintiff plea pornography probation
 production released revenue rule saturday secret section sections security sentencing september service sex sexual sheriff special state
 statement states statute sunday supervised task term thursday title tuesday unit united usc us u.s u.s.c victim victims violation
+adjudged affiant amend amends applicant attachment contendere depose deposes duly excerpt foregoing hereafter hereby herein hereinafter imposes
+inclusive incorporated inserted intends laying nolo notional observations paragraph paragraphs proffered re-alleged realleged recommends
+respectfully reserves screenname seq submits summarized telephonically undersigned versus vs waives
 wednesday iphone android samsung ipad macbook windows apple google microsoft
 """.split()
 # Ordinary words that filings capitalize in titles and headings. No word that is also a common surname.
@@ -55,9 +61,11 @@ _GRAPHIC = re.compile(
     r"^(?:genital\w*|vagin\w*|penis\w*|penile|anal(?:ly)?|anus|oral|masturbat\w*|ejaculat\w*|penetrat\w*|erect\w*|breasts?|buttocks|nipples?|"
     r"intercourse|sodom\w*|rap(?:e|ed|ing)|bestiality|sadis\w*|masochis\w*|bondage|clitor\w*|pubic|semen|digitally|fondl\w*|fuck\w*|"
     r"nud(?:e|es|ity)|naked|topless|shirtless|hardcore|testic\w*|scrotum|crotch|groin|thighs?|panties|underwear|bikini|puberty|orgasm\w*|dildo\w*|vibrator|"
-    r"dick|cock|puss(?:y|ies)|cum(?:ming)?|suck\w*|lick\w*|blowjobs?|handjobs?|horny|shit\w*|bitch\w*)$",
+    r"dick|cock|puss(?:y|ies)|cum(?:ming)?|suck\w*|lick\w*|blowjobs?|handjobs?|horny|shit\w*|bitch\w*|"
+    r"jerk(?:ing|s)?|finger(?:ing|s|ed)?|wet|boobs?|tits?|ass|butt|sluts?|whores?|sexy|preteens?|pthc|jailbait|moan\w*|spread(?:ing)?|squirt\w*|threesome|incest\w*)$",
     re.I,
 )
+_DESCRIBES = 3
 # E-mail, handle, link, case number, phone, social security number, long number, street address, initials, IP address.
 _IDENTIFIER = re.compile(
     r"\S+@\S+|@\w+|\b(?:https?://|www\.)\S+|\b\S+\.(?:com|net|org|onion|gov)\b\S*|"
@@ -73,6 +81,9 @@ _ACCOUNT_CUE = re.compile(
 _QUOTE = re.compile(r"[“”\"]")
 # "SUBJECT: how old are you": a chat line is a speaker, a colon and words to or about oneself.
 _CHAT = re.compile(r"(?:^|(?<=\s))[\[(]?[A-Za-z][\w.'’-]*[\])]?(?:\s\d{1,2})?\s?:\s")
+_SPEAKER = re.compile(r"[\[(]?(?:child|minor|victim|mv\d*|suspect|subject|target|unsub|user\w*|uc|uco|oce)\b", re.I)
+_SPEECH_ENDS = re.compile(r"\n\s*\n|\n\s*\d{1,3}\.\s")  # a new paragraph: a missing closing mark does not swallow the page
+_LONGEST_SPEECH = 900
 _TO_EACH_OTHER = re.compile(r"\b(?:I|I['’]\w+|you|your|ur|u|me|my|we|lol|yes|yeah|hey|hi)\b", re.I)
 _MIXED = re.compile(r"\b(?=\w*\d)(?=\w*[A-Za-z_])\w{4,}\b|\b\w+_\w*\b")  # letters with digits, as in an account name
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
@@ -88,6 +99,11 @@ _FUNCTION_WORDS = frozenset(
 )
 
 
+@lru_cache(maxsize=1)
+def _ordinary() -> FrozenSet[str]:
+    return frozenset(Path(__file__).with_name("ordinary_words.txt").read_text(encoding="utf-8").split())
+
+
 def _allowed() -> Set[str]:
     from caselinker.processing.pattern import pattern_processing as press
 
@@ -101,6 +117,7 @@ class Snippets:
 
     def __init__(self, record: Dict[str, Any]) -> None:
         self._pages = {(f["filing_id"], p["page"]): p["text"] for f in record["filings"] for p in f["pages"]}
+        self._speech: Dict[Tuple[str, int], List[Tuple[int, int]]] = {}
         self._allowed = _allowed()
         self._lower: Counter = Counter()
         self._upper: Counter = Counter()  # capitalized where a sentence does not begin
@@ -122,18 +139,34 @@ class Snippets:
     def _known(self) -> Set[str]:
         return self._allowed | _FUNCTION_WORDS
 
-    def around(self, filing_id: str, page: int, start: int, end: int) -> str:
-        """The words around a span, masked."""
+    def around(self, filing_id: str, page: int, start: int, end: int, *, quoted: bool = True) -> str:
+        """The words around a span, masked. A value inside a quotation stays readable unless ``quoted`` is false:
+        a platform or an age tells nothing of what was said, the wording of an act does."""
         text = self._pages[(filing_id, page)]
         left, right = max(0, start - AROUND), min(len(text), end + AROUND)
         while left > 0 and not text[left - 1].isspace():
             left -= 1
         while right < len(text) and not text[right].isspace():
             right += 1
-        return self.mask(text[left:right], opens=_starts_sentence(text[max(0, left - 6) : left], opens=left == 0), value=(start - left, end - left))
+        speech = [(max(a, left) - left, min(b, right) - left) for a, b in self._speech_on(filing_id, page) if a < right and b > left]
+        value = (start - left, end - left) if quoted else (0, 0)
+        return self.mask(text[left:right], opens=_starts_sentence(text[max(0, left - 6) : left], opens=left == 0), value=value, speech=speech)
 
-    def mask(self, text: str, *, opens: bool = True, value: Tuple[int, int] = (0, 0)) -> str:
-        text = self._withhold_speech(text, value)
+    def _speech_on(self, filing_id: str, page: int) -> List[Tuple[int, int]]:
+        """Where people speak on a whole page. A snippet can be cut from the middle of a long message."""
+        if (filing_id, page) not in self._speech:
+            text = self._pages[(filing_id, page)]
+            found = []
+            for start, end in (*self._quotations(text), *_conversation(text)):
+                stop = _SPEECH_ENDS.search(text, start, end)
+                found.append((start, min(end, stop.start() if stop else end, start + _LONGEST_SPEECH)))
+            self._speech[(filing_id, page)] = found
+        return self._speech[(filing_id, page)]
+
+    def mask(self, text: str, *, opens: bool = True, value: Tuple[int, int] = (0, 0), speech: Iterable[Tuple[int, int]] = ()) -> str:
+        if sum(bool(_GRAPHIC.match(_bare(word))) for word in _WORD.findall(text)) >= _DESCRIBES:
+            speech = [(0, len(text))]  # it describes the abuse, or names the files: nothing but the value is kept
+        text = self._withhold_speech(text, value, speech)
         text = _IDENTIFIER.sub(lambda m: WITHHELD + (" " if m[0][-1].isspace() else ""), text)
         text = self._mask_accounts(text)
         text = _MIXED.sub(lambda m: m[0] if _LABEL.fullmatch(m[0]) else WITHHELD, text)
@@ -149,14 +182,11 @@ class Snippets:
         joined = re.sub(r"\s+", " ", "".join(out)).strip()
         return re.sub(rf"{re.escape(WITHHELD)}(?:[\s,.'’&-]*{re.escape(WITHHELD)})+", WITHHELD, joined)
 
-    def _withhold_speech(self, text: str, value: Tuple[int, int]) -> str:
+    def _withhold_speech(self, text: str, value: Tuple[int, int], speech: Iterable[Tuple[int, int]]) -> str:
         """Withhold quotations and chat lines, except the value the snippet is about."""
-        spoken = [*self._quotations(text), *_chat_lines(text)]
+        spoken = _joined([*speech, *self._quotations(text), *_chat_lines(text)])
         out, at = [], 0
-        for start, end in sorted(spoken):
-            if end <= at:
-                continue
-            start = max(start, at)
+        for start, end in spoken:
             out.append(text[at:start] + WITHHELD)
             if start <= value[0] < value[1] <= end:
                 out.append(f" {text[slice(*value)]} {WITHHELD}")
@@ -199,10 +229,12 @@ class Snippets:
         bare = _bare(word)
         if _GRAPHIC.match(bare) or bare in self._people:
             return False
-        if word[0].islower() or bare in self._allowed or len(bare) == 1 or bare in _FUNCTION_WORDS:
+        if bare in self._allowed or len(bare) == 1 or bare in _FUNCTION_WORDS:
             return True
+        if not all(part in _ordinary() or part in self._allowed for part in bare.split("-")):
+            return False
         # Capitalized: ordinary only where a sentence or an all-capitals heading explains the capital.
-        return (first or word.isupper()) and self._lower[bare] > self._upper[bare]
+        return word[0].islower() or ((first or word.isupper()) and self._lower[bare] > self._upper[bare])
 
 
 def _bare(word: str) -> str:
@@ -214,8 +246,33 @@ def _starts_sentence(before: str, *, opens: bool) -> bool:
     return opens if not before else bool(re.search(r"[.!?:]$|\d\.$|[\])]$", before))
 
 
-def _chat_lines(text: str) -> Iterator[Tuple[int, int]]:
+def _turns(text: str) -> Iterator[Tuple[int, int]]:
     turns = [turn.start() for turn in _CHAT.finditer(text)] + [len(text)]
-    for start, end in zip(turns, turns[1:]):
-        if _TO_EACH_OTHER.search(text[start:end].split(":", 1)[1]):
+    yield from zip(turns, turns[1:])
+
+
+def _chat_lines(text: str) -> Iterator[Tuple[int, int]]:
+    """Lines like "SUBJECT: did you see it", told by a word people use to each other or by a speaker who starts in small letters."""
+    for start, end in _turns(text):
+        said = text[start:end].split(":", 1)[1].lstrip()
+        if _TO_EACH_OTHER.search(said) or (_SPEAKER.match(text, start) and said[:1].islower()):
             yield start, end
+
+
+def _conversation(text: str) -> Iterator[Tuple[int, int]]:
+    """Speakers who take turns on a page. One label with a colon is usually a line of a form."""
+    spoken = [(start, end) for start, end in _turns(text) if _SPEAKER.match(text, start)]
+    for at, (start, end) in enumerate(spoken):
+        if any(abs(start - other) < _LONGEST_SPEECH for other, _ in spoken[max(0, at - 1) : at] + spoken[at + 1 : at + 2]):
+            yield start, end
+
+
+def _joined(spans: Iterable[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    """Overlapping spans as one."""
+    out: List[Tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if out and start < out[-1][1]:
+            out[-1] = (out[-1][0], max(end, out[-1][1]))
+        else:
+            out.append((start, end))
+    return out
