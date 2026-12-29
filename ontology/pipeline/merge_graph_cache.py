@@ -59,13 +59,13 @@ _POOL_CACHE_FILES = {
 def _compare_pool_ids() -> List[str]:
     if not COMPARE_IDS_FILE.is_file():
         return []
-    return [ln.strip() for ln in COMPARE_IDS_FILE.read_text().splitlines() if ln.strip()]
+    return [ln.strip() for ln in COMPARE_IDS_FILE.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
 def _analysis_pool_ids() -> List[str]:
     if not ANALYSIS_IDS_FILE.is_file():
         return []
-    return [ln.strip() for ln in ANALYSIS_IDS_FILE.read_text().splitlines() if ln.strip()]
+    return [ln.strip() for ln in ANALYSIS_IDS_FILE.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
 def graph_dir_for_pool(pool: str) -> Path:
@@ -187,7 +187,7 @@ def build_merged_flat(
         if not path.is_file():
             continue
         try:
-            doc = json.loads(path.read_text())
+            doc = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
         merge_case_into_store(store, cid, doc)
@@ -225,7 +225,7 @@ def load_merged_payload(pool: str) -> Optional[Dict[str, Any]]:
         if path.suffix == ".gz":
             raw = gzip.decompress(path.read_bytes()).decode()
         else:
-            raw = path.read_text()
+            raw = path.read_text(encoding="utf-8")
         payload = json.loads(raw)
         if (
             payload.get("manifest") == manifest
@@ -258,7 +258,7 @@ def save_merged_payload(pool: str, flat: List[Dict[str, Any]], case_ids: List[st
         data = json.dumps(payload).encode()
         path.write_bytes(gzip.compress(data, compresslevel=6))
     else:
-        path.write_text(json.dumps(payload))
+        path.write_text(json.dumps(payload), encoding="utf-8")
     return payload
 
 

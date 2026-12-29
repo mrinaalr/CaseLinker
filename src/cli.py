@@ -70,6 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # print ? for what the terminal cannot show
     args = build_parser().parse_args(argv)
     if args.command == "aggregate":
         from caselinker.pipeline import collect
@@ -105,7 +108,7 @@ def main(argv=None) -> int:
         if not Path(args.cases_json).is_file():
             print(f"File not found: {args.cases_json}", file=sys.stderr)
             return 1
-        cases = json.loads(Path(args.cases_json).read_text())
+        cases = json.loads(Path(args.cases_json).read_text(encoding="utf-8"))
         print(store(cases, args.db))
         return 0
     if args.command == "graph":

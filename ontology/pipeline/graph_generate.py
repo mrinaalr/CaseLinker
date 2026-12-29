@@ -115,7 +115,7 @@ def _build_case(
         jsonld_path = out_dir / f"{cid}.jsonld"
         _write_serialized(flat, jsonld_path, "json-ld")
         _write_serialized(flat, ttl_path, "turtle")
-        turtle = ttl_path.read_text()
+        turtle = ttl_path.read_text(encoding="utf-8")
         _reject_bad_iris(turtle, cid, "case graph")
 
         if provenance:
@@ -123,7 +123,7 @@ def _build_case(
             if prov is None:
                 row["no_provenance"] = True
             else:
-                prov_text = Path(prov).read_text()
+                prov_text = Path(prov).read_text(encoding="utf-8")
                 _reject_bad_iris(prov_text, cid, "provenance")
                 from rdflib import Graph as _Graph  # noqa: E402
 
@@ -182,7 +182,7 @@ def generate_graphs(
     done_path = out_dir / "done.txt"
     already = set()
     if resume and done_path.is_file():
-        already = {line.strip() for line in done_path.read_text().splitlines() if line.strip()}
+        already = {line.strip() for line in done_path.read_text(encoding="utf-8").splitlines() if line.strip()}
 
     generated: List[str] = []
     skipped: List[Dict[str, str]] = [
@@ -222,7 +222,7 @@ def generate_graphs(
                 failed.append({"case_id": cid, "reason": row["reason"], "traceback": row["traceback"]})
                 print(f"  FAIL {cid}: {row['reason']}", file=sys.stderr)
             else:
-                with done_path.open("a") as fh:
+                with done_path.open("a", encoding="utf-8") as fh:
                     fh.write(cid + "\n")
                 shacl_ok.append(cid)
                 generated.append(cid)
@@ -423,7 +423,7 @@ def _load_dotenv() -> None:
     env = REPO_ROOT / ".env"
     if not env.is_file() or os.getenv("DATABASE_URL"):
         return
-    for line in env.read_text().splitlines():
+    for line in env.read_text(encoding="utf-8").splitlines():
         if line.startswith("DATABASE_URL="):
             os.environ["DATABASE_URL"] = line.split("=", 1)[1].strip().strip('"').strip("'")
             return

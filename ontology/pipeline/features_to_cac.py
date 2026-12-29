@@ -3045,7 +3045,7 @@ class CaseToCAC:
                 cfg_path = _REPO_ROOT / "config.py"
                 if cfg_path.is_file():
                     cfg_ns: Dict[str, Any] = {}
-                    exec(cfg_path.read_text(), cfg_ns)
+                    exec(cfg_path.read_text(encoding="utf-8"), cfg_ns)
                     configured = cfg_ns.get("DATABASE_PATH")
                     if configured:
                         candidate = Path(configured)
@@ -3318,7 +3318,7 @@ def _write_serialized(graph: Graph, path: Path, fmt: str) -> None:
     if fmt == "json-ld":
         nodes = sorted(json.loads(text), key=lambda node: node["@id"])
         text = json.dumps(nodes, indent=2, sort_keys=True, ensure_ascii=False)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
 
 
 def run_test(case_dict: Dict[str, Any], output_dir: Path) -> None:
