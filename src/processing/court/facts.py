@@ -81,10 +81,10 @@ OFFENSES: Tuple[Tuple[str, str, Tuple[str, ...], str, Tuple[str, ...]], ...] = (
     ("18", "2260A", (), "offense by a registered sex offender", ()),
     ("18", "1466A", (), "obscene visual representations of child sexual abuse", ("csam",)),
     ("18", "1470", (), "transfer of obscene material to a minor", ()),
-    ("18", "1591", (), "sex trafficking of a minor", ("trafficking",)),
+    ("18", "1591", (), "sex trafficking", ("trafficking",)),  # of a minor, or of an adult by force
     ("18", "1594", (), "conspiracy to commit sex trafficking", ("trafficking",)),
     ("18", "2421", (), "transportation for illegal sexual activity", ()),
-    ("18", "2422", (), "coercion and enticement of a minor", ("enticement",)),
+    ("18", "2422", (), "coercion and enticement of a minor", ()),
     ("18", "2423", ("(a)",), "transportation of a minor", ()),
     ("18", "2423", (), "travel with intent to engage in illicit sexual conduct", ()),
     ("18", "2425", (), "use of interstate facilities to transmit information about a minor", ()),
