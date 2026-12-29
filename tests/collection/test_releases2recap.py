@@ -175,7 +175,7 @@ def test_years_are_read_in_turn_until_each_has_its_cases(tmp_path):
     state = spread(client, tmp_path)
     asked = [params["filed_after"][-4:] for _path, params in client.asked]
     assert asked == ["2013", "2014", "2013"]  # 2014 is done after its first page
-    assert all(params["filed_before"][-4:] == year and params["order_by"] == "dateFiled asc" for (_path, params), year in zip(client.asked, asked))
+    assert all(params["filed_before"][-4:] == year for (_path, params), year in zip(client.asked, asked))
     assert sorted(row["docket_number"] for row in state["cases"].values()) == ["5:13-cr-00002", "5:14-cr-00001"]
 
 

@@ -13,7 +13,7 @@ That list starts with the dockets that match the words best, which favors a few 
 sample spread over time and place, name the years. Each year is read in weeks drawn at random (``--seed``), all
 years in turn, until it has its number of cases, and no district gives a year more than its share:
 
-    python collector/pacer/releases2recap.py --years 2013-2021 --per-year 50 --per-district 3 --cases 1243
+    python collector/pacer/releases2recap.py --years 2013-2021 --per-year 50 --per-district 6 --cases 1300
 
 For years with few releases, ``--per-year 0`` keeps every match, and lists only the courts and months in which the
 cases behind those releases were opened.
@@ -101,8 +101,8 @@ def save_state(out: Path, state: Dict[str, Any]) -> None:
     draft.replace(out / STATE)
 
 
-def _query(filed_after: str, order_by: str = "score desc", **more: str) -> Dict[str, str]:
-    return {"type": "r", "q": SUBJECT, "docket_number": "cr", "available_only": "on", "order_by": order_by, "filed_after": filed_after, **more}
+def _query(filed_after: str, **more: str) -> Dict[str, str]:
+    return {"type": "r", "q": SUBJECT, "docket_number": "cr", "available_only": "on", "order_by": "score desc", "filed_after": filed_after, **more}
 
 
 def _keep(client: Any, page: Dict[str, Any], index: Dict[str, Dict[str, Any]], out: Path, state: Dict[str, Any], wanted: Callable[[str, str], bool]) -> None:
@@ -207,7 +207,7 @@ def spread(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, years: S
                 page = client._request("GET", window).json()
             else:
                 more = dict(zip(("filed_before", "court"), window[1:]))
-                page = client._request("GET", "search/", params=_query(window[0], "dateFiled asc", **more)).json()
+                page = client._request("GET", "search/", params=_query(window[0], **more)).json()
             _keep(client, page, index, out, state, wanted)
             state["requests"] += 1
             if len(state["cases"]) < cases:  # else the rest of this page is still to be read
