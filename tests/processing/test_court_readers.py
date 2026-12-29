@@ -349,6 +349,25 @@ def test_case_has_the_shape_of_a_press_case():
     assert features["legal_context"]["statutes"] == ["18 U.S.C. 2252A(a)(2)(A)", "18 U.S.C. 2422(b)"]
 
 
+def test_the_older_wording_of_a_date():
+    text = CAPTION + "COUNT ONE\nOn or about the 11th day of May, 2021, in the Western District of Texas, the defendant did knowingly entice a minor.\n"
+    assert values(read("indictment", text), "offense_date") == [{"start": "2021-05-11", "end": "2021-05-11"}]
+
+
+def test_a_count_carries_the_child_and_platform_it_names():
+    text = (
+        CAPTION + "Minor Victim 1 is a child.\nCOUNT ONE\nThe defendant enticed Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2422(b).\n"
+        "COUNTS TWO THROUGH THREE\nThe defendant enticed Minor Victim 2, in violation of 18 U.S.C. § 2422(b).\n"
+    )
+    more = "He wrote to Minor Victim 2 again.\nFORFEITURE ALLEGATION\nThe Kik account of the defendant.\n"
+    found = {(f.field, f.value.get("label") or f.value.get("name"), f.count) for f in read("indictment", text, more) if f.field in ("victim", "platform")}
+    assert found == {
+        ("victim", "minor victim 1", None), ("victim", "minor victim 1", 1), ("platform", "Snapchat", 1),
+        ("victim", "minor victim 2", 2), ("victim", "minor victim 2", 3), ("platform", "Kik", None),
+    }
+    assert {f.count for f in read("statement_of_facts", text)} == {None}  # only a charging document has counts
+
+
 def test_a_child_named_two_ways_is_one_victim():
     filings = [filing("complaint", "Minor Victim 1 and Minor Victim 2 spoke to Victim A that day."), filing("indictment", "Jane Doe 1 was enticed.")]
     assert read_case(record(*filings))["victim_count"] == 2
