@@ -255,6 +255,28 @@ def read_document_case(cursor: Any, case_id: str, dialect: str = "sqlite") -> Op
     return case
 
 
+def read_document_sequences(cursor: Any) -> List[Dict[str, Any]]:
+    """The filings of every court case and its charges, their dates and platforms: what ``court.sequence`` puts in order.
+
+    Snippets are not read, so none can reach a page built from this.
+    """
+    linked: Dict[str, List[str]] = {}
+    for link in read_links(cursor):
+        linked.setdefault(link["case_id"], []).append(link["press_case_id"])
+    cursor.execute("SELECT id FROM document_cases ORDER BY id")
+    cases = {row["id"]: {"id": row["id"], "linked_case_ids": linked.get(row["id"], []), "filings": [], "facts": []} for row in _rows(cursor)}
+    cursor.execute("SELECT case_id, filing_id, doc_type, filed FROM document_filings ORDER BY case_id, position")
+    for row in _rows(cursor):
+        cases[row.pop("case_id")]["filings"].append(row)
+    cursor.execute(
+        "SELECT case_id, field, value, count_number, filing_id, page FROM document_facts "
+        "WHERE field IN ('charge', 'offense_date', 'platform') ORDER BY case_id, position"
+    )
+    for row in _rows(cursor):
+        cases[row.pop("case_id")]["facts"].append({**row, "value": json.loads(row["value"])})
+    return list(cases.values())
+
+
 def read_links(cursor: Any) -> List[Dict[str, str]]:
     cursor.execute(
         "SELECT case_id, press_case_id, method FROM document_case_links WHERE press_case_id IN (SELECT id FROM cases) ORDER BY case_id, press_case_id"

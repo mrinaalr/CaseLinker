@@ -4204,45 +4204,38 @@ def api_sparql_from_nl(request: Request, body: SparqlFromNlBody):
         raise HTTPException(status_code=502, detail=str(e)) from e
 
 
-def _lifecycle_payload_html_snippet() -> str:
-    """Embed the documented-trajectory payload in /lifecycle so the public page needs no API key."""
-    try:
-        from state_machines.trajectories.payload import build_payload
+def _court_machines() -> Dict[str, Any]:
+    from state_machines.trajectories.court import build_payload
 
-        raw = json.dumps(build_payload(), ensure_ascii=False)
-        safe = raw.replace("</", "<\\/")
-        return (
-            f'  <script id="lifecycle-payload" type="application/json">{safe}</script>\n'
-        )
-    except Exception as exc:
-        logging.getLogger(__name__).error("lifecycle payload embed failed: %s", exc, exc_info=True)
-        return ""
+    return build_payload(storage.get_document_sequences())
+
+
+def _lifecycle_payload_html_snippet() -> str:
+    """Embed both sets of cases in /lifecycle so the public page needs no API key."""
+    from state_machines.trajectories.payload import build_payload
+
+    out = []
+    for tag, build in (("lifecycle-payload", build_payload), ("court-payload", _court_machines)):
+        try:
+            safe = json.dumps(build(), ensure_ascii=False).replace("</", "<\\/")
+            out.append(f'  <script id="{tag}" type="application/json">{safe}</script>\n')
+        except Exception as exc:
+            logging.getLogger(__name__).error("%s embed failed: %s", tag, exc, exc_info=True)
+    return "".join(out)
 
 
 @app.get("/lifecycle", response_class=HTMLResponse)
-async def serve_lifecycle():
+def serve_lifecycle():
     """Lifecycle analysis page (public; data embedded server-side)."""
     viz_dir = Path(__file__).parent.parent / "visualization"
     html_path = viz_dir / "lifecycle.html"
     if not html_path.exists():
         return HTMLResponse(content="<h1>Lifecycle page not found</h1>", status_code=404)
     html = read_utf8_text_file(html_path)
-    js_path = viz_dir / "assets" / "lifecycle.js"
-    css_path = viz_dir / "assets" / "lifecycle.css"
-    if js_path.is_file():
-        v = int(js_path.stat().st_mtime)
-        html = html.replace(
-            "/viz-assets/lifecycle.js",
-            f"/viz-assets/lifecycle.js?v={v}",
-            1,
-        )
-    if css_path.is_file():
-        v = int(css_path.stat().st_mtime)
-        html = html.replace(
-            "/viz-assets/lifecycle.css",
-            f"/viz-assets/lifecycle.css?v={v}",
-            1,
-        )
+    for name in ("lifecycle-court.js", "lifecycle.js", "lifecycle.css"):
+        path = viz_dir / "assets" / name
+        if path.is_file():
+            html = html.replace(f"/viz-assets/{name}", f"/viz-assets/{name}?v={int(path.stat().st_mtime)}", 1)
     snippet = _lifecycle_payload_html_snippet()
     if snippet and "</body>" in html:
         html = html.replace("</body>", snippet + "</body>", 1)
@@ -4251,19 +4244,23 @@ async def serve_lifecycle():
 
 @app.get("/api/lifecycle/cases")
 @limiter.limit("100/minute")
-def get_lifecycle_cases(request: Request):
+def get_lifecycle_cases(
+    request: Request,
+    source: Literal["afh", "court"] = Query("afh", description="afh (the AfH release, coded act by act) | court (court cases read by rules)"),
+):
     """
-    Documented PACER event graphs and their derived trajectories, from the current release
-    (state_machines/trajectories/payload.py). Codes, roles, statuses, dates and page
+    ``afh``: documented PACER event graphs and their derived trajectories, from the current release
+    (state_machines/trajectories/payload.py). ``court``: the legal stages and dated offenses of every
+    court case in the database (state_machines/trajectories/court.py). Codes, statuses, dates and page
     provenance; no quotes, descriptions or names. Trusted key or localhost only; the public
-    /lifecycle page embeds the same payload server-side.
+    /lifecycle page embeds the same payloads server-side.
     """
     if not _has_bulk_corpus_access(request):
         raise HTTPException(status_code=403, detail=_LIFECYCLE_API_FORBIDDEN_DETAIL)
     from state_machines.trajectories.payload import build_payload
 
     try:
-        return build_payload()
+        return build_payload() if source == "afh" else _court_machines()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lifecycle data unavailable: {e}") from e
 
