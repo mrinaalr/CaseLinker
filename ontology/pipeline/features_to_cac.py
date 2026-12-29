@@ -67,6 +67,9 @@ _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
 _PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
 from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
+from caselinker.processing.terms import csam  # noqa: E402
+from caselinker.graphs import court_graph  # noqa: E402
+from caselinker.processing.court.case import states as court_states  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
@@ -1089,6 +1092,8 @@ class CaseToCAC:
         # re-deriving the numbering (#73).
         self.evidence_nodes: List[Tuple[str, str, str, URIRef]] = []
         case = _mask_case_people(case)
+        if case.get("filings"):
+            case = {**case, "locations": court_states(case)}  # a filing names its district, not a place
         cg = ConjunctiveGraph()
         self._bind_namespaces(cg)
 
@@ -1122,6 +1127,11 @@ class CaseToCAC:
         self._link_to_case(
             det_g, inv_uri, victim_uris, offender_uris, named_platform_uris + generic_tag_uris
         )
+        court_graph.map_linked_cases(det_g, case, inv_uri)
+        if case.get("filings"):
+            ages = {value: node for field, role, value, node in self.evidence_nodes if (field, role) == ("age", "victim")}
+            for position, node in court_graph.map_filings(det_g, case, inv_uri, self._match_charge, ages):
+                self._evidence("fact", "", position, node)
 
         # --- NLP mapping (separate named graph) ---
         self.map_nlp_features(nlp_g, case, inv_uri, warnings)
@@ -1889,6 +1899,8 @@ class CaseToCAC:
 
         # Collapse synonym charge strings that map to the same CAC class/cluster
         # (e.g. "child porn" + "child pornography" + "possession of child pornography").
+        # A judgment that does not number its counts gives no total.
+        uncounted = any(isinstance(charge, dict) and charge.get("count", 1) is None for charge in charges_raw)
         charges_raw = self._collapse_duplicate_charges(charges_raw, warnings)
 
         has_charges = bool(charges_raw)
@@ -1919,7 +1931,9 @@ class CaseToCAC:
             g.add((charge_uri, RDF.type, charge_class))
             if charge_class != CAC_LEGAL.CriminalCharge:
                 g.add((charge_uri, RDF.type, CAC_LEGAL.CriminalCharge))
-            g.add((charge_uri, RDFS.label, Literal(charge_str)))
+            g.add((charge_uri, RDFS.label, Literal(csam(charge_str))))
+            if csam(charge_str) != charge_str:
+                g.add((charge_uri, SKOS.altLabel, Literal(charge_str)))  # as the document or statute words it
             if _CONSPIRACY_CHARGE.search(charge_str):
                 conspiracy_charges.append(charge_uri)
             if cluster in CONTACT_ABUSE_CLUSTERS:
@@ -1942,7 +1956,7 @@ class CaseToCAC:
             self._evidence("charge", "conspiracy", "conspiracy", evt_uri)
 
         # CAC has no per-charge count; chargeCount is the proceeding's total.
-        if proceeding_uri is not None and total_counts:
+        if proceeding_uri is not None and total_counts and not uncounted:
             g.add((proceeding_uri, CAC_LEGAL.chargeCount,
                    Literal(total_counts, datatype=XSD.nonNegativeInteger)))
 
@@ -2593,7 +2607,7 @@ class CaseToCAC:
             label = quote if len(quote) <= 120 else f"{quote[:117]}..."
 
             g.add((adm_uri, RDF.type, CAC_UNDERCOVER.IncriminatingStatement))
-            g.add((adm_uri, RDFS.label, Literal(label)))
+            g.add((adm_uri, RDFS.label, Literal(csam(label))))  # the description quotes the release
             g.add((adm_uri, UCO_CORE.description, Literal(quote)))
             if source_url:
                 g.add((adm_uri, DCTERMS.source, _source_url_term(str(source_url))))

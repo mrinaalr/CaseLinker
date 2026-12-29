@@ -61,6 +61,10 @@ def build_parser() -> argparse.ArgumentParser:
     auto = modes.add_parser("auto", help="Automated analysis, or tag threading with --tags category:tag")
     auto.add_argument("--db", required=True)
     auto.add_argument("--tags", action="append", default=[])
+    auto.add_argument("--scope", choices=("all", "press", "pacer"), default="all", help="Press releases and court cases, or one of them")
+
+    said = modes.add_parser("wording", help="What documents call child sexual abuse material, and how often")
+    said.add_argument("--db", required=True)
 
     sql = modes.add_parser("sql", help="One read-only SELECT")
     sql.add_argument("--db", required=True)
@@ -108,6 +112,9 @@ def main(argv=None) -> int:
         print(len(cases))
         for case in cases:
             print(case.get("id"))
+            if case.get("filings"):
+                types = ", ".join(filing["doc_type"] for filing in case["filings"])
+                print(f"  {len(case['filings'])} filing(s): {types}", file=sys.stderr)
         if args.out:
             print(args.out)
         return 0
@@ -157,13 +164,15 @@ def main(argv=None) -> int:
 
 
 def _analyze(args) -> int:
-    from caselinker.analyze import AnalyzeFailure, auto, read_query, schema, sparql_query, sql_query
+    from caselinker.analyze import AnalyzeFailure, auto, read_query, schema, sparql_query, sql_query, wording
 
     try:
         if args.analyze_command == "schema":
             payload = schema(args.db, args.oxigraph_url)
         elif args.analyze_command == "auto":
-            payload = auto(args.db, args.tags or [])
+            payload = auto(args.db, args.tags or [], args.scope)
+        elif args.analyze_command == "wording":
+            payload = wording(args.db)
         elif args.analyze_command == "sql":
             query = _query_text(args.query, args.file)
             payload = sql_query(args.db, query)

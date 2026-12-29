@@ -5,6 +5,7 @@ Federal court records, coded as evidence and represented through documented traj
 The underlying event graph serves as the canonical representation from which trajectories, CASE/UCO/CAC knowledge graphs, and the /lifecycle visualization are derived. Separately, the theory layer implements the affordance-aware state-space framework of [Affordances for Harm](https://doi.org/10.5281/zenodo.21347781) (AfH), allowing documented trajectories to be evaluated against formally specified models.
 
 **Contents:**
+- [Two sets of cases](#two-sets-of-cases)
 - [Layers](#layers)
 - [Three levels of evidence](#three-levels-of-evidence)
 - [The documented event graph](#the-documented-event-graph)
@@ -12,6 +13,23 @@ The underlying event graph serves as the canonical representation from which tra
 - [What the encoding establishes](#what-the-encoding-establishes)
 - [Use it](#use-it)
 - [Code map](#code-map)
+
+## Two sets of cases
+
+`/lifecycle` shows court records in two ways, and a tab switches between them.
+
+| | Court cases | AfH 2.0 |
+|---|---|---|
+| Cases | every court case in the database | the 30 cases of the paper |
+| Read by | rules, when a filing is ingested ([Court filings](../ARCHITECTURE.md#court-filings)) | two pinned local models, and a fixed rule for what both coded |
+| A step is | an offense as charged, with its dates and platform, then a legal stage with its filing date | one act, with its actor, standing and passage |
+| Affordances | $(a_{i}, \mathcal{O}(P))$: what the platform offered on the dates of the offense, from the [capability registry](trajectories/README.md#affordance-levels). Availability, never use | what the record ties to the act |
+| Good for | counts, and the time between stages, over many cases | the steps inside one offense |
+| Code | [`trajectories/court.py`](trajectories/court.py) | the rest of this page |
+
+The two are not merged. A charge says what the government alleges over a span of dates, and an act says what someone did at one point, so a chain through both would claim an order no record gives.
+
+The rest of this page is about the AfH 2.0 set.
 
 ## Layers
 

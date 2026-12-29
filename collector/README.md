@@ -2,7 +2,7 @@
 
 This directory turns **any public press release** (a URL list or a DOJ News API harvest) into a structured **PDF** for CaseLinker. ICAC/CAC filters are optional gates, not the engine. This file is onboarding; extractors and DOJ API quirks are `PRESS_RELEASE_COLLECTION.md`.
 
-Federal court filings can also be collected: free RECAP by default, paid PACER with `--charge-pacer --max-spend`.
+Federal court filings can also be collected: free RECAP by default, paid PACER with `--charge-pacer --max-spend` ([Court records](#court-records)).
 
 ## The pipeline, in one picture
 
@@ -41,6 +41,8 @@ Two things to notice:
 | `remove_pdf_pages_by_text.py` | Drop merged-PDF pages by regex / exact-text dedupe / page list. |
 | `check_expand_novelty.py` | Dedup vs an existing merged PDF before append. |
 | `sources/urls.txt` | Active URL list for `resolve_press_urls.py` / `build_press_pdf.py --url-file`. |
+| `pacer/releases2recap.py` | The court cases behind stored press releases → free RECAP filings, one folder per case. Resumes where it stopped. |
+| `pacer/recap_limits.py` | Keeps every CourtListener request inside the account's allowance. |
 | `pacer/cases2records.py` | One federal docket → PDFs in `ontology/PACER/BULK_FOLDER/`. Free RECAP unless `--charge-pacer --max-spend`. |
 | `pacer/corpus2pacer.py` | Corpus rows that look federal → `ontology/PACER/pacer_cases.json`. |
 | `pacer/pacer_cost.py` | Appends rows to `ontology/PACER/BULK_FOLDER/pacer_cost.csv`. |
@@ -196,13 +198,36 @@ Hard hosts (login, CAPTCHA, JS bot-wall with no API) are stop-and-ask. See **Whe
 
 ## Court records
 
-Free first. Paid only on the CLI, with a dollar cap, and never from MCP. Run these from the repo root.
+Free first. Paid only on the CLI, with a dollar cap, and never from MCP. Run these from the repo root. Court files stay on your machine: keep them in an ignored folder such as `local/recap/`.
+
+### From press releases to their court cases
+
+[`releases2recap.py`](pacer/releases2recap.py) starts from the releases in your database. It lists federal criminal dockets whose free filings are about child exploitation, 20 to a request, and saves the filings of those whose defendant a release from the same district names. The files are named after the release, so ingest links them back to it.
+
+```bash
+export COURTLISTENER_API_TOKEN=...                                       # free account at courtlistener.com
+python3 collector/pacer/releases2recap.py --out local/recap --cases 100  # up to three filings per case
+python3 collector/pacer/releases2recap.py --out local/recap --complete   # the other free filings of those cases
+find "$PWD/local/recap" -name '*.pdf' > court.txt
+python3 scripts/run/ingest_grouped.py --list court.txt                   # every court folder in one run
+```
+
+| What | How it behaves |
+|---|---|
+| Limits | A free CourtListener account allows 5 requests a minute, 50 an hour and 125 a day; [memberships](https://free.law/membership/) allow more. The script asks CourtListener what the account has left, waits for the next slot and stops at the daily limit. All processes that share a token share its count |
+| Stopping | Stop it at any time. The next run goes on where the last one ended |
+| Not saved | A docket already saved under another number, a docket opened long after the release, and files over 150 pages (trial transcripts and exhibits) |
+| Names | Compared in memory, never written |
+
+### One docket
 
 ```bash
 # Which ingested cases look like they have a federal docket
 python3 collector/pacer/corpus2pacer.py
 # Audit a docket. No download, no charge.
 python3 collector/pacer/cases2records.py --preset wayerski --dry-run
+# Every filing RECAP holds for free on one docket
+python3 collector/pacer/cases2records.py --docket 1:22-cr-00001 --court txwd --free
 # Free key docs already in RECAP (indictment / plea / sentencing)
 python3 collector/pacer/cases2records.py --preset wayerski --key-docs --log-cost
 # Transcripts: list only. Add --download for free RECAP copies. Buying needs --charge-pacer --max-spend.

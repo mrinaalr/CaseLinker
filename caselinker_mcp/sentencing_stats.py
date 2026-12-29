@@ -32,7 +32,8 @@ _spec.loader.exec_module(cj)
 INTERPRETATION_KIND = "imposed_sentence_summary"
 INTERPRETATION_NOTE = (
     "Descriptive summary of extracted imposed terms only; not a validated disparity or "
-    "sentencing-severity claim. Unit is the release (case), not the defendant; value is the "
+    "sentencing-severity claim. Unit is the release (case), not the defendant. A term taken from a "
+    "judgment is counted once however many releases are about it (judgment_already_counted). The value is the "
     "longest single imposed custodial term, nominal as written. Life is counted, not given "
     "months. Dropped and counted, never guessed: spans the resolver left unlabelled or under "
     "review (kind_unknown), multi-defendant, split/suspended or indeterminate terms, several "
@@ -60,6 +61,7 @@ DROP_REASONS = (
     "statutory_max",
     "pending",
     "no_sentence",
+    "judgment_already_counted",
 )
 PENDING_STATUSES = frozenset({"arrested", "booked", "charged", "indicted", "pleaded_guilty", "convicted"})
 _WINDOW = 150
@@ -303,6 +305,21 @@ def classify_case(
     return {"outcome": None, "reason": "no_sentence"}
 
 
+def classify_judgments(court_cases: Sequence[str], terms: Dict[str, List[Any]]) -> Dict[str, Any]:
+    """The prison term the judgments of these court cases state, when it is one term for one defendant."""
+    stated = [{k: v for k, v in term.items() if k != "defendant"} for case_id in court_cases for term in terms.get(case_id) or ()]
+    base = {"court_case_ids": list(court_cases)}
+    if not stated:
+        return {**base, "outcome": None, "reason": "no_sentence"}
+    if any(term != stated[0] for term in stated):
+        return {**base, "outcome": None, "reason": "multi_defendant_suspected"}
+    if stated[0].get("life"):
+        return {**base, "outcome": "life", "reason": None, "months": None}
+    if stated[0].get("months") is None:
+        return {**base, "outcome": None, "reason": "unparseable_term"}
+    return {**base, "outcome": "custodial", "reason": None, "months": stated[0]["months"]}
+
+
 def _aggregate(results: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     dropped = {r: 0 for r in DROP_REASONS}
     detail: Dict[str, int] = {}
@@ -356,12 +373,20 @@ def summarize(results: Dict[str, Dict[str, Any]], by_jurisdiction: bool = False)
     return out
 
 
-def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = True) -> Dict[str, Any]:
-    """Load only the requested cases from the local DB and summarize (MCP-local)."""
+def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = True, scope: str = "all") -> Dict[str, Any]:
+    """Load only the requested cases from the local DB and summarize (MCP-local).
+
+    A release that gives no usable term is filled from the judgment of its court case, unless ``scope`` is press.
+    A judgment fills one release, and none when a release about the same court case already gives its term.
+    """
+    from caselinker.analysis.scope import SCOPES
     from caselinker_mcp.facet_local import CaseStorage, _db_path
     from caselinker.storage.assertion_store import read_case_assertions
+    from caselinker.storage.document_store import read_judged_terms
     from caselinker.storage.storage import get_connection
 
+    if scope not in SCOPES:
+        raise ValueError(f"scope must be one of {', '.join(SCOPES)}")
     ids = list(dict.fromkeys(c.strip() for c in case_ids if c and c.strip()))
     db = _db_path()
     if not db.exists():
@@ -376,15 +401,35 @@ def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = Tr
     conn = get_connection(storage.db_path)
     try:
         cursor = conn.cursor()
+        behind: Dict[str, List[str]] = {}
+        if scope != "press":
+            behind = {court["id"]: [court["id"]] for court in storage.get_document_cases(ids)}
+            for link in storage.get_document_links():
+                if link["method"] != "codefendant":  # there the judgment sentences someone else
+                    behind.setdefault(link["press_case_id"], []).append(link["case_id"])
         for cid in ids:
-            case = cases.get(cid)
-            if case is None:
-                results[cid] = classify_case(None, None)
-                continue
-            got = read_case_assertions(cursor, cid, field="sentence", dialect="sqlite")
+            case = cases.get(cid) if scope != "pacer" else None
+            got = read_case_assertions(cursor, cid, field="sentence", dialect="sqlite") if case else {}
             results[cid] = classify_case(case, (got.get("resolutions") or {}).get("sentence"), got.get("assertions") or [])
-            if by_jurisdiction:
+            if by_jurisdiction and case:
                 results[cid].update(cj.derive_jurisdiction(case))
+        # Then what the judgments add, each once.
+        terms = read_judged_terms(cursor) if behind else {}
+        counted = {court for cid, res in results.items() if res["outcome"] for court in behind.get(cid, ())}
+        for cid in ids:
+            if results[cid]["outcome"] or cid not in behind:
+                continue
+            judged = classify_judgments(behind[cid], terms)
+            if judged["outcome"] and counted & set(behind[cid]):
+                judged = {"outcome": None, "reason": "judgment_already_counted", "court_case_ids": behind[cid]}
+            counted |= set(behind[cid]) if judged["outcome"] else set()
+            forum = {k: v for k, v in results[cid].items() if k.startswith("jurisdiction")}
+            if by_jurisdiction and not forum:
+                forum = {"jurisdiction": "federal", "jurisdiction_basis": ["federal_court_filing"]}
+            results[cid] = {**judged, **forum}
     finally:
         conn.close()
-    return summarize(results, by_jurisdiction=by_jurisdiction)
+    out = summarize(results, by_jurisdiction=by_jurisdiction)
+    if behind:
+        out["from_court_filings"] = sum(1 for r in results.values() if r.get("outcome") and r.get("court_case_ids"))
+    return out

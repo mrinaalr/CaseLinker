@@ -20,6 +20,7 @@ from psycopg2.pool import SimpleConnectionPool
 from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime
 
+from caselinker.storage import document_store
 from caselinker.storage.case_storage_utils import ( CaseIdCollision, EXTRACTED_FEATURE_FIELDS, dumps_json_safe, hydrate_case_text_from_raw_data, merge_extracted_feature_fields, slim_extracted_features_for_storage, )
 from caselinker.storage.fingerprint_store import ( apply_fingerprint_schema, backfill_fingerprints, fingerprint_rows, load_fingerprint_index, write_case_fingerprint, )
 
@@ -166,6 +167,7 @@ class CaseStorage:
             apply_postgres_provenance_schema(cursor)
             apply_assertion_schema(cursor, "postgres")
             apply_fingerprint_schema(cursor, "postgres")
+            document_store.apply_document_schema(cursor)
             
             cursor.execute('''
                 CREATE TABLE IF NOT EXISTS victim_demographics (
@@ -645,6 +647,49 @@ class CaseStorage:
             if conn is not None:
                 return_connection(conn)
 
+    def store_document_cases(self, cases: List[Dict[str, Any]], left_out: Optional[List[str]] = None) -> int:
+        """Store cases read from filings (``storage.document_store``), all or none."""
+        conn = get_connection()
+        try:
+            stored = document_store.write_document_cases(conn.cursor(), cases, "postgres", left_out)
+            conn.commit()
+            return stored
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            return_connection(conn)
+
+    def _read_documents(self, read):
+        conn = get_connection()
+        try:
+            return read(conn.cursor())
+        finally:
+            conn.rollback()
+            return_connection(conn)
+
+    def get_document_cases(self, ids: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+        return self._read_documents(lambda cursor: document_store.read_document_cases(cursor, "postgres", ids))
+
+    def get_document_case(self, case_id: str) -> Optional[Dict[str, Any]]:
+        return self._read_documents(lambda cursor: document_store.read_document_case(cursor, case_id, "postgres"))
+
+    def get_document_sequences(self) -> List[Dict[str, Any]]:
+        return self._read_documents(document_store.read_document_sequences)
+
+    def count_wording(self) -> Dict[str, Any]:
+        """What releases and court filings call child sexual abuse material."""
+        return {
+            "press": self._read_documents(lambda cursor: document_store.count_release_wording(cursor, "postgres")),
+            "pacer": self._read_documents(document_store.count_filing_wording),
+        }
+
+    def get_document_links(self) -> List[Dict[str, str]]:
+        return self._read_documents(document_store.read_links)
+
+    def count_document_values(self) -> int:
+        return self._read_documents(document_store.count_values)
+
     def persist_provenance_models(self, document, version) -> Tuple[str, str]:
         """Insert one source document + version. Idempotent for identical rows."""
         conn = get_connection()
@@ -846,7 +891,7 @@ class CaseStorage:
             if not row:
                 cursor.close()
                 return_connection(conn)
-                return None
+                return self.get_document_case(case_id)
             
             case_dict = dict(row)
             
@@ -914,6 +959,9 @@ class CaseStorage:
                     }
             
             hydrate_case_text_from_raw_data(case_dict)
+            linked = document_store.read_press_links(cursor, case_id, "postgres")
+            if linked:
+                case_dict['linked_cases'] = linked
             
             cursor.close()
             return_connection(conn)

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/viz-assets/v4.css?v=4.1">
-  <script src="/viz-assets/v4.js?v=4.2" defer></script>
+  <script src="/viz-assets/v4.js?v=4.3" defer></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="/viz-assets/lifecycle.css">
 </head>
@@ -23,14 +23,22 @@
     </header>
 
     <div class="tabs" id="view-tabs" role="tablist" aria-label="View">
-      <button type="button" role="tab" data-view="documented" aria-selected="true">Documented</button>
+      <button type="button" role="tab" data-view="court" aria-selected="false">Court cases</button>
+      <button type="button" role="tab" data-view="documented" aria-selected="true">AfH 2.0</button>
       <button type="button" role="tab" data-view="theory" aria-selected="false">Theory</button>
     </div>
+
+    <section class="lifecycle-section" id="view-court" aria-labelledby="court-heading" hidden>
+      <header class="lifecycle-section-head">
+        <h2 class="lifecycle-h2" id="court-heading">From offense to machine</h2>
+      </header>
+      <div id="court-machines"></div>
+    </section>
 
     <section class="lifecycle-section" id="view-documented" aria-labelledby="doc-heading">
       <header class="lifecycle-section-head">
         <h2 class="lifecycle-h2" id="doc-heading">What the record shows</h2>
-        <p class="lifecycle-sub">Federal court records, expressed as the actions they state.</p>
+        <p class="lifecycle-sub">Federal court records from <em>Affordances for Harm</em>, encoded via two local language models and expressed as the actions they state.</p>
       </header>
       <div id="doc-canvas" class="cl-canvas lifecycle-canvas" role="img" aria-label="Documented trajectories, one lane per case">
         <div class="lifecycle-loading">Loading documented trajectories…</div>
@@ -51,6 +59,7 @@
   <aside id="detail-panel" class="detail-panel cl-card" aria-label="Event detail" aria-hidden="true"></aside>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="/viz-assets/lifecycle-court.js"></script>
   <script src="/viz-assets/lifecycle.js"></script>
 </body>
 </html>

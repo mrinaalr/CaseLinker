@@ -43,9 +43,9 @@ def api(tmp_path: Path, monkeypatch):
         if route == "/api/tags":
             return {}
         assert route == "/api/case-ids-by-filter"
-        if params == {"age_range": "25-29"}:
+        if params == {"age_range": "25-29", "scope": "all"}:
             return {"case_ids": AGE_25_29, "count": len(AGE_25_29)}
-        if params == {"platform": "kik"}:
+        if params == {"platform": "kik", "scope": "all"}:
             return {"case_ids": PLATFORM_KIK, "count": len(PLATFORM_KIK)}
         raise AssertionError(params)
 
@@ -88,7 +88,7 @@ def test_locations_are_exact_raw_strings_unioned(api):
 def test_platform_step_uses_case_ids_filter(api):
     out = _run(tags=["sextortion"], platform="kik")
     assert out["case_ids"] == ["c1", "c3"]
-    assert ("GET", "/api/case-ids-by-filter", {"platform": "kik"}) in api
+    assert ("GET", "/api/case-ids-by-filter", {"platform": "kik", "scope": "all"}) in api
 
 
 def test_unknown_tag_fails_closed(api):

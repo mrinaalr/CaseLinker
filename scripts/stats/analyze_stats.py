@@ -4,12 +4,15 @@ Analyze dataset statistics and high level insights about the CaseLinker dataset.
 
 This script provides comprehensive statistics and verification of data claims.
 """
+import argparse
 import os
 import sys
 from pathlib import Path
 from collections import Counter, defaultdict
 from typing import Dict, List, Any
 import json
+
+from caselinker.analysis.scope import SCOPES, cases_in_scope
 
 # Add paths
 project_root = Path(__file__).resolve().parents[2]
@@ -409,14 +412,17 @@ def verify_claims(cases: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def main():
     """Run all analyses."""
+    parser = argparse.ArgumentParser(description="CaseLinker dataset statistics")
+    parser.add_argument("--scope", choices=SCOPES, default="all", help="Press releases and court cases, or one of them")
+    scope = parser.parse_args().scope
     print("="*80)
     print("CASELINKER DATASET STATISTICS & VERIFICATION")
     print("="*80)
     
     # Load cases
     print("\nLoading cases from database...")
-    cases = storage.get_all_cases(include_raw_data=False)
-    print(f"✓ Loaded {len(cases)} cases")
+    cases = cases_in_scope(storage, scope)
+    print(f"✓ Loaded {len(cases)} cases ({scope})")
     
     if len(cases) == 0:
         print("❌ No cases found in database!")

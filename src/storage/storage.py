@@ -15,6 +15,7 @@ import json
 import sqlite3
 from pathlib import Path
 
+from caselinker.storage import document_store
 from caselinker.storage.case_storage_utils import ( CaseIdCollision, dumps_json_safe, hydrate_case_text_from_raw_data, merge_extracted_feature_fields, slim_extracted_features_for_storage, )
 from caselinker.storage.fingerprint_store import ( apply_fingerprint_schema, backfill_fingerprints, fingerprint_rows, load_fingerprint_index, write_case_fingerprint, )
 from typing import Dict, List, Any, Optional, Tuple
@@ -113,6 +114,7 @@ class CaseStorage:
         apply_sqlite_provenance_schema(cursor)
         apply_assertion_schema(cursor, "sqlite")
         apply_fingerprint_schema(cursor, "sqlite")
+        document_store.apply_document_schema(cursor)
         
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS victim_demographics (
@@ -430,6 +432,49 @@ class CaseStorage:
                 stored_count += 1
         return stored_count
 
+    def store_document_cases(self, cases: List[Dict[str, Any]], left_out: Optional[List[str]] = None) -> int:
+        """Store cases read from filings (``storage.document_store``), all or none."""
+        conn = get_connection(self.db_path)
+        try:
+            stored = document_store.write_document_cases(conn.cursor(), cases, "sqlite", left_out)
+            conn.commit()
+            return stored
+        finally:
+            conn.close()
+
+    def _read_documents(self, read, missing):
+        conn = get_connection(self.db_path)
+        try:
+            return read(conn.cursor())
+        except sqlite3.OperationalError as error:
+            if "no such table" in str(error):  # a file opened read-only that predates these tables
+                return missing
+            raise
+        finally:
+            conn.close()
+
+    def get_document_cases(self, ids: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+        return self._read_documents(lambda cursor: document_store.read_document_cases(cursor, "sqlite", ids), [])
+
+    def get_document_case(self, case_id: str) -> Optional[Dict[str, Any]]:
+        return self._read_documents(lambda cursor: document_store.read_document_case(cursor, case_id, "sqlite"), None)
+
+    def get_document_sequences(self) -> List[Dict[str, Any]]:
+        return self._read_documents(document_store.read_document_sequences, [])
+
+    def count_wording(self) -> Dict[str, Any]:
+        """What releases and court filings call child sexual abuse material."""
+        return {
+            "press": self._read_documents(lambda cursor: document_store.count_release_wording(cursor, "sqlite"), None),
+            "pacer": self._read_documents(document_store.count_filing_wording, None),
+        }
+
+    def get_document_links(self) -> List[Dict[str, str]]:
+        return self._read_documents(document_store.read_links, [])
+
+    def count_document_values(self) -> int:
+        return self._read_documents(document_store.count_values, 0)
+
     def persist_provenance_models(self, document, version) -> Tuple[str, str]:
         """Insert one source document + version. Idempotent for identical rows."""
         conn = get_connection(self.db_path)
@@ -628,7 +673,7 @@ class CaseStorage:
             
             if not row:
                 conn.close()
-                return None
+                return self.get_document_case(case_id)
             
             columns = [desc[0] for desc in cursor.description]
             case_dict = dict(zip(columns, row))
@@ -695,6 +740,9 @@ class CaseStorage:
                     }
             
             hydrate_case_text_from_raw_data(case_dict)
+            linked = document_store.read_press_links(cursor, case_id, "sqlite")
+            if linked:
+                case_dict['linked_cases'] = linked
             
             conn.close()
             return case_dict

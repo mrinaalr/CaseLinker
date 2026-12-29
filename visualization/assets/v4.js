@@ -284,6 +284,33 @@
     return panel;
   }
 
+  /** Our word in place of a statute's or a release's: CSAM for "child pornography" (src/processing/terms.py).
+      For values and labels. A quoted passage keeps the words of its source. */
+  function csam(text) {
+    return String(text == null ? '' : text).replace(/\b(?:child(?:ren)?\s+porn(?:ography|ographic\s+(?:images?|materials?|videos?))?|kiddie\s+porn(?:ography)?)\b/gi, 'CSAM');
+  }
+
+  /* ---------- Values read from court filings ---------- */
+  var STANDING = {
+    JUDICIAL_FINDING: 'found by the court', ADMITTED: 'admitted', ADMITTED_UNDER_OATH: 'admitted under oath', ALLEGATION: 'alleged',
+    SWORN_AFFIDAVIT: 'sworn affidavit', ADVOCACY: 'argued by a party', PROCEDURAL: 'case record', UNKNOWN: ''
+  };
+  /** Who states a value, in words. */
+  function standing(s) { return s in STANDING ? STANDING[s] : String(s || '').toLowerCase().replace(/_/g, ' '); }
+  /** A value read from a filing, as one line: {"months":120,"defendant":1} -> "120 months · defendant 1". */
+  function factValue(value) { return csam(valueLine(value)); }
+  function valueLine(value) {
+    var v = value;
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return v; } }
+    if (!v || typeof v !== 'object') return String(v);
+    if (v.start || v.end) return v.start && v.end && v.start !== v.end ? v.start + ' to ' + v.end : v.start || v.end;
+    return Object.keys(v).filter(function (k) { return v[k] !== null && v[k] !== false; }).map(function (k) {
+      if (k === 'months' || k === 'years') return v[k] + ' ' + k;
+      if (typeof v[k] === 'number' || v[k] === true) return k.replace(/_/g, ' ') + (v[k] === true ? '' : ' ' + v[k]);
+      return k === 'what' ? String(v[k]).replace(/_/g, ' ') : String(v[k]);
+    }).join(' · ');
+  }
+
   function qs(name) { return new URLSearchParams(location.search).get(name); }
 
   window.CL = {
@@ -292,6 +319,7 @@
     fetch: apiFetch, json: json, isLocal: isLocal,
     sparql: sparql, storeLabel: sparqlStoreLabel, deref: derefPath, iriToPath: iriToPath, caseIdFromIri: caseIdFromIri,
     suggestCases: suggestCases, attachSuggest: attachSuggest,
+    standing: standing, factValue: factValue, csam: csam,
     caseText: caseText, narrativeHtml: narrativeHtml, narrativePanel: narrativePanel, locate: locate,
     get graphBase() { return graphBase; }
   };

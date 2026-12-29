@@ -20,6 +20,7 @@ from rdflib.plugins.sparql.parser import parseQuery, parseUpdate
 from rdflib.plugins.sparql.parserutils import CompValue
 
 from caselinker.analysis.analysis import run_automated_analysis, tag_threader
+from caselinker.analysis.scope import court_cases, join
 from caselinker.processing.field_assertions import people_mask
 from caselinker.storage.storage import CaseStorage, get_connection
 
@@ -101,9 +102,9 @@ def sql_query(db_path: str, query: str) -> Dict[str, Any]:
         conn.close()
 
 
-def auto(db_path: str, tags: Sequence[str] = ()) -> Dict[str, Any]:
-    """run_automated_analysis, or tag_threader when tags are category:value."""
-    cases = _load_cases(db_path)
+def auto(db_path: str, tags: Sequence[str] = (), scope: str = "all") -> Dict[str, Any]:
+    """run_automated_analysis, or tag_threader when tags are category:value, over one scope of the corpus."""
+    cases = _load_cases(db_path, scope)
     texts = _case_texts(cases)
     if tags:
         selected = [_parse_tag(item) for item in tags]
@@ -111,6 +112,13 @@ def auto(db_path: str, tags: Sequence[str] = ()) -> Dict[str, Any]:
     else:
         payload = run_automated_analysis(cases)
     return _scrub(payload, _name_words(texts))
+
+
+def wording(db_path: str) -> Dict[str, Any]:
+    """What releases and court filings call child sexual abuse material, and how often."""
+    if not Path(db_path).is_file():
+        raise AnalyzeFailure(f"Database not found: {db_path}")
+    return CaseStorage.read_only(db_path).count_wording()
 
 
 def sparql_query(oxigraph_url: str, query: str, *, timeout_s: float = 60.0) -> Dict[str, Any]:
@@ -244,7 +252,10 @@ def _counted(payload: Dict[str, Any], var: str) -> List[Dict[str, Any]]:
     return out
 
 
-def _load_cases(db_path: str) -> List[Dict[str, Any]]:
+def _load_cases(db_path: str, scope: str = "all") -> List[Dict[str, Any]]:
+    court = court_cases(CaseStorage.read_only(db_path)) if scope != "press" and Path(db_path).is_file() else []
+    if scope == "pacer":
+        return court
     conn = _ro_connection(db_path)
     try:
         conn.row_factory = sqlite3.Row
@@ -278,7 +289,7 @@ def _load_cases(db_path: str) -> List[Dict[str, Any]]:
             for key, value in features.items():
                 case.setdefault(key, value)
         cases.append(case)
-    return cases
+    return join(cases, court)
 
 
 def _json_list(value: Any) -> List[Any]:

@@ -47,7 +47,7 @@ flowchart LR
 | `/patterns/questions/q01`–`q03` | [`questions/`](questions/) | Research-question write-ups | `/ontology/question_data/` |
 | `/explore` | [`explore.html`](explore.html) | Walk one case graph: id → steps, agencies, platforms, places → provenance → passage | `/resource` |
 | `/search` | [`search.html`](search.html) | Facet tree, cohort members, a copyable cohort SPARQL query | `/api/facet-*`, `/api/cohort-sparql` |
-| `/lifecycle` | [`lifecycle.html`](lifecycle.html) | Documented PACER trajectories: event graphs, derived chains, formal model | `/api/lifecycle/cases`, `/api/lifecycle/analysis` |
+| `/lifecycle` | [`lifecycle.html`](lifecycle.html) | Two tabs of cases, court cases as dated offenses and legal stages, and the AfH 2.0 trajectories, plus the formal model | `/api/lifecycle/cases`, `/api/lifecycle/analysis` |
 | `/visualization` | [`visualization.html`](visualization.html) | Platform affordances and harm analysis | `/ontology/platform-affordance-evidence/` |
 | `/sources` | [`sources.html`](sources.html) | Per-source counts and date spans | `/api/sources-stats` |
 | `/audit` | [`audit.html`](audit.html) | Case review and tag removal | `/api/case-count`, case APIs |
@@ -61,7 +61,7 @@ flowchart LR
 | [`v4.css`](assets/v4.css) · [`v4.js`](assets/v4.js) | Design system and shared shell: nav (`NAV` in `v4.js`), theme, layout. Every page but `crash-course` and `questions/` loads both |
 | [`caselinker-api.js`](assets/caselinker-api.js) | Adds the `CaseLinker-Key` header from `sessionStorage` to API calls. Never commit a key |
 | [`patterns-graph.js`](assets/patterns-graph.js) | Graph explorer (D3 v7) |
-| [`lifecycle.js`](assets/lifecycle.js) · [`lifecycle.css`](assets/lifecycle.css) | State-machine viewer |
+| [`lifecycle.js`](assets/lifecycle.js) · [`lifecycle-court.js`](assets/lifecycle-court.js) · [`lifecycle.css`](assets/lifecycle.css) | State-machine viewer: AfH 2.0, court cases |
 | [`questions.js`](assets/questions.js) · [`questions.css`](assets/questions.css) | Research-question pages |
 | [`search.css`](assets/search.css) · [`site-nav.css`](assets/site-nav.css) | Page-specific styles |
 | [`graph.png`](assets/graph.png) | README image: one case graph in `/patterns` |

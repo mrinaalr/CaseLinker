@@ -444,7 +444,13 @@ def export_stored_case(
     assertions = payload.get("assertions") or []
     resolutions = payload.get("resolutions") or {}
     if not assertions and not resolutions:
-        return None
+        case = storage.get_case(case_id) or {}
+        if not case.get("document_kind"):
+            return None
+        from caselinker.graphs.court_graph import export_evidence
+
+        # A court case keeps its evidence as facts of its filings, not as spans of one narrative.
+        return export_evidence(case, output_dir, [(int(value), node) for field, _role, value, node in evidence_nodes or () if field == "fact"])
     run_id = str(payload.get("run_id") or "")
     if not run_id:
         for res in resolutions.values():

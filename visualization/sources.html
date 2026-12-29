@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/viz-assets/v4.css?v=4.1">
     <script src="/viz-assets/caselinker-api.js"></script>
-    <script src="/viz-assets/v4.js?v=4.2" defer></script>
+    <script src="/viz-assets/v4.js?v=4.3" defer></script>
     <style>
         /* Sources page: everything below is page-specific; shared chrome comes from v4.css. */
         .src-stats { margin: 0 0 20px; }
@@ -134,7 +134,7 @@
                 {
                     name: "Georgia Bureau of Investigation - CEACC Press Releases",
                     url: "https://gbi.georgia.gov/search/results?query=CEACC",
-                    description: "Press releases from the GBI Child Exploitation and Computer Crimes Unit (CEACC) and Georgia ICAC Task Force, compiled from press released from over 15 years.",
+                    description: "Press releases from the GBI Child Exploitation and Computer Crimes Unit (CEACC) and Georgia ICAC Task Force, compiled from press releases over 15 years.",
                     type: "Official Website",
                     yearLinks: [
                         {
@@ -199,7 +199,7 @@
                 {
                     name: "Tennessee Bureau of Investigation – Newsroom",
                     url: "https://tbinewsroom.com/?s=ICAC",
-                    description: "Press releases Tennessee Bureau of Investigation’s Internet Crimes Against Children (child) Task Force.",
+                    description: "Press releases from the Tennessee Bureau of Investigation’s Internet Crimes Against Children (ICAC) Task Force.",
                     type: "Official website",
                     yearLinks: [
                         {
@@ -357,7 +357,7 @@
                 {
                     name: "Seattle Police Department (SPD) – News Search (ICAC)",
                     url: "https://spdblotter.seattle.gov/?s=ICAC&btnSearch=Search",
-                    description: "SPD search results for ICAC, including Internet Crimes Against Children Task Force press releases and arrests",
+                    description: "SPD search results for ICAC, including Internet Crimes Against Children Task Force press releases and arrests.",
                     type: "Official website",
                     yearLinks: [
                         {
@@ -500,7 +500,7 @@
                 {
                     name: "Sedgwick County Sheriff's Office –  News releases (child)",
                     url: "https://www.sedgwickcounty.org/search/?query=child",
-                    description: "Sedgwick County Sheriff's Office press releases (child exploitation / ICAC-adjacent prosecutions);",
+                    description: "Sedgwick County Sheriff's Office press releases (child exploitation / ICAC-adjacent prosecutions).",
                     type: "Official website",
                     yearLinks: [
                         {
@@ -1023,7 +1023,7 @@
                 {
                     name: "Maryland State Police – Child Exploitation Unit",
                     url: "https://mdsp.maryland.gov/about-us/newsroom",
-                    description: "Maryland State Police arrest releases for child pornography and solicitation of a minor.",
+                    description: "Maryland State Police arrest releases for CSAM and solicitation of a minor.",
                     type: "Official website",
                     yearLinks: [{ year: "Newsroom", url: "https://mdsp.maryland.gov/about-us/newsroom", casesUsed: 0 }]
                 },
@@ -1168,6 +1168,7 @@
 
             // Write counts and spans from the aggregate onto the static registry.
             function applySourceStats(stats) {
+                srcState.count = stats.source_count || null;
                 staticSources.forEach(s => {
                     const rule = SOURCE_MATCH.find(([part]) => s.name.includes(part));
                     if (!rule) return;
@@ -1219,8 +1220,8 @@
                 const r = await fetch('/api/sources-stats');
                 if (!r.ok) throw new Error('sources-stats ' + r.status);
                 const fresh = await r.json();
-                const freshJson = JSON.stringify({ c: fresh.case_count, s: fresh.sources });
-                const cachedJson = cachedStats ? JSON.stringify({ c: cachedStats.case_count, s: cachedStats.sources }) : null;
+                const freshJson = JSON.stringify({ c: fresh.case_count, n: fresh.source_count, s: fresh.sources });
+                const cachedJson = cachedStats ? JSON.stringify({ c: cachedStats.case_count, n: cachedStats.source_count, s: cachedStats.sources }) : null;
                 try { localStorage.setItem(SOURCES_STATS_KEY, JSON.stringify(fresh)); } catch (e) { /* ignore */ }
                 if (freshJson !== cachedJson) {
                     applySourceStats(fresh);
@@ -1236,7 +1237,7 @@
         const srcEsc = (s) => String(s == null ? '' : s)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const srcFmt = (n) => (typeof n === 'number' && Number.isFinite(n)) ? n.toLocaleString('en-US') : String(n);
-        const srcState = { sources: [], options: {}, typesReady: false, completion: null };
+        const srcState = { sources: [], options: {}, typesReady: false, completion: null, court: null, count: null };
         let sourceMatch = [];
         const yearSpan = (min, max) => min == null ? null : (min === max ? `${min}` : `${min}-${max}`);
 
@@ -1264,6 +1265,29 @@
             sel.addEventListener('change', () => renderSourceCards());
         }
 
+        // Court cases have one card beside the press sources. They stay out of the source and case totals.
+        async function loadCourtCard() {
+            try {
+                const res = await caselinkerFetch('/api/stats?scope=pacer');
+                const stats = res.ok ? await res.json() : {};
+                if (!stats.total_cases) return;
+                const year = (d) => Number(String(d || '').slice(0, 4)) || null;
+                const range = stats.date_range || {};
+                srcState.court = {
+                    name: 'PACER / RECAP – Federal court filings',
+                    url: 'https://www.courtlistener.com/recap/',
+                    description: 'Federal court filings from PACER and the free RECAP archive, each case linked to the press release about it.',
+                    caseCount: stats.total_cases,
+                    dateRangeDisplay: yearSpan(year(range.start), year(range.end)),
+                    court: true
+                };
+                if (srcState.sources.length) renderSourceCards();
+            } catch (e) { /* the press cards stand on their own */ }
+        }
+
+        // How many sources the API counts. The number of press cards until it answers.
+        const srcCount = (sources) => srcState.count || sources.length;
+
         function srcUpdateStats(sources, pending, totalCasesHint, error) {
             const set = (id, text, isPending) => {
                 const el = document.getElementById(id);
@@ -1271,7 +1295,7 @@
                 el.textContent = text;
                 el.classList.toggle('is-pending', !!isPending);
             };
-            set('stat-sources', srcFmt(sources.length), false);
+            set('stat-sources', srcFmt(srcCount(sources)), false);
             const eyebrow = document.getElementById('src-eyebrow');
             if (eyebrow) eyebrow.textContent = `SOURCES · ${sources.length} PUBLIC RECORD SETS`;
             if (pending) {
@@ -1290,15 +1314,17 @@
             set('stat-span', span ? span.replace('-', '–') : '—', false);
         }
 
-        function srcUpdateStatus(shown, total, pending, totalCasesHint, error) {
+        function srcUpdateStatus(shown, total, pending, totalCasesHint, error, withCourt) {
             const el = document.getElementById('src-status');
             if (!el) return;
             if (error) {
                 el.textContent = `Counts unavailable: ${error}`;
             } else if (pending) {
                 el.innerHTML = `<span class="cl-spinner" aria-hidden="true"></span> Loading ${totalCasesHint != null ? srcFmt(totalCasesHint) + ' ' : ''}case summaries…`;
-            } else if (shown === total) {
+            } else if (shown === srcState.sources.length) {
                 el.textContent = `${srcFmt(total)} sources, sorted by case count`;
+            } else if (withCourt) {
+                el.textContent = shown ? `${srcFmt(shown)} of ${srcFmt(total)} sources, and court filings` : 'Court filings';
             } else {
                 el.textContent = `${srcFmt(shown)} of ${srcFmt(total)} sources`;
             }
@@ -1344,7 +1370,8 @@
 
             // Original registry order while counts are pending; by case count once they arrive.
             // A query reorders by how close the name, short label, site, or description is.
-            let ordered = sources.map((s, i) => ({ s, i }));
+            const listed = srcState.court ? sources.concat(srcState.court) : sources;
+            let ordered = listed.map((s, i) => ({ s, i }));
             if (q.trim() && search) {
                 ordered = ordered.filter(o => search.rank(o.s, q, sourceMatch) != null);
                 ordered.sort((a, b) => {
@@ -1361,7 +1388,8 @@
             });
             srcPaintGhost(q, visible[0] || null);
 
-            srcUpdateStatus(visible.length, sources.length, pending, totalCasesHint, options.error);
+            const press = visible.filter(s => !s.court).length;
+            srcUpdateStatus(press, press === sources.length ? srcCount(sources) : sources.length, pending, totalCasesHint, options.error, press < visible.length);
 
             if (visible.length === 0) {
                 container.innerHTML = `<div class="cl-empty" style="grid-column:1/-1">No sources match “${srcEsc(q)}”${typeKey ? ' in that type' : ''}.</div>`;
@@ -1373,7 +1401,9 @@
                 const dateRange = source.dateRangeDisplay || null;
 
                 let countHtml;
-                if (pending) {
+                if (source.court) {
+                    countHtml = `<div class="src-card__count">${srcFmt(caseCount)}<small>court ${caseCount === 1 ? 'case' : 'cases'}</small></div>`;
+                } else if (pending) {
                     countHtml = `<div class="src-card__count is-pending" title="Counting…">…<small>cases</small></div>`;
                 } else if (options.error) {
                     countHtml = `<div class="src-card__count is-zero" title="Counts unavailable">—<small>cases</small></div>`;
@@ -1451,6 +1481,7 @@
 
         srcBindFind();
         loadSources();
+        loadCourtCard();
     </script>
     
 </body>

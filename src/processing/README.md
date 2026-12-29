@@ -1,6 +1,6 @@
 # processing
 
-This layer turns one case narrative into structured fields. The detectors that run today are tuned on press releases and structured PDFs. The same gate and resolver accept a PACER filing, an investigative note, or a CyberTip once a detector is registered for that document.
+This layer turns one case narrative into structured fields. The detectors that run today are tuned on press releases and structured PDFs. Court filings take a route of their own ([Document kinds](#document-kinds)), and the same gate and resolver accept another kind of document once a detector is registered for it.
 
 The repo README is the one-page summary. This file is how extraction actually runs.
 
@@ -81,15 +81,61 @@ After locations are merged, `location_grounding.py` links each mention to a US C
 
 ## Document kinds
 
-`field_assertions/detectors.py` registers detectors by kind. `press_release` is the live set. `pacer`, `investigative_note`, and `cybertip` are accepted kinds with no press-release detectors. Register one function; it returns the same assertion dicts. The gate and the resolver do not change.
+`document_kinds/` decides what a PDF is. The file name is asked first, then the first page. A file no kind claims is a press release and is read as described above.
+
+A kind is one module in that folder, found by being there:
+
+```python
+from caselinker.processing.document_kinds import register_kind
+
+register_kind(
+    "ticket",
+    file_name=lambda name: name.lower().startswith("ticket_"),
+    first_page=lambda text: "TICKET NUMBER" in text,
+    batch=batch,    # PDFs of this kind in the run -> one record per case
+    read=read,      # one record -> the case to store
+)
+```
+
+Its cases go into the `document_*` tables ([`document_store.py`](../storage/document_store.py)), which hold any kind.
+
+### Court filings
+
+`document_kinds/pacer.py` turns PACER and RECAP PDFs into one record per prosecution, and `court/` reads it. Rules only: no model runs, and the text of a page is never stored.
+
+| Path | Role |
+|---|---|
+| `document_kinds/pacer.py` | Pages (text layer, or `tesseract` for a scan), filings cut at the court's page stamp and typed by title, files grouped into one prosecution |
+| `court/facts.py` | Each value with its filing, page and standing: who states it, and whether it is alleged, sworn, admitted or found by the court |
+| `court/case.py` | The settled case, in the shape of a press case. What a filing calls a child is read only to count the children |
+| `court/sequence.py` | The legal stages and dated offenses of a case, in order |
+| `court/snippets.py` | A few words around a value, with every word that is not cleared replaced by `[withheld]` |
+| `terms.py` | CSAM in place of "child pornography" wherever a person reads it, and the count of what documents say |
+
+Names that are understood, with `pacer` and `recap` meaning the same:
+
+| File | Read as |
+|---|---|
+| `pacer_azicac_case_003.pdf` | every filing of the case in one PDF |
+| `pacer_azicac_case_003_indictment.pdf` | one filing of that case |
+| `gov.uscourts.cand.123456.22.0.pdf` | one filing, as RECAP names it |
+| any other name | works when the first page is a federal court filing |
+
+Put the filings of all cases in one run, because docket numbers are never stored and a later file can only join its case by name. Scans need `tesseract` on the machine; without it a scanned page is kept as unread and reported.
+
+`caselinker process file.pdf` prints what a file is read as and stores nothing. How cases are linked to releases, what each standing means and how well each field reads: [ARCHITECTURE.md](../../ARCHITECTURE.md#court-filings).
+
+### Detectors for another kind
+
+`field_assertions/detectors.py` registers detectors by kind for the gate and the resolver above. `press_release` is the live set.
 
 ```python
 from detectors import register_detector
 
-def pacer_ages(ctx):
+def note_ages(ctx):
     return [...]
 
-register_detector("pacer_ages", ("pacer",), pacer_ages, order=10)
+register_detector("note_ages", ("investigative_note",), note_ages, order=10)
 ```
 
 To try a detector before it is registered here, write it as an extension and measure it with `run_gate(extension=...)`; see [`caselinker_mcp/README.md` → Repair and expand](../../caselinker_mcp/README.md#repair-and-expand). `collect_assertions(..., trace=[])` lists every candidate with its detector and gate result, kept or dropped. Trace entries carry names in memory: never store or serve them.
@@ -101,6 +147,9 @@ To try a detector before it is registered here, write it as an extension and mea
 | `processing.py` | `process_cases`: MiniLM and Stanza in the main process, then pattern extract, spaCy batch, assertions, resolve and merge in worker processes |
 | `batching.py` | Split a merged PDF into cases. Scraped PDFs split on `Source: https://` |
 | `merge_processing.py` | Resolved view → legacy columns |
+| `document_kinds/` | What a PDF is, and how each kind becomes cases |
+| `court/` | Read a court case: facts, settled case, order, snippets |
+| `terms.py` | What we call CSAM, and what each document calls it |
 | `field_assertions/` | Collect, span gate, resolution, compiled rules, detector registry |
 | `pattern/` | Regex producers, statute lookup, temporal tags, the older pattern extractors |
 | `ml/` | Stanza NER, spaCy patterns, semantic concepts, optional LLM |

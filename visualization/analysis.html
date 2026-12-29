@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/viz-assets/v4.css?v=4.1">
   <script src="/viz-assets/caselinker-api.js"></script>
-  <script src="/viz-assets/v4.js?v=4.2" defer></script>
+  <script src="/viz-assets/v4.js?v=4.3" defer></script>
   <style>
     .ask-box { background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow-1); padding: 12px 14px 10px; }
     .ask-box:focus-within { border-color: var(--accent-2); box-shadow: 0 0 0 4px rgba(46,107,184,.12); }
@@ -19,6 +19,7 @@
     .ask-row .hint { font-size: 12.5px; color: var(--ink-3); }
     .ask-row .method { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: .01em; }
     .ask-row .method b { color: var(--danger); font-weight: 400; }
+    .scope { flex-basis: 100%; order: 3; margin-top: 10px; }
     .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .examples button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; text-align: left; line-height: 1.3; transition: border-color .15s, color .15s; }
     .examples button:hover { border-color: var(--ink-4); color: var(--ink); }
@@ -49,9 +50,11 @@
     .rowtools a, .rowtools button { font-size: 11.5px; padding: 0; border: 0; background: none; color: var(--ink-4); cursor: pointer; }
     .rowtools a:hover, .rowtools button:hover { color: var(--accent); text-decoration: none; }
     .case-sum { display: grid; gap: 8px; }
+    .case-sum--doc { margin-bottom: 20px; }
     .case-sum__row { display: grid; grid-template-columns: 90px minmax(0,1fr); gap: 12px; align-items: start; }
     .case-sum__k { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: 4px; }
     .case-sum__v { display: flex; flex-wrap: wrap; gap: 6px; }
+    .case-sum + .answer-note { margin-top: 12px; }
     .step--query .sparql__bar { margin-top: 8px; }
     .step--query .step__s { font-size: 12px; }
     .rowtools button.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -80,6 +83,7 @@
     .ev-details[open] > summary { border-radius: 8px 8px 0 0; }
     .ev-details > #evidence { padding: 14px 0 0; }
     .answer-note { font-size: 14px; color: var(--ink-2); margin: -4px 0 14px; max-width: 70ch; }
+    .filing-note { margin-top: 18px; }
     .answer-note b { font-weight: 600; color: var(--ink); }
 
     .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
@@ -100,6 +104,10 @@
       <div class="ask-row">
         <div class="cl-toolbar">
           <span class="method">Question <b>→</b> SPARQL over graph store <b>→</b> answers, with the passages behind them</span>
+        </div>
+        <div class="cl-toolbar scope">
+          <div class="cl-seg" id="scope" role="group" aria-label="Documents to read"></div>
+          <span class="hint" id="scope-note" aria-live="polite"></span>
         </div>
         <div class="cl-toolbar">
           <span class="hint"><span class="cl-kbd">⌘</span> + <span class="cl-kbd">↵</span></span>
@@ -160,7 +168,50 @@
     'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n' +
     'PREFIX dcterms: <http://purl.org/dc/terms/>\n';
   var RES = 'https://w3id.org/caselinker/resource/';
-  var PRESS = 'FILTER(STRSTARTS(STR(?g), "' + RES + 'case/") && !STRENDS(STR(?g), "/provenance"))';
+
+  /* ---------- which documents are read ---------- */
+  /* press: releases only. pacer: court cases only. all: both, where a court case counts as the release it is about. */
+  var SCOPES = { all: 'Press and court', press: 'Press only', pacer: 'Court only' };
+  var scope = 'all';
+  var COURT = RES + 'case/pacer_';
+  function caseGraphs(kind) {
+    var court = 'STRSTARTS(STR(?g), "' + COURT + '")';
+    return 'FILTER(STRSTARTS(STR(?g), "' + RES + 'case/") && !STRENDS(STR(?g), "/provenance")' + (kind === 'press' ? ' && !' + court : kind === 'pacer' ? ' && ' + court : '') + ')';
+  }
+  function named(body, name) { return body.replace(/\?case\b/g, name); }
+  /* The cases one of whose documents says body. ?case is the release when a court case has one. */
+  var COUNTS_AS = '    OPTIONAL { GRAPH ?doc { ?doc dcterms:relation ?release } FILTER(STRSTARTS(STR(?doc), "' + COURT + '")) }\n    BIND(COALESCE(?release, ?doc) AS ?case)\n';
+  function casesWhere(body) { return '{ SELECT DISTINCT ?case WHERE {\n    GRAPH ?doc { ' + named(body, '?doc') + ' }\n' + COUNTS_AS + '  } }'; }
+  /* What either document of a case says. */
+  function eitherSays(body) {
+    return '  { GRAPH ?case { ' + body + ' } }\n  UNION { GRAPH ?case { ?case dcterms:relation ?court } GRAPH ?court { ' + named(body, '?court') + ' } }\n';
+  }
+  /* The WHERE of a corpus query. conds: { is } holds, { not } does not, { own } is asked of the case's own document (its
+     date is the date of the release, not of a filing). get: what to read from the cases that are left. */
+  function where(conds, get, optional) {
+    var is = conds.filter(function (c) { return c.is; }), not = conds.filter(function (c) { return c.not; }), own = conds.filter(function (c) { return c.own; });
+    if (scope !== 'all') {
+      return '  GRAPH ?g {\n    ?case a cac:CACInvestigation ; dcterms:identifier ?caseId .\n' +
+        is.concat(own).map(function (c) { return '    ' + (c.is || c.own) + '\n'; }).join('') +
+        not.map(function (c) { return '    FILTER NOT EXISTS { ' + c.not + ' }\n'; }).join('') +
+        (get ? '    ' + (optional ? 'OPTIONAL { ' + get + ' }' : get) + '\n' : '') + '  }\n  ' + caseGraphs(scope) + '\n';
+    }
+    if (get && !conds.length && !optional) return '  GRAPH ?doc { ?doc a cac:CACInvestigation . ' + named(get, '?doc') + ' }\n' + COUNTS_AS;
+    return (is.length ? is : [{ is: '?case a cac:CACInvestigation .' }]).map(function (c) { return '  ' + casesWhere(c.is) + '\n'; }).join('') +
+      own.map(function (c) { return '  GRAPH ?case { ' + c.own + ' }\n'; }).join('') +
+      not.map(function (c) { return '  MINUS ' + casesWhere(c.not) + '\n'; }).join('') +
+      '  BIND(STRAFTER(STR(?case), "/resource/case/") AS ?caseId)\n' + (get ? (optional ? '  OPTIONAL {\n' + eitherSays(get) + '  }\n' : eitherSays(get)) : '');
+  }
+  /* The documents of one case: its release and the court cases that are about it, looked up before the query is written. */
+  var filedAs = {};
+  function documentsOf(id) {
+    return isCourt(id) || scope === 'press' ? [id] : (scope === 'pacer' ? [] : [id]).concat(filedAs[id] || []);
+  }
+  /* A pattern asked of each document of a case. ?document says which one a row is from. */
+  function documents(id, body) {
+    return documentsOf(id).map(function (d) { return '  { GRAPH <' + caseIri(d) + '> { ' + named(body, '?document') + ' } }'; }).join('\n  UNION\n') + '\n';
+  }
+  function isCourt(id) { return id.indexOf('pacer_') === 0; }
 
   /* ---------- vocabulary for slot filling ---------- */
   var PLATFORMS = {"the internet":"internet","internet":"internet","online":"online","social media":"social-media","chat":"chat","Kik":"kik","Snapchat":"snapchat","Facebook":"facebook","Twitter / X":"twitter-x","Twitter":"twitter-x","X":null,"Instagram":"instagram","Dropbox":"dropbox","Discord":"discord","dark web":"dark-web","YouTube":"youtube","Gen AI":"gen-ai","generative AI":"gen-ai","Telegram":"telegram","Google Drive":"google-drive","WhatsApp":"whatsapp","webcam":"webcam-platform","Mega.nz":"meganz","Mega":"meganz","Facebook Messenger":"facebook-messenger","Messenger":"facebook-messenger","BitTorrent":"bittorrent","Reddit":"reddit","TikTok":"tiktok","Skype":"skype","Tumblr":"tumblr","iCloud":"icloud","Omegle":"omegle","Tor":"tor","IRC":"irc","Craigslist":"craigslist","Whisper":"whisper","Grindr":"grindr","cryptocurrency":"cryptocurrency","Wickr":"wickr","MeWe":"mewe","Xbox Live":"xbox-live","Xbox":"xbox-live","PlayStation":"playstation-network","Skout":"skout","LimeWire":"limewire","Kazaa":"kazaa","Roblox":"roblox","Minecraft":"minecraft","Fortnite":"fortnite","Twitch":"twitch","AOL":"aol-instant-messenger","OneDrive":"onedrive","Chat Avenue":"chat-avenue","MySpace":"myspace","Chatroulette":"chatroulette","Yubo":"yubo","Yahoo":"yahoo-chat","Steam":"steam","Oculus":"oculus","IMVU":"imvu","Gigatribe":"gigatribe","Stable Diffusion":"stable-diffusion","Monkey":"monkey"};
@@ -254,8 +305,28 @@
     }
     return false;
   }
-  function findCase(q) { var m = /\b([a-z]+(?:_[a-z]+)*_\d{4}_\d{3,4})\b/i.exec(q); return m ? m[1].toLowerCase() : null; }
+  function findCase(q) { var m = /\b(pacer_[a-z0-9_]+|[a-z]+(?:_[a-z]+)*_\d{4}_\d{3,4})\b/i.exec(q); return m ? m[1].toLowerCase() : null; }
+  var CASE_ID = /^(?:pacer_[a-z0-9_]+|[a-z]+(?:_[a-z]+)*_\d{4}_\d{3,4})$/;
   function caseIri(id) { return RES + 'case/' + id; }
+
+  var PASSAGE_PREFIXES = 'PREFIX oa: <http://www.w3.org/ns/oa#>\nPREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX cacc: <https://cacontology.projectvic.org/core#>\n' +
+    'PREFIX clp: <https://w3id.org/caselinker/ns/provenance#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n';
+  /* The stored passages of one case for some fields: in the release a place in its text, in a filing the filing and page.
+     fields null means every field. filed also lists the dates of the filings themselves. */
+  function passages(id, fields, courtFields, filed) {
+    function only(fs) { return fs ? '    FILTER(?field IN (' + fs.map(function (f) { return '"' + f + '"'; }).join(', ') + '))\n' : ''; }
+    return PREFIXES + PASSAGE_PREFIXES + 'SELECT DISTINCT ?document ?field ?value ?role ?quote ?start ?end ?filing ?page ?confidence ?method ?a WHERE {\n' + documentsOf(id).map(function (d) {
+      var here = '    BIND(<' + caseIri(d) + '> AS ?document)\n';
+      if (!isCourt(d)) return '  {\n' + here + '    GRAPH <' + caseIri(d) + '/provenance> {\n' +
+        '    ?a a oa:Annotation ; dcterms:subject ?field ; prov:value ?value ; oa:hasTarget ?t .\n' + only(fields) +
+        '    ?t oa:hasSelector ?qs . ?qs oa:exact ?quote . ?t oa:hasSelector ?ps . ?ps oa:start ?start ; oa:end ?end .\n' +
+        '    OPTIONAL { ?a clp:assertionRole ?role } OPTIONAL { ?a cacc:hasConfidence ?confidence } OPTIONAL { ?a cacc:usesMethod ?method }\n  } }';
+      return '  {\n' + here + '    GRAPH <' + caseIri(d) + '/provenance> {\n' +
+        '    ?a a oa:Annotation ; dcterms:subject ?field ; prov:value ?value ; dcterms:type ?role ; oa:hasTarget ?t .\n' + only(courtFields) +
+        '    ?t oa:hasSource ?filing ; oa:hasSelector ?qs , ?ps . ?qs oa:exact ?quote . ?ps rdf:value ?page .\n  } }' +
+        (filed ? '\n  UNION {\n' + here + '    BIND("filed" AS ?field)\n    GRAPH <' + caseIri(d) + '> { ?filing dcterms:date ?value FILTER(CONTAINS(STR(?filing), "/filing/")) }\n  }' : '');
+    }).join('\n  UNION\n') + '\n} ORDER BY ?document ?start ?filing ?page LIMIT 500';
+  }
 
   /* ---------- verified query templates ---------- */
   function build(q) {
@@ -281,59 +352,38 @@
     /* A case as a sequence: what started it, its dated events, its sentence. */
     var askStart = /start|began|begin|origin|initiat|trigger|prompted|led to the investigation/.test(lower);
     var askArrest = /arrest/.test(lower), askSentence = /sentenc/.test(lower);
-    if (id && (askStart + askArrest + askSentence) >= 2) return { how: 'Template: a case as a sequence (what started it, dated events, sentence)', kind: 'trajectory', casesSparql: oneCase, sparql: PREFIXES +
-      'PREFIX oa: <http://www.w3.org/ns/oa#>\nPREFIX prov: <http://www.w3.org/ns/prov#>\n' +
-      'PREFIX clp: <https://w3id.org/caselinker/ns/provenance#>\n' +
-      'SELECT ?field ?value ?role ?quote ?start WHERE {\n' +
-      '  GRAPH <' + caseIri(id) + '/provenance> {\n' +
-      '    ?a a oa:Annotation ; dcterms:subject ?field ; prov:value ?value ; oa:hasTarget ?t .\n' +
-      '    FILTER(?field IN ("investigation_type", "date", "sentence", "cybertip_reporter"))\n' +
-      '    ?t oa:hasSelector ?qs . ?qs oa:exact ?quote .\n' +
-      '    ?t oa:hasSelector ?ps . ?ps oa:start ?start .\n' +
-      '    OPTIONAL { ?a clp:assertionRole ?role }\n' +
-      '  }\n} ORDER BY ?start LIMIT 300', evidenceCase: id };
-    if (id && subject) return { how: 'Template: passages for one field in one case', kind: 'field', field: subject, casesSparql: oneCase, sparql: PREFIXES +
-      'PREFIX oa: <http://www.w3.org/ns/oa#>\nPREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX cacc: <https://cacontology.projectvic.org/core#>\n' +
-      'PREFIX clp: <https://w3id.org/caselinker/ns/provenance#>\n' +
-      'SELECT ?value ?role ?quote ?start ?end ?confidence ?method WHERE {\n' +
-      '  GRAPH <' + caseIri(id) + '/provenance> {\n' +
-      '    ?a a oa:Annotation ; dcterms:subject "' + subject + '" ; prov:value ?value ; oa:hasTarget ?t .\n' +
-      '    ?t oa:hasSelector ?qs . ?qs oa:exact ?quote .\n' +
-      '    ?t oa:hasSelector ?ps . ?ps oa:start ?start ; oa:end ?end .\n' +
-      '    OPTIONAL { ?a clp:assertionRole ?role }\n' +
-      '    OPTIONAL { ?a cacc:hasConfidence ?confidence } OPTIONAL { ?a cacc:usesMethod ?method }\n' +
-      '  }\n} ORDER BY ?start LIMIT 300', evidenceCase: id };
+    if (id && (askStart + askArrest + askSentence) >= 2) return { how: 'Template: a case as a sequence (what started it, dated events, sentence)', kind: 'trajectory', casesSparql: oneCase,
+      sparql: passages(id, ['investigation_type', 'date', 'sentence', 'cybertip_reporter'], ['investigation', 'offense_date', 'prison_term', 'supervised_release', 'probation'], true), evidenceCase: id };
+    var COURT_FIELDS = { sentence: ['prison_term', 'supervised_release', 'probation'], age: ['victim_age'], date: ['offense_date'] };
+    if (id && subject) return { how: 'Template: passages for one field in one case', kind: 'field', field: subject, casesSparql: oneCase,
+      sparql: passages(id, [subject], COURT_FIELDS[subject], subject === 'date'), evidenceCase: id };
 
     if (id && tip) return { casesSparql: oneCase, how: 'Template: the CyberTip report in one case and who sent it (when the release says), beside the case\u2019s platforms', kind: 'cybertip', sparql: PREFIXES +
       'SELECT ?tip ?reporterLabel ?platform ?label (GROUP_CONCAT(DISTINCT ?stepName; separator=", ") AS ?steps) WHERE {\n' +
-      '  GRAPH <' + caseIri(id) + '> {\n' +
-      '    ?case a cac:CACInvestigation .\n' +
+      documents(id, '\n    ?case a cac:CACInvestigation .\n' +
       '    OPTIONAL { ?case uco-core:object ?tip . ?tip a ncmec:NCMECCybertipReport .\n' +
       '      OPTIONAL { ?tip hotlines:reportedBy ?role . ?rel uco-core:target ?role ; uco-core:source ?reporter . ?reporter rdfs:label ?reporterLabel } }\n' +
       '    OPTIONAL { ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label .\n' +
       '      ' + notGeneric('?platform') +
       '      OPTIONAL { ?step cac:usesChannel ?platform . ?step a ?stepType FILTER(?stepType != <https://cacontology.projectvic.org/core#Event>) }\n' +
-      '      BIND(REPLACE(STR(?stepType), "^.*[#/]", "") AS ?stepName) }\n' +
-      '  }\n} GROUP BY ?tip ?reporterLabel ?platform ?label ORDER BY ?label LIMIT 50', evidenceCase: id };
+      '      BIND(REPLACE(STR(?stepType), "^.*[#/]", "") AS ?stepName) }\n ') +
+      '} GROUP BY ?tip ?reporterLabel ?platform ?label ORDER BY DESC(BOUND(?tip)) ?label LIMIT 50', evidenceCase: id };
 
     if (id && (wantPlatform || tip)) return { casesSparql: oneCase, how: 'Template: platforms used in one case, with the event they attach to when the case has one event', sparql: PREFIXES +
-      'SELECT ?platform ?label (GROUP_CONCAT(DISTINCT ?stepName; separator=", ") AS ?steps) WHERE {\n' +
-      '  GRAPH <' + caseIri(id) + '> {\n' +
-      '    ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label .\n' +
+      'SELECT ?platform ?label (GROUP_CONCAT(DISTINCT ?stepName; separator=", ") AS ?steps) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?document), "/case/"); separator=", ") AS ?statedIn) WHERE {\n' +
+      documents(id, '\n    ?case a cac:CACInvestigation . ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label .\n' +
       '    OPTIONAL { ?step cac:usesChannel ?platform . ?step a ?stepType FILTER(?stepType != <https://cacontology.projectvic.org/core#Event>) }\n' +
-      '    BIND(REPLACE(STR(?stepType), "^.*[#/]", "") AS ?stepName)\n' +
-      '  }\n} GROUP BY ?platform ?label ORDER BY ?label LIMIT 50', evidenceCase: id };
+      '    BIND(REPLACE(STR(?stepType), "^.*[#/]", "") AS ?stepName)\n ') +
+      '} GROUP BY ?platform ?label ORDER BY ?label LIMIT 50', evidenceCase: id };
 
     if (id && agency) return { casesSparql: oneCase, how: 'Template: agencies involved in one case', sparql: PREFIXES +
-      'SELECT ?case ?agency ?label ?kind WHERE {\n' +
-      '  GRAPH <' + caseIri(id) + '> {\n' +
-      '    ?case a cac:CACInvestigation ; cac-multi:involvesAgency ?agency . ?agency rdfs:label ?label .\n' +
-      '    OPTIONAL { ?agency a ?kind FILTER(CONTAINS(STR(?kind), "Agency") || CONTAINS(STR(?kind), "taskforce")) }\n' +
-      '  }\n} ORDER BY ?label LIMIT 100', evidenceCase: id };
+      'SELECT ?document ?agency ?label ?kind WHERE {\n' +
+      documents(id, '\n    ?case a cac:CACInvestigation ; cac-multi:involvesAgency ?agency . ?agency rdfs:label ?label .\n' +
+      '    OPTIONAL { ?agency a ?kind FILTER(CONTAINS(STR(?kind), "Agency") || CONTAINS(STR(?kind), "taskforce")) }\n ') +
+      '} ORDER BY ?label LIMIT 100', evidenceCase: id };
 
     if (id) return { casesSparql: oneCase, kind: 'case', how: 'Template: what the case graph records about this investigation', sparql: PREFIXES +
-      'SELECT ?kind ?label ?node WHERE {\n  GRAPH <' + caseIri(id) + '> {\n    BIND(<' + caseIri(id) + '> AS ?case)\n    {\n      ?case cac:hasStep ?node . ?node a ?t FILTER(?t != <https://cacontology.projectvic.org/core#Event>)\n      BIND("step" AS ?kind) BIND(REPLACE(STR(?t), "^.*[#/]", "") AS ?label)\n    } UNION {\n      ?node a cac-core:DigitalSystemEntity ; rdfs:label ?label\n      BIND(IF(?node IN (' + GENERIC_TAG_SLUGS.map(function (s) { return '<' + RES + 'platform/' + s + '>'; }).join(', ') + '), "generic tag", "platform") AS ?kind)\n    } UNION {\n      ?case cac-multi:involvesAgency ?node . ?node rdfs:label ?label BIND("agency" AS ?kind)\n    } UNION {\n      ?case dcterms:spatial ?node . ?node rdfs:label ?label BIND("location" AS ?kind)\n    } UNION {\n      ?case dcterms:source ?node FILTER(isLiteral(?node)) BIND("source" AS ?kind) BIND(STR(?node) AS ?label)\n    }\n  }\n} ORDER BY ?kind ?label LIMIT 300', evidenceCase: id };
-
+      'SELECT DISTINCT ?document ?kind ?label ?node WHERE {\n' + documents(id, '\n    ?case a cac:CACInvestigation .\n    {\n      ?case cac:hasStep ?node . ?node a ?t FILTER(?t != <https://cacontology.projectvic.org/core#Event>)\n      BIND("step" AS ?kind) BIND(REPLACE(STR(?t), "^.*[#/]", "") AS ?label)\n    } UNION {\n      ?node a cac-core:DigitalSystemEntity ; rdfs:label ?label\n      BIND(IF(?node IN (' + GENERIC_TAG_SLUGS.map(function (s) { return '<' + RES + 'platform/' + s + '>'; }).join(', ') + '), "generic tag", "platform") AS ?kind)\n    } UNION {\n      ?case cac-multi:involvesAgency ?node . ?node rdfs:label ?label BIND("agency" AS ?kind)\n    } UNION {\n      ?case dcterms:spatial ?node . ?node rdfs:label ?label BIND("location" AS ?kind)\n    } UNION {\n      ?case dcterms:source ?node FILTER(isLiteral(?node)) BIND("source" AS ?kind) BIND(STR(?node) AS ?label)\n    } UNION {\n      ?node rdfs:label ?label FILTER(REGEX(STR(?node), "/case/pacer_[^/]+/(filing|charge|sentence)/"))\n      BIND(REPLACE(STR(?node), "^.*/(filing|charge|sentence)/[^/]+$", "$1") AS ?kind)\n    }\n ') + '} ORDER BY ?kind ?label LIMIT 300', evidenceCase: id };
 
     function kept(item, needle) { return !clauseNegated(lower, needle); }
     var platPos = [], platNeg = [];
@@ -343,20 +393,22 @@
     });
     var offPos = [], offNeg = [];
     offs.forEach(function (o) { (clauseNegated(lower, o[0]) ? offNeg : offPos).push(o); });
-    var where = '    ?case a cac:CACInvestigation ; dcterms:identifier ?caseId .\n';
-    if (district) where += '    ?cov dcterms:coverage <' + RES + 'jurisdiction/' + district.slug + '> .\n';
-    if (state && !stateNeg) where += '    ?case dcterms:spatial ?place . FILTER(REGEX(STR(?place), "/location/[^/]*-' + state.abbr + '(-[0-9]+)?$"))\n';
-    if (state && stateNeg) where += '    FILTER NOT EXISTS { ?case dcterms:spatial ?noPlace . FILTER(REGEX(STR(?noPlace), "/location/[^/]*-' + state.abbr + '(-[0-9]+)?$")) }\n';
-    if (!district && !state && states.length > 1) where += '    ?case dcterms:spatial ?anyPlace . FILTER(' + states.map(function (s) { return 'REGEX(STR(?anyPlace), "/location/[^/]*-' + s.abbr + '(-[0-9]+)?$")'; }).join(' || ') + ')\n';
-    if (tip && !tipNeg) where += '    ?case uco-core:object ?tip . ?tip a ncmec:NCMECCybertipReport .\n';
-    if (tipNeg) where += '    FILTER NOT EXISTS { ?case uco-core:object ?noTip . ?noTip a ncmec:NCMECCybertipReport . }\n';
-    platPos.forEach(function (p) { where += '    <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity .\n'; });
-    platNeg.forEach(function (p) { where += '    FILTER NOT EXISTS { <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity . }\n'; });
-    ags.forEach(function (a) { where += '    ?case cac-multi:involvesAgency <' + RES + 'agency/' + a + '> .\n'; });
-    offPos.forEach(function (o, i) { where += '    ?off' + i + ' a ?offType' + i + ' . VALUES ?offType' + i + ' { ' + o[2].map(function (t) { return '<' + t + '>'; }).join(' ') + ' }\n'; });
-    offNeg.forEach(function (o, i) { where += '    FILTER NOT EXISTS { ?noOff' + i + ' a ?noOffType' + i + ' . VALUES ?noOffType' + i + ' { ' + o[2].map(function (t) { return '<' + t + '>'; }).join(' ') + ' } }\n'; });
-    if (yr) where += '    ?case dcterms:date ?caseDate . FILTER(' + yr.filter + ')\n';
-    var casesQ = PREFIXES + 'SELECT DISTINCT ?caseId WHERE {\n  GRAPH ?g {\n' + where + '  }\n  ' + PRESS + '\n} ORDER BY ?caseId LIMIT 500';
+    function placeIn(v, abbr) { return 'REGEX(STR(' + v + '), "/location/[^/]*-' + abbr + '(-[0-9]+)?$")'; }
+    function typed(v, types) { return '?' + v + ' a ?' + v + 'Type . VALUES ?' + v + 'Type { ' + types.map(function (t) { return '<' + t + '>'; }).join(' ') + ' }'; }
+    var conds = [];
+    if (district) conds.push({ is: '?cov dcterms:coverage <' + RES + 'jurisdiction/' + district.slug + '> . ?case a cac:CACInvestigation .' });
+    if (state && !stateNeg) conds.push({ is: '?case dcterms:spatial ?place . FILTER(' + placeIn('?place', state.abbr) + ')' });
+    if (state && stateNeg) conds.push({ not: '?case dcterms:spatial ?noPlace . FILTER(' + placeIn('?noPlace', state.abbr) + ')' });
+    if (!district && !state && states.length > 1) conds.push({ is: '?case dcterms:spatial ?anyPlace . FILTER(' + states.map(function (s) { return placeIn('?anyPlace', s.abbr); }).join(' || ') + ')' });
+    if (tip && !tipNeg) conds.push({ is: '?case uco-core:object ?tip . ?tip a ncmec:NCMECCybertipReport .' });
+    if (tipNeg) conds.push({ not: '?case uco-core:object ?noTip . ?noTip a ncmec:NCMECCybertipReport .' });
+    platPos.forEach(function (p) { conds.push({ is: '?case a cac:CACInvestigation . <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity .', platform: p.slug }); });
+    platNeg.forEach(function (p) { conds.push({ not: '?case a cac:CACInvestigation . <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity .' }); });
+    ags.forEach(function (a) { conds.push({ is: '?case cac-multi:involvesAgency <' + RES + 'agency/' + a + '> .' }); });
+    offPos.forEach(function (o, i) { conds.push({ is: '?case a cac:CACInvestigation . ' + typed('off' + i, o[2]) }); });
+    offNeg.forEach(function (o, i) { conds.push({ not: '?case a cac:CACInvestigation . ' + typed('noOff' + i, o[2]) }); });
+    if (yr) conds.push({ own: '?case dcterms:date ?caseDate . FILTER(' + yr.filter + ')' });
+    var casesQ = PREFIXES + 'SELECT DISTINCT ?caseId WHERE {\n' + where(conds) + '} ORDER BY ?caseId LIMIT 500';
     var desc = [district ? district.label : null, state ? (stateNeg ? 'not ' + state.label : state.label) : null, states.length > 1 ? states.map(function (s) { return s.label; }).join(namedCompare ? ' vs ' : ' or ') : null, tipNeg ? 'not CyberTip' : (tip ? 'CyberTip' : null)].concat(offPos.map(function (o) { return o[1]; })).concat(offNeg.map(function (o) { return 'not ' + o[1]; })).concat(platPos.map(function (p) { return p.label; })).concat(platNeg.map(function (p) { return 'not ' + p.label; })).concat(ags.map(function (a) { return a.toUpperCase(); })).concat(yr ? [yr.label] : []).filter(Boolean).join(' · ');
     var filtered = !!(district || state || stateNeg || states.length > 1 || tip || tipNeg || plats.length || ags.length || offs.length || yr);
     var byYear = /\bper year\b|\bby year\b|\beach year\b|\bover time\b|\bover the years\b|\btrend\b|\bchanged\b|\bannual(?:ly)?\b/.test(lower);
@@ -364,15 +416,10 @@
     var placeNote = !!(state && !stateNeg);
 
     var prior = /\bprior\b|previous(?:ly)?\s+(?:been\s+)?convict|registered\s+(?:sex\s+)?offender|recidivis|on\s+(?:probation|parole|supervised release|supervision)/.test(lower);
-    if (prior) {
-      var pw = where.replace('    ?case a cac:CACInvestigation ; dcterms:identifier ?caseId .\n', '    ?case a cac:CACInvestigation ; dcterms:identifier ?caseId .\n');
-      return { casesSparql: casesQ, kind: 'prior', how: 'Template: prior history per case (earlier conviction, registration, supervision at the time)' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-        'SELECT ?kind (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + pw +
-        '    ?ann a uco-core:Annotation ; rdfs:label "prior history" ; uco-core:tag ?kind .\n  }\n  ' + PRESS + '\n} GROUP BY ?kind ORDER BY DESC(?cases)' };
-    }
+    if (prior) return { casesSparql: casesQ, kind: 'prior', how: 'Template: prior history per case (earlier conviction, registration, supervision at the time)' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
+      'SELECT ?kind (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds, '?case a cac:CACInvestigation . ?ann a uco-core:Annotation ; rdfs:label "prior history" ; uco-core:tag ?kind .') + '} GROUP BY ?kind ORDER BY DESC(?cases)' };
     if (tip && !tipNeg && /who\b|which (?:compan|provider|esp)|report(?:ed|ers?|ing)\b|filed|sent\b|c[ao]me from/.test(lower)) return { casesSparql: casesQ, kind: 'reporters', how: 'Template: who reported the CyberTips, when the release says' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-      'SELECT ?reporter (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + where +
-      '    ?tip hotlines:reportedBy ?role . ?rel uco-core:target ?role ; uco-core:source ?esp . ?esp rdfs:label ?reporter .\n  }\n  ' + PRESS + '\n} GROUP BY ?reporter ORDER BY DESC(?cases) LIMIT 30' };
+      'SELECT ?reporter (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds, '?case uco-core:object ?report . ?report hotlines:reportedBy ?role . ?rel uco-core:target ?role ; uco-core:source ?esp . ?esp rdfs:label ?reporter .') + '} GROUP BY ?reporter ORDER BY DESC(?cases) LIMIT 30' };
 
     // Conditions the corpus-wide templates cannot express (role, victim, outcome): answer through the
     // language model instead of returning a broader answer that silently drops them.
@@ -382,59 +429,57 @@
     // "How many cases involve social media?" separates the generic tag from the named apps of that kind.
     var gen = platPos.length === 1 && !platNeg.length && GENERIC_CLASS[platPos[0].slug];
     if (gen && (count || /involve|mention/.test(lower))) {
-      var base = where.replace('    <' + RES + 'platform/' + platPos[0].slug + '> a cac-core:DigitalSystemEntity .\n', '');
-      var tag = '<' + RES + 'platform/' + platPos[0].slug + '> a cac-core:DigitalSystemEntity';
+      var base = conds.filter(function (c) { return c.platform !== platPos[0].slug; });
+      var tag = '?case a cac:CACInvestigation . <' + RES + 'platform/' + platPos[0].slug + '> a cac-core:DigitalSystemEntity .';
       if (!gen[1]) {
         return { casesSparql: casesQ, kind: 'count', how: 'Template: cases that carry the ' + gen[0].toLowerCase() + ' tag' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-          'SELECT (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + base + '    ' + tag + ' .\n  }\n  ' + PRESS + '\n}' };
+          'SELECT (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(base.concat({ is: tag })) + '}' };
       }
-      var named = '?p a <https://cacontology.projectvic.org/platforms#' + gen[1] + '> FILTER(?p != <' + RES + 'platform/' + platPos[0].slug + '>)';
+      var app = '?case a cac:CACInvestigation . ?p a <https://cacontology.projectvic.org/platforms#' + gen[1] + '> FILTER(?p != <' + RES + 'platform/' + platPos[0].slug + '>)';
       return { casesSparql: casesQ, kind: 'generic', genLabel: gen[0], how: 'Template: ' + gen[0].toLowerCase() + ' as a generic tag versus named ' + gen[0].toLowerCase() + ' apps' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
         'SELECT ?kind (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' +
-        '  { GRAPH ?g {\n' + base + '    ' + tag + ' . FILTER NOT EXISTS { ' + named + ' }\n  } BIND("generic tag only" AS ?kind) }\n' +
-        '  UNION { GRAPH ?g {\n' + base + '    ' + named + ' .\n  } BIND("names an app" AS ?kind) }\n' +
-        '  UNION { GRAPH ?g {\n' + base + '    { ' + tag + ' } UNION { ' + named + ' }\n  } BIND("either" AS ?kind) }\n' +
-        '  ' + PRESS + '\n} GROUP BY ?kind ORDER BY ?kind' };
+        [['generic tag only', [{ is: tag }, { not: app }]], ['names an app', [{ is: app }]], ['either', [{ is: '{ ' + tag + ' } UNION { ' + app + ' }' }]]].map(function (k) {
+          return '  {\n' + where(base.concat(k[1])) + '  BIND("' + k[0] + '" AS ?kind) }';
+        }).join('\n  UNION\n') + '\n} GROUP BY ?kind ORDER BY ?kind' };
     }
-    var appsOnly = wantApps ? '    FILTER(?platform NOT IN (' + Object.keys(PLATFORM_KIND).map(function (k) { return '<' + RES + 'platform/' + k + '>'; }).join(', ') + '))\n' : '';
+    var appsOnly = wantApps ? ' FILTER(?platform NOT IN (' + Object.keys(PLATFORM_KIND).map(function (k) { return '<' + RES + 'platform/' + k + '>'; }).join(', ') + '))' : '';
 
-    function yearSparql(body) {
-      return PREFIXES + 'SELECT ?year (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + body +
-        '    ?case dcterms:date ?caseDate .\n    BIND(YEAR(?caseDate) AS ?year)\n    FILTER(BOUND(?year))\n  }\n  ' + PRESS + '\n} GROUP BY ?year ORDER BY ?year';
-    }
-    function stateSparql(body, abbrs) {
-      var filt = abbrs && abbrs.length
-        ? '    FILTER(?st IN (' + abbrs.map(function (a) { return '"' + a.toUpperCase() + '"'; }).join(', ') + '))\n'
-        : '    FILTER(STRLEN(?st) = 2)\n';
-      return PREFIXES + 'SELECT ?st (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + body +
-        '    ?case dcterms:spatial ?stPlace .\n' +
-        '    BIND(UCASE(REPLACE(STR(?stPlace), "^.*/location/[^/]*-([a-z][a-z])(-[0-9]+)?$", "$1")) AS ?st)\n' +
-        filt + '  }\n  ' + PRESS + '\n} GROUP BY ?st ORDER BY DESC(?cases)';
+    var yearSparql = PREFIXES + 'SELECT ?year (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds.concat({ own: '?case dcterms:date ?yearDate .' })) +
+      '  BIND(YEAR(?yearDate) AS ?year)\n  FILTER(BOUND(?year))\n} GROUP BY ?year ORDER BY ?year';
+    function stateSparql(abbrs) {
+      return PREFIXES + 'SELECT ?st (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds, '?case dcterms:spatial ?stPlace .') +
+        '  BIND(UCASE(REPLACE(STR(?stPlace), "^.*/location/[^/]*-([a-z][a-z])(-[0-9]+)?$", "$1")) AS ?st)\n' +
+        (abbrs && abbrs.length ? '  FILTER(?st IN (' + abbrs.map(function (a) { return '"' + a.toUpperCase() + '"'; }).join(', ') + '))\n' : '  FILTER(STRLEN(?st) = 2)\n') +
+        '} GROUP BY ?st ORDER BY DESC(?cases)';
     }
     if (byYear || byState || namedCompare) {
-      if (byYear && !byState && !namedCompare) return { casesSparql: casesQ, kind: 'by-year', placeNote: placeNote, how: 'Template: matching cases by year' + (desc ? ' (' + desc + ')' : ''), sparql: yearSparql(where) };
-      return { casesSparql: casesQ, kind: 'by-state', placeNote: placeNote, how: 'Template: matching cases by state' + (desc ? ' (' + desc + ')' : ''), sparql: stateSparql(where, (namedCompare && states.length) ? states.map(function (s) { return s.abbr; }) : null) };
+      if (byYear && !byState && !namedCompare) return { casesSparql: casesQ, kind: 'by-year', placeNote: placeNote, how: 'Template: matching cases by year' + (desc ? ' (' + desc + ')' : ''), sparql: yearSparql };
+      return { casesSparql: casesQ, kind: 'by-state', placeNote: placeNote, how: 'Template: matching cases by state' + (desc ? ' (' + desc + ')' : ''), sparql: stateSparql((namedCompare && states.length) ? states.map(function (s) { return s.abbr; }) : null) };
     }
 
     if (agency && filtered) return { casesSparql: casesQ, placeNote: placeNote, how: 'Template: agencies by number of cases' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-      'SELECT ?label (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + where +
-      '    ?case cac-multi:involvesAgency ?agency . ?agency rdfs:label ?label .\n  }\n  ' + PRESS + '\n} GROUP BY ?label ORDER BY DESC(?cases) LIMIT 25' };
+      'SELECT ?label (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds, '?case cac-multi:involvesAgency ?agency . ?agency rdfs:label ?label .') + '} GROUP BY ?label ORDER BY DESC(?cases) LIMIT 25' };
 
+    var platformOf = '?case a cac:CACInvestigation . ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label . ' + notGeneric('?platform').trim();
     if ((wantPlatform || wantApps) && (count || !state) && !(state && !count)) return { casesSparql: casesQ, kind: 'platforms', appsOnly: wantApps, how: 'Template: named platforms by number of cases' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-      'SELECT ?platform ?label (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + where +
-      '    ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label .\n' + notGeneric('?platform') + appsOnly + '  }\n  ' + PRESS + '\n} GROUP BY ?platform ?label ORDER BY DESC(?cases) LIMIT 30' };
+      'SELECT ?platform ?label (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds, platformOf + appsOnly) + '} GROUP BY ?platform ?label ORDER BY DESC(?cases) LIMIT 30' };
 
     if (count && filtered) return { casesSparql: casesQ, placeNote: placeNote, how: 'Template: count of matching cases' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-      'SELECT (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n  GRAPH ?g {\n' + where + '  }\n  ' + PRESS + '\n}' };
+      'SELECT (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds) + '}' };
 
     if (filtered) return { casesSparql: casesQ, placeNote: placeNote, limited: 50, how: 'Template: first 50 matching cases, ordered by case id' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
-      'SELECT ?caseId (GROUP_CONCAT(DISTINCT ?label; separator=", ") AS ?platforms) WHERE {\n  GRAPH ?g {\n' + where +
-      '    OPTIONAL { ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label . ' + notGeneric('?platform').trim() + ' }\n  }\n  ' + PRESS + '\n} GROUP BY ?caseId ORDER BY ?caseId LIMIT 50' };
+      'SELECT ?caseId (GROUP_CONCAT(DISTINCT ?label; separator=", ") AS ?platforms) WHERE {\n' + where(conds, platformOf, true) + '} GROUP BY ?caseId ORDER BY ?caseId LIMIT 50' };
 
     return null;
   }
 
   var SCHEMA_HINT = '\n\nSchema notes for this store: a CyberTip report is `?case uco-core:object ?tip . ?tip a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport>` (there is no cac:CyberTip class); who sent it, when the release says, is `?tip hotlines:reportedBy ?role . ?rel uco-core:target ?role ; uco-core:source ?esp . ?esp rdfs:label ?name` with ESP IRIs https://w3id.org/caselinker/resource/esp/{slug}; a tip with no reportedBy means the release does not say. Platforms used in a case and the people in it are objects of the case node: `?case uco-core:object ?platform . ?platform a cac-core:DigitalSystemEntity ; rdfs:label ?label` and `?case uco-core:object ?person . ?person a uco-identity:Person` (cac:usesChannel links an event only when the case has one event), platform IRIs are https://w3id.org/caselinker/resource/platform/{slug} (e.g. snapchat, kik, discord). online, internet, social-media and chat are generic tags (`platformType` "generic-tag"), not SocialMediaPlatform or MessagingService; named-platform counts filter those four IRIs out, and a separate query counts the tag. Locations: `?case dcterms:spatial <https://w3id.org/caselinker/resource/location/{state}-{abbr}>` e.g. maryland-md, texas-tx. Agencies: `?case cac-multi:involvesAgency ?a . ?a rdfs:label ?l`; agency IRIs are https://w3id.org/caselinker/resource/agency/{slug} (fbi, hsi, ncmec, icac, usao, usms, cbp, plus local departments like bayonne-police-department-nj); rdfs:label is the full name (e.g. "Federal Bureau of Investigation") and acronyms are skos:altLabel, so match a named agency by IRI, never by a literal acronym label. Case ids are dcterms:identifier on cac:CACInvestigation; the release date is `?case dcterms:date ?d` (xsd:date, xsd:gYearMonth, or xsd:gYear; filter with YEAR(?d), never compare ?d to a date literal). Offences are typed nodes inside the case graph: `?x a <https://cacontology.projectvic.org/sextortion#SextortionIncident>`, legal-outcomes#OnlineEnticement, legal-outcomes#SexTrafficking, legal-outcomes#CSAM_Distribution, production#ProductionOffense, ai-csam#AIGeneratedCSAM, undercover#UndercoverOperation (namespaces under https://cacontology.projectvic.org/); there is no offence-type literal. Cross-case nodes: a named operation the case was part of is `?case dcterms:isPartOf ?op . ?op a cac-multi:NamedMultiJurisdictionalOperation ; rdfs:label ?l` (labels like "Operation Glass House"); a federal district that prosecuted it is `?x dcterms:coverage ?d . ?d a cac-multi:FederalJurisdiction ; rdfs:label ?l` with IRIs https://w3id.org/caselinker/resource/jurisdiction/{slug} (e.g. eastern-district-of-virginia); a cited U.S. Code section is `?x dcterms:references ?s . ?s rdfs:label ?l` with IRIs https://w3id.org/caselinker/resource/statute/{slug} (e.g. 18-usc-2252a). ?x is the case node or its legal proceeding (`?case cac:hasStep ?x`), so match both. Always wrap patterns in GRAPH ?g and exclude provenance graphs with FILTER(STRSTARTS(STR(?g),"https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g),"/provenance")). Provenance quotes live in GRAPH <case-iri/provenance> as oa:Annotation with dcterms:subject in {age,date,sentence,investigation_type,cybertip_reporter}, prov:value, oa:hasTarget/oa:hasSelector with oa:exact and oa:start/oa:end; an annotation a resolution used has uco-core:object pointing at the age, sentence, CyberTip or reporter-role node it supports.';
+
+  function scopeHint() {
+    var court = ' A court case is a graph whose id starts with pacer_; it has the same shapes, and also `?case uco-core:object ?charge . ?charge a <https://cacontology.projectvic.org/legal-outcomes#CriminalCharge>` and `?sentence a <https://cacontology.projectvic.org/legal-outcomes#PrisonSentence> ; rdfs:label ?term` (e.g. "120 months").';
+    if (scope !== 'all') return court + ' Read only ' + (scope === 'press' ? 'press releases' : 'court cases') + ': use exactly ' + caseGraphs(scope) + '.';
+    return court + ' Its graph says which release it is about: `?court dcterms:relation ?release`. The two are one prosecution, so count a case once: after GRAPH ?g { ?case a cac:CACInvestigation ... } add OPTIONAL { GRAPH ?g { ?g dcterms:relation ?release } FILTER(STRSTARTS(STR(?g), "' + COURT + '")) } BIND(COALESCE(?release, ?case) AS ?one) and count or list DISTINCT ?one.';
+  }
 
   /* ---------- examples ---------- */
   var EXAMPLES = [
@@ -442,7 +487,8 @@
     'Which companies reported the CyberTips in Florida cases?',
     'How many cases involve social media?',
     'How old were the defendants in nj_ag_2017_001?',
-    'Which agencies appear most often in Texas cases involving Kik?'
+    'Which agencies appear most often in Texas cases involving Kik?',
+    'What sentence did the court impose in wy_dci_2023_005?'
   ];
   EXAMPLES.forEach(function (ex) {
     var b = document.createElement('button'); b.type = 'button'; b.textContent = ex;
@@ -455,11 +501,38 @@
   function show(id, on) { $(id).hidden = !on; }
   function status(el, html) { el.innerHTML = html; }
 
+  /* The court cases that are about a release, asked of the store once. */
+  function lookUpFilings(id) {
+    if (!id || isCourt(id) || filedAs[id]) return Promise.resolve();
+    return CL.sparql(PREFIXES + 'SELECT DISTINCT ?court WHERE { GRAPH <' + caseIri(id) + '> { <' + caseIri(id) + '> dcterms:relation ?court } } ORDER BY ?court').then(function (d) {
+      filedAs[id] = d.results.bindings.map(function (r) { return CL.caseIdFromIri(r.court.value); }).filter(function (c) { return c && isCourt(c); });
+    }).catch(function () {});
+  }
+  function setScope(next) {
+    scope = SCOPES[next] ? next : 'all';
+    Array.prototype.forEach.call($('scope').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-scope') === scope)); });
+    $('scope-note').textContent = scopeNote();
+  }
+  var counts = null;
+  function scopeNote() {
+    if (scope === 'press') return counts ? CL.fmt(counts.press) + ' press releases.' : 'Press releases only.';
+    if (scope === 'pacer') return counts ? CL.fmt(counts.pacer) + ' court cases, read from PACER and RECAP filings.' : 'Court cases only.';
+    return counts && counts.pacer ? 'Complete corpus. ' + CL.fmt(counts.linked) + ' / ' + CL.fmt(counts.press) + ' case reports have underlying court filings.' : 'Complete corpus.';
+  }
+
   function ask() {
     var q = $('q').value.trim(); if (!q) return;
-    history.replaceState(null, '', '?q=' + encodeURIComponent(q));
+    history.replaceState(null, '', '?q=' + encodeURIComponent(q) + (scope === 'all' ? '' : '&scope=' + scope));
     show('s-query', false); show('s-answer', false); show('s-evidence', false);
-    var t = build(q);
+    lookUpFilings(findCase(q)).then(function () { answer(q); });
+  }
+  function answer(q) {
+    var named = findCase(q), t = build(q);
+    if (named && !documentsOf(named).length) {
+      lastEvidenceCase = null; show('s-answer', true); $('answer-how').textContent = '';
+      $('answer').innerHTML = '<div class="cl-empty">No court case is stored for ' + CL.esc(named) + '. Choose \u201c' + SCOPES.all + '\u201d or \u201c' + SCOPES.press + '\u201d to read its release.</div>';
+      return;
+    }
     show('s-query', true);
     if (t) {
       $('query-how').innerHTML = CL.esc(t.how) + ' <span class="pill-src">template</span>';
@@ -469,7 +542,7 @@
     $('query-how').innerHTML = 'No template matched; asking the language model to write SPARQL. <span class="pill-src">Groq</span>';
     $('sparql').value = ''; lastEvidenceCase = findCase(q); lastKind = 'llm'; lastCasesSparql = null; lastTemplate = null;
     status($('query-status'), '<span class="cl-spinner"></span> translating…');
-    CL.fetch('/api/sparql/from-nl', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q + SCHEMA_HINT }) })
+    CL.fetch('/api/sparql/from-nl', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q + SCHEMA_HINT + scopeHint() }) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : JSON.stringify(d.detail || d)); return d; }); })
       .then(function (d) {
         $('sparql').value = d.sparql; $('query-how').innerHTML = 'Written by the language model and validated as read-only. <span class="pill-src">' + CL.esc(d.model || 'Groq') + '</span>'; $('query-details').open = true;
@@ -478,7 +551,7 @@
       .catch(function (e) {
         status($('query-status'), '');
         $('query-how').innerHTML = '<span style="color:var(--danger)">Translation unavailable: ' + CL.esc(e.message) + '</span>. You can still write SPARQL below and run it.';
-        $('sparql').value = PREFIXES + '\nSELECT ?caseId WHERE {\n  GRAPH ?g { ?case a cac:CACInvestigation ; dcterms:identifier ?caseId }\n  ' + PRESS + '\n} LIMIT 20';
+        $('sparql').value = PREFIXES + '\nSELECT ?caseId WHERE {\n  GRAPH ?g { ?case a cac:CACInvestigation ; dcterms:identifier ?caseId }\n  ' + caseGraphs(scope) + '\n} LIMIT 20';
       });
   }
 
@@ -505,7 +578,7 @@
     var ids = {};
     (d.results && d.results.bindings || []).forEach(function (row) {
       Object.keys(row).forEach(function (k) {
-        var v = row[k].value; var id = CL.caseIdFromIri(v) || (/^[a-z]+(?:_[a-z]+)*_\d{4}_\d{3,4}$/.test(v) ? v : null);
+        var v = row[k].value; var id = CL.caseIdFromIri(v) || (CASE_ID.test(v) ? v : null);
         if (id) ids[id] = 1;
       });
     });
@@ -563,6 +636,7 @@
       if (tipIri) kicker += '<p class="answer-note cl-small"><a href="/explore?iri=' + encodeURIComponent(tipIri) + '" class="cl-id">' + CL.esc(tipIri.slice(RES.length)) + '</a></p>';
     }
     else if (lastKind === 'trajectory' && lastEvidenceCase) {
+      var courtSide = fromFilings(rows); rows = rows.filter(function (r) { return !r.filing; });
       var by = function (f, role) { return rows.filter(function (r) { return r.field && r.field.value === f && (!role || (r.role && r.role.value === role)); }); };
       var uniq = function (rs) { return rs.map(function (r) { return String(r.value.value); }).filter(function (v, i, a) { return a.indexOf(v) === i; }); };
       var tips = by('investigation_type', 'case_action'), boiler = by('investigation_type', 'boilerplate');
@@ -572,17 +646,20 @@
         : 'The release does not say' + (boiler.length ? '; its CyberTip mentions describe the task force’s work in general, not this case' : '');
       var row = function (k, v) { return '<div class="case-sum__row"><div class="case-sum__k">' + k + '</div><div class="case-sum__v">' + v + '</div></div>'; };
       var chips = function (vs) { return vs.map(function (v) { return '<span class="cl-chip">' + CL.esc(v) + '</span>'; }).join(''); };
-      host.innerHTML = '<div class="answer-kicker"><b>' + CL.esc(lastEvidenceCase) + '</b> as a sequence</div><div class="case-sum">' +
+      var released = documentsOf(lastEvidenceCase).some(function (d) { return !isCourt(d); });
+      host.innerHTML = '<div class="answer-kicker"><b>' + CL.esc(lastEvidenceCase) + '</b> as a sequence</div><div class="case-sum">' + (released ?
         row('Started by', started) +
         row('Dated events', events.length ? chips(events) : 'No event date recorded') +
-        row('Imposed sentence', imposed.length ? chips(imposed) : 'No imposed sentence recorded') + '</div>' +
-        '<p class="answer-note">The graph dates events but does not say which event each date belongs to; open Passages to see which date is the arrest.</p>';
+        row('Imposed sentence', imposed.length ? chips(imposed) : 'No imposed sentence recorded') : '') +
+        ['investigation', 'offense_date', 'filed', 'imposed', 'record'].filter(function (k) { return courtSide[k]; }).map(function (k) { return row(COURT_LABEL[k], chips(courtSide[k])); }).join('') + '</div>' +
+        (released ? '<p class="answer-note">The graph dates events but does not say which event each date belongs to; open Passages to see which date is the arrest.</p>' : '');
       return;
     }
     else if (lastKind === 'field' && lastEvidenceCase) {
       /* One passage can carry several readers' roles. A value is listed under a role only when
          every reader that gave one agrees; the rest is shown as disagreement, not as an answer. */
-      var bySpan = {}, order = [];
+      var bySpan = {}, order = [], filings = fromFilings(rows), passageCount = rows.filter(function (r) { return r.quote; }).length;
+      rows = rows.filter(function (r) { return !r.filing; });
       rows.forEach(function (r) {
         var v = r.value && r.value.value; if (v == null) return;
         var k = (r.start ? r.start.value : '') + ':' + String(v).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -606,20 +683,25 @@
         if (buckets[g].indexOf(bySpan[k].value) < 0) buckets[g].push(bySpan[k].value);
       });
       var lead = GROUPS[0][0], what = lastField === 'age' ? 'defendant age' : lastField === 'sentence' ? 'imposed sentence' : 'publication date';
-      host.innerHTML = '<div class="answer-kicker">' + (buckets[lead] ? buckets[lead].map(function (v) { return '<b>' + CL.esc(v) + '</b>'; }).join(', ') : 'No ' + what + ' recorded') + '</div>' +
-        '<div class="case-sum">' + GROUPS.filter(function (g) { return buckets[g[0]]; }).map(function (g) {
-          return '<div class="case-sum__row"><div class="case-sum__k">' + CL.esc(g[1]) + '</div><div class="case-sum__v">' + buckets[g[0]].map(function (v) { return '<span class="cl-chip">' + CL.esc(v) + '</span>'; }).join('') + '</div></div>';
-        }).join('') + '</div>' +
-        '<p class="answer-note">From ' + order.length + ' passage' + (order.length === 1 ? '' : 's') + ' in <b>' + CL.esc(lastEvidenceCase) + '</b>. Only the first row answers the question; the others are what else the text mentions. Open Passages to read them.</p>';
+      var chipRow = function (label, vs) {
+        return '<div class="case-sum__row"><div class="case-sum__k">' + CL.esc(label) + '</div><div class="case-sum__v">' + vs.map(function (v) { return '<span class="cl-chip">' + CL.esc(v) + '</span>'; }).join('') + '</div></div>';
+      };
+      var bold = function (vs) { return vs.map(function (v) { return '<b>' + CL.esc(v) + '</b>'; }).join(', '); };
+      host.innerHTML = '<div class="answer-kicker">' + (filings.imposed ? bold(filings.imposed) + ', from the court record' : buckets[lead] ? bold(buckets[lead]) : 'No ' + what + ' recorded') + '</div>' +
+        '<div class="case-sum">' + ['imposed', 'record', 'victim_age', 'filed', 'offense_date'].filter(function (k) { return filings[k]; }).map(function (k) { return chipRow(COURT_LABEL[k], filings[k]); }).join('') +
+        GROUPS.filter(function (g) { return buckets[g[0]]; }).map(function (g) { return chipRow(g[1], buckets[g[0]]); }).join('') + '</div>' +
+        '<p class="answer-note">From ' + passageCount + ' passage' + (passageCount === 1 ? '' : 's') + ' in <b>' + documentsOf(lastEvidenceCase).map(CL.esc).join('</b> and <b>') + '</b>. Only the first row answers the question; the others are what else the text mentions. Open Passages to read them.</p>';
       return;
     }
     else if (lastKind === 'case' && lastEvidenceCase) {
-      var groups = {};
-      rows.forEach(function (r) { var k = r.kind.value, l = r.label.value; (groups[k] = groups[k] || []); if (groups[k].indexOf(l) < 0) groups[k].push(l); });
-      var order = ['source', 'location', 'agency', 'platform', 'step'];
-      host.innerHTML = '<div class="answer-kicker"><b>' + CL.esc(lastEvidenceCase) + '</b></div><div class="case-sum">' + order.filter(function (k) { return groups[k]; }).map(function (k) {
-        return '<div class="case-sum__row"><div class="case-sum__k">' + CL.esc(k === 'step' ? 'steps' : k === 'source' ? 'source' : k + (groups[k].length === 1 ? '' : 's')) + '</div><div class="case-sum__v">' + groups[k].map(function (l) { return '<span class="cl-chip">' + CL.esc(l) + '</span>'; }).join('') + '</div></div>';
-      }).join('') + '</div>';
+      var KINDS = { source: ['source', 'source'], location: ['location', 'locations'], agency: ['agency', 'agencies'], platform: ['platform', 'platforms'], filing: ['filing', 'filings'], charge: ['charge', 'charges'], sentence: ['sentence', 'sentences'], step: ['steps', 'steps'] };
+      host.innerHTML = documentsOf(lastEvidenceCase).map(function (d) {
+        var groups = {};
+        rows.forEach(function (r) { if (r.document && CL.caseIdFromIri(r.document.value) !== d) return; var k = r.kind.value, l = r.label.value; (groups[k] = groups[k] || []); if (groups[k].indexOf(l) < 0) groups[k].push(l); });
+        return '<div class="answer-kicker"><b>' + CL.esc(d) + '</b>' + (isCourt(d) ? ' <span class="cl-chip cl-chip--line">court case</span>' : '') + '</div><div class="case-sum case-sum--doc">' + Object.keys(KINDS).filter(function (k) { return groups[k]; }).map(function (k) {
+          return '<div class="case-sum__row"><div class="case-sum__k">' + KINDS[k][groups[k].length === 1 ? 0 : 1] + '</div><div class="case-sum__v">' + groups[k].map(function (l) { return '<span class="cl-chip">' + CL.esc(l) + '</span>'; }).join('') + '</div></div>';
+        }).join('') + '</div>';
+      }).join('');
       return;
     }
     else if (rows.length === 1 && vars.length === 1 && /^\d+$/.test(rows[0][vars[0]].value)) kicker = '<div class="answer-kicker"><b>' + CL.fmt(+rows[0][vars[0]].value) + '</b> ' + CL.esc(vars[0]) + '</div>';
@@ -641,6 +723,23 @@
       b.addEventListener('click', function () { Array.prototype.forEach.call(host.querySelectorAll('button[data-ev]'), function (x) { x.classList.remove('is-on'); }); b.classList.add('is-on'); loadEvidence(b.getAttribute('data-ev'), true); $('s-evidence').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
   }
+  /* What the filings of a case say, as short labels: the sentence a judge imposed apart from one only on the docket. */
+  var COURT_LABEL = { imposed: 'Judgment', record: 'On the docket', victim_age: 'Victims, in filings', offense_date: 'Offense dates, in filings', filed: 'Filed', investigation: 'Investigation, in filings' };
+  function fromFilings(rows) {
+    var out = {};
+    rows.filter(function (r) { return r.filing; }).forEach(function (r) {
+      var f = r.field.value, v = CL.factValue(r.value.value), k = f;
+      if (f === 'filed') v = filingName(r.filing.value) + ' ' + v;
+      else if (f === 'prison_term' || f === 'supervised_release' || f === 'probation') {
+        k = r.role && r.role.value === 'JUDICIAL_FINDING' ? 'imposed' : 'record';
+        if (f !== 'prison_term') v += ' ' + f.replace('_', ' ');
+      }
+      (out[k] = out[k] || []); if (out[k].indexOf(v) < 0) out[k].push(v);
+    });
+    if (out.imposed) delete out.record;
+    return out;
+  }
+  function filingName(iri) { return (iri.split('/filing/')[1] || iri).replace(/-/g, ' '); }
   function cell(term) {
     if (!term) return '<span class="cl-muted">—</span>';
     var v = term.value;
@@ -651,7 +750,7 @@
       if (/cacontology\.projectvic\.org|unifiedcyberontology\.org|caseontology\.org|purl\.org\/dc|w3\.org\/(ns|2000|1999|2004)/.test(v)) return '<a href="' + CL.esc(v) + '" class="cl-id" rel="noopener" title="' + CL.esc(v) + '">' + CL.esc(v.split(/[#\/]/).pop()) + '</a>';
       return '<a href="' + CL.esc(v) + '" rel="noopener">' + CL.esc(v.replace(/^https?:\/\//, '').slice(0, 72)) + (v.length > 80 ? '…' : '') + '</a>';
     }
-    if (/^[a-z]+(?:_[a-z]+)*_\d{4}_\d{3,4}$/.test(v)) return '<button type="button" class="case" data-ev="' + CL.esc(v) + '">' + CL.esc(v) + '</button>' + tools(v);
+    if (CASE_ID.test(v)) return '<button type="button" class="case" data-ev="' + CL.esc(v) + '">' + CL.esc(v) + '</button>' + tools(v);
     return CL.esc(v);
   }
   function tools(id) {
@@ -671,15 +770,13 @@
     $('evidence-summary').textContent = 'Show passages for ' + id;
     var host = $('evidence');
     host.innerHTML = '<div class="status"><span class="cl-spinner"></span> reading provenance graph for ' + CL.esc(id) + '…</div>';
-    var provQ = 'PREFIX oa: <http://www.w3.org/ns/oa#>\nPREFIX dcterms: <http://purl.org/dc/terms/>\nPREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX cacc: <https://cacontology.projectvic.org/core#>\nPREFIX clp: <https://w3id.org/caselinker/ns/provenance#>\n' +
-      'SELECT ?a ?subject ?value ?exact ?start ?end ?conf ?method ?role WHERE { GRAPH <' + caseIri(id) + '/provenance> {\n' +
-      '  ?a a oa:Annotation ; dcterms:subject ?subject ; prov:value ?value ; oa:hasTarget ?t .\n' +
-      '  ?t oa:hasSelector ?q . ?q oa:exact ?exact . ?t oa:hasSelector ?p . ?p oa:start ?start ; oa:end ?end .\n' +
-      '  OPTIONAL { ?a cacc:hasConfidence ?conf } OPTIONAL { ?a cacc:usesMethod ?method } OPTIONAL { ?a clp:assertionRole ?role } } }\nORDER BY ?start LIMIT 300';
-    Promise.all([CL.sparql(provQ).catch(function (e) { return { error: e.message }; }), platformEvidence()]).then(function (res) {
-      var prov = res[0], ev = res[1];
-      var recs = (ev.records || []).filter(function (r) { return r.case_id === id && r.evidence_quote; });
-      var rows = (prov.results && prov.results.bindings) || [];
+    lookUpFilings(id).then(function () {
+      return Promise.all([CL.sparql(passages(id, null, null)).catch(function (e) { return { error: e.message }; }), platformEvidence()]);
+    }).then(function (res) {
+      var prov = res[0], ev = res[1], released = documentsOf(id).indexOf(id) >= 0 && !isCourt(id);
+      var recs = released ? (ev.records || []).filter(function (r) { return r.case_id === id && r.evidence_quote; }) : [];
+      var all = (prov.results && prov.results.bindings) || [];
+      var rows = all.filter(function (r) { return !r.filing; }), filed = all.filter(function (r) { return r.filing; });
       var spans = [];
       var html = '<div class="ev-head"><span class="cl-id">' + CL.esc(id) + '</span></div>';
       if (recs.length) {
@@ -694,22 +791,35 @@
       if (prov.error) html += '<div class="cl-notice cl-notice--warn">Provenance graph unavailable: ' + CL.esc(prov.error) + '</div>';
       else if (rows.length) {
         var groups = {};
-        rows.forEach(function (r) { var s = r.subject.value; (groups[s] = groups[s] || []).push(r); });
+        rows.forEach(function (r) { var s = r.field.value; (groups[s] = groups[s] || []).push(r); });
         ['investigation_type', 'sentence', 'age', 'date'].concat(Object.keys(groups)).filter(function (k, i, a) { return groups[k] && a.indexOf(k) === i; }).forEach(function (s) {
           var seen = {};
           var items = groups[s].filter(function (r) { var k = r.start.value + ':' + r.value.value; if (seen[k]) return false; seen[k] = 1; return true; });
           html += '<div class="ev-group"><h4>' + CL.esc(s.replace('_', ' ')) + ' <span class="cl-chip cl-chip--line">' + items.length + '</span></h4>' + items.map(function (r) {
             var m = r.method ? r.method.value.split('/').pop() : '';
-            var sid = r.a.value.split('/').slice(-2).join('-'); spans.push({ id: sid, quote: r.exact.value, start: +r.start.value, end: +r.end.value, label: s.replace('_', ' ') + ' ' + r.value.value });
-            return '<div class="ev-item" data-span="' + CL.esc(sid) + '"><div><blockquote class="cl-quote">' + CL.esc(r.exact.value) + '</blockquote><div class="ev-value">value <code>' + CL.esc(r.value.value) + '</code>' + (r.role ? ' · ' + CL.esc(r.role.value) : '') + '</div></div>' +
-              '<div class="ev-meta"><b>' + CL.esc(m) + '</b>' + (r.conf ? ' · ' + CL.esc(r.conf.value) : '') + '<br>chars ' + CL.esc(r.start.value) + '–' + CL.esc(r.end.value) + '<br><a href="/explore?iri=' + encodeURIComponent(r.a.value) + '">annotation</a></div></div>';
+            var sid = r.a.value.split('/').slice(-2).join('-'); spans.push({ id: sid, quote: r.quote.value, start: +r.start.value, end: +r.end.value, label: s.replace('_', ' ') + ' ' + CL.csam(r.value.value) });
+            return '<div class="ev-item" data-span="' + CL.esc(sid) + '"><div><blockquote class="cl-quote">' + CL.esc(r.quote.value) + '</blockquote><div class="ev-value">value <code>' + CL.esc(CL.csam(r.value.value)) + '</code>' + (r.role ? ' · ' + CL.esc(r.role.value) : '') + '</div></div>' +
+              '<div class="ev-meta"><b>' + CL.esc(m) + '</b>' + (r.confidence ? ' · ' + CL.esc(r.confidence.value) : '') + '<br>chars ' + CL.esc(r.start.value) + '–' + CL.esc(r.end.value) + '<br><a href="/explore?iri=' + encodeURIComponent(r.a.value) + '">annotation</a></div></div>';
           }).join('') + '</div>';
         });
-      } else if (!recs.length) html += '<div class="cl-empty">No stored passages for this case yet.</div>';
+      } else if (!recs.length && !filed.length) html += '<div class="cl-empty">No stored passages for this case yet.</div>';
+      html += filingPassages(filed);
       host.innerHTML = html;
-      $('evidence-summary').textContent = ($('evidence-details').open ? 'Hide' : 'Show') + ' ' + (spans.length ? spans.length + ' passage' + (spans.length === 1 ? '' : 's') : 'passages') + ' for ' + id;
-      wireEvidence(host, id, spans);
+      $('evidence-summary').textContent = ($('evidence-details').open ? 'Hide' : 'Show') + ' ' + (spans.length + filed.length ? (spans.length + filed.length) + ' passage' + (spans.length + filed.length === 1 ? '' : 's') : 'passages') + ' for ' + id;
+      if (released) wireEvidence(host, id, spans);
     });
+  }
+  /* A filing is not stored, so a passage shows the snippet kept with the value, its page, and who says it. */
+  function filingPassages(rows) {
+    if (!rows.length) return '';
+    var byFiling = {};
+    rows.forEach(function (r) { (byFiling[r.filing.value] = byFiling[r.filing.value] || []).push(r); });
+    return '<p class="answer-note filing-note">From the court filings. Names are withheld, and the filings themselves are not stored.</p>' + Object.keys(byFiling).sort().map(function (f) {
+      return '<div class="ev-group"><h4>' + CL.esc(filingName(f)) + ' <span class="cl-chip cl-chip--line">' + byFiling[f].length + '</span></h4>' + byFiling[f].map(function (r) {
+        return '<div class="ev-item"><div><blockquote class="cl-quote">' + CL.esc(r.quote.value) + '</blockquote><div class="ev-value">' + CL.esc(r.field.value.replace(/_/g, ' ')) + ' <code>' + CL.esc(CL.factValue(r.value.value)) + '</code></div></div>' +
+          '<div class="ev-meta"><b>' + CL.esc(r.role ? CL.standing(r.role.value) : '') + '</b><br>' + CL.esc(r.page.value.replace('=', ' ')) + '<br><a href="/explore?iri=' + encodeURIComponent(r.a.value) + '">annotation</a></div></div>';
+      }).join('') + '</div>';
+    }).join('');
   }
 
   function wireEvidence(host, id, spans) {
@@ -743,7 +853,14 @@
   $('copy-sparql').addEventListener('click', function () { CL.copy($('sparql').value, 'SPARQL copied'); });
   $('q').addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); ask(); } });
   $('q').addEventListener('input', function () { this.style.height = 'auto'; this.style.height = Math.min(220, this.scrollHeight) + 'px'; });
+  Object.keys(SCOPES).forEach(function (k) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = SCOPES[k]; b.setAttribute('data-scope', k);
+    b.addEventListener('click', function () { if (scope === k) return; setScope(k); if ($('q').value.trim() && !$('s-query').hidden) ask(); });
+    $('scope').appendChild(b);
+  });
   document.addEventListener('DOMContentLoaded', function () {
+    setScope(CL.qs('scope') || 'all');
+    CL.json('/api/case-count').then(function (c) { if (c && 'pacer' in c) { counts = c; $('scope-note').textContent = scopeNote(); } }).catch(function () {});
     var q = CL.qs('q');
     if (q) { $('q').value = q; ask(); }
   });

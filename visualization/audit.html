@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/viz-assets/v4.css?v=4.1">
     <script src="/viz-assets/caselinker-api.js"></script>
-    <script src="/viz-assets/v4.js?v=4.2" defer></script>
+    <script src="/viz-assets/v4.js?v=4.3" defer></script>
     <style>
         /* ---------- Audit: three-column instrument ---------- */
         .audit-page { padding-bottom: 40px; }
@@ -176,6 +176,15 @@
             font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--ink);
             white-space: pre-wrap; word-wrap: break-word;
         }
+        .filing-title { font-size: 14px; margin: 18px 0 8px; }
+        .filing-title span { color: var(--ink-3); font-weight: 400; font-size: 12px; margin-left: 6px; }
+        .filing-fact { padding: 10px 12px; border-left: 2px solid var(--line-2); margin-bottom: 8px; transition: background .15s; }
+        .filing-fact.is-on { background: #fff1b8; border-left-color: var(--accent); }
+        .filing-fact__k { font-size: 13px; font-weight: 600; }
+        .filing-fact__s { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin: 2px 0 6px; }
+        .filing-fact .cl-quote { font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+        .feature-item.has-passage { cursor: pointer; }
+        .feature-item.has-passage:hover { background: #fff1b8; }
         .text-highlight { background: #fff1b8; color: inherit; padding: 0 2px; border-radius: 2px; }
         .audit-daily-limit-msg { padding: 16px 0; color: var(--warn); line-height: 1.5; white-space: pre-line; font-size: 13.5px; }
         .audit-status { padding: 24px 16px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
@@ -269,7 +278,7 @@
 
             <section class="cl-card audit-col raw-text-panel" aria-label="Source text">
                 <div class="cl-card__head">
-                    <h2 class="cl-card__title">Source text</h2>
+                    <h2 class="cl-card__title" id="source-title">Source text</h2>
                 </div>
                 <div class="raw-text-content audit-col__scroll" id="raw-text-content">
                     <div class="no-selection">
@@ -533,11 +542,12 @@
                         : async () => {
                               throw new Error('caselinker-api.js missing: caselinkerLoadAllSummariesSequential');
                           };
-                const [countData, casesData] = await Promise.all([
+                const [countData, casesData, courtData] = await Promise.all([
                     fetch('/api/case-count').then((r) => r.json()),
                     loadCases(),
+                    caselinkerLoadCourtSummaries(),
                 ]);
-                allCases = casesData;
+                allCases = casesData.concat(courtData);
                 const n =
                     typeof countData.count === 'number' ? countData.count : allCases.length;
                 caselinkerWriteStoredCaseCount(allCases.length || n);
@@ -564,6 +574,7 @@
 
         function auditCaseHasFullNarrative(c) {
             if (!c) return false;
+            if (c.facts) return true;
             const t = (c.raw_data && c.raw_data.case_text) || c.case_text || c.case_text_redacted;
             return typeof t === 'string' && t.trim().length > 0;
         }
@@ -667,6 +678,7 @@
          * Same section layout as renderFeatures — used for counting extracted fields and rendering.
          */
         function getAuditSections(caseData) {
+            if (caseData.facts) return getCourtSections(caseData);
             return [
                 {
                     title: 'Case Identification',
@@ -727,6 +739,74 @@
                     }
                 }
             ];
+        }
+
+        /** A court case: the same kind of sections, read from its filings. The keys in FACTS_OF tie a row to its passages. */
+        const FACTS_OF = {
+            'Offense Dates': ['offense_date'], 'District': ['district'], 'Victim Ages': ['victim_age'],
+            'Platforms Used': ['platform'], 'Agencies Involved': ['agency'], 'Charges': ['charge', 'plea', 'conviction'], 'Statutes': ['charge', 'plea', 'conviction'],
+            'Status': ['plea', 'conviction', 'guilt'], 'Sentences': ['prison_term', 'supervised_release', 'probation'], 'Conduct': ['conduct'],
+            'Investigation Type': ['investigation'], 'Steps Taken': ['investigation'], 'CyberTip From': ['investigation']
+        };
+        function getCourtSections(c) {
+            const legal = c.legal_context || (c.extracted_features || {}).legal_context || {};
+            const outcome = c.prosecution_outcome || {};
+            const steps = (c.extracted_features || {}).investigative_steps || {};
+            const factValues = (field) => cleanAndDeduplicateArray(c.facts.filter(f => f.field === field).map(f => CL.factValue(f.value)));
+            const range = (d) => d && (d.start || d.end) ? [d.start, d.end].filter((v, i, a) => v && a.indexOf(v) === i).join(' to ') : null;
+            return [
+                { title: 'Case Identification', features: {
+                    'ID': c.id, 'Source': c.source, 'Filed': range(c.date_range), 'Offense Dates': range(c.offense_dates), 'District': legal.federal_districts,
+                    'Press Releases': (c.linked_cases || []).map(l => l.case_id), 'Created At': c.created_at, 'Updated At': c.updated_at
+                } },
+                { title: 'Case Context', features: { 'Victim Count': c.victim_count, 'Victim Ages': factValues('victim_age'), 'Conduct': (c.conduct || []).map(v => v.replace(/_/g, ' ')) } },
+                { title: 'Technology & Platforms', features: { 'Platforms Used': cleanAndDeduplicateArray(c.platforms_used) } },
+                { title: 'Law Enforcement', features: {
+                    'Investigation Type': c.investigation_types, 'Steps Taken': [steps.search_warrant && 'search warrant', ...(steps.devices || []).map(d => `${d} seized`), steps.forensic_exam && 'forensic examination'].filter(Boolean),
+                    'CyberTip From': ((c.extracted_features || {}).cybertip_reporter || {}).esps, 'Agencies Involved': cleanAndDeduplicateAgencies(c.agencies_involved)
+                } },
+                { title: 'Prosecution', features: {
+                    'Charges': (outcome.charges || []).map(x => x.charge || x), 'Statutes': legal.statutes, 'Status': outcome.booking_status, 'Sentences': outcome.sentences
+                } },
+                { title: 'Content Classification', features: { 'Severity Indicators': cleanAndDeduplicateArray(c.severity_indicators), 'Case Topics': cleanAndDeduplicateArray(c.case_topics) } }
+            ];
+        }
+
+        /** What is kept of a filing: each value with its page and the passage it was read from. */
+        function renderFilings(c) {
+            const byFiling = {};
+            c.facts.forEach(f => (byFiling[f.filing_id] = byFiling[f.filing_id] || []).push(f));
+            const links = (c.linked_cases || []).map(l => `<a href="/audit?case=${encodeURIComponent(l.case_id)}">${escapeHtml(l.case_id)}</a>`).join(', ');
+            let html = `<div class="cl-notice"><span>Passages the values were read from, with names withheld. The filings themselves are not stored.${links ? ` Press release: ${links}.` : ''}</span></div>`;
+            c.filings.forEach(f => {
+                const facts = byFiling[f.filing_id] || [];
+                html += `<h3 class="filing-title">${escapeHtml(f.filing_id.replace(/_/g, ' '))} <span>${[f.filed, `${f.last_page - f.first_page + 1} pages`].filter(Boolean).join(' · ')}</span></h3>`;
+                html += facts.map(x => `<div class="filing-fact" data-field="${escapeAttr(x.field)}"><div class="filing-fact__k">${escapeHtml(x.field.replace(/_/g, ' '))} · ${escapeHtml(CL.factValue(x.value))}</div>` +
+                    `<div class="filing-fact__s">p. ${x.page}${CL.standing(x.standing) ? ' · ' + escapeHtml(CL.standing(x.standing)) : ''}</div><blockquote class="cl-quote">${escapeHtml(x.snippet)}</blockquote></div>`).join('')
+                    || '<div class="audit-status">Nothing was read from this filing.</div>';
+            });
+            return html;
+        }
+
+        function addFilingListeners() {
+            const panel = document.getElementById('raw-text-content');
+            const light = (fields) => {
+                let first = null;
+                panel.querySelectorAll('.filing-fact').forEach(el => {
+                    const on = fields.includes(el.dataset.field);
+                    el.classList.toggle('is-on', on);
+                    if (on && !first) first = el;
+                });
+                if (first) panel.scrollTo({ top: first.offsetTop - panel.offsetTop - 60, behavior: 'smooth' });
+            };
+            document.querySelectorAll('#features-content .feature-item').forEach(item => {
+                const label = item.querySelector('.feature-label');
+                const fields = FACTS_OF[label ? label.textContent.trim().replace(/:$/, '') : ''];
+                if (!fields) return;
+                item.classList.add('has-passage');
+                item.addEventListener('mouseenter', () => light(fields));
+                item.addEventListener('mouseleave', () => panel.querySelectorAll('.filing-fact.is-on').forEach(el => el.classList.remove('is-on')));
+            });
         }
 
         function initAuditToolbar() {
@@ -924,6 +1004,15 @@
                 
                 html += `</div>`;
             });
+
+            document.getElementById('source-title').textContent = caseData.facts ? 'Stored passages' : 'Source text';
+            if (caseData.facts) {
+                content.innerHTML = html;
+                currentCaseText = '';
+                document.getElementById('raw-text-content').innerHTML = renderFilings(caseData);
+                addFilingListeners();
+                return;
+            }
 
             html += `
             <div class="feature-section" id="audit-tag-remove-section">
@@ -1704,6 +1793,12 @@
             return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }
 
+        /** A value in our words, with the source's own words on hover. The full text beside it is never changed. */
+        function shownValue(text) {
+            const ours = CL.csam(text);
+            return ours === String(text) ? escapeHtml(ours) : `<span title="In the document: ${escapeAttr(text)}">${escapeHtml(ours)}</span>`;
+        }
+
         function renderFeatureItem(label, value, caseText = '') {
             // Skip highlighting for metadata fields
             const isMetadata = ['Created At', 'Updated At', 'ID', 'Source'].includes(label);
@@ -1778,7 +1873,7 @@
                             const itemValue = String(item).trim();
                             const itemDataValue = isHighlightable ? `data-item-value="${escapeHtml(itemValue)}"` : '';
                             const itemClass = isHighlightable ? 'highlightable-item' : '';
-                            html += `<span class="${itemClass}" ${itemDataValue}>${escapeHtml(itemValue)}</span>`;
+                            html += `<span class="${itemClass}" ${itemDataValue}>${shownValue(itemValue)}</span>`;
                         });
                         html += `</div>`;
                     }
@@ -1850,7 +1945,7 @@
                 if (str.length === 0 || str === 'null' || str === 'undefined' || str === 'None' || str === 'none') {
                     html += `<span class="feature-value-null">Not extracted</span>`;
                 } else {
-                    html += escapeHtml(str);
+                    html += shownValue(str);
                 }
             }
 
@@ -1871,7 +1966,7 @@
                     return true;
                 });
                 if (filtered.length === 0) return '<span class="feature-value-null">null</span>';
-                return `[${filtered.join(', ')}]`;
+                return `[${filtered.map(shownValue).join(', ')}]`;
             }
             if (typeof value === 'object') {
                 // Filter out empty values from objects
@@ -1895,11 +1990,11 @@
                     }
                 });
                 if (Object.keys(filteredObj).length === 0) return '<span class="feature-value-null">null</span>';
-                return JSON.stringify(filteredObj, null, 2);
+                return CL.csam(JSON.stringify(filteredObj, null, 2));
             }
             const str = String(value).trim();
             if (str.length === 0 || str === 'null' || str === 'undefined') return '<span class="feature-value-null">null</span>';
-            return escapeHtml(str);
+            return shownValue(str);
         }
 
         function renderRawCaseText(caseData) {
