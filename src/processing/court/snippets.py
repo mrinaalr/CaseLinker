@@ -57,7 +57,7 @@ server seven sexually sheet shortly similarly six standard statements status sta
 telephone ten terminated third thirty threats three throughout times total trafficking transport transportation transporting travel trial
 twelve two ultimately user username verdict violations violence visual website year years
 """.split()
-_LABEL = re.compile(r"(?:MV|[Vv]ictim|[Mm]inor|[Dd]oe|COUNT|[Cc]ount)-?\d{1,2}|\d+(?:st|nd|rd|th|am|pm|GB|TB|MB)|\d+-year-old|\d{3,4}[A-Z]")  # not an account name
+_LABEL = re.compile(r"(?:COUNT|[Cc]ount)-?\d{1,2}|\d+(?:st|nd|rd|th|am|pm|GB|TB|MB)|\d+-year-old|\d{3,4}[A-Z]")  # not an account name
 _GRAPHIC = re.compile(
     r"^(?:genital\w*|vagin\w*|penis\w*|penile|anal(?:ly)?|anus|oral|masturbat\w*|ejaculat\w*|penetrat\w*|erect\w*|breasts?|buttocks|nipples?|"
     r"intercourse|sodom\w*|rap(?:e|ed|ing)|bestiality|sadis\w*|masochis\w*|bondage|clitor\w*|pubic|semen|digitally|fondl\w*|fuck\w*|"
@@ -74,6 +74,13 @@ _IDENTIFIER = re.compile(
     r"\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z]\w+\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b\.?|"
     r"(?<![A-Za-z.])(?!U\.\s?S\.)(?:[A-Z]\.\s?){2,4}|\b(?:\d+\.){3}\d+\b"
 )
+# An initial beside a withheld name, or one that stands for a name: "A., the child". Not "B. Background" nor the "V." of a caption.
+_INITIAL = re.compile(
+    rf"{re.escape(WITHHELD)} (?![UV]\.)[A-Z]\.(?![\w.])|(?<![\w.])(?![UV]\.)[A-Z]\.\s?{re.escape(WITHHELD)}|(?<![\w.)§])(?![UV]\.)[A-Z]\.(?=,| [a-z])")
+# What a filing calls a child: "Minor Victim 1", "Victim A", "Jane Doe 2", "MV3". Not "a minor 14 years old".
+_CHILDS_LABEL = re.compile(
+    r"\b(?:(?i:(?:minor|child)\s+victims?|victims?|(?:jane|john)\s+does?)[\s-]*(?i:no\.\s*|\#)?(?:\d{1,2}|[A-Z])\b(?![\d%])\.?|"
+    r"(?i:minor|child|girl|boy|juvenile|female|male)[\s-]+(?:[A-Z]\b\.?|\#?\s?\d{1,2}\b(?!\s?(?:%|-|:|U\.?\s?S|to\b|or\b|and\b|years?|yrs?|months?|days?)))|(?i:MV|CV|JD)[\s-]?\d{1,2}\b)")
 _ACCOUNT_CUE = re.compile(
     r"\b(?:user\s?names?|user\s?ids?|screen\s?names?|handles?|accounts?|display\s+names?|monikers?|alias(?:es)?|a/?k/?a|passwords?|named|called|nicknames?)\b"
     r"[\s:,]*(?:(?:is|was|of|as)\s+)?",
@@ -131,11 +138,11 @@ class Snippets:
                     self._upper[_bare(word[0])] += 1
         for text in self._pages.values():
             for party in _PARTY.finditer(text):
-                self._people |= {_bare(w) for w in _WORD.findall(party[1]) if w[0].isupper()} - self._known()
+                self._people |= {_bare(w) for w in _WORD.findall(party[1]) if w[0].isupper() and len(w) > 1} - self._known()
             for title in _AFTER_TITLE.finditer(text):
                 run = re.match(r"(?:[A-Z][\w'’-]*\.?\s*){1,3}", text[title.end() : title.end() + 60])
                 if run:
-                    self._people |= {b for b in map(_bare, _WORD.findall(run[0])) if self._upper[b] > self._lower[b]} - self._known()
+                    self._people |= {b for b in map(_bare, _WORD.findall(run[0])) if len(b) > 1 and self._upper[b] > self._lower[b]} - self._known()
 
     def _known(self) -> Set[str]:
         return self._allowed | _FUNCTION_WORDS
@@ -169,6 +176,7 @@ class Snippets:
             speech = [(0, len(text))]  # it describes the abuse, or names the files: nothing but the value is kept
         text = self._withhold_speech(text, value, speech)
         text = _IDENTIFIER.sub(lambda m: WITHHELD + (" " if m[0][-1].isspace() else ""), text)
+        text = _CHILDS_LABEL.sub(WITHHELD, text)
         text = self._mask_accounts(text)
         text = _MIXED.sub(lambda m: m[0] if _LABEL.fullmatch(m[0]) else WITHHELD, text)
         out: List[str] = []
@@ -181,6 +189,7 @@ class Snippets:
             last = word.end()
         out.append(text[last:])
         joined = re.sub(r"\s+", " ", "".join(out)).strip()
+        joined = _INITIAL.sub(WITHHELD, joined)
         return re.sub(rf"{re.escape(WITHHELD)}(?:[\s,.'’&-]*{re.escape(WITHHELD)})+", WITHHELD, joined)
 
     def _withhold_speech(self, text: str, value: Tuple[int, int], speech: Iterable[Tuple[int, int]]) -> str:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pymupdf
@@ -355,18 +356,45 @@ def test_the_older_wording_of_a_date():
     assert values(read("indictment", text), "offense_date") == [{"start": "2021-05-11", "end": "2021-05-11"}]
 
 
-def test_a_count_carries_the_child_and_platform_it_names():
+def test_a_count_carries_the_platform_it_names():
     text = (
-        CAPTION + "Minor Victim 1 is a child.\nCOUNT ONE\nThe defendant enticed Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2422(b).\n"
-        "COUNTS TWO THROUGH THREE\nThe defendant enticed Minor Victim 2, in violation of 18 U.S.C. § 2422(b).\n"
+        CAPTION + "COUNT ONE\nThe defendant enticed Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2422(b).\n"
+        "COUNTS TWO THROUGH THREE\nThe defendant enticed a minor on Discord, in violation of 18 U.S.C. § 2422(b).\n"
     )
-    more = "He wrote to Minor Victim 2 again.\nFORFEITURE ALLEGATION\nThe Kik account of the defendant.\n"
-    found = {(f.field, f.value.get("label") or f.value.get("name"), f.count) for f in read("indictment", text, more) if f.field in ("victim", "platform")}
-    assert found == {
-        ("victim", "minor victim 1", None), ("victim", "minor victim 1", 1), ("platform", "Snapchat", 1),
-        ("victim", "minor victim 2", 2), ("victim", "minor victim 2", 3), ("platform", "Kik", None),
-    }
+    more = "He wrote on Discord again.\nFORFEITURE ALLEGATION\nThe Kik account of the defendant.\n"
+    found = {(f.value["name"], f.count) for f in read("indictment", text, more) if f.field == "platform"}
+    assert found == {("Snapchat", 1), ("Discord", 2), ("Discord", 3), ("Kik", None)}
+    assert {f.count for f in read("indictment", text) if f.field == "victim"} == {None}  # a count does not say which child
     assert {f.count for f in read("statement_of_facts", text)} == {None}  # only a charging document has counts
+
+
+def test_a_count_that_runs_onto_the_next_page_still_carries_its_platform():
+    facts = read("indictment", CAPTION + "COUNT ONE\nThe defendant enticed a minor, in violation of 18 U.S.C. § 2422(b).\n", "He wrote to her on Snapchat.")
+    assert {f.count for f in facts if f.field == "platform"} == {1}
+
+
+@pytest.mark.parametrize("label", ["Minor Victim 1", "MINOR VICTIM 1", "Minor Victim-1", "Victim A", "Victim E.", "Jane Doe 2", "MV3", "Minor 1", "Child E", "Minor #2"])
+def test_what_a_filing_calls_a_child_is_counted_and_never_kept(label):
+    case = read_case(record(filing("complaint", CAPTION + f"The defendant wrote to {label} on Snapchat, and the child {label} was 13 years old.")))
+    assert case["victim_count"] in (1, None) and case["extracted_features"]["case_demographics"]["ages"] == [13]
+    assert "victim" not in {f["field"] for f in case["facts"]}
+    kept = " ".join(f["snippet"] for f in case["facts"] if f["field"] in ("platform", "victim_age"))
+    assert "Snapchat" in kept and "13 years old" in kept and not re.search(re.escape(label.rstrip(".")), kept, re.I)
+
+
+@pytest.mark.parametrize("text", ["He wrote to a minor 14 years old.", "He met a girl 12 to 14 years old.", "The victim was a child 9 months ago.", "Enticement of a Minor 18 U.S.C. § 2422(b)"])
+def test_an_age_beside_the_word_child_is_kept(text):
+    assert masker(text).mask(text) == text
+
+
+@pytest.mark.parametrize("text", ["On that day Quillon B. Marden wrote.", "On that day Q. Marden wrote.", "The child E. was there.", "On that day E., the child, wrote.", "He is also known as W. and others."])
+def test_an_initial_goes_with_the_name(text):
+    assert not re.search(r"\b[A-Z]\.", masker(text).mask(text))
+
+
+def test_the_letters_of_a_citation_stay_when_a_defendant_has_a_middle_initial():
+    text = CAPTION.replace("QUILLON", "QUILLON S.") + "He is charged in violation of 18 U.S.C. § 2251(a).\nB. Background of the case."
+    assert "18 U.S.C. § 2251(a)" in masker(text).mask(text) and "B. Background" in masker(text).mask(text)
 
 
 def test_a_child_named_two_ways_is_one_victim():
@@ -427,7 +455,7 @@ def test_snippet_withholds(text, secret):
 
 def test_snippet_keeps_the_words_that_explain_the_value():
     text = "In the Western District of Texas, the Defendant threatened Minor Victim 1 on Snapchat, in violation of 18 U.S.C. § 2251(a)."
-    assert masker(text).mask(text) == text
+    assert masker(text).mask(text) == text.replace("Minor Victim 1", WITHHELD)
 
 
 @pytest.mark.parametrize("text", ["(Receipt of Child Pornography) (Possession with Intent to Distribute)", "The Forensic analysis covered Sexually Explicit Images."])

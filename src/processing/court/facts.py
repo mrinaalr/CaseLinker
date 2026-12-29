@@ -733,11 +733,8 @@ def read_district(filing: Dict[str, Any]) -> List[Fact]:
 READERS = (read_district, read_charges, read_judgment, read_docket, read_offense_dates, read_victims, read_platforms, read_conduct, read_agencies)
 
 
-_OF_A_COUNT = ("platform", "victim", "victim_age")
-
-
 def _tied_to_counts(filing: Dict[str, Any], facts: List[Fact]) -> List[Fact]:
-    """Who and what a numbered count of a charging document names, with the number of that count."""
+    """The platform a numbered count of a charging document names, with the number of that count."""
     if filing["doc_type"] not in CHARGING:
         return facts
     numbers: Dict[int, List[Tuple[int, Tuple[int, ...]]]] = {}  # page -> where each count begins on it, and its numbers
@@ -754,7 +751,7 @@ def _tied_to_counts(filing: Dict[str, Any], facts: List[Fact]) -> List[Fact]:
     tied: List[Fact] = []
     for fact in facts:
         here = [found for at, found in numbers.get(fact.page, ()) if at <= fact.start]
-        if fact.field in _OF_A_COUNT and here and here[-1]:
+        if fact.field == "platform" and here and here[-1]:
             tied += [replace(fact, count=number) for number in here[-1]]
         else:
             tied.append(fact)
