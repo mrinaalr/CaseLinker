@@ -90,9 +90,10 @@ def sweep(client: Any, index: Dict[str, Set[str]], out: Path, *, cases: int, fil
                     "case_id": case_id, "releases": releases, "court": docket["court_id"], "docket_number": docket["docketNumber"],
                     "files": len(saved), "failed": len(errors), "complete": not (docket.get("meta") or {}).get("more_docs"),
                 }
-        state["listed"] += len(page.get("results") or ())
         state["requests"] += 1
-        state["next"] = page.get("next") or ""
+        if len(state["cases"]) < cases:  # else the rest of this page is still to be read
+            state["listed"] += len(page.get("results") or ())
+            state["next"] = page.get("next") or ""
         save_state(out, state)
         print(f"{state['requests']} requests, {state['listed']} dockets listed, {len(state['cases'])} cases saved", flush=True)
     return state

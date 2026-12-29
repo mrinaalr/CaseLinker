@@ -93,6 +93,16 @@ def test_it_stops_at_the_number_asked_for(tmp_path):
     assert len(run(client, tmp_path, cases=1)["cases"]) == 1 and len(client.asked) == 1 and len(client.files) == 2
 
 
+def test_the_rest_of_a_page_is_not_lost_when_it_stops(tmp_path):
+    page = ([docket(1, "Quillon Marden"), docket(2, "Isolde Farrow")], None)
+    run(Client(page), tmp_path, cases=1)
+    assert [c["case_id"] for c in run(Client(page), tmp_path)["cases"].values()] == ["tx_ag_2021_001", "tx_ag_2021_002"]
+
+
+def test_a_docket_about_no_release_is_no_match():
+    assert R.matches([docket(1, "Percival Stone")], R.release_index(INDEX)) == []
+
+
 def test_two_dockets_never_share_a_case_id(tmp_path):
     rows = [docket(n, "Quillon Marden") for n in (1, 2, 3)]
     assert [c["case_id"] for c in run(Client((rows, None)), tmp_path)["cases"].values()] == ["tx_ag_2021_001", "tx_ag_2021_003"]
