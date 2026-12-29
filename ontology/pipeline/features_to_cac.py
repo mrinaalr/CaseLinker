@@ -67,6 +67,7 @@ _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
 _PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
 from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
+from caselinker.processing.terms import csam  # noqa: E402
 from caselinker.graphs import court_graph  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
@@ -1927,7 +1928,7 @@ class CaseToCAC:
             g.add((charge_uri, RDF.type, charge_class))
             if charge_class != CAC_LEGAL.CriminalCharge:
                 g.add((charge_uri, RDF.type, CAC_LEGAL.CriminalCharge))
-            g.add((charge_uri, RDFS.label, Literal(charge_str)))
+            g.add((charge_uri, RDFS.label, Literal(csam(charge_str))))
             if _CONSPIRACY_CHARGE.search(charge_str):
                 conspiracy_charges.append(charge_uri)
             if cluster in CONTACT_ABUSE_CLUSTERS:
