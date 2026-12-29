@@ -2798,7 +2798,7 @@ def extract_severity(case: Dict[str, Any]) -> List[str]:
     if re.search(r'\b(rape|raped|raping|sexual\s+assault|sexually\s+assaulted|sexual\s+abuse|sexually\s+abused|molest|molested|molesting)\b', case_text, re.IGNORECASE):
         severity_indicators.append('sexual_abuse')
     
-    return list(set(severity_indicators))  # Remove duplicates
+    return sorted(set(severity_indicators))  # no duplicates, same order every run
 
 
 def extract_topics(case: Dict[str, Any]) -> List[str]:
@@ -2877,7 +2877,7 @@ def extract_topics(case: Dict[str, Any]) -> List[str]:
     if _PROJECT_SAFE_CHILDHOOD_TOPIC_RE.search(case_text):
         topics.append('project_safe_childhood')
 
-    return list(set(topics))  # Remove duplicates
+    return sorted(set(topics))  # no duplicates, same order every run
 
 
 def extract_severity_phrases(case: Dict[str, Any]) -> List[str]:
@@ -2915,7 +2915,7 @@ def extract_severity_phrases(case: Dict[str, Any]) -> List[str]:
         if re.search(pattern, case_text_lower, re.IGNORECASE):
             severity_phrases.append(phrase_key)
     
-    return list(set(severity_phrases))  # Remove duplicates
+    return sorted(set(severity_phrases))  # no duplicates, same order every run
 
 
 

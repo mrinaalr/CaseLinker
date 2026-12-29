@@ -13,21 +13,15 @@ import importlib.util
 import os
 import sys
 import time
+from contextlib import closing
+from itertools import islice
 from pathlib import Path
 import pandas as pd
 import re
-from typing import Dict, Any, List
+from typing import Dict, Any, Iterator, List
 from datetime import datetime
 
-# Try to import tqdm for progress bars, fallback gracefully if not available
-try:
-    from tqdm import tqdm
-    HAS_TQDM = True
-except ImportError:
-    HAS_TQDM = False
-    # Create a dummy tqdm that just returns the iterable unchanged
-    def tqdm(iterable, *args, **kwargs):
-        return iterable
+from tqdm import tqdm
 
 # Import batching functions directly from batching module
 _batching_path = Path(__file__).parent / "batching.py"
@@ -148,7 +142,143 @@ def _extract_source_url(case_text: str) -> str:
     return ""
 
 
-def process_cases(df, fingerprint_index=None):
+# Cases handed to a process at a time. spaCy reads them together.
+_CASES_PER_TASK = 8
+
+
+def _raw_case(case_batch: Dict[str, Any], source: str, source_file: str, row_source_url: Any) -> Dict[str, Any]:
+    raw_case = {
+        'case_text': case_batch.get('case_text'),
+        'month_year': case_batch.get('month_year'),
+        'month': case_batch.get('month'),
+        'year': case_batch.get('year'),
+        'case_id': case_batch.get('case_id'),
+        'source': source,
+        'source_file': source_file,
+    }
+    if isinstance(row_source_url, str) and row_source_url.strip():
+        raw_case['source_url'] = row_source_url.strip()
+    if 'state' in case_batch:
+        raw_case['state'] = case_batch['state']
+    if 'source_url' in case_batch:
+        raw_case['source_url'] = case_batch['source_url']
+    if not raw_case.get('source_url'):
+        inferred_url = _extract_source_url(raw_case.get('case_text', ''))
+        if inferred_url:
+            raw_case['source_url'] = inferred_url
+    return raw_case
+
+
+def _entities(raw_cases: List[Dict[str, Any]], ner_extractor: Any, seconds: Dict[str, float]) -> Iterator[Any]:
+    """Yield what NER found in each case, or None. Stanza reads the texts in chunks, so the
+    first cases can move on while it reads the next ones."""
+    if not (ner_extractor and ner_extractor.is_available()):
+        yield from (None for _ in raw_cases)
+        return
+    if not (getattr(ner_extractor, "backend", None) == "stanza" and getattr(ner_extractor, "_stanza_use_bulk", False)):
+        for raw_case in raw_cases:
+            try:
+                yield ner_extractor.extract_entities(raw_case["case_text"]) if raw_case.get("case_text") else None
+            except Exception:
+                yield None
+        return
+
+    from caselinker.processing.ml.stanza_cache import StanzaCache, cache_path
+
+    path = cache_path()
+    cache = StanzaCache(path, ner_extractor.stanza_pipeline.model) if path else None
+    texts = [(raw_case.get("case_text") or "").strip() for raw_case in raw_cases]
+    size = ner_extractor._stanza_batch_size
+    try:
+        with tqdm(total=sum(map(bool, texts)), desc="Stanza NER", unit="case") as bar:
+            for start in range(0, len(texts), size):
+                chunk = texts[start : start + size]
+                clock = time.perf_counter()
+                found = iter(ner_extractor.extract_entities_bulk(
+                    [text for text in chunk if text], on_progress=bar.update, cache=cache
+                ))
+                seconds["stanza"] += time.perf_counter() - clock
+                yield from [next(found) if text else None for text in chunk]
+    finally:
+        if cache is not None:
+            cache.close()
+
+
+def _set_up_worker() -> None:
+    """Load spaCy before the first task."""
+    assertions_module.spacy_patterns.load_spacy()
+
+
+def _extract_cases(task, llm=None):
+    """Turn a few cases into stored-case dicts: everything after Stanza and MiniLM.
+
+    ``task`` is a list of ``(raw_case, ner_entities, semantic_severity)``. Runs in the
+    main process or in a worker. Returns the cases and the seconds each stage took.
+    """
+    from caselinker.contracts import require_stored_case
+
+    seconds = dict.fromkeys(("pattern", "spacy", "assertions", "resolve", "merge"), 0.0)
+    clock = time.perf_counter()
+
+    def lap(stage: str) -> None:
+        nonlocal clock
+        now = time.perf_counter()
+        seconds[stage] += now - clock
+        clock = now
+
+    features = []
+    for raw_case, _, semantic_severity in task:
+        pattern_features = extract_features(raw_case)
+        if semantic_severity is not None:
+            pattern_features.setdefault("ml_features", {})["semantic_severity"] = semantic_severity
+        features.append(pattern_features)
+    lap("pattern")
+
+    nlp = assertions_module.spacy_patterns.load_spacy()
+    parsed = [None] * len(task)
+    if nlp is not None:
+        parsed = list(nlp.pipe((raw.get("case_text") or "" for raw, _, _ in task), batch_size=_CASES_PER_TASK))
+    lap("spacy")
+
+    merger = MergeProcessing()
+    cases = []
+    for (raw_case, ner_entities, _), pattern_features, spacy_doc in zip(task, features, parsed):
+        case_text = raw_case.get('case_text') or ''
+        year = raw_case.get('year')
+        assertions = assertions_module.collect_assertions(
+            case_text,
+            case_id=raw_case.get('case_id') or '',
+            ner_entities=ner_entities,
+            batch_year=int(year) if str(year or '').isdigit() else None,
+            doc_kind=raw_case.get('document_kind') or 'press_release',
+            spacy_doc=spacy_doc,
+        )
+        lap("assertions")
+        batch_date = (pattern_features.get('date_range') or {}).get('start')
+        resolutions = assertions_module.resolve(assertions, batch_date=batch_date, text=case_text)
+        lap("resolve")
+        if llm:
+            llm_assertions, _meta = llm_module.run_llm(
+                case_text, resolutions, assertions, assertions_module.gate_assertion, **llm
+            )
+            if llm_assertions:
+                assertions = assertions + llm_assertions
+                resolutions = assertions_module.resolve(assertions, batch_date=batch_date, text=case_text)
+            clock = time.perf_counter()
+
+        merged_features = merger.merge_features(
+            pattern_features, ner_entities, assertions=assertions, resolutions=resolutions
+        )
+        case_with_values = assign_comparison_values(merged_features)
+        timestamp = datetime.now().isoformat()
+        case_with_values['created_at'] = timestamp
+        case_with_values['updated_at'] = timestamp
+        cases.append(require_stored_case(case_with_values))
+        lap("merge")
+    return cases, seconds
+
+
+def process_cases(df, fingerprint_index=None, workers: int = 1):
     """
     Process cases: batch → pattern extract → NER extract → merge → comparison values.
     
@@ -158,20 +288,26 @@ def process_cases(df, fingerprint_index=None):
     
     Pipeline:
     1. Batch cases using batching.py
-    2. Extract pattern features using pattern
-    3. Extract NER features using ml (if available)
+    2. Extract NER features using ml (if available)
+    3. Extract pattern features using pattern
     4. Merge: ages, sentences, and CyberTip origin from resolve_v3.0; organizations and locations from pattern plus NER
     5. Assign comparison values
     6. Return cases ready for storage
+
+    Stanza and MiniLM run in this process, one copy of each. With ``workers`` above 1,
+    that many processes do the rest. The cases come back the same, in the same order.
     
     Args:
         df: DataFrame from ingestion layer (parsed PDF data with 'extracted_text')
+        workers: Processes for the steps after the models. The LLM layer always uses one.
         
     Returns:
         List of structured case dictionaries ready for storage
     """
-    from caselinker.contracts import require_ingestion_frame, require_stored_case
+    from caselinker.contracts import require_ingestion_frame
 
+    if workers < 1:
+        raise ValueError("workers must be 1 or more")
     require_ingestion_frame(df)
     # NER: Stanza primary; transformers only when Stanza cannot load (see create_primary_ner_extractor)
     ner_extractor = None
@@ -183,10 +319,8 @@ def process_cases(df, fingerprint_index=None):
     except Exception:
         ner_extractor = None
         ner_backend = "none"
-    if HAS_TQDM and ner_backend != "none":
+    if ner_backend != "none":
         tqdm.write(f"NER backend: {ner_backend}")
-    elif ner_backend != "none":
-        print(f"NER backend: {ner_backend}", file=sys.stderr)
 
     # Initialize semantic concepts detector (optional; ML deps may be missing)
     semantic_detector = None
@@ -196,12 +330,9 @@ def process_cases(df, fingerprint_index=None):
             semantic_detector = None
     except Exception:
         semantic_detector = None
-    
-    processed_cases = []
-    merger = MergeProcessing()
 
     # LLM layer is additive: only when CASELINKER_LLM=1 and the provider answers.
-    llm_cfg = llm_cache = llm_digest = None
+    llm = llm_cfg = llm_digest = None
     if llm_module.llm_enabled():
         llm_cfg = llm_module.llm_config()
         llm_digest = llm_module.model_digest(llm_cfg)
@@ -209,227 +340,83 @@ def process_cases(df, fingerprint_index=None):
             print(f"⚠️  LLM layer disabled for this run ({llm_digest}); deterministic-only", file=sys.stderr)
             llm_cfg = None
         else:
-            llm_cache = llm_module.LLMCache(llm_cfg["cache_path"])
+            llm = {"cfg": llm_cfg, "cache": llm_module.LLMCache(llm_cfg["cache_path"]), "digest": llm_digest}
     global last_extraction_versions
     last_extraction_versions = _extraction_versions(ner_backend, llm_cfg, llm_digest)
 
-    profile = os.environ.get("CASELINKER_PROFILE", "").strip().lower() in ("1", "true", "yes", "on")
-    stages = {"batching": 0.0, "stanza": 0.0, "pattern": 0.0, "minilm": 0.0, "spacy": 0.0,
-              "assertions": 0.0, "resolve": 0.0, "merge": 0.0}
+    seconds = {"batching": 0.0, "stanza": 0.0, "minilm": 0.0, "pattern": 0.0, "spacy": 0.0,
+               "assertions": 0.0, "resolve": 0.0, "merge": 0.0}
 
-    # First pass: Collect all case batches to get total count for progress bar
-    all_case_batches = []
-    t_batch = time.perf_counter()
+    clock = time.perf_counter()
+    raw_cases: List[Dict[str, Any]] = []
     for idx, row in df.iterrows():
-        extracted_text = row.get('extracted_text', '')
         source = row.get('source', 'unknown')
         source_file = row.get('source_file', 'unknown')
-        
-        # Step 1: Batch cases (batching.py handles its own logic)
+
+        # Batch cases (batching.py handles its own logic)
         org_name = source.lower() if source and source != 'unknown' else 'case'
         if org_name == 'case' and source_file:
             org_match = re.search(r'([A-Z]+)', source_file)
             if org_match:
                 org_name = org_match.group(1).lower()
-        
+
         case_batches = case_batching(
-            extracted_text,
+            row.get('extracted_text', ''),
             org_name=org_name,
             source=source,
             source_file=source_file,
             fingerprint_index=fingerprint_index,
         )
-        
-        # Store batches with metadata for processing
         for case_batch in case_batches:
-            all_case_batches.append({
-                'case_batch': case_batch,
-                'source': source,
-                'source_file': source_file,
-                'source_url': row.get('source_url'),
-            })
-    stages["batching"] = time.perf_counter() - t_batch
-    
-    # Second pass: Process all cases with progress bar
-    total_cases = len(all_case_batches)
-    if total_cases == 0:
-        return processed_cases
-    
-    # Feature extract → batched semantic encode → NER merge.
-    ner_by_case_id: Dict[str, Any] = {}
-    if (
-        ner_extractor
-        and ner_extractor.is_available()
-        and getattr(ner_extractor, "backend", None) == "stanza"
-        and getattr(ner_extractor, "_stanza_use_bulk", False)
-    ):
-        prefetch_texts: List[str] = []
-        prefetch_ids: List[str] = []
-        for batch_info in all_case_batches:
-            case_batch = batch_info["case_batch"]
-            text = (case_batch.get("case_text") or "").strip()
-            cid = case_batch.get("case_id")
-            if text and cid:
-                prefetch_texts.append(text)
-                prefetch_ids.append(cid)
-        if prefetch_texts:
-            t_stanza = time.perf_counter()
-            if HAS_TQDM:
-                tqdm.write(
-                    f"Stanza NER bulk prefetch: {len(prefetch_texts)} cases "
-                    f"(batch_size={getattr(ner_extractor, '_stanza_batch_size', 16)})",
-                    file=sys.stderr,
-                )
-                with tqdm(total=len(prefetch_texts), desc="Stanza NER", unit="case") as ner_bar:
-                    prefetched = ner_extractor.extract_entities_bulk(
-                        prefetch_texts, on_progress=ner_bar.update
-                    )
-            else:
-                print(
-                    f"Stanza NER bulk prefetch: {len(prefetch_texts)} cases",
-                    file=sys.stderr,
-                )
-                prefetched = ner_extractor.extract_entities_bulk(prefetch_texts)
-            for cid, entities in zip(prefetch_ids, prefetched):
-                ner_by_case_id[cid] = entities
-            stages["stanza"] = time.perf_counter() - t_stanza
+            raw_cases.append(_raw_case(case_batch, source, source_file, row.get('source_url')))
+    seconds["batching"] = time.perf_counter() - clock
+    if not raw_cases:
+        return []
 
-    if HAS_TQDM:
-        extract_iterator = tqdm(
-            all_case_batches,
-            desc="Extracting features",
-            unit="case",
-            total=total_cases,
-        )
-    else:
-        extract_iterator = all_case_batches
-
-    work: List[tuple] = []
-    t_pattern = time.perf_counter()
-    for batch_info in extract_iterator:
-        case_batch = batch_info['case_batch']
-        source = batch_info['source']
-        source_file = batch_info['source_file']
-
-        raw_case = {
-            'case_text': case_batch.get('case_text'),
-            'month_year': case_batch.get('month_year'),
-            'month': case_batch.get('month'),
-            'year': case_batch.get('year'),
-            'case_id': case_batch.get('case_id'),
-            'source': source,
-            'source_file': source_file,
-        }
-        row_source_url = batch_info.get('source_url')
-        if isinstance(row_source_url, str) and row_source_url.strip():
-            raw_case['source_url'] = row_source_url.strip()
-        if 'state' in case_batch:
-            raw_case['state'] = case_batch['state']
-        if 'source_url' in case_batch:
-            raw_case['source_url'] = case_batch['source_url']
-        if not raw_case.get('source_url'):
-            inferred_url = _extract_source_url(raw_case.get('case_text', ''))
-            if inferred_url:
-                raw_case['source_url'] = inferred_url
-
-        pattern_features = extract_features(raw_case)
-        work.append((batch_info, pattern_features, raw_case))
-    stages["pattern"] = time.perf_counter() - t_pattern
-
-    if semantic_detector and semantic_detector.is_available() and work:
+    semantic: List[Any] = [None] * len(raw_cases)
+    if semantic_detector:
+        tqdm.write(f"Semantic concepts: batch-encoding {len(raw_cases)} cases…")
+        clock = time.perf_counter()
         try:
-            if HAS_TQDM:
-                tqdm.write(f"Semantic concepts: batch-encoding {len(work)} cases…")
-            else:
-                print(
-                    f"Semantic concepts: batch-encoding {len(work)} cases…",
-                    file=sys.stderr,
-                )
-            t_mini = time.perf_counter()
-            semantic_detector.enhance_cases_with_concepts([w[1] for w in work])
-            stages["minilm"] = time.perf_counter() - t_mini
+            found = semantic_detector.enhance_cases_with_concepts(
+                [{"case_text": raw_case.get("case_text")} for raw_case in raw_cases]
+            )
+            semantic = [case["ml_features"]["semantic_severity"] for case in found]
         except Exception:
             pass
+        seconds["minilm"] = time.perf_counter() - clock
 
-    spacy_by_id: Dict[str, Any] = {}
-    nlp = assertions_module.spacy_patterns.load_spacy()
-    if nlp is not None and work:
-        if HAS_TQDM:
-            tqdm.write(f"spaCy parse: {len(work)} cases")
-        else:
-            print(f"spaCy parse: {len(work)} cases", file=sys.stderr)
-        pairs = [(raw.get("case_id"), raw.get("case_text") or "") for _, _, raw in work]
-        t_spacy = time.perf_counter()
-        parsed = nlp.pipe((text for _, text in pairs), batch_size=8)
-        for (cid, _), doc in zip(pairs, parsed):
-            if cid:
-                spacy_by_id[cid] = doc
-        stages["spacy"] = time.perf_counter() - t_spacy
+    def tasks():
+        """Read the next cases with Stanza, then hand them out a few at a time."""
+        ready = zip(raw_cases, _entities(raw_cases, ner_extractor, seconds), semantic)
+        while task := list(islice(ready, _CASES_PER_TASK)):
+            yield task
 
-    if HAS_TQDM:
-        merge_iterator = tqdm(work, desc="Processing cases", unit="case", total=len(work))
+    if llm or len(raw_cases) <= _CASES_PER_TASK:
+        workers = 1
+    if workers > 1:
+        from caselinker.parallel import map_in_order
+
+        done = map_in_order(_extract_cases, tasks(), workers, setup=_set_up_worker, keep=True)
     else:
-        merge_iterator = work
+        done = (_extract_cases(task, llm) for task in tasks())
 
-    for batch_info, pattern_features, raw_case in merge_iterator:
-        ner_entities = None
-        if ner_extractor and ner_extractor.is_available():
-            case_text = raw_case.get('case_text', '')
-            cid = raw_case.get('case_id')
-            if case_text:
-                try:
-                    if cid and cid in ner_by_case_id:
-                        ner_entities = ner_by_case_id[cid]
-                    else:
-                        ner_entities = ner_extractor.extract_entities(case_text)
-                except Exception:
-                    ner_entities = None
+    processed_cases = []
+    with closing(done), tqdm(total=len(raw_cases), desc="Processing cases", unit="case") as bar:
+        for cases, took in done:
+            processed_cases.extend(cases)
+            for stage, spent in took.items():
+                seconds[stage] += spent
+            bar.update(len(cases))
 
-        case_text = raw_case.get('case_text') or ''
-        year = raw_case.get('year')
-        t_assert = time.perf_counter()
-        assertions = assertions_module.collect_assertions(
-            case_text,
-            case_id=raw_case.get('case_id') or '',
-            ner_entities=ner_entities,
-            batch_year=int(year) if str(year or '').isdigit() else None,
-            doc_kind=raw_case.get('document_kind') or 'press_release',
-            spacy_doc=spacy_by_id.get(raw_case.get('case_id')),
-        )
-        stages["assertions"] += time.perf_counter() - t_assert
-        batch_date = (pattern_features.get('date_range') or {}).get('start')
-        t_resolve = time.perf_counter()
-        resolutions = assertions_module.resolve(assertions, batch_date=batch_date, text=case_text)
-        stages["resolve"] += time.perf_counter() - t_resolve
-        if llm_cfg:
-            llm_assertions, _meta = llm_module.run_llm(
-                case_text, resolutions, assertions, assertions_module.gate_assertion,
-                cfg=llm_cfg, cache=llm_cache, digest=llm_digest,
-            )
-            if llm_assertions:
-                assertions = assertions + llm_assertions
-                resolutions = assertions_module.resolve(assertions, batch_date=batch_date, text=case_text)
-
-        t_merge = time.perf_counter()
-        merged_features = merger.merge_features(
-            pattern_features, ner_entities, assertions=assertions, resolutions=resolutions
-        )
-        case_with_values = assign_comparison_values(merged_features)
-        stages["merge"] += time.perf_counter() - t_merge
-
-        timestamp = datetime.now().isoformat()
-        case_with_values['created_at'] = timestamp
-        case_with_values['updated_at'] = timestamp
-
-        processed_cases.append(require_stored_case(case_with_values))
-
-    if profile and processed_cases:
+    if os.environ.get("CASELINKER_PROFILE", "").strip().lower() in ("1", "true", "yes", "on"):
         n = len(processed_cases)
-        print(f"PROFILE cases={n}", file=sys.stderr)
-        for name, seconds in stages.items():
-            print(f"PROFILE {name:12} {seconds:8.2f}s  {seconds / n:6.3f}s/case", file=sys.stderr)
+        print(f"PROFILE cases={n} workers={workers}", file=sys.stderr)
+        for name, spent in seconds.items():
+            print(f"PROFILE {name:12} {spent:8.2f}s  {spent / n:6.3f}s/case", file=sys.stderr)
 
     return processed_cases
+
 
 __all__ = [
     'case_batching',

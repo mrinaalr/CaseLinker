@@ -124,7 +124,7 @@ def main() -> int:
         ids = random.sample(ids, args.sample)
     fn = {"terms": _terms, "grounding": _grounding, "shacl": _shacl}[args.check]
     with mp.Pool(args.workers, initializer=_init) as pool:
-        results = dict(zip(ids, pool.map(fn, ids, chunksize=20)))
+        results = dict(zip(ids, pool.map(fn, ids, chunksize=1 if args.check == "shacl" else 20)))
 
     if args.check == "terms":
         agg = collections.Counter(t for r in results.values() for v in r.values() for t in v)

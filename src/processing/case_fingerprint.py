@@ -97,6 +97,8 @@ class FingerprintIndex:
         self.used: set = set()
         self.versions: set = set()
         self.pending_duplicates: List[Dict[str, Any]] = []
+        # Ids are only ever added, so the search for a free one resumes where it stopped.
+        self._first_maybe_free: Dict[str, int] = {}
 
     def remember(
         self,
@@ -129,11 +131,12 @@ class FingerprintIndex:
         """Smallest unused ``{prefix}_{ordinal}`` for the provisional id's prefix."""
         match = _ORDINAL.match(provisional_id or "")
         prefix = match.group("prefix") if match else (provisional_id or "case")
-        number = 1
+        number = self._first_maybe_free.get(prefix, 1)
         while f"{prefix}_{number:03d}" in self.used:
             number += 1
             if number > 100000:
                 raise RuntimeError(f"no free ordinal under {prefix}")
+        self._first_maybe_free[prefix] = number
         return f"{prefix}_{number:03d}"
 
 

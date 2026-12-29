@@ -51,7 +51,14 @@ def main() -> int:
         default=os.environ.get("INGEST_DONE_FILE", ""),
         help="Append each stored PDF here and skip PDFs already listed (resume after a crash)",
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        help="processes to extract with (default: INGEST_WORKERS, or as many as the cores and memory allow)",
+    )
     args = parser.parse_args()
+    if args.workers is not None and args.workers < 1:
+        parser.error("--workers must be 1 or more")
 
     repo_root = Path(__file__).resolve().parents[2]
     _bootstrap_paths(repo_root)
@@ -85,6 +92,9 @@ def main() -> int:
     )
 
     from main import run_pipeline  # noqa: E402  (after path bootstrap)
+    from caselinker.parallel import ingest_workers  # noqa: E402
+
+    workers = args.workers or ingest_workers()
 
     t_all = time.perf_counter()
     for start in range(0, len(pdfs), group_size):
@@ -95,7 +105,7 @@ def main() -> int:
         print(f"\n>>> [{n}/{total_groups}] {names}", flush=True)
         t0 = time.perf_counter()
         try:
-            result = run_pipeline(group) or {}
+            result = run_pipeline(group, workers=workers) or {}
         except Exception as exc:
             print(f"!!! [{n}/{total_groups}] FAILED: {exc}", flush=True)
             import traceback

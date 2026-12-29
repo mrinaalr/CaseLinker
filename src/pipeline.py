@@ -52,19 +52,19 @@ def collect(url_file: str, out_dir: str, *, out_name: str = "collected.pdf", lim
     }
 
 
-def process_frame(frame: Any, fingerprint_index: Any = None) -> List[Dict[str, Any]]:
-    """Run the processing wrapper on an ingestion frame."""
+def process_frame(frame: Any, fingerprint_index: Any = None, workers: int = 1) -> List[Dict[str, Any]]:
+    """Run the processing wrapper on an ingestion frame, in ``workers`` processes."""
     from caselinker.processing.processing import process_cases
 
-    return process_cases(frame, fingerprint_index=fingerprint_index)
+    return process_cases(frame, fingerprint_index=fingerprint_index, workers=workers)
 
 
-def process(pdf_path: str, *, fingerprint_index: Any = None) -> List[Dict[str, Any]]:
+def process(pdf_path: str, *, fingerprint_index: Any = None, workers: int = 1) -> List[Dict[str, Any]]:
     """Ingest one PDF and return case dicts. Does not write a database."""
     from caselinker.ingestion.ingestion import ingest_file
 
     frame = ingest_file(pdf_path, file_type="pdf")
-    return process_frame(frame, fingerprint_index=fingerprint_index)
+    return process_frame(frame, fingerprint_index=fingerprint_index, workers=workers)
 
 
 def store(

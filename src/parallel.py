@@ -1,4 +1,4 @@
-"""Run one function over many items in several processes, for the graph build."""
+"""Run one function over many items in several processes. The ingest and the graph build use it."""
 
 from __future__ import annotations
 
@@ -8,10 +8,29 @@ import signal
 import threading
 from collections import deque
 from concurrent.futures import ProcessPoolExecutor
-from typing import Any, Callable, Iterable, Iterator, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, Iterator, Optional, Tuple
 
 # Items handed out per process. Enough that one slow case does not leave the others idle.
 _AHEAD = 8
+
+# Processes left running for the next call, by worker count and setup.
+_kept: Dict[Tuple[Any, ...], ProcessPoolExecutor] = {}
+
+
+def default_workers(gigabytes: float = 1.0) -> int:
+    """How many processes suit this machine: its cores less one, or as many as fit in half
+    of its memory when each needs ``gigabytes``."""
+    cores = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    fit = cores
+    if hasattr(os, "sysconf"):
+        memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+        fit = int(memory / 2 / gigabytes)
+    return max(1, min(cores - 1, fit))
+
+
+def ingest_workers() -> int:
+    """``INGEST_WORKERS`` when it is set, else ``default_workers()``."""
+    return int(os.environ.get("INGEST_WORKERS") or 0) or default_workers()
 
 
 def _follow_parent() -> None:
@@ -35,6 +54,7 @@ def map_in_order(
     *,
     setup: Optional[Callable[..., None]] = None,
     setup_args: Tuple[Any, ...] = (),
+    keep: bool = False,
 ) -> Iterator[Any]:
     """Yield ``function(item)`` for every item, in the order of ``items``.
 
@@ -42,9 +62,11 @@ def map_in_order(
     inherits a database connection. Only a few items per process are handed out
     ahead of the caller, so results do not pile up in memory. A process that
     dies raises ``BrokenProcessPool``. Closing the iterator early drops the
-    items that have not started.
+    items that have not started. With ``keep``, the processes stay for the next
+    call with the same setup, unless this one was stopped or failed.
     """
-    pool = ProcessPoolExecutor(
+    kind = (workers, setup, setup_args) if keep else None
+    pool = _kept.pop(kind, None) or ProcessPoolExecutor(
         workers,
         mp_context=multiprocessing.get_context("spawn"),
         initializer=_start_worker,
@@ -58,5 +80,8 @@ def map_in_order(
                 yield waiting.popleft().result()
         while waiting:
             yield waiting.popleft().result()
+        if keep:
+            _kept[kind] = pool
     finally:
-        pool.shutdown(cancel_futures=True)
+        if _kept.get(kind) is not pool:
+            pool.shutdown(cancel_futures=True)

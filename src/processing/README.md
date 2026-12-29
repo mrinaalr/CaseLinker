@@ -10,7 +10,7 @@ The repo README is the one-page summary. This file is how extraction actually ru
 flowchart TD
     text["case text"] --> batch["batching.py<br/>one case per Source: line"]
     batch --> pattern["pattern<br/>platforms, topics, charges, batch date"]
-    batch --> stanza["Stanza NER<br/>once per PDF"]
+    batch --> stanza["Stanza NER<br/>in batches"]
     pattern --> assert["field_assertions/assertions.py"]
     stanza --> assert
     assert --> gate["span_gate.py"]
@@ -33,7 +33,7 @@ An age or a sentence is not stored because one function returned it. Each reader
 |---|---|---|
 | Regex, spaCy token patterns | `surface_pattern` | Press-release grammar: "Name, 32,", "N-year-old", "charged Name (age 20)", "posing as", "faces up to" |
 | spaCy dependency | `dependency` | Which noun the age hangs on, including "posed as" and "images of" |
-| Stanza | `ner` | Person and number entities. The model runs once for the PDF; the detector only keeps an age when a person name sits on the number. A perpetrator role from the most-mentioned name is confidence 0.65, so Stanza can corroborate and cannot finalize alone |
+| Stanza | `ner` | Person and number entities. The model reads each text once and the result is saved for later runs; the detector only keeps an age when a person name sits on the number. A perpetrator role from the most-mentioned name is confidence 0.65, so Stanza can corroborate and cannot finalize alone |
 | Local LLM | `llm` | Only the mentions the three above left unknown or in conflict |
 
 Statute lookup (`lookup`) and temporal tags (`temporal`) are the same kind of reader for "under the age of 18", publication dates, and a sentence from an earlier case.
@@ -98,7 +98,7 @@ To try a detector before it is registered here, write it as an extension and mea
 
 | Path | Role |
 |---|---|
-| `processing.py` | `process_cases`: pattern extract, Stanza bulk, spaCy batch, assertions, resolve, merge |
+| `processing.py` | `process_cases`: MiniLM and Stanza in the main process, then pattern extract, spaCy batch, assertions, resolve and merge in worker processes |
 | `batching.py` | Split a merged PDF into cases. Scraped PDFs split on `Source: https://` |
 | `merge_processing.py` | Resolved view → legacy columns |
 | `field_assertions/` | Collect, span gate, resolution, compiled rules, detector registry |
@@ -123,6 +123,8 @@ Every PDF in the repo root, models kept warm, cluster rebuild skipped:
 ```bash
 ./scripts/run/ingest_all_pdfs.sh
 ```
+
+The number of worker processes follows the machine's cores and memory; `INGEST_WORKERS=2` sets it. Stanza uses a GPU when PyTorch finds one; `STANZA_DEVICE=cpu` turns that off. What Stanza finds is saved in `stanza_cache.db` as entity types and positions, without the words, so a second run skips Stanza for texts that did not change. `CASELINKER_STANZA_CACHE` moves that file, and `0` turns it off.
 
 `--no-aggregate` skips NCMEC and the large DOJ compilations. LLM stays off for that command unless `CASELINKER_LLM=1` is already set. Leave it off for a corpus ingest. Turn it on for a residue pass after deterministic resolution.
 

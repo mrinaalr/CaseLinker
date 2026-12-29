@@ -180,7 +180,7 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 **Provenance capture** ([`src/storage/provenance.py`](src/storage/provenance.py)) records `source_documents`, `source_document_versions` (sha256 of content, parser name and version) and one `extraction_runs` row per ingest, carrying the code revision, NER backend, LLM digest and rule set. Each case row links to both.
 
-Entry point: `python3 src/main.py <pdf…>` runs ingest → process → store → optional cluster precompute. [`scripts/run/ingest_all_pdfs.sh`](scripts/run/ingest_all_pdfs.sh) keeps models warm across every PDF in the repo root.
+Entry point: `python3 src/main.py <pdf…>` runs ingest → process → store → optional cluster precompute. [`scripts/run/ingest_all_pdfs.sh`](scripts/run/ingest_all_pdfs.sh) keeps models warm across every PDF in the repo root. Stanza and MiniLM run once, in the main process, on a GPU when there is one; the other steps run in several processes, as many as the cores and memory allow (`INGEST_WORKERS`).
 
 ---
 
@@ -192,7 +192,7 @@ An age or a sentence is never stored because one function returned it. Each read
 flowchart LR
   T["case_text"] --> SP["surface_pattern<br/>regex · spaCy token patterns<br/>victim-age gate · compiled rules"]
   T --> DP["dependency<br/>spaCy parse: which noun the age hangs on"]
-  T --> NER["ner<br/>Stanza, batched once per PDF"]
+  T --> NER["ner<br/>Stanza, in batches"]
   T --> LK["lookup · temporal<br/>statutes, publication dates, prior-case terms"]
   SP --> G["span gate<br/>no span, no value"]
   DP --> G
@@ -215,7 +215,7 @@ flowchart LR
 |---|---|---|---|
 | Regex and spaCy token patterns, victim-age gate, approved compiled rules | `regex`, `spacy_token`, `victim_age_gate`, `compiled_rule` | `surface_pattern` | Press-release grammar: "Name, 32,", "N-year-old", "charged … (age 20)", "posing as", "faces up to" |
 | spaCy dependency parse | `spacy_dep` | `dependency` | Links a number to the noun it modifies; "posed as", "images of" |
-| Stanza NER | `ner_stanza` | `ner` | Runs once per PDF in batches of 64. Keeps an age only when a person entity sits on it. Perpetrator cue capped at 0.65, so it corroborates and never finalizes |
+| Stanza NER | `ner_stanza` | `ner` | Reads 128 cases at a time, each different sentence once, and saves what it finds in `stanza_cache.db`. Keeps an age only when a person entity sits on it. Perpetrator cue capped at 0.65, so it corroborates and never finalizes |
 | Statute lookup, temporal tags | `statute_lookup`, `temporal` | `lookup`, `temporal` | "under the age of 18", publication dates, terms from an earlier case |
 | Local LLM | `llm` | `llm` | Off unless `CASELINKER_LLM=1`. Ollama `qwen3:8b` by default. Only mentions the others left open |
 | Age student | `student` | `student` | Off unless trained. Admits only roles whose held-out precision clears a 0.99 Wilson lower bound (today: `perpetrator`, `statutory_threshold`) |
@@ -265,7 +265,7 @@ Grounded rows mint readable IRIs (`location/fips/{geoid}`, agency by ORI) in the
 
 [`detectors.py`](src/processing/field_assertions/detectors.py) registers detectors by kind. `press_release` is the live set. `pacer`, `investigative_note` and `cybertip` are accepted kinds with no detectors yet: register one function returning the same assertion dicts and the gate and resolver apply unchanged. `collect_assertions(..., trace=[])` records every candidate with the detector that raised it, kept or dropped; the return value is the same with or without it. `diagnose_case` and `run_gate` read it (§11).
 
-Orchestration lives in [`processing.py`](src/processing/processing.py) `process_cases`: batch → pattern extract → MiniLM batch encode → Stanza bulk NER → spaCy pipe → `collect_assertions` → `resolve` → optional LLM round → merge → comparison values. Set `CASELINKER_PROFILE=1` for per-stage timings.
+Orchestration lives in [`processing.py`](src/processing/processing.py) `process_cases`: batch → MiniLM batch encode → Stanza bulk NER → then in worker processes: pattern extract → spaCy pipe → `collect_assertions` → `resolve` → optional LLM round → merge → comparison values. Set `CASELINKER_PROFILE=1` for per-stage timings.
 
 Hand-off: [`src/processing/README.md`](src/processing/README.md).
 
@@ -541,6 +541,7 @@ flowchart LR
 | `COHORT_DEMO_ACCESS_KEY` | web | Reveals ids of cohorts under three cases |
 | `CASELINKER_API_URL`, `CASELINKER_KEY`, `MCP_COLLECTOR_WRITE` | MCP | Target API, forwarded key, force collector writes on or off |
 | `CASELINKER_LLM`, `CASELINKER_LLM_PROVIDER`, `CASELINKER_LLM_BASE_URL` | ingest | Optional LLM witness |
+| `INGEST_WORKERS`, `STANZA_DEVICE`, `CASELINKER_STANZA_CACHE` | ingest | Processes to extract with; `cpu`, `cuda` or `mps`; path of the saved Stanza results, `0` to turn them off |
 | `CAC_ONTOLOGY_DIR`, `CASELINKER_GAZETTEER_DIR`, `CASELINKER_AGENCY_REGISTRY_DIR` | ontology, ingest | Override pinned authorities |
 | `CASELINKER_MODELS_DIR`, `CASELINKER_TRIAGE_BUNDLE` | web | Where the triage bundle lives |
 
@@ -549,7 +550,7 @@ Runbook for a corpus change, from the repo root with `.venv` active:
 ```bash
 SKIP_PRECOMPUTE_CLUSTERS=1 ./scripts/run/ingest_all_pdfs.sh     # or python3 src/main.py <pdf>
 python3 scripts/run/precompute_clusters.py                       # slim caches + Redis
-python3 -c "from ontology.pipeline.graph_generate import generate_graphs; generate_graphs()"   # TTL, JSON-LD, provenance
+python3 ontology/pipeline/graph_generate.py                      # TTL, JSON-LD, provenance
 python3 scripts/oxigraph/rebuild_oxigraph.py --no-load --output caselinker.nq.gz --pacer-release <id>   # then wipe the volume and load from the web service (ontology/docs/SPARQL.md#reloading-the-store)
 ```
 
@@ -591,12 +592,13 @@ Phase 3 result on the holdout: sentence finals went from 19.6% wrong to 0.8%, an
 CaseLinker/
 ├── src/
 │   ├── main.py                        CLI: ingest → process → store → clusters
+│   ├── parallel.py                    worker processes for the ingest and the graph build
 │   ├── ingestion/               ingestion.py, international_text.py
 │   ├── processing/              processing.py (orchestration), batching.py, merge_processing.py,
 │   │   │                              case_fingerprint.py, source_url_gate.py, *_grounding.py, agency_* gates
 │   │   ├── field_assertions/          assertions.py, span_gate.py, resolution.py, detectors.py, compiled_rules.py
 │   │   ├── pattern/  regex extractors, assertion_patterns.py, statute_lookup.py, temporal_tags.py
-│   │   └── ml/       ner_extraction.py (Stanza), spacy_patterns.py, semantic_concepts.py,
+│   │   └── ml/       ner_extraction.py, stanza_batches.py, stanza_cache.py, spacy_patterns.py, semantic_concepts.py,
 │   │                                  llm_extraction.py, age_student.py, content_sanitization.py
 │   ├── storage/                 storage.py, storage_postgres.py, assertion_store.py, provenance.py,
 │   │                                  fingerprint_store.py, facet_tree.py, case_storage_utils.py
@@ -608,7 +610,7 @@ CaseLinker/
 │                                      public_records.py, collector_tools.py, clean_and_validate.py
 ├── ontology/
 │   ├── pipeline/                      features_to_cac.py, graph_generate.py, provenance_export.py,
-│   │                                  shacl_validation.py, oxigraph_rebuild.py, parallel.py, cohort_sparql.py
+│   │                                  shacl_validation.py, oxigraph_rebuild.py, cohort_sparql.py
 │   ├── pools/                         *_ids.txt, select_cases.py, big_bang.py, eval_big_bang_graphs.py
 │   ├── vendor/                        pinned CAC, UCO, CASE, gUFO, OA copies (CAC_ONTOLOGY_VERSION)
 │   ├── caselinker-provenance.ttl      provenance vocabulary and shapes

@@ -279,10 +279,8 @@ class NERExtractor:
                 # Important: do NOT set download_method=None here; in ingest we want a
                 # deterministic primary stanza backend even when models are missing.
                 try:
-                    self.stanza_pipeline = stanza.Pipeline(
-                        'en',
-                        processors='tokenize,ner',
-                    )
+                    from caselinker.processing.ml.stanza_batches import StanzaBatches
+                    self.stanza_pipeline = StanzaBatches()
                     self._stanza_pipeline_loaded = self.stanza_pipeline is not None
                 except Exception as e:
                     self._stanza_load_error = str(e)
@@ -311,7 +309,7 @@ class NERExtractor:
         else:
             raise ValueError(f"Unknown backend: {backend}. Use 'stanza', 'transformers', or 'spacy'")
 
-        self._stanza_batch_size = int(os.environ.get("STANZA_NER_BATCH_SIZE", "64"))
+        self._stanza_batch_size = int(os.environ.get("STANZA_NER_BATCH_SIZE", "128"))
         # Bulk is the default. Set STANZA_NER_BATCH=0 to force serial.
         self._stanza_use_bulk = os.environ.get("STANZA_NER_BATCH", "1").lower() not in (
             "0",
@@ -411,8 +409,8 @@ class NERExtractor:
                 'ages': []
             }
     
-    def _entities_from_stanza_doc(self, doc: Any, text: str) -> Dict[str, List[str]]:
-        """Post-process one Stanza doc (shared by serial and bulk_process paths)."""
+    def _entities_from_stanza(self, found: List[Any], text: str) -> Dict[str, List[str]]:
+        """Post-process what Stanza found in one text (shared by serial and bulk paths)."""
         entities = {
             'organizations': [],
             'locations': [],
@@ -423,7 +421,7 @@ class NERExtractor:
         number_spans: List[List[Any]] = []
         person_spans: List[List[Any]] = []
 
-        for ent in doc.ents:
+        for ent in found:
             entity_text = ent.text.strip()
             entity_type = ent.type
 
@@ -493,13 +491,16 @@ class NERExtractor:
                 'ages': []
             }
         doc = self.stanza_pipeline(text)
-        return self._entities_from_stanza_doc(doc, text)
+        return self._entities_from_stanza(doc.ents, text)
 
     def extract_entities_bulk(self, texts: List[str],
-        on_progress: Optional[Callable[[int], None]] = None,) -> List[Dict[str, List[str]]]:
+        on_progress: Optional[Callable[[int], None]] = None,
+        cache: Optional[Any] = None,) -> List[Dict[str, List[str]]]:
         """
         Same output as ``[extract_entities(t) for t in texts]``.
         Uses Stanza ``bulk_process`` when ``STANZA_NER_BATCH=1``; otherwise serial.
+
+        With a ``StanzaCache``, Stanza reads only the texts that have no saved result.
         """
         if not texts:
             return []
@@ -513,13 +514,19 @@ class NERExtractor:
         out: List[Dict[str, List[str]]] = []
         for start in range(0, len(texts), self._stanza_batch_size):
             chunk = texts[start : start + self._stanza_batch_size]
-            docs = self.stanza_pipeline.bulk_process(chunk)
-            if len(docs) != len(chunk):
-                raise RuntimeError(
-                    f"Stanza bulk_process returned {len(docs)} docs for {len(chunk)} texts"
-                )
-            for text, doc in zip(chunk, docs):
-                out.append(self._entities_from_stanza_doc(doc, text))
+            found = cache.get(chunk) if cache is not None else {}
+            unread = [t for t in dict.fromkeys(chunk) if t not in found]
+            if unread:
+                docs = self.stanza_pipeline.bulk_process(unread)
+                if len(docs) != len(unread):
+                    raise RuntimeError(
+                        f"Stanza bulk_process returned {len(docs)} docs for {len(unread)} texts"
+                    )
+                new = {text: doc.ents for text, doc in zip(unread, docs)}
+                if cache is not None:
+                    cache.put(new)
+                found.update(new)
+            out.extend(self._entities_from_stanza(found[text], text) for text in chunk)
             if on_progress is not None:
                 on_progress(len(chunk))
         return out
@@ -702,7 +709,7 @@ class NERExtractor:
                 except (ValueError, IndexError):
                     continue
         
-        return list(set(ages))  # Remove duplicates
+        return sorted(set(ages))
     
     def merge_with_pattern_results(
         self,
@@ -729,7 +736,7 @@ class NERExtractor:
         ner_orgs = set(ner_entities.get('organizations', []))
         
         # Combine and deduplicate
-        all_orgs = list(pattern_orgs | ner_orgs)
+        all_orgs = sorted(pattern_orgs | ner_orgs)
         merged['agencies_involved'] = all_orgs
         
         # Add NER entities to ml_features
@@ -791,7 +798,7 @@ class NERExtractor:
         existing_agencies = enhanced_case.get('agencies_involved', [])
         if existing_agencies:
             # Merge NER organizations with existing
-            all_agencies = list(set(existing_agencies + entities['organizations']))
+            all_agencies = sorted(set(existing_agencies + entities['organizations']))
             enhanced_case['agencies_involved'] = all_agencies
         else:
             # Use NER organizations if no pattern processing results
