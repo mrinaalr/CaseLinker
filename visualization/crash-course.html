@@ -1480,7 +1480,8 @@
       if (!st || keys.some((k) => st[k] == null)) return;
       const f = (n) => Number(n).toLocaleString("en-US");
       const line = SLIDES.find((x) => x.id === "what").points[0];
-      line[1] = `${f(st.total_cases)} case narratives, ${f(st.unique_features)} extracted features, ${f(st.unique_organizations)} distinct law-enforcement agencies, ${f(st.source_count)} sources. Per-source coverage is on Sources.`;
+      const court = (st.corpus || {}).pacer;
+      line[1] = `${f(st.total_cases)} case narratives, ${court ? `${f(court)} court cases, ` : ""}${f(st.unique_features)} extracted features, ${f(st.unique_organizations)} distinct law-enforcement agencies, ${f(st.source_count)} sources. Per-source coverage is on Sources.`;
       if (SLIDES[state.i] && SLIDES[state.i].id === "what") renderSlide();
     }).catch(() => {});
   </script>
