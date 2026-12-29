@@ -4,7 +4,7 @@ from urllib.robotparser import RobotFileParser
 
 import pytest
 
-from collector.http_policy import COLLECTOR_UA, HostPolicy, RobotsDenied, _crawl_delay
+from collector.http_policy import COLLECTOR_UA, BlockedHost, HostPolicy, RobotsDenied, _crawl_delay
 
 
 class _Resp:
@@ -124,3 +124,31 @@ def test_allow_wins_equal_length_tie_and_specific_agent_overrides_star():
         "User-agent: *\nDisallow: /\n\nUser-agent: CaseLinkerCollector\nAllow: /news/\n"
     )
     specific_policy.acquire("https://example.gov/news/1")
+
+
+@pytest.mark.parametrize("status", [500, 502, 503])
+def test_server_error_robots_blocks_without_caching(status):
+    def get(_url, _headers):
+        return _Resp(status)
+
+    policy = HostPolicy(session_get=get, gap_s=0)
+
+    with pytest.raises(BlockedHost) as exc:
+        policy.acquire("https://example.gov/news/one")
+
+    assert exc.value.status == status
+    assert "example.gov" not in policy._rules
+
+
+def test_server_error_robots_retries_next_request():
+    responses = [_Resp(503), _Resp(200, "User-agent: *\nAllow: /\n")]
+
+    def get(_url, _headers):
+        return responses.pop(0)
+
+    policy = HostPolicy(session_get=get, gap_s=0)
+
+    with pytest.raises(BlockedHost):
+        policy.acquire("https://example.gov/news/one")
+
+    policy.acquire("https://example.gov/news/one")

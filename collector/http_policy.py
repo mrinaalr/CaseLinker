@@ -111,6 +111,8 @@ class HostPolicy:
             rules = _HostRules(rules=(), crawl_delay=0.0, blocked=True)
             self._rules[host] = rules
             raise BlockedHost(robots_url, 403)
+        if 500 <= status <= 599:
+            raise BlockedHost(robots_url, status)
         body = ""
         if status == 200:
             body = getattr(response, "text", "") or ""
