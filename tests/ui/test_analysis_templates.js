@@ -15,7 +15,8 @@ if (start < 0 || end < 0) {
   process.exit(1);
 }
 let script = html.slice(start + "<script>\n".length, end);
-script += "\nglobalThis.__askBuild = build;\n})();\n";
+// build() with the documents to read; filed says which court cases a release has. The page starts with both.
+script += "\nglobalThis.__askBuild = function (q, documents, filed) { scope = documents || scope; filedAs = filed || {}; return build(q); };\nglobalThis.__askScope = scope;\n})();\n";
 
 function el() {
   return {
@@ -36,7 +37,16 @@ global.document = {
 };
 
 eval(script);
-const build = globalThis.__askBuild;
+
+// Print the query of [question, scope, filed] triples, for a test that runs them (tests/graphs/test_analysis_page_queries.py).
+if (process.argv[2] === "--queries") {
+  const asked = JSON.parse(fs.readFileSync(0, "utf8"));
+  console.log(JSON.stringify(asked.map(([q, documents, filed]) => (globalThis.__askBuild(q, documents, filed) || {}).sparql)));
+  process.exit(0);
+}
+
+if (globalThis.__askScope !== "all") throw new Error("the page no longer starts with press and court cases");
+const build = (q) => globalThis.__askBuild(q, "press");
 
 function sparql(q) {
   const t = build(q);
@@ -90,8 +100,8 @@ if (!list || list.limited !== 50) {
 
 const posPlace = (abbr) => new RegExp('\\?case dcterms:spatial \\?place \\. FILTER\\(REGEX\\(STR\\(\\?place\\), "/location/\\[\\^/\\]\\*-' + abbr + '\\(');
 const negPlace = (abbr) => new RegExp('FILTER NOT EXISTS \\{ \\?case dcterms:spatial \\?noPlace \\. FILTER\\(REGEX\\(STR\\(\\?noPlace\\), "/location/\\[\\^/\\]\\*-' + abbr + '\\(');
-const posPlat = (slug) => new RegExp('\\n    <[^>]*/platform/' + slug + '> a cac-core:DigitalSystemEntity \\.');
-const negPlat = (slug) => new RegExp('FILTER NOT EXISTS \\{ <[^>]*/platform/' + slug + '> a cac-core:DigitalSystemEntity');
+const posPlat = (slug) => new RegExp('\\n    \\?case a cac:CACInvestigation \\. <[^>]*/platform/' + slug + '> a cac-core:DigitalSystemEntity \\.');
+const negPlat = (slug) => new RegExp('FILTER NOT EXISTS \\{ \\?case a cac:CACInvestigation \\. <[^>]*/platform/' + slug + '> a cac-core:DigitalSystemEntity');
 
 const tipFl = sparql("cases without a CyberTip in Florida");
 if (!/FILTER NOT EXISTS \{ \?case uco-core:object \?noTip/.test(tipFl)) throw new Error("without a CyberTip did not exclude the CyberTip:\n" + tipFl);

@@ -34,10 +34,12 @@ Live: [Search](https://caselinker.up.railway.app/search) · [Analysis](https://c
 | **LLM** | Natural-language questions over **stats / SQL-shaped** answers | `/api/llm/chat` (function-calling over DB stats) | API + MCP `llm_chat` |
 | **Graph** | Browse / compare CAC case graphs, Q1–Q3 evidence | RDF under `ontology/graph_output/` + APIs | `/patterns` |
 | **Explore** | Walk w3id IRIs: case, provenance, passages | `/resource/*` content negotiation | `/explore` |
-| **SPARQL** | Formal graph queries (platforms, steps, agencies, PACER kgs, …) | Oxigraph `GET\|POST /sparql` | API + Analysis + Graph + MCP `sparql_query`; guide `ontology/docs/SPARQL.md` |
+| **SPARQL** | Formal graph queries (platforms, steps, agencies, court cases, …) | Oxigraph `GET\|POST /sparql` | API + Analysis + Graph + MCP `sparql_query`; guide `ontology/docs/SPARQL.md` |
 | **MCP tools** | Agents do the above without the browser | REST wrappers + MCP-only graph helpers + collector | `caselinker_mcp/` |
 
 **Facet vs SPARQL (short):** facets slice the **tabular** case store (extracted features). SPARQL queries the **graph** store (CASE/UCO/CAC + PACER named graphs). Same corpus story, different representation. Use Search for cohort exploration; use SPARQL when the question is relational over ontology edges.
+
+**Scope:** search, statistics and analysis read press releases and court cases as one corpus. A release and its court case count once. `scope=press` or `scope=pacer` keeps to one of them (API, MCP, `--scope` on the command line, the switch on `/analysis`).
 
 ---
 

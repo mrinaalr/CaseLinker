@@ -14,7 +14,7 @@ Operator scripts, run from the repo root. **Writes** names what a script changes
 
 | Script | Does | Writes |
 |---|---|---|
-| [`ingest_all_pdfs.sh`](run/ingest_all_pdfs.sh) · [`ingest_grouped.py`](run/ingest_grouped.py) | Ingest repo-root PDFs through `src/main.py` | DB |
+| [`ingest_all_pdfs.sh`](run/ingest_all_pdfs.sh) · [`ingest_grouped.py`](run/ingest_grouped.py) | Ingest PDFs through `src/main.py`; court filings of one run are read together, last | DB |
 | [`import_corpus_from_api.py`](run/import_corpus_from_api.py) | Pull production through `CaseLinker-Key` into a local DB | `caselinker.db` |
 | [`reresolve_assertions.py`](run/reresolve_assertions.py) | Re-run field resolution over stored assertions; no re-extraction | DB resolutions |
 | [`llm_residue_pass.py`](run/llm_residue_pass.py) | LLM pass over open mentions (`CASELINKER_LLM=1`) | DB assertions |
@@ -22,7 +22,7 @@ Operator scripts, run from the repo root. **Writes** names what a script changes
 | [`backfill_case_fingerprints.py`](run/backfill_case_fingerprints.py) | Content fingerprint per case id; never renumbers | DB (`--sqlite`/`--postgres`); `--report-*` read only |
 | [`compute_person_spans.py`](run/compute_person_spans.py) | Person-name offsets via Stanza; no name strings | spans file (`--out`) |
 | [`migrate_person_names.py`](run/migrate_person_names.py) | Replace stored names with per-case tokens | DB with `--apply` |
-| [`precompute_clusters.py`](run/precompute_clusters.py) | Slim cluster / revolver rows | Postgres, Redis |
+| [`precompute_clusters.py`](run/precompute_clusters.py) | Slim cluster / revolver rows for each scope: all, press | Postgres, Redis |
 | [`rebuild_platform_affordance_evidence.py`](run/rebuild_platform_affordance_evidence.py) | Rebuild evidence when corpus identity changes | `ontology/platform_affordance_evidence/`; `--check` read only |
 | [`propose_compiled_rule.py`](run/propose_compiled_rule.py) | Draft a compiled rule from confirmed quotes | – |
 | [`train_triage_model.py`](run/train_triage_model.py) | Train triage classifiers | `models/` |

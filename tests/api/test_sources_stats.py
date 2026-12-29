@@ -2,12 +2,15 @@
 
 import ast
 import re
+import sys
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "run"))
+from feature_count import source_count_key  # noqa: E402
 
 
 def _load_builder(rows):
@@ -27,7 +30,8 @@ def _load_builder(rows):
             return rows
 
     namespace = {"re": re, "datetime": datetime, "timezone": timezone, "Dict": Dict, "List": List,
-                 "Any": Any, "Optional": Optional, "storage": Storage()}
+                 "Any": Any, "Optional": Optional, "storage": Storage(),
+                 "_source_count_key": source_count_key}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), "main_sources_stats", "exec"), namespace)
     return namespace["_build_sources_stats"]
 
@@ -51,6 +55,13 @@ class SourcesStatsTest(unittest.TestCase):
         self.assertEqual(self.stats["sources"]["NCMEC"]["count"], 2)
         self.assertEqual(self.stats["sources"]["UNKNOWN"]["count"], 1)
         self.assertNotIn("NEWYORK_SP", self.stats["sources"])
+
+    def test_source_count_joins_the_doj_feeds_that_share_a_card(self):
+        self.assertEqual(self.stats["source_count"], 4)
+        rows = self.ROWS + [("doj_ceos_2024_001", "DOJ CEOS", "2024-01-01"), ("doj_ai_csam_2024_001", "DOJ AI CSAM", "2024-01-01"),
+                            ("doj_safe_childhood_2024_001", "DOJ SAFE CHILDHOOD", "2024-01-01")]
+        stats = _load_builder(rows)()
+        self.assertEqual((len(stats["sources"]), stats["source_count"]), (7, 5))
 
     def test_year_span_reads_the_calendar_year_not_a_timezone_shifted_one(self):
         ny = self.stats["sources"]["NEWYORK SP"]

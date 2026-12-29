@@ -79,6 +79,7 @@ In `pacer-v1` the stated-means rule ties no feature to an agreed act (one known 
 | `derive.derive(bundle, threshold)` | Per track: chains with steps (action, $O_{i}$, levels A and B, outcome, interruptions), unordered pairs, possible-identity pairs, time conflicts, excluded events |
 | `derive.derived_json(...)` | The same, as deterministic JSON |
 | `afh.release_analysis(threshold, case_id)` | $\mathrm{Aff}(c)$, $H(c)$, $\psi$, coverage identity and per-track chain counts for a dataset (`/api/lifecycle/analysis`) |
+| `court.build_payload(cases)` | The court side of `/lifecycle`: each stored court case as dated offenses and legal stages, with what the platform offered on those dates, and the median days between stages (`/api/lifecycle/cases?source=court`) |
 | `payload.build_payload()` | The `/lifecycle` payload: events with roles, standing, dates, affordances, harms and page provenance; relations; per-track chains at both thresholds (`/api/lifecycle/cases`) |
 | `digest.release_digest(root, registry)` | The analysis frame: chains, stated platforms, registry candidates, documented feature use, researcher notes |
 | `claims.claims(step)` | The same step split into coded platform interactions, candidates, and documented use. Candidates are not copied into $O_{i}$ |

@@ -14,6 +14,7 @@ _STORAGE_LAYER = _REPO_ROOT / "src" / "storage"
 if str(_STORAGE_LAYER) not in sys.path:
     sys.path.insert(0, str(_STORAGE_LAYER))
 
+from caselinker.analysis.scope import cases_in_scope, court_cases  # noqa: E402
 from caselinker.storage.facet_tree import DEFAULT_FACET_ORDER, FacetTreeNode, build_facet_tree, cohort_members_for_path, count_nodes, distinct_field_values, enrich_cases_with_era_period, facet_order_subset, filter_cases_by_constraints, max_tree_depth  # noqa: E402
 from caselinker.storage.storage import CaseStorage  # noqa: E402
 
@@ -94,15 +95,19 @@ def _path_tuples(raw_path: List[Dict[str, str]]) -> List[Tuple[str, str]]:
     return out
 
 
-def load_cases_by_ids(case_ids: Sequence[str]) -> List[Dict[str, Any]]:
+def load_cases_by_ids(case_ids: Sequence[str], scope: str = "all") -> List[Dict[str, Any]]:
+    """The requested cases of a scope. A court case can be asked for by its own id unless the scope is press."""
     db = _db_path()
     if not db.exists():
         raise FileNotFoundError(f"Database not found: {db}")
     storage = CaseStorage(str(db))
-    all_cases = storage.get_all_cases(include_raw_data=False) or []
-    enrich_cases_with_era_period(all_cases)
     want = {cid.strip() for cid in case_ids if cid and cid.strip()}
-    return [c for c in all_cases if str(c.get("id") or "") in want]
+    by_id = {str(c.get("id") or ""): c for c in cases_in_scope(storage, scope)}
+    if scope == "all":
+        by_id = {**{c["id"]: c for c in court_cases(storage)}, **by_id}
+    found = [case for case_id, case in by_id.items() if case_id in want]
+    enrich_cases_with_era_period(found)
+    return found
 
 
 def load_pacer_case_ids(min_confidence: str = "low") -> List[str]:

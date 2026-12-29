@@ -68,7 +68,7 @@
         </div>
         <div class="detail" id="d-source">
           <strong>Public case reports from <span data-k="source_count">76</span> agencies and task forces</strong>
-          <p>ICAC task force and police releases, state attorneys general, DOJ and NCMEC reports, and federal court records from PACER. Everything was public before CaseLinker read it.</p>
+          <p>ICAC task force and police releases, state attorneys general, DOJ and NCMEC reports, and federal court filings from PACER and RECAP. Everything was public before CaseLinker read it.</p>
           <ul>
             <li><span data-k="source_count">76</span> sources. Each listing is fetched, every URL probed, and only public documents are downloaded</li>
             <li>Each case keeps its source, URL and fetch time, so any value can be traced back to a document</li>
@@ -95,6 +95,7 @@ cases = case_batching(text, org=<span class="k">"azicac"</span>)   <span class="
           <ul>
             <li>PDFs and web releases become one plain-text format, so every later step reads the same thing</li>
             <li>Boilerplate and links are stripped, then each source's date and heading pattern splits the text into one case per release</li>
+            <li>Court filings are recognized by their first page and grouped into one case per prosecution</li>
             <li>A content fingerprint stops the same release entering the corpus twice</li>
             <li>Person names are masked in everything public; only their character offsets are kept</li>
           </ul>
@@ -139,7 +140,7 @@ resolution → one value per field, disagreements go to review</div>
 
 ontology/graph_output/*.ttl | *.jsonld     <span class="c"># one CAC graph + one provenance graph per case</span>
 
-Oxigraph behind /sparql                    <span class="c"># 14,564 case graphs, 14,564 provenance graphs, PACER</span></div>
+Oxigraph behind /sparql                    <span class="c"># 14,564 press and 347 court case graphs, provenance for each</span></div>
           <ul>
             <li>Every extractor's answer is stored, not only the winning value, so a resolution can be re-run or audited</li>
             <li>Redis caches the heavy API responses, so the facet tree and cluster pages answer in milliseconds</li>
@@ -166,7 +167,7 @@ https://w3id.org/caselinker/resource/case/{id}             <span class="c"># the
 https://w3id.org/caselinker/resource/case/{id}/provenance  <span class="c"># oa:Annotation per value</span></div>
           <ul>
             <li>Every case, step, agency, platform and location has a persistent w3id IRI, so a result can be cited and dereferenced; <a href="/explore">Explore</a> walks them</li>
-            <li>PACER court records are coded as documented event graphs, with their sources, and shown as trajectories on <a href="/lifecycle">state machines</a>.</li>
+            <li>Federal court filings are read by rules into court cases and linked to the press release about them. The 30 cases of Affordances for Harm are coded act by act. Both are on <a href="/lifecycle">state machines</a>.</li>
             <li>Facet cohorts, clustering and triage run over the case table and come back through the API</li>
           </ul>
           <div class="chips"><span class="cl-chip">CAC Ontology</span><span class="cl-chip">UCO</span><span class="cl-chip">CASE</span><span class="cl-chip">Web Annotation</span><span class="cl-chip">PROV</span></div>
@@ -188,7 +189,7 @@ https://w3id.org/caselinker/resource/case/{id}/provenance  <span class="c"># oa:
 
 /sparql         <span class="c"># GET | POST, read-only</span>
 
-/mcp /mcp-http  <span class="c"># 63 tools locally, 48 hosted: corpus, facets, graphs, SPARQL, triage</span></div>
+/mcp /mcp-http  <span class="c"># 65 tools locally, 49 hosted: corpus, facets, graphs, SPARQL, triage</span></div>
           <ul>
             <li>Production runs on Railway with PostgreSQL; a local clone runs on SQLite against the live SPARQL store</li>
             <li>Explore in the browser, query the public APIs from a script, or use an agent with the MCP server</li>

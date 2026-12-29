@@ -21,7 +21,7 @@ from caselinker.storage.storage import CaseStorage  # noqa: E402
 
 COURT, PRESS = "pacer_x_case_001", "tx_ag_2021_001"
 KEY = {"CaseLinker-Key": "k-test"}
-AFFIDAVIT = STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nQuillon Marden wrote to Minor Victim 1 on Snapchat.\n"
+AFFIDAVIT = STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nQuillon Marden wrote to Minor Victim 1 on Snapchat.\nHe drove to El Paso to meet Minor Victim 1.\n"
 
 
 @pytest.fixture(scope="module")
@@ -36,8 +36,9 @@ def client(tmp_path_factory):
     generate_graphs(load_all_case_ids(folder / "t.db"), folder / "out", db_path=folder / "t.db")
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(config, "DATABASE_PATH", str(folder / "t.db"))
-        for name in ("DATABASE_URL", "REDIS_URL", "OXIGRAPH_URL"):
+        for name in ("DATABASE_URL", "OXIGRAPH_URL"):
             patch.delenv(name, raising=False)
+        patch.setenv("REDIS_URL", "")  # unset means the Redis of this machine
         patch.setenv("PYTHON_DOTENV_DISABLED", "1")
         patch.setenv("CASELINKER_NO_WARMUP", "1")
         spec = importlib.util.spec_from_file_location("caselinker_court_views_app", ROOT / "run" / "main.py")

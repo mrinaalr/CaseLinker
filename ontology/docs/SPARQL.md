@@ -98,9 +98,54 @@ Instance IRIs are minted under `https://w3id.org/caselinker/resource/`. The SPAR
 
 `dcterms:identifier` on a `cac:CACInvestigation` is the CaseLinker `case_id` (e.g. `nj_ag_2017_001`).
 
+### Court cases
+
+A court case read from its filings is a case like any other: named graph `https://w3id.org/caselinker/resource/case/{case_id}`, `cac:CACInvestigation`, the same charges, platforms, agencies, victims and sentences. Its id starts with `pacer_`. What only a court case has:
+
+- **Filings.** `?inv uco-core:object ?filing`, typed `cac-legal:Indictment`, `cac-legal:CriminalComplaint`, `cac-legal:CriminalInformation` or `cac-core:Artifact`, with `dcterms:type`, a date, and `dcterms:references` to every charge, sentence, age and platform it states.
+- **The way to the press release.** A `uco-core:Relationship` whose `uco-core:source` is the court case and whose `uco-core:target` is the press case. Its label says how the two were matched.
+
+- **Offenses.** `?inv uco-core:object ?offense`, a `cac-core:Event` with `dcterms:type` (the offense), its dates, its charge and the platform the count names.
+- **Legal stages.** A `cac-core:Phase` for each stage the filings show, dated, with `cac-legal:transitionsToPhase` to the next.
+
+Labels say CSAM. Where the source says child pornography, a charge keeps those words as `skos:altLabel`.
+
+From a press release to the sentences in its court case:
+
+```sparql
+PREFIX cac-legal: <https://cacontology.projectvic.org/legal-outcomes#>
+PREFIX uco-core:  <https://ontology.unifiedcyberontology.org/uco/core/>
+PREFIX dcterms:   <http://purl.org/dc/terms/>
+SELECT DISTINCT ?release ?courtCase ?months WHERE {
+  ?link a uco-core:Relationship ; uco-core:source ?court ; uco-core:target ?press .
+  ?press dcterms:identifier ?release .
+  ?court dcterms:identifier ?courtCase ; uco-core:object ?filing .
+  ?filing dcterms:type "judgment" ; dcterms:references ?sentence .
+  ?sentence cac-legal:sentenceDurationMonths ?months .
+}
+LIMIT 50
+```
+
+How long cases take from charge to sentence, by their dated stages:
+
+```sparql
+PREFIX cac-legal: <https://cacontology.projectvic.org/legal-outcomes#>
+PREFIX dcterms:   <http://purl.org/dc/terms/>
+PREFIX gufo:      <http://purl.org/nemo/gufo#>
+PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?case ?from ?charged ?sentenced WHERE {
+  ?phase cac-legal:transitionsToPhase+ ?last ; rdfs:label ?from ; gufo:hasBeginPointInXSDDate ?charged .
+  ?last rdfs:label "sentenced" ; gufo:hasBeginPointInXSDDate ?sentenced .
+  FILTER(?from IN ("charged", "indicted") && NOT EXISTS { ?before cac-legal:transitionsToPhase ?phase })
+  BIND(REPLACE(STR(?phase), "^.*/case/([^/]+)/.*$", "$1") AS ?case)
+}
+ORDER BY ?charged
+LIMIT 200
+```
+
 ### PACER graphs
 
-Press-release case graphs and PACER court-record graphs are different datasets:
+Case graphs and the coded PACER records of the state machines are different datasets:
 
 | Family | Named graph | Source | Load |
 |---|---|---|---|
@@ -169,13 +214,13 @@ LIMIT 50
 
 | Fact | How to read it |
 |---|---|
-| Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (local sqlite / live Postgres **14,564**) |
-| Extracted features / agencies | `GET /api/stats` → `unique_features` **345,254**, `unique_organizations` **5,161** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
-| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (live store **14,564**) |
-| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (live store **14,564**) |
-| Named graphs (press release) | one per case + one provenance graph; **14,564** cases live |
-| Quads in named graphs | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }` (live store **9,656,491**. A triple in two named graphs counts twice.) |
-| Named graphs | **29,211**: 14,564 case + 14,564 provenance + 82 PACER (30 evidence, 25 trajectory, 27 observation) + `urn:caselinker:pacer-release:pacer-v2` |
+| Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (**14,564**; `press`, `pacer` and `linked` count each kind) |
+| Extracted features / agencies | `GET /api/stats` → `unique_features` **348,821** (press **345,254**, court **3,567**), `unique_organizations` **5,161** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
+| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (**14,911**: 14,564 press + 347 court) |
+| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (**14,911**: 14,564 press + 347 court) |
+| Named graphs (press release) | one per case + one provenance graph; **14,564** cases |
+| Quads in named graphs | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }` (about **9.9 million**. A triple in two named graphs counts twice.) |
+| Named graphs | **29,905**: 14,911 case + 14,911 provenance + 82 PACER (30 evidence, 25 trajectory, 27 observation) + `urn:caselinker:pacer-release:pacer-v2` |
 | Graph generation time | `dcterms:created` / `dcterms:modified` on the investigation (remap time, not offense date) |
 | Public source | `dcterms:source` (press-release URL); `dcterms:publisher` (source label) |
 | Reload | bulk load into an empty store, `python3 scripts/oxigraph/rebuild_oxigraph.py` ([Reloading the store](#reloading-the-store)) |

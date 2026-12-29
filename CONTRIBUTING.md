@@ -45,7 +45,7 @@ The roadmap is a compass, and a rough one at that. Ideas within CaseLinker are w
 
 ## Forking and extending CaseLinker
 
-CaseLinker is built for one challenge: collecting and analyzing public and collected data for ICAC research. The same architecture should be able to adapt well beyond it. The processing layer is where domain knowledge lives, so a fork can retune it for other fields, such as financial investigation, or be used to turn PDFs relating to business operations into interoperable knowledge graphs.
+CaseLinker is built for one challenge: collecting and analyzing public and collected data for ICAC research. The same architecture should be able to adapt well beyond it. The processing layer is where domain knowledge lives: a new kind of document is [one module](https://github.com/mrinaalr/CaseLinker/blob/main/src/processing/README.md#document-kinds) that says how its files are recognized and read. A fork can retune that layer for other fields, such as financial investigation, or be used to turn PDFs relating to business operations into interoperable knowledge graphs.
 
 CaseNoesis is where we are exploring this more general direction: a broader extraction layer on the same ingestion, storage, analysis, and agent pipeline. If you want to turn your own data into graphs, `pip install caselinker` and the CASE-UCO SDK are good places to start.
 
