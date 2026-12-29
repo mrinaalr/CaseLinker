@@ -168,7 +168,8 @@ def test_pages_that_do_not_say_stay_together(tmp_path):
 
 def test_an_exhibit_stamped_in_another_case_does_not_cut_the_filing(tmp_path):
     other = "2:19-cr-00001-XYZ"
-    pages = [stamp(5, n, 4) + (stamp(77, n - 1, 3, other) if n > 1 else CAPTION + "PLEA AGREEMENT\n") + BODY + str(n) for n in (1, 2, 3, 4)]
+    pages = [stamp(5, 1, 4) + CAPTION + "PLEA AGREEMENT\n" + BODY]
+    pages += [stamp(77, page, 1, other) + stamp(5, page, 4) + f"{BODY}{page}" for page in (2, 3, 4)]
     [case] = cases(pdf(tmp_path / "pacer_x_case_001.pdf", pages))
     assert shape(case) == [("plea_agreement", "5", 1, 4)]
 
@@ -261,7 +262,9 @@ def test_a_scan_under_a_court_stamp_is_read(tmp_path):
     doc = pymupdf.open()
     page = doc.new_page()
     page.insert_image(page.rect, stream=image)
-    page.insert_text((36, 20), stamp(22, 1, 1).strip(), fontsize=8)
+    long_stamp = stamp(22, 1, 1).strip() + "   PageID.1234   Filed in the District of Arizona on 01/02/20"
+    assert len(long_stamp) > pacer.MIN_PAGE_CHARS
+    page.insert_text((36, 20), long_stamp, fontsize=8)
     doc.save(str(tmp_path / "pacer_x_case_001.pdf"))
     [case] = cases(tmp_path / "pacer_x_case_001.pdf")
     [only] = case["filings"]
