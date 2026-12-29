@@ -375,3 +375,18 @@ def test_a_kind_cannot_replace_another(ticket):
     for name in ("ticket", "pacer", "press_release"):
         with pytest.raises(ValueError):
             document_kinds.register_kind(name, batch=lambda _paths: [])
+
+
+def test_a_filing_is_dated_by_the_court_stamp():
+    from caselinker.processing.document_kinds.pacer import Page, _filed_on
+
+    def on(text, kind="complaint"):
+        return _filed_on([Page(1, text, "text_layer")], kind)
+
+    assert on("Case 5:21-cr-00417-ABC   Document 1   Filed 03/09/21   Page 1 of 7\nCOMPLAINT") == "2021-03-09"
+    assert on("Case 5:21-cr-00417-ABC Document 1\nFiled 03/09/2021 Page 1 of 7\n") == "2021-03-09"  # wrapped
+    exhibit = "Case 2:19-cr-00001 Document 3 Filed 01/02/19 Page 1 of 1\nCase 5:21-cr-00417 Document 9 Filed 04/05/21 Page 2 of 7\nCase 5:21-cr-00417 Document 9 Filed 04/05/21 Page 2 of 7"
+    assert on(exhibit) == "2021-04-05"  # the other case's stamp was already on the exhibit
+    assert on("On 02/03/2020 the report was Filed 02/04/2020 with the police.") is None  # no court stamp
+    assert on("Case 5:21-cr-00417 Document 1 Filed 13/45/21 Page 1 of 7") is None
+    assert on("CRIMINAL DOCKET FOR CASE #: 5:21-cr-00417\nDate Filed: 03/10/2021\nDate Terminated: 05/01/2022", "docket") == "2021-03-10"

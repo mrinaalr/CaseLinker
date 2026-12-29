@@ -4,7 +4,7 @@ A row in ``cases`` is one press release and stays that way. A court case has its
 filings, every fact read from them, and the press cases about the same prosecution:
 
     document_cases        one per court case, in the shape of a row in ``cases``
-    document_filings      its filings: type, docket entry, pages. No text.
+    document_filings      its filings: type, docket entry, date, pages. No text.
     document_facts        each value with its filing, page, standing and a short masked snippet
     document_case_links   court case <-> press case, and how the pair was found
 
@@ -49,6 +49,7 @@ _SCHEMA = (
         doc_type TEXT NOT NULL,
         type_from TEXT,
         docket_entry TEXT,
+        filed TEXT,
         first_page INTEGER,
         last_page INTEGER,
         scanned_pages INTEGER,
@@ -164,9 +165,10 @@ def write_document_cases(cursor: Any, cases: Sequence[Dict[str, Any]], dialect: 
         for position, filing in enumerate(case.get("filings") or ()):
             entry = filing.get("docket_entry")
             cursor.execute(
-                _sql(dialect, f"INSERT INTO document_filings VALUES ({', '.join('?' * 10)})"),
+                _sql(dialect, f"INSERT INTO document_filings VALUES ({', '.join('?' * 11)})"),
                 (
                     case_id, position, filing["filing_id"], filing["doc_type"], filing.get("type_from"), None if entry is None else str(entry),
+                    filing.get("filed"),
                     filing.get("first_page"), filing.get("last_page"), filing.get("scanned_pages"),
                     filing.get("file_sha256"),
                 ),
@@ -214,6 +216,7 @@ def read_document_cases(cursor: Any, dialect: str = "sqlite", ids: Optional[Sequ
         case.setdefault("relationship_to_victim", "unknown")
         if case["date_start"] or case["date_end"]:
             case["date_range"] = {"start": case["date_start"], "end": case["date_end"]}
+        case["offense_dates"] = case["extracted_features"].get("offense_dates")
         case["linked_cases"] = linked.get(case["id"], [])
     return cases
 

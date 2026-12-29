@@ -29,6 +29,7 @@ import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -119,6 +120,8 @@ _STAMP_CASE = re.compile(r"\bCase\s*(?:No\.?)?\s*:?\s*(\d{1,2}):(\d{2})-([a-z]{2
 _STAMP_DOCUMENT = re.compile(r"\b(?:Document|Doc\.?(?:ument)?\s*#?|ECF\s+No\.?|Dkt\.?)\s*:?\s*(\d+(?:-\d+)?)\b", re.I)
 _STAMP_PAGE = re.compile(r"\bPage\s*:?\s*(\d+)\s+of\s+(\d+)\b", re.I)
 
+_STAMP_FILED = re.compile(r"\bFiled\s*:?\s*(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b", re.I)
+
 # Office, year, type, number. A district may give the same number out in each of its offices, so the
 # office counts. Captions often leave it out. The judge's initials change over a case and are ignored.
 Docket = Tuple[Optional[int], int, str, int]
@@ -130,6 +133,19 @@ class Stamp:
     entry: str
     page: int
     pages: int
+    filed: Optional[str] = None
+
+
+def _filed(text: str) -> Optional[str]:
+    """The date after "Filed", as 2024-05-23."""
+    found = _STAMP_FILED.search(text)
+    if not found:
+        return None
+    month, day, year = map(int, found.groups())
+    try:
+        return date(year + 2000 if year < 100 else year, month, day).isoformat()
+    except ValueError:
+        return None
 
 
 def stamps_on(text: str) -> List[Stamp]:
@@ -144,7 +160,7 @@ def stamps_on(text: str) -> List[Stamp]:
             document, page = _STAMP_DOCUMENT.search(text_), _STAMP_PAGE.search(text_)
             if document and page:
                 docket = (int(case.group(1)), int(case.group(2)), case.group(3).lower(), int(case.group(4)))
-                found.append(Stamp(docket, document.group(1), int(page.group(1)), int(page.group(2))))
+                found.append(Stamp(docket, document.group(1), int(page.group(1)), int(page.group(2)), _filed(text_)))
                 break
     return found
 
@@ -335,6 +351,14 @@ def _own_docket(pages: Sequence[Page]) -> Optional[Docket]:
     return counts.most_common(1)[0][0] if counts else None
 
 
+def _filed_on(pages: Sequence[Page], doc_type: Optional[str]) -> Optional[str]:
+    """When the filing was filed, from the court's stamp. A docket sheet states when the case was opened."""
+    if doc_type == "docket":
+        return _filed(pages[0].text)
+    own = _own_docket(pages)
+    return next((s.filed for page in pages for s in stamps_on(page.text) if s.docket == own and s.filed), None)
+
+
 def split_filings(pages: Sequence[Page]) -> List[Tuple[int, int, Optional[str]]]:
     """(first index, end index, docket entry) for each filing in a PDF."""
     own = _own_docket(pages)
@@ -457,6 +481,7 @@ def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
                     "doc_type": kind,
                     "type_from": filing.type_from,
                     "docket_entry": filing.entry,
+                    "filed": _filed_on(filing.pages, filing.doc_type),
                     "source_file": filing.path.name,
                     "file_sha256": file_sha256,
                     "first_page": filing.pages[0].number,

@@ -17,12 +17,13 @@ from caselinker import pipeline  # noqa: E402
 from caselinker.processing.document_kinds import cases_of_kind  # noqa: E402
 
 CAPTION = "IN THE UNITED STATES DISTRICT COURT\nFOR THE WESTERN DISTRICT OF TEXAS\nUNITED STATES OF AMERICA\nv.\nQUILLON MARDEN\nDefendant.\n"
+STAMP = "Case 5:21-cr-00417   Document {}   Filed {}   Page 1 of 1\n"
 INDICTMENT = (
-    CAPTION + "INDICTMENT\nTHE GRAND JURY CHARGES:\nCOUNT ONE\nOn or about March 3, 2021, within the Western District of Texas, the defendant\n"
+    STAMP.format(1, "03/09/21") + CAPTION + "INDICTMENT\nTHE GRAND JURY CHARGES:\nCOUNT ONE\nOn or about March 3, 2021, within the Western District of Texas, the defendant\n"
     "did knowingly persuade a minor.\nIn violation of Title 18, United States Code, Section 2422(b).\n"
 )
 JUDGMENT = (
-    CAPTION + "JUDGMENT IN A CRIMINAL CASE\nTHE DEFENDANT:\npleaded guilty to count(s) 1\n18 U.S.C. § 2422(b) Coercion and enticement of a minor 1\n"
+    STAMP.format(30, "02/01/22") + CAPTION + "JUDGMENT IN A CRIMINAL CASE\nTHE DEFENDANT:\npleaded guilty to count(s) 1\n18 U.S.C. § 2422(b) Coercion and enticement of a minor 1\n"
     "IMPRISONMENT\nThe defendant is hereby committed to the custody of the Bureau of Prisons to be imprisoned for a\ntotal term of: 120 months\n"
 )
 RELEASE = "WESTERN DISTRICT OF TEXAS - Quillon Marden, 41, was charged with enticing a minor on Kik."
@@ -66,7 +67,8 @@ def test_a_court_case_comes_back_in_the_shape_of_a_press_case(tmp_path, filings)
     got = exercise(_sqlite(tmp_path), filings)
     case = got["cases"][1]
     assert (case["id"], case["source"], case["document_kind"]) == ("pacer_x_case_001", "PACER", "pacer")
-    assert case["date_range"] == {"start": "2021-03-03", "end": "2021-03-03"}
+    assert case["date_range"] == {"start": "2021-03-09", "end": "2022-02-01"}  # filed, as a release is dated by its day
+    assert case["offense_dates"] == {"start": "2021-03-03", "end": "2021-03-03"}
     outcome = case["prosecution_outcome"]
     assert (json.loads(outcome["charges"]), json.loads(outcome["sentences"])) == ([{"charge": "coercion and enticement of a minor", "count": 1}], ["120 months"])
     assert case["linked_cases"] == [{"case_id": "tx_ag_2021_001", "method": "defendant"}]
@@ -75,7 +77,7 @@ def test_a_court_case_comes_back_in_the_shape_of_a_press_case(tmp_path, filings)
     press = _sqlite(tmp_path).get_all_cases(include_raw_data=False)[0]
     assert set(press) - set(case) <= {"created_at", "updated_at", "legal_context", "person_spans", "document_version_id", "extraction_run_id"}
     filed = got["cases"][0]["filings"]
-    assert [f["doc_type"] for f in filed] == ["indictment", "judgment"] and all(len(f["file_sha256"]) == 64 for f in filed)
+    assert [(f["doc_type"], f["filed"]) for f in filed] == [("indictment", "2021-03-09"), ("judgment", "2022-02-01")] and all(len(f["file_sha256"]) == 64 for f in filed)
     sentence = next(f for f in got["cases"][0]["facts"] if f["field"] == "prison_term")
     assert (sentence["value"]["months"], sentence["filing_id"], sentence["page"], sentence["standing"]) == (120, "judgment", 1, "JUDICIAL_FINDING")
 

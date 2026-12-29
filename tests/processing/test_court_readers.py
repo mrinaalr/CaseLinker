@@ -256,7 +256,8 @@ def test_case_has_the_shape_of_a_press_case():
         "booking_status": "sentenced",
         "sentences": ["240 months", "120 months supervised release"],
     }
-    assert features["date_range"] == {"start": "2020-05", "end": "2021-06"}
+    assert features["offense_dates"] == {"start": "2020-05", "end": "2021-06"}
+    assert features["date_range"] is None  # these filings carry no date
     assert features["legal_context"]["federal_districts"] == ["Western District of Texas"]
     assert features["legal_context"]["statutes"] == ["18 U.S.C. 2252A(a)(2)(A)", "18 U.S.C. 2422(b)"]
 
