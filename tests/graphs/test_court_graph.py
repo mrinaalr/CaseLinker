@@ -28,6 +28,8 @@ SUPERSEDING = (
 AFFIDAVIT = (
     STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nThe National Center for Missing and Exploited Children sent a CyberTip to the police.\n"
     "Minor Victim 1 was 13 years old. Quillon Marden wrote to her on Snapchat.\n"
+    "The CyberTip was submitted to NCMEC by Google. Agents executed a search warrant at his home.\n"
+    "They seized his laptop that day. A forensic examination of it revealed 70 images.\n"
 )
 PREFIXES = """
 PREFIX cac: <https://cacontology.projectvic.org#> PREFIX legal: <https://cacontology.projectvic.org/legal-outcomes#>
@@ -70,6 +72,13 @@ def test_a_walk_from_the_release_reaches_the_sentence_and_the_filing_that_states
     walk = """SELECT ?filing ?date ?months { ?press dcterms:identifier "tx_ag_2021_001" ; dcterms:relation ?court . ?court core:object ?filing .
               ?filing dcterms:date ?date ; dcterms:references ?sentence . ?sentence legal:sentenceDurationMonths ?months }"""
     assert ask(read(built, PRESS, COURT), walk) == [("judgment", "2022-02-01", "120")]
+
+
+def test_steps_of_the_investigation_are_the_nodes_a_press_case_has(built):
+    steps = "SELECT ?step { ?case cac:hasStep ?step . FILTER(CONTAINS(STR(?step), '/step/')) }"
+    assert ask(read(built, COURT), steps) == [("forensic-exam",), ("laptop",), ("search-warrant",)]
+    stated = "SELECT ?filing ?step { ?filing dcterms:references ?step . FILTER(REGEX(STR(?step), '/step/|/cybertip')) }"
+    assert ask(read(built, COURT), stated) == [("statement_of_facts", step) for step in ("cybertip", "forensic-exam", "google", "laptop", "search-warrant")]
 
 
 def test_a_release_with_no_court_case_has_no_such_edge(built):

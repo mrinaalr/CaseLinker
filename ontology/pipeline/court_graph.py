@@ -22,7 +22,6 @@ BASE = Namespace("https://w3id.org/caselinker/resource/")
 CAC = Namespace("https://cacontology.projectvic.org#")
 CAC_CORE = Namespace("https://cacontology.projectvic.org/core#")
 CAC_LEGAL = Namespace("https://cacontology.projectvic.org/legal-outcomes#")
-CAC_NCMEC = Namespace("https://cacontology.projectvic.org/us/ncmec#")
 UCO_CORE = Namespace("https://ontology.unifiedcyberontology.org/uco/core/")
 GUFO = Namespace("http://purl.org/nemo/gufo#")
 
@@ -129,8 +128,13 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
             nodes.append(BASE[f"jurisdiction/{_ascii_slug(value['name'])}"])
         elif field == "victim_age" and value["who"] == "child":
             nodes += [ages[str(value["age"])]] if str(value["age"]) in ages else []
-        elif field == "investigation" and value["what"] == "cybertip":
-            nodes += g.subjects(RDF.type, CAC_NCMEC.NCMECCybertipReport)
+        elif field == "investigation":
+            step = {"search_warrant": "step/search-warrant", "forensic_exam": "step/forensic-exam", "cybertip": "cybertip"}.get(value["what"])
+            if value["what"] == "device_seizure":
+                step = f"step/device-seizure/{_slug(value['device'])}"
+            elif value["what"] == "cybertip_reporter":
+                step = f"cybertip/reporter/{_slug(value['name'])}"
+            nodes += [BASE[f"case/{case_id}/{step}"]] if step else []
         for (filing_id, number), event in events.items():
             convicted = field == "conviction" and str(g.value(event, DCTERMS.type)) == csam(value["offense"])
             if number == fact.get("count_number") and (filing_id == fact["filing_id"] or convicted):
