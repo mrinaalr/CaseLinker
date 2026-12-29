@@ -69,6 +69,7 @@ _PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
 from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
 from caselinker.processing.terms import csam  # noqa: E402
 from caselinker.graphs import court_graph  # noqa: E402
+from caselinker.processing.court.case import states as court_states  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
@@ -1091,6 +1092,8 @@ class CaseToCAC:
         # re-deriving the numbering (#73).
         self.evidence_nodes: List[Tuple[str, str, str, URIRef]] = []
         case = _mask_case_people(case)
+        if case.get("filings"):
+            case = {**case, "locations": court_states(case)}  # a filing names its district, not a place
         cg = ConjunctiveGraph()
         self._bind_namespaces(cg)
 
