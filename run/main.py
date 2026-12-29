@@ -1127,27 +1127,40 @@ _facet_tree_cache_payload: Optional[Dict[str, Any]] = None
 _facet_tree_cache_key: Optional[tuple] = None
 
 
+def _facet_field_bad_request(message: str, unknown: List[str]) -> HTTPException:
+    """400 for a facet filter that names unknown fields or is malformed (never a silent no-filter)."""
+    return HTTPException(
+        status_code=400,
+        detail={
+            "error": message,
+            "unknown": unknown,
+            "allowed": [k for k, _ in DEFAULT_FACET_ORDER],
+        },
+    )
+
+
 def _parse_facet_constraints_param(raw: Optional[str]) -> Dict[str, List[str]]:
     """Query JSON: { field_key: [allowed values, ...], ... }; any tag on the case may match."""
     if not raw or not str(raw).strip():
         return {}
     try:
         obj = json.loads(raw)
-        if not isinstance(obj, dict):
-            return {}
-        valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
-        out: Dict[str, List[str]] = {}
-        for k, v in obj.items():
-            fk = str(k)
-            if fk not in valid_keys:
-                continue
-            if isinstance(v, list):
-                out[fk] = [str(x) for x in v if x is not None and str(x).strip() != ""]
-            elif v is not None and str(v).strip():
-                out[fk] = [str(v).strip()]
-        return out
-    except json.JSONDecodeError:
-        return {}
+    except json.JSONDecodeError as exc:
+        raise _facet_field_bad_request("facet_constraints must be a JSON object", []) from exc
+    if not isinstance(obj, dict):
+        raise _facet_field_bad_request("facet_constraints must be a JSON object", [])
+    valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
+    unknown = sorted(str(k) for k in obj if str(k) not in valid_keys)
+    if unknown:
+        raise _facet_field_bad_request("Unknown facet_constraints field(s)", unknown)
+    out: Dict[str, List[str]] = {}
+    for k, v in obj.items():
+        fk = str(k)
+        if isinstance(v, list):
+            out[fk] = [str(x) for x in v if x is not None and str(x).strip() != ""]
+        elif v is not None and str(v).strip():
+            out[fk] = [str(v).strip()]
+    return out
 
 
 def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
@@ -1155,6 +1168,7 @@ def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
 
     ``None`` (query param absent): full DEFAULT order.
     Present but empty (e.g. ``?include_facets=``): no partition fields — one cohort.
+    An unknown field name is a 400, not a silent drop.
     """
     if raw is None:
         return None
@@ -1163,8 +1177,10 @@ def _parse_include_facets_param(raw: Optional[str]) -> Optional[List[str]]:
         return []
     valid = {k for k, _ in DEFAULT_FACET_ORDER}
     parts = [p.strip() for p in s.split(",") if p.strip()]
-    filtered = [p for p in parts if p in valid]
-    return filtered or None
+    unknown = [p for p in parts if p not in valid]
+    if unknown:
+        raise _facet_field_bad_request("Unknown include_facets field(s)", unknown)
+    return parts or None
 
 
 def _redis_cache_payload_hash(obj: Any) -> str:
@@ -2117,6 +2133,8 @@ def get_facet_tree(
                 ttl=3600,
             )
         return payload
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-tree failed: %s", e)
         return {
@@ -2169,6 +2187,10 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
     small cohorts (n < 3) unless access_key matches the demo key.
     """
     try:
+        valid_keys = {k for k, _ in DEFAULT_FACET_ORDER}
+        unknown = sorted(str(k) for k in (body.facet_constraints or {}) if str(k) not in valid_keys)
+        if unknown:
+            raise _facet_field_bad_request("Unknown facet_constraints field(s)", unknown)
         current_count = get_case_count()
         rk = None
         if REDIS_AVAILABLE:
@@ -2217,6 +2239,8 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
         if REDIS_AVAILABLE and rk:
             set_cached(rk, out, ttl=3600)
         return out
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception("facet-cohort-members failed: %s", e)
         return {"error": str(e), "count": 0, "case_ids": None, "requires_access_key": False}
