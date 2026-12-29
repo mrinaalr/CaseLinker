@@ -170,6 +170,7 @@ def _parse_robots(body: str) -> tuple[tuple[_Rule, ...], float]:
     group_is_self = False
     group_is_star = False
     seen_rule = False
+    above_groups = True  # some sites put Crawl-delay before the first User-agent
 
     for raw in body.splitlines():
         line = raw.split("#", 1)[0].strip()
@@ -179,6 +180,7 @@ def _parse_robots(body: str) -> tuple[tuple[_Rule, ...], float]:
         key = key.strip().lower()
         value = value.strip()
         if key == "user-agent":
+            above_groups = False
             if seen_rule:
                 group_is_self = False
                 group_is_star = False
@@ -190,7 +192,7 @@ def _parse_robots(body: str) -> tuple[tuple[_Rule, ...], float]:
                 has_self_group = True
             continue
 
-        if not (group_is_self or group_is_star):
+        if not (group_is_self or group_is_star or (above_groups and key == "crawl-delay")):
             # Track whether a group exists even if it targets another agent so a later User-agent starts fresh.
             seen_rule = True
             continue
@@ -211,7 +213,7 @@ def _parse_robots(body: str) -> tuple[tuple[_Rule, ...], float]:
                 continue
             if group_is_self:
                 self_delay = parsed_delay
-            if group_is_star:
+            if group_is_star or above_groups:
                 star_delay = parsed_delay
 
     selected_rules = tuple(self_rules if has_self_group else star_rules)

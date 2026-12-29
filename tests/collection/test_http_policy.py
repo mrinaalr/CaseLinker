@@ -25,6 +25,12 @@ def test_crawl_delay_for_star_agent():
     assert _crawl_delay(body) == 10
 
 
+def test_crawl_delay_above_the_first_group_still_counts():
+    assert _crawl_delay("Crawl-delay: 10\n\nUser-agent: *\nDisallow: /wp-admin/\n") == 10
+    assert _crawl_delay("Crawl-delay: 10\n\nUser-agent: *\nCrawl-delay: 2\n") == 2
+    assert _crawl_delay("User-agent: OtherBot\nCrawl-delay: 10\n\nUser-agent: *\nDisallow:\n") == 0
+
+
 def test_disallow_search_and_pdf_and_year():
     body = """
 User-agent: *
