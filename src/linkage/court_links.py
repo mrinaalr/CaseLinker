@@ -121,16 +121,19 @@ def _state(district: str) -> str:
     return "state " + district.split("District of ", 1)[-1]
 
 
+def defendant_keys(filings: Iterable[Dict[str, Any]], district: Optional[str]) -> List[str]:
+    """A match key for each defendant on the captions, tied to the place."""
+    names = {name for filing in filings for name in caption_defendants(filing["pages"][0]["text"])} if district else ()
+    return sorted(_key("defendant", name, place) for name in names for place in (district, _state(str(district))))
+
+
 def court_keys(record: Dict[str, Any], district: Optional[str]) -> List[str]:
     """Match keys of a court case, read from its captions: each defendant and the case number, tied to the place."""
     if not district:
         return []
-    keys = set()
+    keys = set(defendant_keys(record["filings"], district))
     for filing in record["filings"]:
-        text = filing["pages"][0]["text"]
-        for name in caption_defendants(text):
-            keys |= {_key("defendant", name, district), _key("defendant", name, _state(district))}
-        for docket in extract_dockets(text)[:1]:  # the filing's own number comes first
+        for docket in extract_dockets(filing["pages"][0]["text"])[:1]:  # the filing's own number comes first
             keys.add(_key("docket", ".".join(map(str, docket)), district))
     return sorted(keys)
 
@@ -152,12 +155,17 @@ def press_keys(text: str, spans: Iterable[Sequence[int]], district: Optional[str
 
 
 def links_for(cases: Sequence[Dict[str, Any]], releases: Iterable[Tuple[str, str, Dict[str, Any], str]]) -> List[Tuple[str, str, str]]:
-    """(court case id, press case id, method) for every pair. ``releases`` yields (id, url, features, text)."""
+    """(court case id, press case id, method) for every pair. ``releases`` yields (id, url, features, text).
+
+    The method is ``codefendant`` when the release names a defendant of the case and not one its judgment names.
+    The sentence is then someone else's.
+    """
     named = {name: case["id"] for case in cases for name in (str(case["id"]).removeprefix(ID_PREFIX), *(case.get("file_keys") or ()))}
     wanted: Dict[str, Set[str]] = {}
     by_number_only: Set[str] = set()
     place: Dict[str, str] = {}
     year = {case["id"]: case.get("opened") for case in cases}
+    judged = {case["id"]: set(case.get("judged_keys") or ()) for case in cases}
     for case in cases:
         for key in case.get("link_keys") or ():
             wanted.setdefault(key, set()).add(case["id"])
@@ -178,11 +186,15 @@ def links_for(cases: Sequence[Dict[str, Any]], releases: Iterable[Tuple[str, str
             court = place[named[press_id]]
             known = bool(court and (district or states))
             by_file[(named[press_id], press_id)] = (district == court if district else _state(court)[6:] in states) if known else None
-        for key, method in press_keys(text, features.get("person_spans") or (), district, states).items():
+        keys = press_keys(text, features.get("person_spans") or (), district, states)
+        for key, method in keys.items():
             for case_id in wanted.get(key, ()):
                 if method == "defendant" and (case_id in by_number_only or _too_old(released, year[case_id])):
                     continue
                 found[(case_id, press_id)] = method  # a docket number comes after the names, so it wins
+        for case_id in {case_id for key, method in keys.items() if method == "defendant" for case_id in wanted.get(key, ())}:
+            if (case_id, press_id) in found and judged[case_id] and not judged[case_id] & set(keys):
+                found[(case_id, press_id)] = "codefendant"
     pointed = {case_id for case_id, _ in found}
     for pair, agrees in by_file.items():
         if agrees or (agrees is None and pair[0] not in pointed):
