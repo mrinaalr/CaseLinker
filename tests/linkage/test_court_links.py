@@ -43,6 +43,10 @@ def release(press_id="tx_ag_2021_001", text=NAMED, district=TEXAS, locations=(),
         ("UNITED STATES OF AMERICA\nv.\nQUILLON MARDEN  Case No. X\nINFORMATION\nPercival Stone\n", ["Quillon Marden"]),
         ("United States of America\nv. : Magistrate Percival Stone\nI, Corwin Vale, the undersigned complainant\n", []),  # nobody is guessed
         ("Letter from Quillon V. Marden Farrow\n", []),
+        ("UNITED STATES v.\n1\n2\nPERCIVAL STONE (CABN 154284)\nChief, Criminal Division\nQUILLON MARDEN,\nDefendant.\n", []),  # pleading paper
+        ("UNITED STATES v.\n1\n2\nPERCIVAL STONE\nActing United States Attorney\nISOLDE FARROW\n", []),
+        ("UNITED STATES OF AMERICA\nvs.\nQUILLON MARDEN\nUNITED STATES OF AMERICA by:\nPERCIVAL STONE\n", ["Quillon Marden"]),
+        ("UNITED STATES OF AMERICA\nv.\nJOHN DOE,\nDefendant.\n", []),
     ],
 )
 def test_defendants_of_a_caption(caption, names):
@@ -66,6 +70,9 @@ def test_one_person_one_key():
         (release(district=None), None),  # a name with no place
         (release(text="Quillon Farrow Marden's neighbour spoke."), "defendant"),
         (release(text="A man was charged."), None),
+        (release(text="Acting U.S. Attorney Quillon Marden announced the sentence."), None),
+        (release(text="He was sentenced by Senior U.S. District Judge\nQuillon Marden."), None),
+        (release(text="A judge sentenced attorney Quillon Marden to prison."), "defendant"),
     ],
 )
 def test_reasons_to_link(found, method):
