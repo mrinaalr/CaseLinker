@@ -148,8 +148,39 @@ def test_a_sentence_the_release_does_not_give_is_taken_from_the_judgment(mcp):
     assert case[OTHER]["outcome"] is None and both["from_court_filings"] == both["n_used"] == 1
     assert run(mcp.get_sentencing_stats([PRESS, OTHER], scope="press"))["n_used"] == 0
     court = run(mcp.get_sentencing_stats([PRESS, COURT, OTHER], scope="pacer"))
-    assert [row["outcome"] for row in court["cases"]] == ["custodial", "custodial", None]
+    assert [(row["outcome"], row["reason"]) for row in court["cases"]] == [("custodial", None), (None, "judgment_already_counted"), (None, "not_found")]
     assert "error" in run(mcp.get_sentencing_stats([PRESS], scope="court"))
+
+
+@pytest.fixture
+def link(client):
+    """Links the court case to a second release for one test."""
+    import caselinker_court_views_app as main
+
+    def add(method):
+        with sqlite3.connect(main.storage.db_path) as db:
+            db.execute("INSERT INTO document_case_links VALUES (?, ?, ?)", (COURT, OTHER, method))
+
+    yield add
+    with sqlite3.connect(main.storage.db_path) as db:
+        db.execute("DELETE FROM document_case_links WHERE press_case_id = ?", (OTHER,))
+
+
+def test_one_judgment_is_one_sentence_however_many_releases_are_about_it(mcp, link):
+    link("defendant")
+    got = run(mcp.get_sentencing_stats([PRESS, OTHER]))
+    assert (got["n_used"], got["custodial_months"]["n"], got["dropped"]["judgment_already_counted"]) == (1, 1, 1)
+
+
+def test_a_release_about_a_co_defendant_takes_no_sentence(mcp, link):
+    import caselinker_court_views_app as main
+    from caselinker.analysis.scope import cases_in_scope
+
+    link("codefendant")
+    assert run(mcp.get_sentencing_stats([OTHER]))["n_used"] == 0
+    case = {c["id"]: c for c in cases_in_scope(main.storage)}
+    assert "120 months" in case[PRESS]["prosecution_outcome"]["sentences"]
+    assert "120 months" not in str(case[OTHER]["prosecution_outcome"]) and case[OTHER]["court_case_ids"] == [COURT]
 
 
 @pytest.mark.parametrize("terms, expected", [
@@ -204,3 +235,11 @@ def test_the_precompute_script_stores_a_row_the_api_finds_for_press_and_for_both
     assert script.main() == 0
     asked = {scope: main.scoped_corpus(scope)[0] for scope in ("press", "all")}
     assert rows == {asked["press"]: 2, asked["all"]: 2} and asked["press"] == 2
+
+
+def test_an_analysis_of_both_leaves_the_kept_court_cases_as_they_are():
+    from caselinker.analysis.scope import join
+
+    court = [{"id": "pacer_x_case_009", "linked_cases": [], "locations": ["Texas"]}]
+    join([{"id": PRESS}], court)[-1]["locations"] = ["changed"]
+    assert court[0]["locations"] == ["Texas"]

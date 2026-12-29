@@ -13,7 +13,7 @@ import hashlib
 import re
 from typing import Any, Iterable, Set
 
-_CASE_ID = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*_\d{4}_\d{3,4}$")
+_CASE_ID = re.compile(r"^(?:[a-z0-9]+(?:_[a-z0-9]+)*_\d{4}_\d{3,4}|pacer_[a-z0-9_]+)$")  # a court case can have no year in its id
 
 # Stored sentinels. A coverage chart that counts these is counting "not stated".
 _UNSTATED = frozenset({"", "unknown", "null", "none", "n/a", "na", "unspecified"})
@@ -88,17 +88,18 @@ def is_stated(value: Any) -> bool:
     return bool(value)
 
 
-def scope_key(scope: str, press_ids: Iterable[str], court: list) -> tuple[int, str, frozenset]:
+def scope_key(scope: str, press_ids: Iterable[str], court: list, read: str | None = None) -> tuple[int, str, frozenset]:
     """(row number, version, case ids) of the stored analysis of one scope.
 
     Press alone keeps the keys it always had: the case count and the fingerprint. A scope with court cases in it
-    gets a negative row number made from its content, so it can never be mistaken for a press row.
+    gets a negative row number made from its content, so it can never be mistaken for a press row. ``read`` is the
+    version of the court cases when the caller already has it.
     """
     from caselinker.analysis.scope import corpus_version
 
     press = frozenset(press_ids)
     fingerprint = corpus_fingerprint(press)
-    read = corpus_version(court)
+    read = corpus_version(court) if read is None else read
     if scope == "press" or (scope == "all" and not read):
         return len(press), fingerprint, press
     if scope == "pacer":

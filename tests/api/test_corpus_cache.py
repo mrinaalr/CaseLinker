@@ -33,3 +33,9 @@ def test_unknown_is_not_coverage():
     assert cc.is_stated(None) is False
     assert cc.is_stated("mother") is True
     assert cc.is_stated("cybertip") is True
+
+
+def test_a_court_case_with_no_year_in_its_id_is_a_cited_case():
+    payload = {"case_groups": [{"size": 2, "cases": ["pacer_kiosk", "pacer_harbor_2"]}]}
+    assert cc.payload_matches_corpus(payload, {"pacer_kiosk", "pacer_harbor_2"}) is True
+    assert cc.payload_matches_corpus(payload, {"pacer_kiosk"}) is False

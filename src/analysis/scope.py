@@ -1,8 +1,9 @@
 """Which cases an analysis counts: press releases, court cases, or both read as one corpus.
 
-A press release and the court case it is about are one prosecution. ``all`` counts it once, under the id of the
-release, with what either document says. A court case no release is about is a case of its own there. ``press``
-and ``pacer`` keep to one kind of document. With no court cases stored, ``all`` and ``press`` are the same.
+``all`` counts a press release and the court case it is about as one case, under the id of the release, with what
+either document says. Two releases about one prosecution stay two cases, as they are without court cases. A court
+case no release is about is a case of its own. ``press`` and ``pacer`` keep to one kind of document. With no court
+cases stored, ``all`` and ``press`` are the same.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ def court_cases(storage: Any) -> List[Dict[str, Any]]:
 
 
 def cases_in_scope(storage: Any, scope: str = "all", *, include_raw_data: bool = False) -> List[Dict[str, Any]]:
-    """The cases of one scope, a prosecution once."""
+    """The cases of one scope, a release and its court case as one."""
     if scope not in SCOPES:
         raise ValueError(f"scope must be one of {', '.join(SCOPES)}")
     if scope == "pacer":
@@ -47,7 +48,7 @@ def join(press: Sequence[Dict[str, Any]], court: Sequence[Dict[str, Any]]) -> Li
         for release in releases:
             behind.setdefault(release, []).append(case)
         if not releases:
-            alone.append(case)
+            alone.append(dict(case))  # an analysis may write into its cases, and the caller may keep these
     return [_filled(case, behind[case["id"]]) if case.get("id") in behind else case for case in press] + alone
 
 
@@ -65,7 +66,9 @@ def _filled(press: Dict[str, Any], court: Sequence[Dict[str, Any]]) -> Dict[str,
             case[name] = list(dict.fromkeys(value for some in values for value in some))
     if case.get("victim_count") is None:
         case["victim_count"] = max((c["victim_count"] for c in court if c.get("victim_count")), default=None)
-    case["prosecution_outcome"] = _outcome([c.get("prosecution_outcome") or {} for c in (press, *court)], press["id"])
+    # A release about a co-defendant shares the case and not the outcome: the judgment sentences someone else.
+    own = [c for c in court if {"case_id": press["id"], "method": "codefendant"} not in c["linked_cases"]]
+    case["prosecution_outcome"] = _outcome([c.get("prosecution_outcome") or {} for c in (press, *own)], press["id"])
     case["court_case_ids"] = [c["id"] for c in court]
     return case
 

@@ -1382,7 +1382,7 @@ def _payload_is_current(payload, scope: str = "all") -> bool:
     return payload_matches_corpus(payload, scoped_corpus(scope)[2])
 
 
-_court_cache: Tuple[float, List[Dict[str, Any]]] = (0.0, [])
+_court_cache: Tuple[float, List[Dict[str, Any]], str] = (0.0, [], "")  # when read, the cases, their version
 
 
 def _court_cases() -> List[Dict[str, Any]]:
@@ -1390,21 +1390,27 @@ def _court_cases() -> List[Dict[str, Any]]:
     global _court_cache
     if time.time() - _court_cache[0] >= _CASE_COUNT_TTL:
         try:
-            _court_cache = (time.time(), court_cases(storage))
+            court = court_cases(storage)
+            _court_cache = (time.time(), court, corpus_version(court))
         except Exception as exc:
             logger.warning("court cases not read: %s", exc)
     return _court_cache[1]
 
 
+def _court_version() -> str:
+    _court_cases()
+    return _court_cache[2]
+
+
 def scoped_corpus(scope: str = "all"):
     """(row number, version, case ids) of the stored analysis of a scope (corpus_cache.scope_key)."""
     from corpus_cache import scope_key
-    return scope_key(scope, current_corpus()[0], _court_cases())
+    return scope_key(scope, current_corpus()[0], _court_cases(), _court_version())
 
 
 def scope_version(scope: str = "all"):
     """What a cached answer for this scope depends on. The case count alone when no court case is in it, as before."""
-    count, read = get_case_count(), corpus_version(_court_cases())
+    count, read = get_case_count(), _court_version()
     if scope == "press" or (scope == "all" and not read):
         return count
     return f"{count}+{read}" if scope == "all" else f"pacer-{read or 0}"
@@ -1950,7 +1956,7 @@ def cases_summaries_chunk(
     if not acquired:
         raise HTTPException(status_code=503, detail="Chunk endpoint busy; retry shortly")
     try:
-        slice_cases = storage.get_cases_slim_chunk(offset, limit) if scope == "press" else storage.get_document_cases()[offset : offset + limit]
+        slice_cases = storage.get_cases_slim_chunk(offset, limit) if scope == "press" else _court_cases()[offset : offset + limit]
         return {
             "offset": offset,
             "limit": limit,
@@ -2601,7 +2607,7 @@ def get_field_disagreements(
 @limiter.limit("60/minute")
 def get_stats(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
-    Get statistics about cases. ``scope`` is ``all`` (press releases and court cases, a prosecution counted once),
+    Get statistics about cases. ``scope`` is ``all`` (press releases and court cases, a release and its court case as one),
     ``press`` or ``pacer``. ``corpus`` says how many of each are stored.
     Uses Redis caching for fast responses.
     """

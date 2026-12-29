@@ -472,7 +472,7 @@ def _store_graph_payload(payload: dict[str, Any]) -> str:
 async def get_corpus_stats(scope: str = "all") -> dict[str, Any]:
     """Return corpus-wide statistics: total cases, sources, and feature counts.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/stats", params={"scope": scope})
@@ -700,7 +700,7 @@ async def filter_cases_by_tags(tags: list[str], scope: str = "all") -> dict[str,
     Example: filter_cases_by_tags(["discord", "infant"]) returns cases involving
     Discord where an infant was a victim.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         payload = await _tags_to_api_payload(tags)
@@ -748,7 +748,7 @@ async def get_facet_tree(
     include_facets: comma-separated field keys to split on (subset of DEFAULT_FACET_ORDER).
     max_depth: 1-11 for local builds; API path caps at 6 unless case_ids is set.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         if case_ids:
@@ -814,7 +814,7 @@ async def get_cohort_members(
 
     Small cohorts (<3 cases) on the API path may omit case_ids unless a demo access key is set.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         if case_ids:
@@ -962,7 +962,7 @@ async def tree_traversal(
 async def run_automated_analysis(scope: str = "all") -> dict[str, Any]:
     """Run automated corpus analysis: similarity groups, top-priority cases, platform insights, patterns, top keywords.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/automated-analysis", params={"scope": scope})
@@ -1448,7 +1448,7 @@ async def get_case_count() -> dict[str, Any]:
 async def get_facet_distinct(scope: str = "all") -> dict[str, Any]:
     """Distinct tag values per facet field for search prune filters. Wraps GET /api/facet-distinct.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/facet-distinct", params={"scope": scope})
@@ -1462,7 +1462,7 @@ async def get_facet_distinct(scope: str = "all") -> dict[str, Any]:
 async def get_unique_tags(scope: str = "all") -> dict[str, Any]:
     """All unique tag values across the corpus (topics, severity, platforms, etc.). Wraps GET /api/tags.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/tags", params={"scope": scope})
@@ -1481,7 +1481,7 @@ async def tag_threader(tags: list[str], scope: str = "all") -> dict[str, Any]:
 
     Uses the same fail-closed tag category resolver as filter_cases_by_tags.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         payload = await _tags_to_api_payload(tags)
@@ -1522,7 +1522,7 @@ async def get_case_ids_by_filter(
     error that names the closest stored values, so a count of 0 means no case matches every
     filter, not that a value was misspelled. A year or age_range with no cases is 0.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         params = {
@@ -1602,7 +1602,7 @@ async def build_conduct_cohort(
     "conduct_filter_intersection". The cohort is defined by these filters; it is
     not a validated same-conduct cohort and not a similarity score.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     steps: list[dict[str, Any]] = []
     resolved_tags: list[dict[str, str]] = []
@@ -1699,7 +1699,7 @@ async def build_conduct_cohort(
 async def get_stats_detailed(scope: str = "all") -> dict[str, Any]:
     """Detailed visualization stats: feature coverage, platform trends, org frequency, etc. Wraps GET /api/stats-detailed.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/stats-detailed", params={"scope": scope}, timeout=BULK_TIMEOUT)
@@ -1713,7 +1713,7 @@ async def get_stats_detailed(scope: str = "all") -> dict[str, Any]:
 async def get_technology_revolver(scope: str = "all") -> dict[str, Any]:
     """Technology revolver: platforms and investigation tech by era. Wraps GET /api/technology-revolver.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/technology-revolver", params={"scope": scope}, timeout=BULK_TIMEOUT)
@@ -1727,7 +1727,7 @@ async def get_technology_revolver(scope: str = "all") -> dict[str, Any]:
 async def get_cluster_groups(scope: str = "all") -> dict[str, Any]:
     """Pre-computed similarity cluster groups (case IDs only). Wraps GET /api/cluster-groups.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/cluster-groups", params={"scope": scope}, timeout=BULK_TIMEOUT)
@@ -1741,7 +1741,7 @@ async def get_cluster_groups(scope: str = "all") -> dict[str, Any]:
 async def get_location_stats(scope: str = "all") -> dict[str, Any]:
     """Aggregated location counts and case IDs for map visualizations. Wraps GET /api/location-stats.
 
-    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    scope: all (press releases and court cases, a release and its court case as one, the default), press or pacer.
     """
     try:
         result = await api_get("/api/location-stats", params={"scope": scope}, timeout=BULK_TIMEOUT)
