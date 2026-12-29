@@ -932,9 +932,7 @@ class CaseStorage:
             
         except Exception as e:
             print(f"❌ Error retrieving all cases: {e}")
-            import traceback
-            traceback.print_exc()
-            return []
+            raise  # an empty list would read as an empty database
 
     def get_cases_by_ids(self, case_ids: List[str], include_raw_data: bool = False) -> List[Dict[str, Any]]:
         """Load specific cases by id (same shape as get_all_cases). Preserves input id order."""

@@ -588,16 +588,66 @@ def is_international_source(source: str | None) -> bool:
     return (source or "") in INTERNATIONAL_SOURCES
 
 
+# The dateline often follows a headline or "Source:" in the same sentence. "SEATTLE, WASHINGTON –" is the state.
+_DATELINE_WASHINGTON_RE = re.compile(r"(?<!,)(?<!,\s)\bWASHINGTON\s*[-–—]\s*")
+_COUNTY_WORD_RE = re.compile(r"\s*Count(?:y|ies)\b")
+
+
+def _printed_state_at(rest: str) -> str | None:
+    """State printed right after a place, given the text that follows it.
+
+    ``, Fla. County Sheriff`` → FL. ``, Washington Counties`` → None: a full
+    state name followed by "County"/"Counties" names a county, not a state.
+    """
+    for pat in (r",\s*([A-Za-z]+\s+[A-Za-z]+)", r",\s*([A-Za-z][A-Za-z.]*)"):
+        m = re.match(pat, rest)
+        if not m:
+            continue
+        token = m.group(1)
+        # "In" is a preposition; a bare two-letter word is a state only in capitals or with a period.
+        bare = token.rstrip(".")
+        if len(bare) == 2 and "." not in token and not bare.isupper():
+            continue
+        usps = resolve_abbrev_token(token)
+        if not usps:
+            continue
+        if "." not in token and _COUNTY_WORD_RE.match(rest[m.end():]):
+            continue
+        return usps
+    return None
+
+
+def _printed_states_after(sentence: str, loc: str) -> set[str]:
+    """Every state printed right after an occurrence of the place in the sentence."""
+    states: set[str] = set()
+    for m_loc in re.finditer(re.escape(loc), sentence, re.IGNORECASE):
+        usps = _printed_state_at(sentence[m_loc.end():])
+        if usps:
+            states.add(usps)
+    return states
+
+
 def resolve_state_hint(
     *,
     loc: str,
     source: str | None,
     text: str,
 ) -> tuple[str | None, str]:
-    """Return (USPS|None, hint_source). Sentence > string token > USAO > source."""
+    """Return (USPS|None, hint_source). Printed state > sentence > string token > USAO > source."""
     sent = sentence_containing(text, loc)
     if sent:
-        usps = state_in_sentence(sent)
+        printed = _printed_states_after(sent, loc)
+        if len(printed) > 1:
+            # "Portland, Maine, and Portland, Ore.": the mention does not say which one it is.
+            # Do not fall back to another state in the sentence.
+            return None, "ambiguous_printed"
+        if printed:
+            return printed.pop(), "sentence"
+        # A "WASHINGTON –" dateline is Washington, D.C. For the dateline city itself only;
+        # it is not a state hint for any other place in the same sentence.
+        if _DATELINE_WASHINGTON_RE.search(sent) and _norm(loc) == "washington":
+            return "DC", "sentence"
+        usps = state_in_sentence(_DATELINE_WASHINGTON_RE.sub("", sent, count=1))
         if usps:
             return usps, "sentence"
     usps_str, _ = detect_state_token(loc)

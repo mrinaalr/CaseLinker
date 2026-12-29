@@ -10,7 +10,7 @@ from caselinker.storage import storage_postgres
 
 @pytest.mark.parametrize(
     ("method", "args"),
-    [("get_cases_slim_chunk", (0, 10)), ("get_cases_by_ids", (["synthetic_case"],))],
+    [("get_cases_slim_chunk", (0, 10)), ("get_cases_by_ids", (["synthetic_case"],)), ("get_all_cases", ())],
 )
 @pytest.mark.parametrize("cursor_fails", [False, True])
 def test_summary_error_returns_postgres_connection(monkeypatch, method, args, cursor_fails):
