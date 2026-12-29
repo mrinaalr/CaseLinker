@@ -4049,6 +4049,26 @@ async def serve_analysis():
     else:
         return HTMLResponse(content="<h1>Analysis page not found</h1>", status_code=404)
 
+_wording_lock = threading.Lock()
+_wording: Tuple[Any, Dict[str, Any]] = (None, {})  # the corpus it was counted in, the counts
+
+
+@app.get("/api/wording")
+@limiter.limit("60/minute")
+def get_wording(request: Request):
+    """What documents call child sexual abuse material, which this site calls CSAM whatever its source wrote.
+
+    For press releases and court filings: how many documents there are, and for each wording how many use it and how
+    many times. A document can use several. Each release is read once per corpus, which takes some seconds.
+    """
+    global _wording
+    corpus = (current_corpus()[1], _court_version())
+    with _wording_lock:
+        if _wording[0] != corpus:
+            _wording = (corpus, storage.count_wording())
+        return _wording[1]
+
+
 @app.get("/api/location-stats")
 @limiter.limit("60/minute")
 def get_location_stats(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):

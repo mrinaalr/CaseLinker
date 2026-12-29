@@ -114,6 +114,13 @@ def auto(db_path: str, tags: Sequence[str] = (), scope: str = "all") -> Dict[str
     return _scrub(payload, _name_words(texts))
 
 
+def wording(db_path: str) -> Dict[str, Any]:
+    """What releases and court filings call child sexual abuse material, and how often."""
+    if not Path(db_path).is_file():
+        raise AnalyzeFailure(f"Database not found: {db_path}")
+    return CaseStorage.read_only(db_path).count_wording()
+
+
 def sparql_query(oxigraph_url: str, query: str, *, timeout_s: float = 60.0) -> Dict[str, Any]:
     """SELECT or ASK against oxigraph_url. Update, SERVICE, and other forms are rejected."""
     text = _validate_sparql(query)

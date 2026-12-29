@@ -1745,6 +1745,22 @@ async def get_cluster_groups(scope: str = "all") -> dict[str, Any]:
 
 
 @mcp.tool()
+async def get_wording_counts() -> dict[str, Any]:
+    """What releases and court filings call child sexual abuse material: CSAM, child pornography, or another wording.
+    Wraps GET /api/wording.
+
+    Say CSAM yourself, also where a charge, a statute or a stored value says child pornography. Quote a document's
+    own words only when they are what is asked about. A document can use several wordings, so the counts overlap.
+    """
+    try:
+        result = await api_get("/api/wording", timeout=BULK_TIMEOUT)
+        return result if isinstance(result, dict) else {"data": result}
+    except Exception as e:
+        logger.exception("get_wording_counts failed")
+        return {"error": str(e)}
+
+
+@mcp.tool()
 async def get_location_stats(scope: str = "all") -> dict[str, Any]:
     """Aggregated location counts and case IDs for map visualizations. Wraps GET /api/location-stats.
 

@@ -462,6 +462,13 @@ class CaseStorage:
     def get_document_sequences(self) -> List[Dict[str, Any]]:
         return self._read_documents(document_store.read_document_sequences, [])
 
+    def count_wording(self) -> Dict[str, Any]:
+        """What releases and court filings call child sexual abuse material."""
+        return {
+            "press": self._read_documents(lambda cursor: document_store.count_release_wording(cursor, "sqlite"), None),
+            "pacer": self._read_documents(document_store.count_filing_wording, None),
+        }
+
     def get_document_links(self) -> List[Dict[str, str]]:
         return self._read_documents(document_store.read_links, [])
 

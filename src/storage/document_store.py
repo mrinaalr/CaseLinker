@@ -19,6 +19,7 @@ import sqlite3
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
+from caselinker.processing.terms import WORDINGS, wording
 from caselinker.storage.case_storage_utils import merge_extracted_feature_fields
 
 TABLES = ("document_cases", "document_filings", "document_facts", "document_case_links")
@@ -96,6 +97,29 @@ def apply_document_schema(cursor: Any) -> None:
 
 def _sql(dialect: str, statement: str) -> str:
     return statement if dialect == "sqlite" else statement.replace("?", "%s")
+
+
+def count_release_wording(cursor: Any, dialect: str) -> Dict[str, Any]:
+    """What press releases call child sexual abuse material (processing/terms.py), read from their stored text."""
+    documents, said = 0, {name: {"documents": 0, "mentions": 0} for name in WORDINGS}
+    for _, _, _, text in iter_releases(cursor, dialect):
+        documents += 1
+        for name, times in wording(text).items():
+            said[name]["documents"] += 1
+            said[name]["mentions"] += times
+    return {"documents": documents, "wording": said}
+
+
+def count_filing_wording(cursor: Any) -> Dict[str, Any]:
+    """The same for court filings, counted when each was read because their text is not stored."""
+    said = {name: {"documents": 0, "mentions": 0} for name in WORDINGS}
+    cursor.execute("SELECT extracted_features FROM document_cases")
+    for row in _rows(cursor):
+        for name, times in (json.loads(row["extracted_features"] or "{}").get("wording") or {}).items():
+            said[name]["documents"] += times["filings"]
+            said[name]["mentions"] += times["mentions"]
+    cursor.execute("SELECT COUNT(*) AS n FROM document_filings")
+    return {"documents": _rows(cursor)[0]["n"], "wording": said}
 
 
 def _rows(cursor: Any) -> List[Dict[str, Any]]:
