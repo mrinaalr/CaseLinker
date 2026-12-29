@@ -33,15 +33,7 @@ FILING_CLASSES = {
     "information": CAC_LEGAL.CriminalInformation,
     "superseding_information": CAC_LEGAL.CriminalInformation,
 }
-# The stages a filing documents, in the order the law sets. A case shows the ones its filings show.
-STAGES = (
-    ("charged", ("complaint", "information", "superseding_information"), CAC.LegalProcessPhase),
-    ("indicted", ("indictment", "superseding_indictment"), CAC.LegalProcessPhase),
-    ("pleaded_guilty", ("plea_agreement", "plea_transcript"), CAC_LEGAL.PreTrialPhase),
-    ("sentenced", ("judgment", "amended_judgment"), CAC_LEGAL.SentencingPhase),
-)
-# Of several charging documents, the last one says what the case is about.
-_LATEST = ("complaint", "indictment", "superseding_indictment", "information", "superseding_information")
+PHASES = {"charged": CAC.LegalProcessPhase, "indicted": CAC.LegalProcessPhase, "pleaded_guilty": CAC_LEGAL.PreTrialPhase, "sentenced": CAC_LEGAL.SentencingPhase}
 _LINK_LABELS = {
     "docket": "same case number and district",
     "defendant": "same defendant and place",
@@ -169,55 +161,38 @@ def map_filings(g: Graph, case: Dict[str, Any], inv_uri: URIRef, match_charge: A
 
 
 def map_stages(g: Graph, case: Dict[str, Any], inv_uri: URIRef) -> None:
-    """The legal stages the filings document, each with the day its first filing was entered, and the step to the next.
+    """The legal stages the filings document, each with the day its first filing was entered, and the step to the next."""
+    from caselinker.processing.court.sequence import stages
 
-    No step is stated against the dates: with several defendants one can be sentenced before another pleads.
-    """
-    found = []
-    for name, kinds, phase in STAGES:
-        filings = [f for f in case.get("filings") or () if f["doc_type"] in kinds]
-        if filings:
-            found.append((name, phase, filings, min((f["filed"] for f in filings if f.get("filed")), default="")))
-    if len(found) > 1 and found[0][0] == "charged" and found[1][0] == "indicted" and found[0][3] > found[1][3] > "":
-        found[:2] = found[1::-1]  # an information that came after the indictment
-    before: Optional[Tuple[URIRef, str]] = None
-    for name, phase, filings, entered in found:
-        node = BASE[f"case/{case['id']}/phase/{name}"]
-        for kind in (phase, CAC_CORE.Phase):
+    before = None
+    for stage in stages(case):
+        node = BASE[f"case/{case['id']}/phase/{stage['stage']}"]
+        for kind in (PHASES[stage["stage"]], CAC_CORE.Phase):
             g.add((node, RDF.type, kind))
-        g.add((node, RDFS.label, Literal(name.replace("_", " "))))
+        g.add((node, RDFS.label, Literal(stage["stage"].replace("_", " "))))
         g.add((inv_uri, CAC.hasPhase, node))
-        if entered:
-            g.add((node, GUFO.hasBeginPointInXSDDate, Literal(entered, datatype=XSD.date)))
-        for filing in filings:
-            g.add((filing_iri(case["id"], filing["filing_id"]), DCTERMS.references, node))
-        if before and not before[1] > entered > "":
-            g.add((before[0], CAC_LEGAL.transitionsToPhase, node))
-        before = (node, entered)
+        if stage["entered"]:
+            g.add((node, GUFO.hasBeginPointInXSDDate, Literal(stage["entered"], datatype=XSD.date)))
+        for filing_id in stage["filings"]:
+            g.add((filing_iri(case["id"], filing_id), DCTERMS.references, node))
+        if stage["follows"]:
+            g.add((before, CAC_LEGAL.transitionsToPhase, node))
+        before = node
 
 
 def map_offenses(g: Graph, case: Dict[str, Any], inv_uri: URIRef, charge_of: Any) -> Dict[Tuple[str, int], URIRef]:
     """One event for each numbered count of the last charging document: the offense, when it is said to have
-    happened, and the platform it names. What is charged is alleged. Nothing here says who was harmed.
+    happened, and the platform it names. Nothing here says who was harmed.
 
     Returns the event of each (filing, count number).
     """
     from caselinker.graphs.features_to_cac import _slug
+    from caselinker.processing.court.sequence import offenses
 
-    counted = {fact["filing_id"] for fact in case.get("facts") or () if fact["field"] == "charge" and fact.get("count_number")}
-    charging = [f for f in case.get("filings") or () if f["filing_id"] in counted and f["doc_type"] in _LATEST]
-    if not charging:
-        return {}
-    filing_id = max(charging, key=lambda f: (f.get("filed") or "", _LATEST.index(f["doc_type"])))["filing_id"]
-    counts: Dict[int, Dict[str, List[Dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
-    for fact in case["facts"]:
-        if fact["filing_id"] == filing_id and fact.get("count_number"):
-            counts[fact["count_number"]][fact["field"]].append(fact["value"])
+    filing_id, charged = offenses(case)
     events = {}
-    for number, said in sorted(counts.items()):
-        if not said["charge"]:
-            continue
-        offense = said["charge"][0]["offense"]
+    for count in charged:
+        number, offense = count["count"], count["offense"]
         event = events[(filing_id, number)] = BASE[f"case/{case['id']}/offense/{number}"]
         g.add((event, RDF.type, CAC_CORE.Event))
         g.add((event, RDFS.label, Literal(f"count {number} · {offense}")))
@@ -228,14 +203,13 @@ def map_offenses(g: Graph, case: Dict[str, Any], inv_uri: URIRef, charge_of: Any
         charge = charge_of(offense)
         if charge is not None:
             g.add((charge, DCTERMS.subject, event))
-        if len(said["offense_date"]) == 1:  # a count with several ranges is a list of dates, and no one span
-            start, end = said["offense_date"][0]["start"], said["offense_date"][0]["end"]
-            g.add((event, DCTERMS.date, Literal(f"{start}/{end}")))  # an ISO 8601 interval, as exact as the count is
-            for point, day in ((GUFO.hasBeginPointInXSDDate, start), (GUFO.hasEndPointInXSDDate, end)):
+        if count["start"]:
+            g.add((event, DCTERMS.date, Literal(f"{count['start']}/{count['end']}")))  # an ISO 8601 interval, as exact as the count is
+            for point, day in ((GUFO.hasBeginPointInXSDDate, count["start"]), (GUFO.hasEndPointInXSDDate, count["end"])):
                 if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
                     g.add((event, point, Literal(day, datatype=XSD.date)))
-        for platform in said["platform"]:
-            node = BASE[f"platform/{_slug(platform['name'])}"]
+        for platform in count["platforms"]:
+            node = BASE[f"platform/{_slug(platform)}"]
             if (node, None, None) in g:
                 g.add((event, CAC.usesChannel, node))
     return events
