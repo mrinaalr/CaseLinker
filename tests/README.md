@@ -8,12 +8,14 @@ DATABASE_URL='' .venv/bin/python -m pytest -q tests/
 
 | Folder | Covers |
 |---|---|
-| [`collection/`](collection/) | Collectors, listing and URL fetchers, robots policy, source routing and batching, release filter, case-id collisions, cross-source dedupe, document identity |
+| [`collection/`](collection/) | Collectors, listing and URL fetchers, robots policy, source routing and batching, press releases to RECAP dockets, request limits, release filter, case-id collisions, cross-source dedupe, document identity |
 | [`extraction/`](extraction/) | Field assertions end to end, module names unique on `sys.path`, dates and sentences, topics, CyberTip reporter, prosecution status, platform names, NER places, LLM residue pass, re-resolve |
 | [`grounding/`](grounding/) | Location and agency grounding, pinned gazetteer and registry, location backfill |
-| [`graphs/`](graphs/) | CAC mapping, SHACL, term resolution, provenance graphs, shared nodes, graph generate, Big Bang pool, cohort SPARQL, PACER JSON-LD, Oxigraph N-Quads |
-| [`storage/`](storage/) | SQLite / Postgres parity, provenance tables, corpus import, provenance sidecar paths |
-| [`api/`](api/) | Routes, HEAD, localhost peer, jurisdiction, filters, sources stats, `/resource`, SPARQL proxy and NL → SPARQL, Oxigraph wake, affordance evidence |
+| [`processing/`](processing/) | Document kinds, court filings to cases, facts, snippets |
+| [`linkage/`](linkage/) | Same-proceeding links, court case to press release, scope join |
+| [`graphs/`](graphs/) | CAC mapping, court-case graphs, Analysis page queries, SHACL, term resolution, provenance graphs, shared nodes, graph generate, Big Bang pool, cohort SPARQL, PACER JSON-LD, Oxigraph N-Quads |
+| [`storage/`](storage/) | SQLite / Postgres parity, court-case tables, provenance tables, corpus import, provenance sidecar paths |
+| [`api/`](api/) | Routes, corpus scope, court cases, HEAD, localhost peer, jurisdiction, filters, sources stats, `/resource`, SPARQL proxy and NL → SPARQL, Oxigraph wake, affordance evidence |
 | [`mcp/`](mcp/) | MCP tools and the repair-and-expand gate |
 | [`privacy/`](privacy/) | No names stored or served; age-tied names stay on localhost |
 | [`research/`](research/) | Paper claims and snapshots, phase-3 Wilson intervals, state-machine estimators |

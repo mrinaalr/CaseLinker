@@ -8,7 +8,7 @@
 
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
-The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials. The processed corpus holds **14,564 case reports**, **345,254 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials and federal court filings. The processed corpus holds **14,564 case reports**, **347 court cases**, **348,821 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***52 online platforms*** across **76** sources. Each court case is linked to the press release about it, and **322** were found by searching RECAP for the case behind a release ([how court filings are read](https://github.com/mrinaalr/CaseLinker/blob/main/ARCHITECTURE.md#court-filings)). Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 
 ## Technical Reports
 
@@ -179,8 +179,8 @@ You can process additional PDFs to add more cases to the database.
    - Uses pre-computed clusters on startup for fast performance
    - Provides REST API endpoints for case data, analysis, and statistics
 3. `caselinker_mcp/server.py` - **MCP server for agents and operators**
-   - **Local stdio:** **64 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit + record links + repair-and-expand). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
-   - **Railway hosted MCP:** **48 tools** — same corpus and READ surface. Collector WRITE, local duplicate audit, record links, and repair-and-expand are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
+   - **Local stdio:** **65 tools** (corpus + free RECAP/DOJ search + full collector READ/WRITE + local duplicate audit + record links + repair-and-expand). Collector WRITE writes JSON/PDFs under `collector_output/` on your machine
+   - **Railway hosted MCP:** **49 tools** — same corpus and READ surface. Collector WRITE, local duplicate audit, record links, and repair-and-expand are not registered (no ephemeral-disk side effects). Use local MCP or the `collector/` CLI to harvest PDFs.
    - Reach out for private mcp.json keys and review `caselinker_mcp/README.md` and `caselinker_mcp/tool_registry.md` for setup, auth, and the full catalog
 4. `caselinker` - **Layer commands**
    - `caselinker aggregate --url-file urls.txt --out-dir collector_output`
@@ -228,7 +228,7 @@ flowchart LR
   P --> D["src/main.py<br/>→ database"]
 ```
 
-For federal cases, court documents can be collected after a press hit with `collector/PACER/cases2records.py` (free CourtListener / RECAP first, paid PACER with `--charge-pacer` only). Outputs stay local under `collector_output/` and never auto-ingest.
+For federal cases, `collector/pacer/releases2recap.py` finds the court case behind each stored release and saves its free RECAP filings, inside CourtListener's request limits. `collector/pacer/cases2records.py` collects one docket (paid PACER with `--charge-pacer` only). Court files stay on your machine.
 
 > Agents can orchestrate the same steps (`harvest_doj_press_topic`, `resolve_press_urls`, `build_press_pdf`, `search_courtlistener`, …) over MCP.
 
@@ -268,7 +268,9 @@ python3 src/main.py "2011 Cases and Arrests – AZICAC.ORG.pdf" "2020 Reports" "
 ./scripts/run/ingest_all_pdfs.sh --no-aggregate
 ```
 
-Each case runs through the four-layer extractor. Every layer writes its own assertion, the span gate checks each value against its source text, and `resolve_v3.0` stores only what the evidence supports. The optional local LLM adjudicates disputed extractions, quoting its source and never finalizing alone.
+**Court filings** (PACER / RECAP) take the same commands. They are recognized by their first page, grouped into one case per prosecution, read by rules, and linked to the press release about it. The database keeps the values and short passages with names withheld, never the filing ([naming your files](https://github.com/mrinaalr/CaseLinker/blob/main/src/processing/README.md#court-filings)).
+
+Each press case runs through the four-layer extractor. Every layer writes its own assertion, the span gate checks each value against its source text, and `resolve_v3.0` stores only what the evidence supports. The optional local LLM adjudicates disputed extractions, quoting its source and never finalizing alone.
 
 ```mermaid
 flowchart LR
@@ -293,7 +295,7 @@ flowchart LR
 
 You may turn a privately held source into a standardized CaseLinker PDF with `collector/build_press_pdf.py`. The script was written for DOJ News API records and website pages, and writes PDFs that are batched and ingested in this format: title, publication date, source line, and body. You can rework it so an API, private spreadsheet, or case file still comes out in a standard format.
 
-The code is modular by design, and each layer can be extended on its own ([System Architecture](#system-architecture)). The extraction pipeline is designed for press releases, so it may be less accurate or leave values unknown on other documents. To tune it against your own records, you may rewrite scripts and work with an agent using **[AGENTS.md](https://github.com/mrinaalr/CaseLinker/blob/main/AGENTS.md)** and the five local **[repair and expand](https://github.com/mrinaalr/CaseLinker/blob/main/caselinker_mcp/README.md#repair-and-expand)** MCP tools (which propose new fields as extensions and evaluate extraction locally). 
+The code is modular by design, and each layer can be extended on its own ([System Architecture](#system-architecture)). The extraction pipeline is designed for press releases and federal court filings, so it may be less accurate or leave values unknown on other documents. To tune it against your own records, you may rewrite scripts and work with an agent using **[AGENTS.md](https://github.com/mrinaalr/CaseLinker/blob/main/AGENTS.md)** and the five local **[repair and expand](https://github.com/mrinaalr/CaseLinker/blob/main/caselinker_mcp/README.md#repair-and-expand)** MCP tools (which propose new fields as extensions and evaluate extraction locally). 
 
 For a fork or a pipeline of your own, see [Forking and extending CaseLinker](https://github.com/mrinaalr/CaseLinker/blob/main/CONTRIBUTING.md#forking-and-extending-caselinker).
 
@@ -347,7 +349,7 @@ A deterministic mapping layer translates each case's extracted features into CAC
 4. **SHACL validation** — only conformant press-release case graphs enter the merged corpus.
 5. **SPARQL-queryable corpus** — canonical per-case graphs are loaded into Oxigraph (named graph per case; union default graph) and served at `GET|POST /sparql`.
 
-The live store holds **14,564** press-release case graphs and **14,564** provenance graphs (`…/resource/case/{case_id}`), **82** PACER graphs for 30 cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **29,211** named graphs and **9,656,491** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
+The live store holds **14,564** press-release case graphs and **347** court case graphs (`…/resource/case/{case_id}`), a provenance graph for each, **82** PACER graphs for the 30 AfH cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **29,905** named graphs and about **9.9 million** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
 
 > **[Graph Interface](https://caselinker.up.railway.app/patterns)**: browse and compare case graphs, look up by CAC class / platform / agency, open PACER investigations, and explore CaseLinker data.
 
@@ -406,11 +408,13 @@ CaseLinker/
 ├── src/
 │   ├── ingestion/                    # PDF extraction, source detection, ingest_file
 │   ├── processing/                   # batching.py, processing.py, merge_processing.py
+│   │   ├── document_kinds/           # What a PDF is: press release, court filing
+│   │   ├── court/                    # Court filings: facts, settled case, masked passages
 │   │   ├── pattern/                  # Regex / rule-based feature extraction
 │   │   └── ml/                       # NER, semantic concepts, content sanitization
 │   ├── storage/                      # SQLite + PostgreSQL storage, facet_tree.py
 │   ├── analysis/                     # analysis.py, triage.py
-│   ├── linkage/                      # same-proceeding links across stored cases; writes nothing
+│   ├── linkage/                      # same-proceeding links across stored cases; court case → press release
 │   ├── visualization/                # Server-side viz helpers
 │   ├── cli.py                        # caselinker command
 │   ├── contracts.py                  # Required keys at each layer handoff
@@ -435,7 +439,7 @@ CaseLinker/
 │   ├── analysis.html                 # /analysis (question → SPARQL → answers → evidence)
 │   ├── patterns-graph.html           # /patterns (+ /patterns/graph alias): graph viewer
 │   ├── explore.html                  # /explore: walk w3id IRIs, provenance, passages
-│   ├── lifecycle.html                # /lifecycle: PACER state machines
+│   ├── lifecycle.html                # /lifecycle: state machines, court cases and AfH 2.0
 │   ├── visualization.html            # /visualization: platform affordances
 │   ├── search.html                   # /search (facet tree)
 │   ├── audit.html                    # /audit
@@ -459,13 +463,13 @@ CaseLinker/
 │   ├── graphs/                       # CASE/UCO/CAC emission, SHACL, releases
 │   ├── coding/                       # Double coding, agreement, adjudication
 │   └── theory/                       # Transition systems (AfH Appendix X)
-├── caselinker_mcp/                   # MCP server (64 local / 48 Railway; corpus + collector + RECAP)
+├── caselinker_mcp/                   # MCP server (65 local / 49 Railway; corpus + collector + RECAP)
 │   ├── server.py                     # MCPServer (mcp 2.x) entry point
 │   ├── collector_tools.py            # Collector wrappers (WRITE local-only)
 │   ├── public_records.py             # DOJ API + CourtListener/RECAP READ
 │   ├── README.md                     # Hosted auth, Cursor config, graph workflow
 │   └── tool_registry.md              # Full tool catalog (READ vs WRITE)
-├── tests/                            # 9 area folders; README.md: how to run, gate tier
+├── tests/                            # 12 area folders; README.md: how to run, gate tier
 ├── extensions/                       # Rehearsal-only readers for run_gate (restitution/)
 ├── models/                           # triage_bundle.joblib (optional; /api/triage-live)
 ├── data/                             # case_studies.json (served by /api/case-studies)
@@ -522,6 +526,8 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 
 ## API Endpoints
 
+Corpus reads take `scope=all` (default; a release and its court case count once), `press` or `pacer`.
+
 - `GET /` - Home page
 - `GET /api/corpus` - Full sqlite rebuild (localhost or `CaseLinker-Key` in `CASELINKER_TRUSTED_KEYS`). One JSON object of table rows. `scripts/run/import_corpus_from_api.py` calls this.
 - `GET /api/cases` - Case list export (localhost or `CaseLinker-Key` in `CASELINKER_TRUSTED_KEYS`)
@@ -536,8 +542,8 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - `GET /visualization` - Platform Harm Dashboard (Q1 affordance-misuse-harm analysis, tiered evidence, manual platform analysis)
 - `GET /api/platform-affordance-evidence` - platform affordance evidence index or per-platform cohort (`platform`, optional `tier`, optional `require_fresh=true`)
 - `GET /search` - Facet decision tree over stored cases (D3); prune filters; cohort case IDs via API
-- `GET /lifecycle` - State machines: documented trajectories from court records and the AfH model (public HTML; payload embedded server-side)
-- `GET /api/lifecycle/cases` - The page payload: events, roles, dates, standing, sources; no quotes or names (trusted `CaseLinker-Key` or localhost)
+- `GET /lifecycle` - State machines: court cases as dated offenses and legal stages, the AfH 2.0 trajectories, and the AfH model (public HTML; payload embedded server-side)
+- `GET /api/lifecycle/cases` - The page payload, `source=afh` (default) or `court`: events, roles, dates, standing, sources; no quotes or names (trusted `CaseLinker-Key` or localhost)
 - `GET /api/lifecycle/analysis` - Chains, unordered pairs, Aff(c), H(c), ψ and the coverage identity (trusted key or localhost)
 - `GET /analysis` - Analysis page: question → SPARQL over graph store → answers, with the passages behind them (templates, or Groq-written read-only SPARQL when no template matches)
 - `GET /api/facet-tree` - Build facet tree JSON (`max_depth`, optional prune query params)
@@ -572,6 +578,7 @@ How the readers, the gate, and the resolver fit together in **[src/processing/RE
 - `GET /api/stats` - Get case statistics (total cases, extracted features count, sources)
 - `GET /api/stats-detailed` - Detailed corpus statistics (public, rate limited)
 - `GET /api/location-stats` - Location/geography aggregates (public, rate limited)
+- `GET /api/wording` - What releases and court filings call CSAM: documents and mentions per wording (public, rate limited)
 - `GET /api/technology-revolver` - Technology-by-era data keyed by era buckets (public, rate limited)
 - `GET /api/cluster-groups` - Pre-computed similarity cluster groups (public, rate limited)
 - `GET /under-the-hood` - Architecture/methodology page

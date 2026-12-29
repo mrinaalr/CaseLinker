@@ -1,6 +1,6 @@
 # CaseLinker MCP tool registry
 
-**Local: 64 tools. Railway hosted: 48 tools** (eight collector WRITE tools, two local-disk duplicate tools, `record_links`, and five repair-and-expand tools omitted). Count `@mcp.tool()` decorators in `server.py` (WRITE tools register only when `collector_disk_write_enabled()` is true; `find_ingested_duplicates`, `verify_duplicate_pdf_pages`, and `record_links` register only when not on Railway).
+**Local: 65 tools. Railway hosted: 49 tools** (eight collector WRITE tools, two local-disk duplicate tools, `record_links`, and five repair-and-expand tools omitted). Count `@mcp.tool()` decorators in `server.py` (WRITE tools register only when `collector_disk_write_enabled()` is true; `find_ingested_duplicates`, `verify_duplicate_pdf_pages`, and `record_links` register only when not on Railway).
 
 Authoritative implementation: `caselinker_mcp/server.py`. This file is the human-readable catalog for docs and agent hosts.
 
@@ -8,7 +8,7 @@ Authoritative implementation: `caselinker_mcp/server.py`. This file is the human
 
 | Backend | Count | Notes |
 |---------|------:|-------|
-| REST API wrappers | **32** | Proxy to `GET`/`POST /api/*` |
+| REST API wrappers | **33** | Proxy to `GET`/`POST /api/*` |
 | MCP-only (corpus graphs) | **8** | `tree_traversal`, `list_sources`, `case2cac`, four graph tools, `export_case_graph_ttl` |
 | MCP-only (SPARQL) | **1** | `sparql_query` — live `/sparql`, local Oxigraph, or local `.nq` |
 | MCP-only (free public records) | **4** | DOJ press search + CourtListener/RECAP (`public_records.py`) |
@@ -17,8 +17,8 @@ Authoritative implementation: `caselinker_mcp/server.py`. This file is the human
 | MCP-only (local duplicate audit and record links) | **3** | `find_ingested_duplicates`, `verify_duplicate_pdf_pages`, `record_links` — local disk, read-only |
 | MCP-only (local DB analysis) | **2** | `get_sentencing_stats`, `filter_cases_by_jurisdiction` — read the local DB |
 | MCP-only (repair and expand) | **5** | `describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate` — **local MCP only**; see `README.md` → *Repair and expand* |
-| **Total (local)** | **64** | |
-| **Total (Railway)** | **48** | WRITE, local-disk duplicate, record-link, and repair-and-expand tools absent |
+| **Total (local)** | **65** | |
+| **Total (Railway)** | **49** | WRITE, local-disk duplicate, record-link, and repair-and-expand tools absent |
 
 Four routes are intentionally excluded from MCP (admin/write/index): `POST /api/cache/clear`, `POST /api/case-studies/notes/{id}`, `POST /api/ontology/cache/warm`, `GET /api`. `get_platform_transitions` covers both `GET /api/cases/{case_id}/platform-transitions` and `POST /api/platform-transitions`.
 
@@ -30,9 +30,9 @@ No MCP resources (`@mcp.resource`) or prompts (`@mcp.prompt`) are registered.
 
 | Category | Local | Railway | Meaning |
 |----------|------:|--------:|---------|
-| Public (trusted key irrelevant) | **58** | **42** | Same behavior with or without trusted key |
+| Public (trusted key irrelevant) | **59** | **43** | Same behavior with or without trusted key |
 | Trusted-key sensitive | **6** | **6** | Blocked or reduced without trusted key |
-| **Total** | **64** | **48** | |
+| **Total** | **65** | **49** | |
 
 Corpus REST tools do **not** mutate the CaseLinker database. Collector WRITE tools create files on disk (JSON, url-lists, PDFs) under `collector_output/` or `collector/sources/` **on the MCP host**. They do **not** auto-ingest into sqlite. On Railway they are not registered (ephemeral FS).
 
@@ -127,6 +127,7 @@ Trusted key does **not** change behavior (still subject to normal slowapi / publ
 | `get_technology_revolver` | `GET /api/technology-revolver` | Tech by era |
 | `get_cluster_groups` | `GET /api/cluster-groups` | Similarity clusters |
 | `get_location_stats` | `GET /api/location-stats` | Map aggregation |
+| `get_wording_counts` | `GET /api/wording` | What releases and court filings call CSAM: documents and mentions per wording |
 | `get_triage_model_corpus` | `GET /api/triage-model-corpus` | Bundle predictions |
 | `search_doj_press_releases` | DOJ News API | **READ** press search |
 | `search_courtlistener` | CourtListener | **READ** free RECAP search |
@@ -168,7 +169,7 @@ Requires `CASELINKER_KEY` / `CaseLinker-Key` listed in server `CASELINKER_TRUSTE
 | Tool | Without trusted key | With trusted key |
 |------|---------------------|------------------|
 | `get_all_cases` | **403** from API (or MCP local error if no key configured) | Full corpus via `GET /api/corpus` (every column) |
-| `get_lifecycle_cases` | **403** from API (or MCP local error if no key configured) | Documented PACER event graphs and derived trajectories (the `/lifecycle` payload) |
+| `get_lifecycle_cases` | **403** from API (or MCP local error if no key configured) | The `/lifecycle` payload. `source=afh` (default): documented event graphs and derived trajectories. `source=court`: court cases as dated offenses and legal stages |
 | `get_trajectory_analysis` | **403** from API (or MCP local error if no key configured) | Trajectory analysis of the release: chains, unordered pairs, Aff(c), minor-directed H(c), ψ, coverage identity |
 | `get_case` | Works; **sanitized**: no `raw_data`; `case_text_redacted` is the release with people masked; entity labels and admission quote/context masked | Works; **full** case payload including `raw_data` |
 | `get_case_assertions` | Works; per-method assertions with character offsets but **no** `span_text` / LLM quotes / person names (people are per-case tokens `name_key` and `perpetrator_entities[].person` = `p1`…); same daily limit as `get_case` | Works; includes the span excerpts, still no person names |

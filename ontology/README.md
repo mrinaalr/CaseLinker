@@ -104,7 +104,7 @@ How to query the live store, including GET vs POST, `VALUES` + `LIMIT` ordering,
 
 ## Graph pools
 
-The live Oxigraph store holds **14,564** press-release case graphs (`cac:CACInvestigation`, one named graph per case) plus matching provenance graphs, **82** PACER graphs, and the pacer-v2 release graph: **29,211** named graphs and **9,656,491** quads. The live corpus is **14,564 case reports** and **345,254 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
+The live Oxigraph store holds **14,564** press-release and **347** court case graphs (`cac:CACInvestigation`, one named graph per case), a provenance graph for each, **82** PACER graphs of the state machines, and the pacer-v2 release graph: **29,905** named graphs and about **9.9 million** quads. The live corpus is **14,564 case reports** and **347 court cases** and **348,821 extracted features**. Separately, each released PACER case has an evidence graph and, where it has any, a trajectory and an observation graph under `urn:caselinker:pacer:<case_id>:…` (see [docs/SPARQL.md](docs/SPARQL.md#pacer-graphs)). Ontology & Graphs **Find/load/compare** uses the full staging set (`pool=full`, max **2000** graphs merged at once). Big Bang / Universe / Analysis remain secret merge modes over locked subsets (`*_ids.txt`).
 
 | Pool | ID list | Folder | Used by |
 |---|---|---|---|
@@ -123,6 +123,7 @@ Static files are public: `/ontology/graph_output/{pool}/{case_id}.ttl|.jsonld`.
 | Path | Role |
 |---|---|
 | [`features_to_cac.py`](pipeline/features_to_cac.py) | Feature dict → rdflib graph; SHACL validate; CLI for one case |
+| [`court_graph.py`](pipeline/court_graph.py) | What a court case adds: filings, what each states, links to its press cases |
 | [`graph_generate.py`](pipeline/graph_generate.py) | Batch generate TTL/JSON-LD; builds in several processes, `--workers N` sets how many |
 | [`graph_utils.py`](pipeline/graph_utils.py) | Shared RDF helpers |
 | [`oxigraph_rebuild.py`](pipeline/oxigraph_rebuild.py) | Canonical TTL → named-graph N-Quads |
@@ -149,9 +150,13 @@ The graphs exist so these questions can be asked at corpus scale, not only in SQ
 
 Rebuild tables: `python3 ontology/platform_affordance_evidence/platform_affordance_evidence.py` (same pattern for q2/q3). Narrative pages: `/patterns/questions/q01`–`q03`.
 
+## Court cases
+
+A court case read from PACER or RECAP filings is mapped by the same pipeline as a press case and served the same way: `https://w3id.org/caselinker/resource/case/pacer_…`, with a provenance graph beside it. It adds a node per filing and a relationship to every press case about the same prosecution, so a walk goes from a release to its indictment and judgment and back. Queries: [docs/SPARQL.md](docs/SPARQL.md#court-cases).
+
 ## PACER and lifecycle
 
-[`PACER/`](PACER/) is the local store of public federal court records (PDFs, never committed). [`state_machines/`](../state_machines/README.md) codes them into evidence bundles, emits CASE/UCO/CAC graphs with the CASE-UCO SDK and serves each case as `urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and, where the dataset has them, `:observations`; the same dataset feeds `/lifecycle`. They are a **court-record overlay**, not a substitute for the 14,564 press-release case graphs.
+[`PACER/`](PACER/) is the local store of public federal court records (PDFs, never committed). [`state_machines/`](../state_machines/README.md) codes them into evidence bundles, emits CASE/UCO/CAC graphs with the CASE-UCO SDK and serves each case as `urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and, where the dataset has them, `:observations`; the same dataset feeds `/lifecycle`. They are a **coded overlay** on 30 of the records, not a substitute for the case graphs.
 
 ## MCP (on-demand cohorts)
 

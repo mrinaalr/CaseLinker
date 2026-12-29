@@ -5,11 +5,12 @@
 | At a glance | |
 |---|---|
 | Corpus | **14,564** case reports from **76** public sources, 2002–2026: ICAC task forces, state attorneys general, state police, NCMEC, DOJ, federal and international agencies |
-| Extracted | **345,254** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
-| Graphs | 14,564 case graphs + 14,564 provenance graphs, 82 PACER graphs for 30 cases, and the pacer-v2 release graph: **29,211** named graphs, **9,656,491** quads |
+| Court cases | **347** federal prosecutions read from 866 PACER and RECAP filings, each linked to the press release about it ([5. Court filings](#court-filings)) |
+| Extracted | **348,821** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
+| Graphs | 14,564 press and 347 court case graphs, a provenance graph for each, 82 PACER graphs for the 30 AfH cases, and the pacer-v2 release graph: **29,905** named graphs, about **9.9 million** quads |
 | Lifecycles | Federal court records coded as evidence, read as documented trajectories; a separate theory layer implements the AfH transition-system model they can be checked against |
 | Analysis | Platform harm (Q1 affordance → misuse → harm evidence), similarity clusters and automated insights, rule and model triage, 11-dimension facet cohorts |
-| Agents | 64 MCP tools locally, 48 hosted, over stdio, SSE and Streamable HTTP |
+| Agents | 65 MCP tools locally, 49 hosted, over stdio, SSE and Streamable HTTP |
 | Code | ~127k lines of Python, ~17k lines of site HTML/CSS/JS, 164 test modules (1,333 test functions) |
 
 ## Contents
@@ -41,17 +42,18 @@ flowchart TD
   subgraph SRC["Public sources"]
     NEWS["Agency newsrooms<br/>listing and search pages"]
     DOJ["DOJ News API"]
-    COURT["CourtListener / RECAP / PACER"]
+    COURT["CourtListener / RECAP / PACER<br/>court filings"]
   end
 
   subgraph COL["Collection · collector/"]
     URLS["fetch_source_urls.py<br/>harvest_doj_press.py"]
     RESOLVE["resolve_press_urls.py"]
     PDF["build_press_pdf.py<br/>one page per article, merged PDF"]
-    C2R["pacer/cases2records.py<br/>free RECAP first, paid PACER capped"]
+    C2R["pacer/releases2recap.py · cases2records.py<br/>free RECAP first, paid PACER capped"]
   end
 
   subgraph ING["Ingestion · src/ingestion"]
+    KIND["document_kinds<br/>press release or court filing"]
     TXT["PyMuPDF, pdfplumber fallback<br/>source detection · pt→en translation"]
   end
 
@@ -62,19 +64,23 @@ flowchart TD
     GATE["span_gate.py"]
     RESOLVE2["resolution.py · resolve_v3.0"]
     MERGE["merge_processing.py<br/>location and agency grounding"]
+    FILINGS["document_kinds/pacer.py<br/>one record per prosecution, OCR for scans"]
+    COURTREAD["court/<br/>rules: value, page, who states it"]
   end
 
   subgraph STORE["Storage · src/storage"]
     DB[("SQLite or PostgreSQL<br/>cases · assertions · resolutions<br/>review queue · provenance")]
+    CDB[("same database<br/>document_cases · filings · facts<br/>links to press cases")]
   end
 
   subgraph ANA["Analysis · src/analysis"]
+    SCOPE["scope.py<br/>all · press · pacer"]
     SIM["similarity clusters · triage · insights"]
     FACET["facet_tree.py"]
   end
 
   subgraph KG["Knowledge graphs · ontology/"]
-    MAP["features_to_cac.py"]
+    MAP["features_to_cac.py<br/>court_graph.py"]
     TTL["case.ttl + case.jsonld<br/>case.provenance.ttl"]
     SHACL["pySHACL against pinned CAC shapes"]
     OX[("Oxigraph<br/>one named graph per case")]
@@ -97,8 +103,12 @@ flowchart TD
   DOJ --> URLS
   URLS --> RESOLVE --> PDF
   COURT --> C2R
-  PDF --> TXT --> BATCH --> FP --> READERS --> GATE --> RESOLVE2 --> MERGE --> DB
-  DB --> SIM --> API
+  PDF --> KIND --> TXT --> BATCH --> FP --> READERS --> GATE --> RESOLVE2 --> MERGE --> DB
+  C2R --> KIND --> FILINGS --> COURTREAD --> CDB
+  DB <-->|"court_links.py"| CDB
+  DB --> SCOPE --> SIM --> API
+  CDB --> SCOPE
+  CDB --> MAP
   DB --> FACET --> API
   DB --> MAP --> TTL --> SHACL --> OX --> API
   C2R -.->|"filings modeled with the CASE-UCO SDK"| LSTAR --> API
@@ -113,8 +123,8 @@ Three stores, one corpus:
 
 | Store | Holds | Served by |
 |---|---|---|
-| Relational (SQLite locally, PostgreSQL on Railway) | Case rows, satellites, every reader's assertion, resolutions, review queue, provenance tables, precomputed analysis | REST API, facet search, triage, MCP |
-| RDF (Oxigraph) | One named graph per case plus one provenance graph per case; PACER court-record graphs | `GET\|POST /sparql`, `/resource/…` dereferencing, graph explorer |
+| Relational (SQLite locally, PostgreSQL on Railway) | Press cases and court cases with the links between them. Case rows, satellites, every reader's assertion, resolutions, review queue, provenance tables, precomputed analysis | REST API, facet search, triage, MCP |
+| RDF (Oxigraph) | One named graph per press case and per court case, each with a provenance graph; the coded PACER dataset of the state machines | `GET\|POST /sparql`, `/resource/…` dereferencing, graph explorer |
 | Files in the repo | Per-case Turtle and JSON-LD, PACER datasets (bundles, derived views, graphs, manifest), research evidence JSON, case studies | Graph explorer pools, `/lifecycle`, Q1–Q3 pages, fresh clones with an empty DB |
 
 ---
@@ -152,7 +162,9 @@ flowchart LR
 | [`fetch_source_urls.py`](collector/fetch_source_urls.py) | Listing harvester: HTML, Squarespace, Google CSE, search.usa.gov, WordPress REST, optional Jina. |
 | [`http_policy.py`](collector/http_policy.py) | Honest user agent, robots.txt enforcement, crawl delay. A 403 stops the host. |
 | [`check_expand_novelty.py`](collector/check_expand_novelty.py), [`remove_pdf_pages_by_text.py`](collector/remove_pdf_pages_by_text.py), [`filter_merged_pdf.py`](collector/filter_merged_pdf.py) | Dedupe and page surgery before ingest. |
-| [`pacer/cases2records.py`](collector/pacer/cases2records.py), [`pacer/corpus2pacer.py`](collector/pacer/corpus2pacer.py) | One federal docket → filings. Free RECAP by default; purchases require `--charge-pacer --max-spend N` and log to `pacer_cost.csv`. |
+| [`pacer/releases2recap.py`](collector/pacer/releases2recap.py) | Finds the court cases behind stored press releases. Lists federal criminal dockets on the subject, 20 to a request, keeps those whose defendant a release from the same district names, and saves the filings RECAP holds for free. Resumes where it stopped. |
+| [`pacer/recap_limits.py`](collector/pacer/recap_limits.py) | Keeps every CourtListener request inside the account's own allowance (5 a minute, 50 an hour, 125 a day on a free account), read from the account itself and shared by all processes. |
+| [`pacer/cases2records.py`](collector/pacer/cases2records.py), [`pacer/corpus2pacer.py`](collector/pacer/corpus2pacer.py) | One federal docket → filings. Free RECAP by default; `--free` saves every filing RECAP holds for free; purchases require `--charge-pacer --max-spend N` and log to `pacer_cost.csv`. |
 
 Hard hosts (login, CAPTCHA, JS bot-walls without an API) are stop-and-ask, never try-harder. Output PDFs and JSON are gitignored.
 
@@ -164,6 +176,7 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 **Ingestion** ([`src/ingestion/ingestion.py`](src/ingestion/ingestion.py)) takes a PDF path and returns a DataFrame row of `extracted_text`, `source`, `source_file`, `source_url`.
 
+- Kind: [`document_kinds`](src/processing/document_kinds/__init__.py) asks the file name, then the first page. A court filing takes the [court route](#court-filings); every other file is a press release and is read as before.
 - Text: PyMuPDF first; pdfplumber when PyMuPDF returns under 50 characters.
 - Source: `detect_source_from_content` from filename and content cues (AZICAC, NCMEC, state AG, DOJ, international feeds).
 - International feeds: [`international_text.py`](src/ingestion/international_text.py) translates Portuguese locally with a CTranslate2 model under `models/`; English feeds pass through. No translation API is ever called.
@@ -263,7 +276,50 @@ Grounded rows mint readable IRIs (`location/fips/{geoid}`, agency by ORI) in the
 
 ### Document kinds
 
-[`detectors.py`](src/processing/field_assertions/detectors.py) registers detectors by kind. `press_release` is the live set. `pacer`, `investigative_note` and `cybertip` are accepted kinds with no detectors yet: register one function returning the same assertion dicts and the gate and resolver apply unchanged. `collect_assertions(..., trace=[])` records every candidate with the detector that raised it, kept or dropped; the return value is the same with or without it. `diagnose_case` and `run_gate` read it (§11).
+A press release goes through the four readers above. Any other kind of document is one module in [`src/processing/document_kinds/`](src/processing/document_kinds/): it says how its files are recognized, how they become records and how one record is read. The module is found by being in the folder, so a fork adds a kind without touching the pipeline. [`detectors.py`](src/processing/field_assertions/detectors.py) also takes detectors per kind, under the same gate and resolver; `collect_assertions(..., trace=[])` records every candidate with the detector that raised it, kept or dropped. `diagnose_case` and `run_gate` read it (§11).
+
+### Court filings
+
+A federal court case is many PDFs: a complaint, an indictment, a plea agreement, a judgment. CaseLinker reads them as **one court case per prosecution**, by rules and without a model.
+
+```mermaid
+flowchart LR
+  P["PACER or RECAP PDF"] --> PG["pages<br/>text layer, or tesseract for a scan"]
+  PG --> CUT["filings<br/>cut at the court's page stamp, typed by title"]
+  CUT --> GRP["one record per prosecution<br/>name, RECAP docket or printed case number"]
+  GRP --> F["facts.py<br/>value + page + standing"]
+  F --> SET["case.py<br/>settled case, same shape as a press case"]
+  F --> SN["snippets.py<br/>short masked snippet"]
+  SET --> L["court_links.py<br/>the press releases about it"]
+  SN --> L
+  L --> DB[("document_* tables")]
+```
+
+| Step | Module | Rule |
+|---|---|---|
+| Recognize, cut, group | [`document_kinds/pacer.py`](src/processing/document_kinds/pacer.py) | One PDF may hold a whole case or one filing. Files join by the name given to the case, by RECAP's docket or by the case number printed on them. A case never gets an id that holds a docket number |
+| Read | [`court/facts.py`](src/processing/court/facts.py) | A filing states only what it can state: a sentence or a conviction comes from a judgment, a charge from a charging document, a docket sheet states no conduct. Search warrants, seized devices, forensic exams and the service that sent a CyberTip are read with the press patterns, when the filing says the step was taken in this case. The number of times an offense was charged is not taken from a judgment |
+| Settle | [`court/case.py`](src/processing/court/case.py) | The settled values take the shape of a press case, so the mapper, the filters and the analysis read both. What a filing calls a child ("Minor Victim 1", "Victim A") is read only to count the children and is never stored: a letter can be the start of a name |
+| Order | [`court/sequence.py`](src/processing/court/sequence.py) | The legal stages the filings document and the dated counts of the last charging document. The graph and `/lifecycle` both read it |
+| Name the material | [`terms.py`](src/processing/terms.py) | Graph labels and pages say CSAM where a statute, filing or release says child pornography. Stored values and quoted passages keep the source's words, the graph keeps them as `skos:altLabel`, and `/api/wording` counts what each kind of document says |
+| Quote | [`court/snippets.py`](src/processing/court/snippets.py) | A few words around the value. A word is kept only when many press releases write it in small letters ([`ordinary_words.txt`](src/processing/court/ordinary_words.txt)) or it is a legal term; names, initials, handles, addresses, labels of children, graphic detail and quoted speech become `[withheld]` |
+| Link | [`linkage/court_links.py`](src/linkage/court_links.py) | `docket`: the release prints the case number. `defendant`: the release names a defendant of the caption, in the same district. `file_name`: the file was named after the release. `codefendant`: the release is about another defendant of the case, so it takes no sentence or status from it. Prosecutors and judges named in a filing are not defendants. Never by name when the charges are about something else, or when the case was opened long after the release |
+
+Every fact keeps who states it, so an allegation is never read as a finding:
+
+| Standing | From |
+|---|---|
+| `ALLEGATION` | indictment, information |
+| `SWORN_AFFIDAVIT` | complaint and its affidavit |
+| `ADMITTED`, `ADMITTED_UNDER_OATH` | plea agreement, statement of facts; plea hearing |
+| `JUDICIAL_FINDING` | judgment, findings of fact |
+| `ADVOCACY`, `PROCEDURAL` | sentencing memorandum, brief; docket sheet, order |
+
+What only a lawyer's memorandum or brief says stays as evidence and does not settle the case: a search warrant is mentioned in the filings of 177 cases and settled in 133.
+
+A court case that no stored release is about is left out, and the run lists it; `KEEP_UNLINKED_CASES=1` stores it too. Give all court folders to one run: the docket number is never stored, so a filing that arrives later joins its case only under the same name.
+
+Checked by eye on filings the rules had not seen: charges 14 of 14, convictions 9 of 9, prison terms 9 of 9, supervised release 7 of 7, offense dates 14 of 14, platforms and agencies 16 of 16 each, warrants and other steps 43 of 46, CyberTip senders 22 of 24, children's ages about 8 in 10. **Conduct is the weak field**: about one in three values was wrong, so it is kept as evidence with a confidence of 0.67 and is in no count, filter or graph node.
 
 Orchestration lives in [`processing.py`](src/processing/processing.py) `process_cases`: batch → MiniLM batch encode → Stanza bulk NER → then in worker processes: pattern extract → spaCy pipe → `collect_assertions` → `resolve` → optional LLM round → merge → comparison values. Set `CASELINKER_PROFILE=1` for per-stage timings.
 
@@ -275,6 +331,9 @@ Hand-off: [`src/processing/README.md`](src/processing/README.md).
 
 ```mermaid
 erDiagram
+  cases }o--o{ document_cases : document_case_links
+  document_cases ||--o{ document_filings : has
+  document_filings ||--o{ document_facts : states
   source_documents ||--o{ source_document_versions : versions
   source_document_versions ||--o{ cases : document_version_id
   extraction_runs ||--o{ cases : extraction_run_id
@@ -297,7 +356,10 @@ erDiagram
 | `review_queue` | same | Open items for `needs_review`, `disagreement`, `partial` |
 | `case_fingerprints` | [`fingerprint_store.py`](src/storage/fingerprint_store.py) | Fingerprint, normalization version, id |
 | `source_documents`, `source_document_versions`, `extraction_runs` | [`provenance.py`](src/storage/provenance.py) | Document identity, content hash, parser, run metadata |
-| `cluster_groups_slim`, `automated_analysis_slim`, `technology_revolver_slim` | precompute | Durable caches keyed by `case_count`, so a corpus change invalidates them |
+| `document_cases` | [`document_store.py`](src/storage/document_store.py) | One row per court case, in the shape of a row in `cases` |
+| `document_filings`, `document_facts` | same | Each filing (type, docket entry, date, pages, file hash) and each value read from it (page, position, standing, masked snippet). Never the text of a page |
+| `document_case_links` | same | Court case, press case, and how the pair was found: `docket`, `defendant`, `codefendant` or `file_name` |
+| `cluster_groups_slim`, `automated_analysis_slim`, `technology_revolver_slim` | precompute | Durable caches per scope, keyed by what is stored, so a corpus change invalidates them |
 
 The case record as code sees it (`get_all_cases` merges `extracted_features` onto the row):
 
@@ -330,6 +392,8 @@ document_version_id, extraction_run_id
 
 All of it lives in [`src/analysis/`](src/analysis/) and [`src/storage/facet_tree.py`](src/storage/facet_tree.py).
 
+**Scope** ([`scope.py`](src/analysis/scope.py)). Every analysis runs on the full corpus, on press releases or on court cases: `scope=all|press|pacer` in the API and the MCP tools, `--scope` on the command line, a switch on `/analysis`. A release and the court case it is about are one prosecution, so `all` counts them once, under the release's id, with what either document says. When several releases are about one judgment, its sentence counts once.
+
 **Similarity** (`calculate_case_similarity`): a weighted blend of per-dimension Jaccard and overlap scores, normalized by the weights present.
 
 | Dimension | Weight | Compared as |
@@ -347,7 +411,7 @@ All of it lives in [`src/analysis/`](src/analysis/) and [`src/storage/facet_tree
 
 **Facet tree.** A deterministic partition of the corpus over eleven dimensions in order: Topic → Severity → Platform → Investigation type → Source → Agency → Prosecution outcome → Location → Severity phrase → Perpetrator admission → Era. Each node carries a hashed `cohort_group_id`, a count with any-tag semantics and a facet signature. Cohorts under three cases hide their ids behind a demo key. Eras: 2010–2014, 2015–2018, 2019–2022, 2023–2026.
 
-**Precompute.** Clusters, automated analysis and the technology revolver are computed offline by [`scripts/run/precompute_clusters.py`](scripts/run/precompute_clusters.py) into the slim tables and Redis; runtime compute is disabled on Railway.
+**Precompute.** Clusters, automated analysis and the technology revolver are computed offline, once per scope, by [`scripts/run/precompute_clusters.py`](scripts/run/precompute_clusters.py) into the slim tables and Redis; runtime compute is disabled on Railway.
 
 **Research evidence.** [`ontology/platform_affordance_evidence/`](ontology/platform_affordance_evidence/) (Q1, platform affordance → misuse → harm), [`ontology/q2/`](ontology/q2/) (lifecycles) and [`ontology/q3/`](ontology/q3/) (interventions) are precomputed indexes with build scripts beside them. Their API responses carry a `freshness` block that says the snapshot is unverified against the live corpus rather than implying it is current.
 
@@ -396,7 +460,9 @@ flowchart LR
 
 **Provenance graphs.** Every assertion is a W3C Web Annotation and a CAC `AssessmentResult` with `TextPositionSelector` and `TextQuoteSelector`, confidence, method and issue time. Runs and methods are PROV-O activities and software agents; each resolution records the assertions it derived from. The vocabulary ([`caselinker-provenance.ttl`](ontology/caselinker-provenance.ttl), version 3.1) adds `evidenceFamily`, `resolutionStatus`, `ruleSetVersion`, grounding terms (`fipsCode`, `oriCode`, `groundStatus`, registry versions). [`caselinker-provenance-shapes.ttl`](ontology/caselinker-provenance-shapes.ttl) rejects a graph missing any of them.
 
-**Pools.** Rebuild is remap-and-overwrite, not incremental.
+**Court cases.** A court case is mapped by the same `CaseToCAC`, so one query reads both corpora. [`court_graph.py`](ontology/pipeline/court_graph.py) adds what only court records have: a node per filing (`cac-legal:Indictment`, `cac-legal:CriminalComplaint`, or `cac-core:Artifact`), what each filing states, a `cac-core:Event` for each numbered count with its offense, dates and platform, a phase for each legal stage with `cac-legal:transitionsToPhase` between them, and a `uco-core:Relationship` to every press case about the same prosecution. No node names or labels a child; the graph holds how many and their ages, as a press graph does. A press case is `cac:CACInvestigation` with `dcterms:source` at its release; a court case is `cac:CACInvestigation` whose id starts with `pacer_`. Its provenance graph holds one annotation per fact with filing, page, standing and masked snippet. That file is not in git; the case graph is.
+
+**Pools.** Rebuild is remap-and-overwrite, not incremental. The pool folders are copies of the full set, and the store build prefers them, so refresh them after every `graph_generate.py` ([runbook](#12-deployment)).
 
 | Pool | Ids | Folder | Used by |
 |---|---|---|---|
@@ -406,7 +472,7 @@ flowchart LR
 | Analysis | [`analysis_ids.txt`](ontology/pools/analysis_ids.txt) (119) | `graph_output/analysis/` | MCP exports, research cohorts |
 | Compare | [`selected_200_ids.txt`](ontology/pools/selected_200_ids.txt) (200) | subset of universe | `/patterns` compare chips |
 
-**Oxigraph.** [`oxigraph_rebuild.py`](ontology/pipeline/oxigraph_rebuild.py) picks one canonical Turtle per case (universe > staging > big_bang > analysis), loads it as named graph `https://w3id.org/caselinker/resource/case/{case_id}` and its sidecar as `…/{case_id}/provenance`, writes one N-Quads file and bulk-loads it into an empty store with `POST /store?no_transaction`, which keeps no write-ahead log ([`scripts/oxigraph/rebuild_oxigraph.py`](scripts/oxigraph/rebuild_oxigraph.py), [reload procedure](ontology/docs/SPARQL.md#reloading-the-store)). The service runs `ghcr.io/oxigraph/oxigraph:0.5.13`. The store runs with `--union-default-graph`. PACER court-record graphs come from a dataset ([`state_machines/graphs`](state_machines/graphs/README.md)) as `urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and, where the dataset has them, `:observations` (or evidence only, `--pacer-graphs evidence`), loaded in the same bulk load with `--pacer-release` and checked against the manifest with `--verify`.
+**Oxigraph.** [`oxigraph_rebuild.py`](ontology/pipeline/oxigraph_rebuild.py) picks one canonical Turtle per case (universe > staging > big_bang > analysis), loads it as named graph `https://w3id.org/caselinker/resource/case/{case_id}` and its sidecar as `…/{case_id}/provenance`, writes one N-Quads file and bulk-loads it into an empty store with `POST /store?no_transaction`, which keeps no write-ahead log ([`scripts/oxigraph/rebuild_oxigraph.py`](scripts/oxigraph/rebuild_oxigraph.py), [reload procedure](ontology/docs/SPARQL.md#reloading-the-store)). The service runs `ghcr.io/oxigraph/oxigraph:0.5.13`. The store runs with `--union-default-graph`. The coded records of the state machines come from a dataset of their own ([`state_machines/graphs`](state_machines/graphs/README.md)) as `urn:caselinker:pacer:<case_id>:evidence`, `:trajectories` and, where the dataset has them, `:observations` (or evidence only, `--pacer-graphs evidence`), loaded in the same bulk load with `--pacer-release` and checked against the manifest with `--verify`.
 
 **Public SPARQL** ([`run/sparql_proxy.py`](run/sparql_proxy.py)). SPARQL 1.1 Query only, classified with rdflib's parser rather than regex. Update and `SERVICE` are rejected; a missing outer `LIMIT` becomes 1000 and anything above 10,000 is a 400. 30 requests per minute per IP, 32 s store timeout. While a rebuild holds the lock ([`sparql_rebuild_lock.py`](run/sparql_rebuild_lock.py)) the endpoint returns 503. When the Railway store is asleep, [`oxigraph_wake.py`](run/oxigraph_wake.py) retries once and then answers HTTP 200 with `status: "waking"`, `retry: true` and `Retry-After`, so agents never see a raw 502.
 
@@ -420,7 +486,18 @@ Hand-off: [`ontology/README.md`](ontology/README.md) · [`ontology/docs/SPARQL.m
 
 ## 9. Lifecycle state machines
 
-The press-release corpus answers *what happened at scale*. [`state_machines/`](state_machines/) answers *how an offense moved*, from federal court records.
+The press-release corpus answers *what happened at scale*. [`state_machines/`](state_machines/) answers *how an offense moved*, from federal court records. `/lifecycle` shows two sets of cases, and a tab switches between them:
+
+| | Court cases | AfH 2.0 |
+|---|---|---|
+| Cases | every court case in the database | the 30 cases of the paper |
+| Read by | rules, at ingest | two pinned local language models, and a fixed rule for what both coded |
+| A step is | an offense as charged, with its dates and platform; then a legal stage with its filing date | one act, with its actor, standing and passage |
+| Affordances | what the platform offered on those dates (level A, availability) | what the record ties to the act |
+| Use it for | counts and time between stages, over many cases | the steps inside one offense |
+| Code | [`trajectories/court.py`](state_machines/trajectories/court.py) | [`trajectories/payload.py`](state_machines/trajectories/payload.py) |
+
+The rest of this section is about the AfH release.
 
 - **Evidence.** Each case is coded by two coders into a bundle $D=(\Pi,E,R,P,U)$: participants, events with their event roles and dated assertions, relations, page-level provenance with the legal standing of each passage, and an assertion status on every claim. The published dataset is machine-coded: two pinned local models code each case and a fixed rule publishes what both coded; a human-adjudicated dataset is a second mode of the same gate and is not what `pacer-v1` is.
 - **Trajectories.** The documented order is the transitive closure of cited order and dates; trajectories are its maximal chains of offender acts, each step carrying the affordances the record ties to it. Unordered pairs are reported, never forced.
@@ -441,13 +518,13 @@ Hand-off: [`state_machines/README.md`](state_machines/README.md).
 | Page | File | What it does |
 |---|---|---|
 | `/` | `home.html` | Ask box, nine tools, corpus counts |
-| `/analysis` | `analysis.html` | Question → SPARQL (templates, or Groq for the rest) → rows → passages in the released text; LLM mode runs read-only SQL over the case table |
+| `/analysis` | `analysis.html` | Question → SPARQL (templates, or Groq for the rest) → rows → passages in the released text; LLM mode runs read-only SQL over the case table. A switch keeps it to press releases or court cases |
 | `/patterns` (+ `/patterns/graph`, `/patterns/questions/q01–q03`) | `patterns-graph.html`, `questions/` | Graph viewer: find cases by class / platform / agency / id, load or compare them on the canvas, filter by spine; Q1–Q3 findings |
-| `/explore` | `explore.html` | Walk w3id IRIs by hand: case → steps, agencies, platforms → provenance graph → annotation → passage, with the source text highlighted |
-| `/lifecycle` | `lifecycle.html` | PACER court records as documented acts per case, with what each record names, and the theory view ([`state_machines/README.md`](state_machines/README.md)) |
+| `/explore` | `explore.html` | Walk w3id IRIs by hand: case → steps, agencies, platforms → provenance graph → annotation → passage, with the source text highlighted; a release → its court case → a filing → what it states |
+| `/lifecycle` | `lifecycle.html` | Court cases as dated offenses and legal stages, the 30 AfH cases as documented acts, and the theory view ([`state_machines/README.md`](state_machines/README.md)) |
 | `/visualization` | `visualization.html` | Platform affordances: platforms on six lifecycle lanes; affordances, misuse surface, harm vectors, case evidence |
 | `/search` | `search.html` | Facet decision tree; copy a cohort as SPARQL or open it in the graph viewer |
-| `/audit` | `audit.html` | Feature-by-feature review with the passage highlighted |
+| `/audit` | `audit.html` | Feature-by-feature review with the passage highlighted. A court case shows its stored snippets by filing and page |
 | `/sources` | `sources.html` | Source registry with live counts |
 | `/under-the-hood`, `/crash-course` | `under-the-hood.html`, `crash-course.html` | Pipeline layers; guided tour |
 
@@ -467,6 +544,8 @@ API families (full list with parameters in the README and at [`/docs`](https://c
 | LLM | `/api/llm/chat`, `/api/sparql/from-nl` | 15/min and 50/day per IP; trusted key lifts the daily cap |
 | Admin | `/api/cache/clear`, `/api/ontology/cache/warm`, `/api/oxigraph/warm`, `/healthz` | Rate limited |
 
+Corpus reads, search and analysis take `scope=all`, `press` or `pacer` ([7. Analysis](#7-analysis-clusters-triage-facets)). `/api/cases` and `/api/cases-summaries-chunk` list press cases unless asked for court cases.
+
 Runtime details worth knowing: slowapi rate limits per route; GZip and proxy-header middleware; CORS on `/sparql` is same-origin unless `SPARQL_CORS_ORIGINS` lists more; a background thread loads the slim caches at startup and never computes them on Railway; Redis ([`redis_cache.py`](run/redis_cache.py)) fronts the precomputed payloads when `REDIS_URL` is set; `HEAD` mirrors `GET`.
 
 ---
@@ -477,15 +556,15 @@ Runtime details worth knowing: slowapi rate limits per route; GZip and proxy-hea
 
 | Tier | Local | Hosted | Examples |
 |---|---:|---:|---|
-| REST wrappers | 32 | 32 | `get_cases_page`, `get_platform_transitions`, `filter_cases_by_tags`, `get_facet_tree`, `get_field_disagreements`, `triage_text`, `get_stats_detailed` |
+| REST wrappers | 33 | 33 | `get_cases_page`, `get_platform_transitions`, `filter_cases_by_tags`, `get_facet_tree`, `get_field_disagreements`, `triage_text`, `get_stats_detailed` |
 | Corpus graphs | 8 | 8 | `tree_traversal`, `list_sources`, `case2cac`, `graph_*`, `export_case_graph_ttl` |
 | SPARQL | 1 | 1 | `sparql_query` with `live`, `oxigraph` or `nq` backends under the same Query-only policy |
 | Free public records (READ) | 5 | 5 | `search_doj_press_releases`, `search_courtlistener`, `list_free_recap_documents`, `resolve_free_recap_download`, `probe_press_url` |
 | Collector (WRITE, local disk) | 8 | 0 | `harvest_doj_press_topic`, `fetch_press_listing_urls`, `resolve_press_urls`, `build_press_pdf`, `collect_case_dual_path`, `download_free_recap`, `fetch_free_key_docs`, `drop_collected_pdf_pages` |
-| Local duplicate audit (READ) | 2 | 0 | `find_ingested_duplicates`, `verify_duplicate_pdf_pages` |
+| Local duplicate audit and record links (READ) | 3 | 0 | `find_ingested_duplicates`, `verify_duplicate_pdf_pages`, `record_links` |
 | Local DB analysis | 2 | 2 | `get_sentencing_stats`, `filter_cases_by_jurisdiction` |
 | Repair and expand (local) | 5 | 0 | `describe_pipeline`, `diagnose_case`, `profile_new_source`, `scaffold_extension`, `run_gate` |
-| **Total** | **63** | **48** | |
+| **Total** | **65** | **49** | |
 
 Six tools are trusted-key sensitive: `get_all_cases`, `get_lifecycle_cases` and `get_trajectory_analysis` return 403 without one; `get_case` and `get_case_assertions` return sanitized payloads; `llm_chat` keeps the daily cap.
 
@@ -541,6 +620,8 @@ flowchart LR
 | `COHORT_DEMO_ACCESS_KEY` | web | Reveals ids of cohorts under three cases |
 | `CASELINKER_API_URL`, `CASELINKER_KEY`, `MCP_COLLECTOR_WRITE` | MCP | Target API, forwarded key, force collector writes on or off |
 | `CASELINKER_LLM`, `CASELINKER_LLM_PROVIDER`, `CASELINKER_LLM_BASE_URL` | ingest | Optional LLM witness |
+| `KEEP_UNLINKED_CASES` | ingest | `1` also stores a court case no release is about |
+| `COURTLISTENER_API_TOKEN` | collector, MCP | Token for free RECAP lookups, kept inside the account's limits |
 | `INGEST_WORKERS`, `STANZA_DEVICE`, `CASELINKER_STANZA_CACHE` | ingest | Processes to extract with; `cpu`, `cuda` or `mps`; path of the saved Stanza results, `0` to turn them off |
 | `CAC_ONTOLOGY_DIR`, `CASELINKER_GAZETTEER_DIR`, `CASELINKER_AGENCY_REGISTRY_DIR` | ontology, ingest | Override pinned authorities |
 | `CASELINKER_MODELS_DIR`, `CASELINKER_TRIAGE_BUNDLE` | web | Where the triage bundle lives |
@@ -548,9 +629,10 @@ flowchart LR
 Runbook for a corpus change, from the repo root with `.venv` active:
 
 ```bash
-SKIP_PRECOMPUTE_CLUSTERS=1 ./scripts/run/ingest_all_pdfs.sh     # or python3 src/main.py <pdf>
+SKIP_PRECOMPUTE_CLUSTERS=1 ./scripts/run/ingest_all_pdfs.sh     # or python3 src/main.py <pdf>; court PDFs go in last, all in one run
 python3 scripts/run/precompute_clusters.py                       # slim caches + Redis
 python3 ontology/pipeline/graph_generate.py                      # TTL, JSON-LD, provenance
+for f in ontology/graph_output/{universe,big_bang,analysis}/*.{ttl,jsonld}; do cp "ontology/graph_output/${f##*/}" "$f"; done   # refresh the pools
 python3 scripts/oxigraph/rebuild_oxigraph.py --no-load --output caselinker.nq.gz --pacer-release <id>   # then wipe the volume and load from the web service (ontology/docs/SPARQL.md#reloading-the-store)
 ```
 
@@ -562,6 +644,7 @@ Locally, `python3 run/main.py` serves on port 8000, `scripts/run/local_oxigraph.
 
 - **Sources.** Public, redacted press materials and public federal court records. UMass Amherst HRPO Determination #7668: not private or identifiable information under 45 CFR 46.102(e)(1), (4).
 - **Names stay in source text.** `raw_data.case_text`, the PDFs, process memory during extraction and verbatim review excerpts (`span_text`, LLM quotes, admission context) may hold a name. Structured derived fields, the public API, MCP responses, graph files, provenance graphs, exports, logs, issues, pull requests and commit messages never do. Excerpts are withheld from public assertion responses and returned only to a trusted key. Files built offline from release text, such as the platform-affordance evidence, are masked with `[PERSON]` from the stored person spans when they are written, and only their public files are served.
+- **Court filings are not stored.** The database keeps the values and masked snippets of a few words, never a page, a docket number or a file name. Court PDFs and the evidence files that quote the snippets (`pacer_*.provenance.ttl`) stay out of git.
 - **Quasi-identifiers are research data.** Age, county or city, date, charge, occupation and relationship type are kept and published.
 - **Tiers.** Public (rate limited, sanitized), demo key (small cohort ids), trusted `CaseLinker-Key` (bulk export, narratives, excerpts, lifecycle data), `MCP_ACCESS_KEY` (who may connect to hosted MCP).
 - **When a name leaks.** Strip it from public output first, fix the writer, migrate stored rows, report counts and case ids only.
@@ -575,7 +658,7 @@ Every claim in a PR is either verified (ran it) or asserted (read it), and label
 
 | What | Where |
 |---|---|
-| Unit and integration tests, 83 files in 9 folders | [`tests/`](tests/) ([map](tests/README.md)): extraction end to end from real excerpts ([`test_field_assertions.py`](tests/extraction/test_field_assertions.py)), SQLite/Postgres parity, provenance, fingerprints, SPARQL proxy policy, Oxigraph rebuild, dereferencing, grounding, collector fetchers, SHACL canary that must fail |
+| Unit and integration tests, 198 files in 12 folders | [`tests/`](tests/) ([map](tests/README.md)): extraction end to end from real excerpts ([`test_field_assertions.py`](tests/extraction/test_field_assertions.py)), SQLite/Postgres parity, provenance, fingerprints, SPARQL proxy policy, Oxigraph rebuild, dereferencing, grounding, collector fetchers, SHACL canary that must fail |
 | Live checks | `CASELINKER_SPARQL_LIVE=1 pytest tests/api/test_sparql_live.py -q` |
 | Phase 3 paired samples | Two 200-case samples (development seed 20261017, holdout seed 20261018), one seat per source, frozen ids and per-case judgments under [`scripts/verify/`](scripts/verify/); [`phase3_paired_results.py`](scripts/verify/phase_3/phase3_paired_results.py) adds Wilson intervals |
 | Grounding precision | Frozen location and agency samples and holdouts with reports in [`scripts/verify/extraction/`](scripts/verify/extraction/); hint sources under 95% precision are demoted by policy file |
@@ -601,15 +684,18 @@ CaseLinker/
 │   │   └── ml/       ner_extraction.py, stanza_batches.py, stanza_cache.py, spacy_patterns.py, semantic_concepts.py,
 │   │                                  llm_extraction.py, age_student.py, content_sanitization.py
 │   ├── storage/                 storage.py, storage_postgres.py, assertion_store.py, provenance.py,
-│   │                                  fingerprint_store.py, facet_tree.py, case_storage_utils.py
-│   ├── analysis/   analysis.py, triage.py
+│   │                                  document_store.py, fingerprint_store.py, facet_tree.py, case_storage_utils.py
+│   │   ├── document_kinds/            one module per kind of PDF: pacer.py
+│   │   └── court/                     facts.py, case.py, sequence.py, snippets.py, ordinary_words.txt
+│   ├── linkage/                 court_links.py, districts.py, case-to-case tag links
+│   ├── analysis/   analysis.py, scope.py, triage.py
 │   └── visualization/           server-side timeline and filter helpers
 ├── run/                               main.py (FastAPI), sparql_proxy.py, deref.py, oxigraph_wake.py,
 │                                      sparql_rebuild_lock.py, redis_cache.py, corpus_export.py
 ├── caselinker_mcp/                    server.py, client.py, sparql_tool.py, facet_local.py,
 │                                      public_records.py, collector_tools.py, clean_and_validate.py
 ├── ontology/
-│   ├── pipeline/                      features_to_cac.py, graph_generate.py, provenance_export.py,
+│   ├── pipeline/                      features_to_cac.py, court_graph.py, graph_generate.py, provenance_export.py,
 │   │                                  shacl_validation.py, oxigraph_rebuild.py, cohort_sparql.py
 │   ├── pools/                         *_ids.txt, select_cases.py, big_bang.py, eval_big_bang_graphs.py
 │   ├── vendor/                        pinned CAC, UCO, CASE, gUFO, OA copies (CAC_ONTOLOGY_VERSION)
