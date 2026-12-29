@@ -15,7 +15,7 @@ from rdflib import Dataset, URIRef
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 
-TEMPLATES = Path(__file__).with_name("test_analysis_templates.js")
+TEMPLATES = Path(__file__).resolve().parents[1] / "ui" / "test_analysis_templates.js"
 RES = "https://w3id.org/caselinker/resource/"
 PREFIXES = f"""@prefix cac: <https://cacontology.projectvic.org#> . @prefix core: <https://cacontology.projectvic.org/core#> .
 @prefix multi: <https://cacontology.projectvic.org/multi-jurisdiction#> . @prefix dcterms: <http://purl.org/dc/terms/> .

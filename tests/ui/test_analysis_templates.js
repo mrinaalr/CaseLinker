@@ -38,7 +38,7 @@ global.document = {
 
 eval(script);
 
-// Print the query of [question, scope, filed] triples, for a test that runs them (test_analysis_scope.py).
+// Print the query of [question, scope, filed] triples, for a test that runs them (tests/graphs/test_analysis_page_queries.py).
 if (process.argv[2] === "--queries") {
   const asked = JSON.parse(fs.readFileSync(0, "utf8"));
   console.log(JSON.stringify(asked.map(([q, documents, filed]) => (globalThis.__askBuild(q, documents, filed) || {}).sparql)));
