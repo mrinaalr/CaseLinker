@@ -21,7 +21,8 @@ file:
         read=read,
     )
 
-Without ``read`` the record itself is the case.
+Without ``read`` the record itself is the case. With ``needs_release=True`` a case is stored only when a press
+release in the database is about it.
 
 The file name is asked first, for every kind, then the first page. A file no kind claims is a press
 release, as before.
@@ -48,6 +49,7 @@ class DocumentKind:
     first_page: Callable[[str], bool]
     batch: Callable[..., List[Dict[str, Any]]]
     read: Callable[[Dict[str, Any]], Dict[str, Any]]
+    needs_release: bool = False
 
 
 _KINDS: Dict[str, DocumentKind] = {}
@@ -62,6 +64,7 @@ def register_kind(
     file_name: Callable[[str], bool] = lambda _name: False,
     first_page: Callable[[str], bool] = lambda _text: False,
     read: Callable[[Dict[str, Any]], Dict[str, Any]] = lambda record: record,
+    needs_release: bool = False,
 ) -> None:
     """Add a document kind. The name is then valid for ``register_detector`` too."""
     if name == PRESS_RELEASE:
@@ -70,7 +73,7 @@ def register_kind(
         raise ValueError(f"document kind {name!r} is already registered")
     if name not in detectors.DOCUMENT_KINDS:
         detectors.DOCUMENT_KINDS = (*detectors.DOCUMENT_KINDS, name)
-    _KINDS[name] = DocumentKind(name, file_name, first_page, batch, read)
+    _KINDS[name] = DocumentKind(name, file_name, first_page, batch, read, needs_release)
 
 
 def _kinds() -> List[DocumentKind]:
@@ -125,3 +128,10 @@ def cases_of_kind(name: str, paths: Sequence[Path], workers: int = 1) -> List[Di
 def is_press_release(record: Dict[str, Any]) -> bool:
     kind: Optional[str] = record.get("document_kind")
     return not kind or kind == PRESS_RELEASE
+
+
+def needs_release(case: Dict[str, Any]) -> bool:
+    """Is this a kind of case that is kept only next to its press release?"""
+    _kinds()
+    kind = _KINDS.get(case.get("document_kind") or "")
+    return bool(kind and kind.needs_release)

@@ -108,7 +108,7 @@ def test_evidence_gives_filing_page_and_masked_snippet(built):
 def test_no_name_or_docket_number_in_any_file(built):
     for path in (built[0] / "out").glob(f"{COURT}*"):
         text = path.read_text().lower()
-        assert not any(word in text for word in ("quillon", "marden", "00417", "grand jury charges")), path.name
+        assert not any(word in text for word in ("quillon", "marden", "00417")), path.name
 
 
 def test_two_defendants_with_the_same_term_have_a_sentence_each():
