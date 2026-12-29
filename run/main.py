@@ -4905,7 +4905,7 @@ def _compare_pool_id_order() -> List[str]:
     p = _ontology_dir / "pools" / "selected_200_ids.txt"
     if not p.is_file():
         return []
-    return [ln.strip() for ln in p.read_text().splitlines() if ln.strip()]
+    return [ln.strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
 def _graph_pool_subdir(pool: str) -> Optional[str]:
@@ -5969,7 +5969,7 @@ async def provenance_vocabulary(request: Request):
     media = deref.preferred_media(request.headers.get("accept"), vocabulary=True)
     graph = deref.provenance_graph()
     if media == "text/turtle":
-        body = deref.PROVENANCE_TTL.read_text()
+        body = deref.PROVENANCE_TTL.read_text(encoding="utf-8")
         return Response(body, media_type="text/turtle; charset=utf-8")
     return HTMLResponse(deref.render_html(graph, focus=deref.PROVENANCE_IRI))
 
