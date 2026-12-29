@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from caselinker.linkage import court_links as L
@@ -88,7 +90,8 @@ def test_a_case_with_no_district_is_linked_only_by_its_file_name():
     assert L.links_for([lost], [release(), release("tx_ag_2021_002")]) == [("pacer_tx_ag_2021_001", "tx_ag_2021_001", "file_name")]
 
 
-def test_keys_say_nothing_about_the_person():
-    keys = " ".join(court()["link_keys"])
-    assert len(court()["link_keys"]) == 3
-    assert not any(word in keys.lower() for word in ("quillon", "marden", "417", "texas"))
+def test_keys_say_nothing_about_the_person(monkeypatch):
+    keys = court()["link_keys"]
+    assert len(keys) == 3 and all(re.fullmatch("[0-9a-f]{24}", key) for key in keys)
+    monkeypatch.setattr(L, "_SALT", b"another run")
+    assert not set(keys) & set(court()["link_keys"])  # a list of names cannot be hashed to look one up
