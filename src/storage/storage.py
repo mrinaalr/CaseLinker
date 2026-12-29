@@ -432,11 +432,11 @@ class CaseStorage:
                 stored_count += 1
         return stored_count
 
-    def store_document_cases(self, cases: List[Dict[str, Any]]) -> int:
+    def store_document_cases(self, cases: List[Dict[str, Any]], left_out: Optional[List[str]] = None) -> int:
         """Store cases read from filings (``storage.document_store``), all or none."""
         conn = get_connection(self.db_path)
         try:
-            stored = document_store.write_document_cases(conn.cursor(), cases, "sqlite")
+            stored = document_store.write_document_cases(conn.cursor(), cases, "sqlite", left_out)
             conn.commit()
             return stored
         finally:

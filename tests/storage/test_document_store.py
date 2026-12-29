@@ -130,7 +130,7 @@ def test_a_court_case_no_release_is_about_is_left_out_unless_asked_for(tmp_path,
     counts, path = {}, str(tmp_path / "t.db")
     other = {**press_case("ut_ag_2021_009"), "legal_context": {"federal_districts": ["District of Utah"]}}
     assert pipeline.store([other, *cases_of_kind("pacer", filings)], path, counts=counts) == 1 + stored
-    assert counts == {"attempted": 2, "stored": 1 + stored}
+    assert counts == {"attempted": 1 + stored, "stored": 1 + stored}  # leaving it out is no failure, so ingest does not try again
     assert ("left out 1 court case(s) that no stored press release is about: pacer_x_case_001." in capsys.readouterr().out) == (not stored)
     from caselinker.storage.storage import CaseStorage
 
