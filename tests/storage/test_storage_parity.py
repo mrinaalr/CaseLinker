@@ -216,3 +216,80 @@ def test_postgres_matches_sqlite(tmp_path: Path, local_pg, monkeypatch):
     left = exercise(_sqlite(tmp_path))
     right = exercise(_postgres(local_pg, monkeypatch))
     assert left == right
+
+
+def _case_with_details() -> dict:
+    return {
+        "id": "restore_case_1",
+        "source": "TEST",
+        "source_url": "https://example.test/restore",
+        "raw_data": {"source_file": "restore.pdf", "case_text": "initial text"},
+        "case_demographics": {"ages": [12], "region": "Midwest"},
+        "perpetrator_age": 34,
+        "perpetrator_demographics": {"age": 34},
+        "prosecution_outcome": {
+            "booking_status": "sentenced",
+            "charges": ["possession of CSAM"],
+            "sentences": ["10 years in prison"],
+        },
+    }
+
+
+def _case_without_details() -> dict:
+    return {
+        "id": "restore_case_1",
+        "source": "TEST",
+        "source_url": "https://example.test/restore",
+        "raw_data": {"source_file": "restore.pdf", "case_text": "corrected text"},
+    }
+
+
+def _satellite_view(loaded: dict | None) -> dict:
+    assert loaded is not None
+    return {
+        "victim_demographics": _norm(loaded.get("victim_demographics") or []),
+        "perpetrator_demographics": _norm(loaded.get("perpetrator_demographics") or []),
+        "prosecution_outcomes": _norm(loaded.get("prosecution_outcomes") or []),
+        "prosecution_outcome": _norm(loaded.get("prosecution_outcome")),
+    }
+
+
+def _exercise_re_store_clears_removed_fields(storage) -> dict:
+    assert storage.store_case(_case_with_details()) is True
+    first = _satellite_view(storage.get_case("restore_case_1"))
+    assert first["victim_demographics"]
+    assert first["perpetrator_demographics"]
+    assert first["prosecution_outcomes"]
+    assert first["prosecution_outcome"] is not None
+
+    # A failing second write must leave the first version completely intact.
+    broken = _case_without_details()
+    broken["prosecution_outcome"] = {"charges": [object()]}
+    assert storage.store_case(broken) is False
+    loaded_after_failure = storage.get_case("restore_case_1")
+    after_failure = _satellite_view(loaded_after_failure)
+    assert after_failure == first
+    assert (loaded_after_failure.get("raw_data") or {}).get("case_text") == "initial text"
+
+    # Re-storing without outcome or demographics clears all three satellite tables.
+    assert storage.store_case(_case_without_details()) is True
+    second = _satellite_view(storage.get_case("restore_case_1"))
+    assert second == {
+        "victim_demographics": [],
+        "perpetrator_demographics": [],
+        "prosecution_outcomes": [],
+        "prosecution_outcome": None,
+    }
+    return {"first": first, "after_failure": after_failure, "second": second}
+
+
+def test_re_store_clears_removed_fields_sqlite(tmp_path: Path):
+    _exercise_re_store_clears_removed_fields(_sqlite(tmp_path))
+
+
+def test_re_store_clears_removed_fields_postgres_matches_sqlite(
+    tmp_path: Path, local_pg, monkeypatch
+):
+    left = _exercise_re_store_clears_removed_fields(_sqlite(tmp_path))
+    right = _exercise_re_store_clears_removed_fields(_postgres(local_pg, monkeypatch))
+    assert left == right

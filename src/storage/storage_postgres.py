@@ -345,6 +345,11 @@ class CaseStorage:
             extraction_run_id,
         ))
 
+        # Clear prior satellite rows in the same transaction so removed fields do not linger.
+        cursor.execute('DELETE FROM victim_demographics WHERE case_id = %s', (case_id,))
+        cursor.execute('DELETE FROM perpetrator_demographics WHERE case_id = %s', (case_id,))
+        cursor.execute('DELETE FROM prosecution_outcomes WHERE case_id = %s', (case_id,))
+
         case_demo = case.get('case_demographics') or case.get('victim_demographics')
         if case_demo and isinstance(case_demo, dict):
             age_range_str = None
