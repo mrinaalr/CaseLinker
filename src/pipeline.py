@@ -59,7 +59,7 @@ def process_frame(frame: Any, fingerprint_index: Any = None, workers: int = 1) -
     """
     from caselinker.processing.processing import process_cases
 
-    if "document_kind" not in frame.columns:
+    if "document_kind" not in getattr(frame, "columns", ()):
         return process_cases(frame, fingerprint_index=fingerprint_index, workers=workers)
     from caselinker.processing.document_kinds import batch_kind
 
