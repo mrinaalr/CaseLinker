@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -197,9 +198,45 @@ def test_a_filing_named_inside_a_sentence_is_not_the_title():
     assert pacer.filing_type(text) is None
 
 
+def test_findings_in_an_order_of_detention_are_not_findings_of_guilt():
+    assert pacer.filing_type(f"{CAPTION}ORDER OF DETENTION PENDING TRIAL\nPART I FINDINGS OF FACT\n{BODY}") is None
+    assert pacer.filing_type(f"{CAPTION}FINDINGS OF FACT AND CONCLUSIONS OF LAW\n{BODY}") == "findings_of_fact"
+
+
 def test_a_cover_sheet_of_check_boxes_is_not_the_filing():
     cover = "DEFENDANT INFORMATION RELATIVE TO A CRIMINAL ACTION\nCOMPLAINT\nINFORMATION\nINDICTMENT\n"
     assert pacer.filing_type(cover, INDICTMENT[0]) == "indictment"
+
+
+@pytest.mark.parametrize(
+    "label, kind",
+    [
+        ("Plea Agreement (12)", "plea_agreement"),
+        ("SEALED INDICTMENT by USA", "indictment"),
+        ("Indictment - Superseding Indictment", "superseding_indictment"),
+        ("Judgment upon Plea of Guilty", "judgment"),
+        ("Response to Motion to Dismiss Indictment", "brief"),
+        ("Opposition Brief", "brief"),
+        ("Memorandum Opinion and Order", "opinion"),
+        ("Order Dismissing Indictment", None),
+        ("Order on Motion to Withdraw Plea of Guilty", None),
+        ("Report and Recommendation on Guilty Plea", None),
+        ("Minute Entry for Change of Plea Hearing", None),
+        ("Findings of Fact and Order of Detention", None),
+        ("Motion for Judgment of Acquittal", None),
+    ],
+)
+def test_a_paper_about_a_filing_is_not_that_filing(tmp_path, label, kind):
+    assert pacer.read_name(f"pacer -- x_case_001 -- {label}.pdf") == ("x_case_001", kind, None)
+    if kind is None:
+        assert pacer.filing_type(f"{CAPTION}{label.upper()}\n{BODY}") is None
+
+
+def test_the_title_of_a_superseding_indictment_beats_its_docket_name(tmp_path):
+    [case] = cases(pdf(tmp_path / "pacer -- x_case_001 -- Indictment.pdf", filing("SUPERSEDING INDICTMENT", 1, 1)))
+    assert shape(case)[0][0] == "superseding_indictment"
+    [case] = cases(pdf(tmp_path / "pacer -- x_case_002 -- Plea Agreement.pdf", filing("FACTUAL BASIS", 1, 1)))
+    assert shape(case)[0][0] == "plea_agreement"  # the statement of facts is part of it
 
 
 # --- files to cases ---------------------------------------------------------------------------
@@ -240,18 +277,45 @@ def test_two_names_with_one_case_number_are_one_case_under_the_first_name(tmp_pa
 
 
 def test_names_and_numbers_join_a_case_through_each_other(tmp_path):
-    other = filing("INDICTMENT", 1, 1, "2:21-cr-00077-ABC")
+    bare = [f"{CAPTION}STATEMENT OF FACTS\n{BODY}"]  # prints no number
     paths = [
-        pdf(tmp_path / "pacer_x_case_001_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_002.pdf", other),
-        pdf(tmp_path / "pacer_x_case_001_judgment.pdf", filing("JUDGMENT", 9, 1, "2:21-cr-00077-ABC")), pdf(tmp_path / "pacer_x_case_003.pdf", filing("INDICTMENT", 1, 1, "2:21-cr-00078-ABC")),
+        pdf(tmp_path / "pacer_x_case_002_judgment.pdf", JUDGMENT), pdf(tmp_path / "pacer_x_case_001_statement of facts.pdf", bare),
+        pdf(tmp_path / "pacer_x_case_001_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_x_case_003.pdf", filing("INDICTMENT", 1, 1, "2:21-cr-00078-ABC")),
     ]
-    assert [(c["id"], len(c["filings"])) for c in cases(*paths)] == [("pacer_x_case_001", 3), ("pacer_x_case_003", 1)]
+    assert [(c["id"], len(c["filings"])) for c in cases(*paths)] == [("pacer_x_case_002", 3), ("pacer_x_case_003", 1)]
+
+
+def test_one_name_for_several_prosecutions_is_a_case_for_each(tmp_path, capsys):
+    second, third = "2:21-cr-00077-ABC", "2:21-cr-00078-ABC"
+    paths = [
+        pdf(tmp_path / "pacer_topic_complaint.pdf", filing("CRIMINAL COMPLAINT", 1, 1, "2:20-mj-00005")),  # no criminal number yet
+        pdf(tmp_path / "pacer_topic_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_topic_judgment.pdf", JUDGMENT),
+        pdf(tmp_path / "pacer_topic_plea agreement.pdf", filing("PLEA AGREEMENT", 2, 1, second)),
+        pdf(tmp_path / "pacer_topic_information.pdf", filing("INFORMATION", 1, 1, third)),
+        pdf(tmp_path / "pacer_x_case_002_judgment.pdf", filing("JUDGMENT", 9, 1, second)),
+    ]
+    assert {c["id"]: [f["doc_type"] for f in c["filings"]] for c in cases(*paths)} == {
+        "pacer_topic": ["complaint", "indictment", "judgment"], "pacer_x_case_002": ["plea_agreement", "judgment"], "pacer_topic_2": ["information"],
+    }
+    assert "files named topic are from 3 prosecutions" in capsys.readouterr().err
+
+
+def test_a_number_the_court_did_not_stamp_splits_no_case(tmp_path):
+    misread = [f"{CAPTION}No. 2:20-cr-00008\nSTATEMENT OF FACTS\n{BODY}"]  # a scan can turn one digit into another
+    [case] = cases(pdf(tmp_path / "pacer_topic_indictment.pdf", INDICTMENT), pdf(tmp_path / "pacer_topic_statement of facts.pdf", misread))
+    assert [f["doc_type"] for f in case["filings"]] == ["indictment", "statement_of_facts"]
 
 
 def test_two_names_with_one_number_and_no_courthouse_stay_apart(tmp_path):
     bare = f"{CAPTION}No. 20-cr-00000\nPLEA AGREEMENT\n{BODY}"
     paths = [pdf(tmp_path / "pacer_x_case_001.pdf", [bare]), pdf(tmp_path / "pacer_x_case_002.pdf", [bare + " Again."])]
     assert [c["id"] for c in cases(*paths)] == ["pacer_x_case_001", "pacer_x_case_002"]
+
+@pytest.mark.parametrize("name", ["pacer -- 2_20_cr_00000 -- Indictment.pdf", "pacer_20cr00000_indictment.pdf", "pacer usa v marden quillon.pdf", "pacer_marden_vs_state.pdf"])
+def test_a_docket_number_or_a_party_in_the_file_name_is_not_the_id(tmp_path, name):
+    [case] = cases(pdf(tmp_path / name, INDICTMENT))
+    assert re.fullmatch(r"pacer_[0-9a-f]{12}", case["id"])
+
 
 def test_the_docket_number_is_in_no_id_and_no_field(tmp_path):
     found = cases(
