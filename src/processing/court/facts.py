@@ -545,7 +545,8 @@ _LEGAL_AGE = re.compile(r"\b(?:under|below|over|than|least|attained?|attain|reac
 _LEGAL_AFTER = re.compile(r"^\s*(?:or\s+(?:older|younger|over|under)|and\s+(?:under|over|older)|years?\s+or)", re.I)
 # A child who does not exist (an undercover officer's persona), and a child described in a seized file.
 _PERSONA = re.compile(r"\bundercover\b|\bUC\b|\bpersona\b|\bpurport\w*\b|\bposing\s+as\b|\bfictiti\w+\b|\bbelieved\s+(?:to\s+be|was)\b|\bdecoy\b", re.I)
-_IN_MATERIAL = re.compile(r"\bdepict\w*\b|\bappear\w*\s+to\s+be\b|\b(?:video|image|photo\w*|picture|file)s?\s+(?:of|show\w*|is|was)\b|\bapproximately\s+\w+\s+years?\b", re.I)
+_IN_MATERIAL = re.compile(r"\bdepict\w*\b|\bappear\w*\s+to\s+be\b|\b(?:video|image|photo\w*|picture|file)s?\s+(?:of|show\w*|is|was)\b|\bapproximately\s+\w+\s+years?\b|"
+    r"\b(?:seen|shown|visible|appears?)\s+in\s+(?:the|this|that|an?)\s+(?:video|image|photo\w*|picture|file)\b|\bbased\s+on\s+(?:the\s+|his\s+|her\s+)?(?:size|appearance|development)\b", re.I)
 # "sends a video of a five- to eight-year-old boy": the words before the age say the child is in a file.
 _FILE_OF = re.compile(r"\b(?:video|image|photo\w*|picture|file)s?\b[^.;]{0,60}\bof\s+(?:an?|the|one|two|three|\w+-?\s+to|approximately|\s)*$", re.I)
 # Not "a minor 2. To engage in ...", an item of a list, nor "Minor Victim 75%", nor "the minor victim a video".
