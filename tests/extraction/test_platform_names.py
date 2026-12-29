@@ -88,6 +88,8 @@ ADDED_PLATFORM_CASES = [
     ("Freenet", "Investigators found files shared through Freenet on the computer."),
     ("LiveMe", "He streamed video on LiveMe and spoke with viewers."),
     ("Viber", "They communicated on Viber to arrange the meeting."),
+    ("Google Photos", "The files were saved in a Google Photo account."),
+    ("LiveMe", "He used the app Live.me to stream video."),
 ]
 
 
@@ -102,6 +104,10 @@ def test_added_platform_names_resolve_to_platforms_used_tag_category(name):
 
     assert infer_tag_category(name) == "platforms_used"
     assert infer_tag_category(name.lower()) == "platforms_used"
+
+
+def test_live_me_in_a_sentence_is_not_liveme():
+    assert "LiveMe" not in platforms("She told officers he would not let her live. Me and my sister called.")
 
 
 def test_musically_adverb_is_not_musical_ly():
