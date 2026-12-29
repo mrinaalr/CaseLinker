@@ -514,6 +514,7 @@ def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
         "id": _case_id(files),
         "source": SOURCE,
         "source_files": [f.path.name for f in files],
+        "file_keys": list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name))),
         "filings": filings,
     }
 
