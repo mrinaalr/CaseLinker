@@ -1,0 +1,132 @@
+"""The graph of a court case, from made-up PDFs to Turtle, and the walk between it and its press release."""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+from rdflib import Graph, RDF, URIRef
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "storage"))
+from test_document_store import CAPTION, INDICTMENT, JUDGMENT, STAMP, pdf, press_case  # noqa: E402
+
+from caselinker.graphs.graph_generate import generate_graphs, load_all_case_ids  # noqa: E402
+from caselinker.graphs.provenance_export import validate_provenance  # noqa: E402
+from caselinker.processing.document_kinds import cases_of_kind  # noqa: E402
+from caselinker.storage.storage import CaseStorage  # noqa: E402
+
+COURT, PRESS = "pacer_x_case_001", "tx_ag_2021_001"
+SUPERSEDING = (
+    STAMP.format(12, "06/02/21") + CAPTION + "SUPERSEDING INDICTMENT\nTHE GRAND JURY CHARGES:\nCOUNT ONE\nThe defendant enticed a minor.\n"
+    "In violation of Title 18, United States Code, Section 2422(b).\nCOUNT TWO\nThe defendant did knowingly possess files.\n"
+    "In violation of Title 18, United States Code, Section 2252A(a)(5)(B).\n"
+)
+AFFIDAVIT = (
+    STAMP.format(2, "03/10/21") + CAPTION + "STATEMENT OF FACTS\nThe National Center for Missing and Exploited Children sent a CyberTip to the police.\n"
+    "Minor Victim 1 was 13 years old. Quillon Marden wrote to her on Snapchat.\n"
+)
+PREFIXES = """
+PREFIX cac: <https://cacontology.projectvic.org#> PREFIX legal: <https://cacontology.projectvic.org/legal-outcomes#>
+PREFIX dcterms: <http://purl.org/dc/terms/> PREFIX core: <https://ontology.unifiedcyberontology.org/uco/core/>
+PREFIX oa: <http://www.w3.org/ns/oa#> PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+"""
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("court")
+    names = {"indictment": INDICTMENT, "superseding_indictment": SUPERSEDING, "statement_of_facts": AFFIDAVIT, "judgment": JUDGMENT}
+    files = [pdf(folder / f"{COURT}_{name}.pdf", text) for name, text in names.items()]
+    storage = CaseStorage(str(folder / "t.db"))
+    storage.store_cases([press_case(), {**press_case("tx_ag_2021_002"), "person_spans": []}])
+    storage.store_document_cases(cases_of_kind("pacer", files))
+    result = generate_graphs(load_all_case_ids(folder / "t.db"), folder / "out", db_path=folder / "t.db")
+    assert not result["failed"] and result["coverage_gaps"] == []  # SHACL passed, and every age and sentence has its evidence
+    assert sorted(result["generated"]) == [COURT, PRESS, "tx_ag_2021_002"]
+    return folder, storage
+
+
+def read(built, *names):
+    graph = Graph()
+    for name in names:
+        graph.parse(built[0] / "out" / f"{name}.ttl")
+    return graph
+
+
+def ask(graph, query):
+    return sorted(tuple(str(v).rsplit("/", 1)[-1] for v in row) for row in graph.query(PREFIXES + query))
+
+
+@pytest.mark.parametrize("start, end", [(PRESS, COURT), (COURT, PRESS)])
+def test_one_step_leads_from_a_release_to_its_court_case_and_back(built, start, end):
+    assert ask(read(built, start), f'SELECT ?other {{ ?case dcterms:identifier "{start}" ; dcterms:relation ?other }}') == [(end,)]
+
+
+def test_a_walk_from_the_release_reaches_the_sentence_and_the_filing_that_states_it(built):
+    walk = """SELECT ?filing ?date ?months { ?press dcterms:identifier "tx_ag_2021_001" ; dcterms:relation ?court . ?court core:object ?filing .
+              ?filing dcterms:date ?date ; dcterms:references ?sentence . ?sentence legal:sentenceDurationMonths ?months }"""
+    assert ask(read(built, PRESS, COURT), walk) == [("judgment", "2022-02-01", "120")]
+
+
+def test_a_release_with_no_court_case_has_no_such_edge(built):
+    assert "dcterms:relation" not in (built[0] / "out" / "tx_ag_2021_002.ttl").read_text()
+
+
+def test_only_its_own_graph_calls_a_case_an_investigation(built):
+    for name in (COURT, PRESS):
+        assert ask(read(built, name), "SELECT ?case { ?case a cac:CACInvestigation }") == [(name,)]
+
+
+def test_filings_carry_their_class_date_and_counts(built):
+    rows = "SELECT ?filing ?class ?filed ?counts { ?filing a ?class ; legal:filedDate ?filed ; legal:chargingInstrumentCounts ?counts FILTER(?class != legal:ChargingInstrument) }"
+    assert ask(read(built, COURT), rows) == [
+        ("indictment", "legal-outcomes#Indictment", "2021-03-09", "1"),
+        ("superseding_indictment", "legal-outcomes#SupersedingIndictment", "2021-06-02", "2"),
+    ]
+    assert ask(read(built, COURT), "SELECT ?new ?old { ?new legal:supersedes ?old }") == [("superseding_indictment", "indictment")]
+
+
+def test_a_charge_names_its_statute_and_the_filings_that_state_it(built):
+    rows = "SELECT ?statute ?filing { ?charge a legal:FederalCharge ; legal:statuteCitation ?statute . ?filing dcterms:references ?charge }"
+    assert ask(read(built, COURT), rows) == [("18 U.S.C. 2422(b)", f) for f in ("indictment", "judgment", "superseding_indictment")]
+
+
+def test_evidence_gives_filing_page_and_masked_snippet(built):
+    evidence = read(built, f"{COURT}.provenance")
+    assert validate_provenance(evidence)[0]
+    rows = """SELECT ?filing ?page ?who { ?a dcterms:subject "prison_term" ; dcterms:type ?who ; oa:hasTarget ?t .
+              ?t oa:hasSource ?filing ; oa:hasSelector [ a oa:FragmentSelector ; rdf:value ?page ] }"""
+    assert ask(evidence, rows) == [("judgment", "page=1", "JUDICIAL_FINDING")]
+    snippets = [str(q) for q, in evidence.query(PREFIXES + "SELECT ?q { ?s a oa:TextQuoteSelector ; oa:exact ?q }")]
+    assert any("[withheld]" in q for q in snippets) and max(map(len, snippets)) < 300
+
+
+def test_no_name_or_docket_number_in_any_file(built):
+    for path in (built[0] / "out").glob(f"{COURT}*"):
+        text = path.read_text().lower()
+        assert not any(word in text for word in ("quillon", "marden", "00417", "grand jury charges")), path.name
+
+
+def test_two_defendants_with_the_same_term_have_a_sentence_each():
+    from caselinker.graphs.features_to_cac import CaseToCAC
+
+    fact = {"field": "prison_term", "value": {"months": 60, "defendant": 1}, "filing_id": "docket", "standing": "DOCKET", "page": 1, "snippet": "", "count_number": None}
+    case = {
+        "id": COURT, "document_kind": "pacer", "source": "PACER", "prosecution_outcome": {"booking_status": "sentenced", "charges": [], "sentences": ["60 months", "60 months"]},
+        "filings": [{"filing_id": "docket", "doc_type": "docket"}], "facts": [fact, {**fact, "value": {"months": 60, "defendant": 2}}],
+    }
+    mapper = CaseToCAC()
+    mapper.map_case(case)
+    assert [str(node).rsplit("/", 1)[-1] for field, _r, _v, node in mapper.evidence_nodes if field == "fact"] == ["1", "2"]
+
+
+def test_a_database_from_before_the_court_tables_still_lists_its_cases(tmp_path):
+    storage = CaseStorage(str(tmp_path / "old.db"))
+    storage.store_cases([press_case()])
+    with sqlite3.connect(tmp_path / "old.db") as db:
+        for table in ("document_case_links", "document_facts", "document_filings", "document_cases"):
+            db.execute(f"drop table {table}")
+    assert load_all_case_ids(tmp_path / "old.db") == [PRESS]
+    assert CaseStorage.read_only(str(tmp_path / "old.db")).get_case(PRESS)["id"] == PRESS

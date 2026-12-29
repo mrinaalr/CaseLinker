@@ -398,8 +398,11 @@ def generate_graph_for_ids(case_ids: List[str]) -> Dict[str, Any]:
     return {"nodes": nodes, "edges": edges, "metadata": metadata, "flat_nodes": flat}
 
 
+_COURT_IDS = "SELECT id FROM document_cases ORDER BY id"
+
+
 def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional[bool] = None) -> List[str]:
-    """Case ids in storage order.
+    """Case ids in storage order: press cases, then court cases.
 
     Postgres when DATABASE_URL is set; otherwise the SQLite file at
     ``db_path``, else CASELINKER_DB, else repo-root caselinker.db.
@@ -415,7 +418,12 @@ def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional
         try:
             cursor = conn.cursor()
             cursor.execute("SELECT id FROM cases ORDER BY id")
-            return [row[0] for row in cursor.fetchall()]
+            ids = [row[0] for row in cursor.fetchall()]
+            cursor.execute("SELECT to_regclass('document_cases') IS NOT NULL")  # absent until this version opens the database
+            if cursor.fetchone()[0]:
+                cursor.execute(_COURT_IDS)
+                ids += [row[0] for row in cursor.fetchall()]
+            return ids
         finally:
             return_connection(conn)
     import sqlite3
@@ -425,7 +433,10 @@ def load_all_case_ids(db_path: Optional[Path] = None, *, postgres_only: Optional
         raise FileNotFoundError(f"Database not found: {db}")
     conn = sqlite3.connect(str(db))
     try:
-        return [r[0] for r in conn.execute("SELECT id FROM cases ORDER BY id").fetchall()]
+        ids = [r[0] for r in conn.execute("SELECT id FROM cases ORDER BY id")]
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'document_cases'").fetchone():
+            ids += [r[0] for r in conn.execute(_COURT_IDS)]
+        return ids
     finally:
         conn.close()
 

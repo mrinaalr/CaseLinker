@@ -878,7 +878,7 @@ class CaseStorage:
             if not row:
                 cursor.close()
                 return_connection(conn)
-                return None
+                return self.get_document_case(case_id)
             
             case_dict = dict(row)
             
@@ -946,6 +946,9 @@ class CaseStorage:
                     }
             
             hydrate_case_text_from_raw_data(case_dict)
+            linked = document_store.read_press_links(cursor, case_id, "postgres")
+            if linked:
+                case_dict['linked_cases'] = linked
             
             cursor.close()
             return_connection(conn)

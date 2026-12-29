@@ -67,6 +67,7 @@ _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
 _PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
 from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
+from caselinker.graphs import court_graph  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
@@ -1122,6 +1123,11 @@ class CaseToCAC:
         self._link_to_case(
             det_g, inv_uri, victim_uris, offender_uris, named_platform_uris + generic_tag_uris
         )
+        court_graph.map_linked_cases(det_g, case, inv_uri)
+        if case.get("filings"):
+            ages = {value: node for field, role, value, node in self.evidence_nodes if (field, role) == ("age", "victim")}
+            for position, node in court_graph.map_filings(det_g, case, inv_uri, self._match_charge, ages):
+                self._evidence("fact", "", position, node)
 
         # --- NLP mapping (separate named graph) ---
         self.map_nlp_features(nlp_g, case, inv_uri, warnings)
