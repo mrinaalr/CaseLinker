@@ -78,3 +78,11 @@ def test_the_audit_page_gets_passages_and_no_filing_text(client):
     assert {"filing_id", "page", "snippet", "standing", "field", "value"} <= set(case["facts"][0]) and case["filings"]
     assert not {"case_text", "raw_data", "comment"} & {k for k, v in case.items() if v}
     assert [link["case_id"] for link in client.get(f"/api/cases/{PRESS}").json()["linked_cases"]] == [COURT]
+
+
+def test_the_graph_page_lists_court_cases_when_no_coded_release_is_installed(client, monkeypatch):
+    import state_machines.trajectories.payload as payload
+
+    monkeypatch.setattr(payload, "release_dir", lambda: None)
+    answer = client.get("/api/ontology/pacer").json()
+    assert answer["release"] is None and [row["id"] for row in answer["investigations"]] == [COURT]
