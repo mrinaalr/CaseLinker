@@ -8,7 +8,7 @@ import pymupdf
 import pytest
 
 from caselinker.collector.pacer import releases2recap as R
-from caselinker.linkage.districts import district_from_court_id
+from caselinker.linkage.districts import court_id_from_district, district_from_court_id
 
 TEXAS = "Western District of Texas"
 
@@ -58,6 +58,7 @@ def run(client, tmp_path, cases=10):
                                              ("ca5", None), ("mdwd", None), ("scotus", None), ("", None)])
 def test_a_court_id_names_one_district(court, district):
     assert district_from_court_id(court) == district
+    assert district is None or court_id_from_district(district) == court
 
 
 def test_only_dockets_about_a_release_are_saved(tmp_path):
@@ -153,10 +154,10 @@ def opened(number, name, year, court="txwd"):
     return row
 
 
-def spread(client, tmp_path, years=(2013, 2014), per_year=1, per_district=0, cases=10, seed=0):
+def spread(client, tmp_path, years=(2013, 2014), per_year=1, per_district=0, cases=10, seed=0, windows=None):
     index = R.release_index([release(f"tx_ag_{2013 + n % 2}_{n:03d}", name, date=f"{2013 + n % 2}-06-01") for n, name in enumerate(TOWNS)]
                             + [release("ut_ag_2013_001", "Quillon Marden", "District of Utah", "2013-06-01")])
-    return R.spread(client, index, tmp_path, years=years, per_year=per_year, per_district=per_district, cases=cases, seed=seed)
+    return R.spread(client, index, tmp_path, years=years, per_year=per_year, per_district=per_district, cases=cases, seed=seed, windows=windows)
 
 
 @pytest.mark.parametrize("year", [2013, 2016])
@@ -196,11 +197,23 @@ def test_cases_saved_before_count_toward_their_year(tmp_path):
     assert len(spread(client, tmp_path, years=(2013,))["cases"]) == 1 and not client.asked
 
 
-def test_a_year_without_a_number_of_cases_is_read_to_its_end(tmp_path):
+def test_windows_are_where_and_when_the_cases_were_opened():
+    plan = R.court_windows([
+        release("tx_ag_2005_001", "Quillon Marden", date="2005-06-01"), release("tx_ag_2006_001", "Isolde Farrow", date="2006-06-01"),
+        release("tx_ag_2009_001", "Percival Stone", date="2009-06-01"), release("ut_ag_2006_001", "Corwin Vale", "District of Utah", "2006-06-01"),
+        release("tx_ag_2013_001", "Odalys Finch", date="2013-06-01"), release("tx_ag_2003_001", "", date="2004-03-01"),
+    ], range(2004, 2010))
+    assert plan == {
+        "2004": [], "2005": [["12/01/2003", "07/02/2006", "txwd"]], "2006": [["11/30/2004", "07/02/2006", "utd"]],
+        "2007": [], "2008": [], "2009": [["12/01/2007", "07/02/2009", "txwd"]],
+    }
+
+
+def test_windows_are_read_to_their_end_in_their_court(tmp_path):
     client = Client(([opened(1, "Quillon Marden", 2013)], "https://next/2"), ([opened(2, "Percival Stone", 2013)], None))
-    state = spread(client, tmp_path, years=(2013,), per_year=0)
+    state = spread(client, tmp_path, years=(2013,), per_year=0, windows={"2013": [["12/01/2011", "07/02/2013", "txwd"]]})
     assert len(state["cases"]) == 2 and [path for path, _params in client.asked] == ["search/", "https://next/2"]
-    assert client.asked[0][1]["filed_after"] == "01/01/2013" and client.asked[0][1]["filed_before"] == "12/31/2013"
+    assert {k: client.asked[0][1][k] for k in ("filed_after", "filed_before", "court")} == {"filed_after": "12/01/2011", "filed_before": "07/02/2013", "court": "txwd"}
 
 
 def test_a_stopped_sample_goes_on_with_the_page_it_did_not_get(tmp_path):

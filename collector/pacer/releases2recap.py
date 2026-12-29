@@ -15,7 +15,8 @@ years in turn, until it has its number of cases, and no district gives a year mo
 
     python collector/pacer/releases2recap.py --years 2013-2021 --per-year 50 --per-district 3 --cases 1243
 
-``--per-year 0`` keeps every match of a year, for years with few releases.
+For years with few releases, ``--per-year 0`` keeps every match, and lists only the courts and months in which the
+cases behind those releases were opened.
 
 Nothing is bought. The requests stay inside the account's own limits (recap_limits.py). Stop it at any time:
 the next run goes on where it ended. Court files are never committed, so keep ``--out`` in an ignored folder.
@@ -33,27 +34,38 @@ from collections import Counter
 from contextlib import closing
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 from caselinker.collector.pacer.cases2records import CourtListenerClient, _load_dotenv, save_filings, save_free_filings
 from caselinker.collector.pacer.recap_limits import RecapLimitReached
 from caselinker.linkage.court_links import case_year, docket_keys, press_keys, too_old
-from caselinker.linkage.districts import district_from_court_id, resolve_district
+from caselinker.linkage.districts import court_id_from_district, district_from_court_id, resolve_district
 from caselinker.linkage.engine import extract_dockets
 from caselinker.storage.document_store import iter_releases
 
 SUBJECT = '("child pornography" OR "sexual exploitation of a minor" OR "coercion and enticement" OR "child sexual abuse material")'
 STATE = "releases2recap.json"
 MAX_PAGES = 150  # longer files are trial transcripts and exhibits
+# When a case is opened, seen from its release.
+OPENED_BEFORE, OPENED_AFTER = timedelta(548), timedelta(31)
+
+
+def _matchable(releases: Iterable[Tuple[str, str, Dict[str, Any], str]]) -> Iterator[Tuple[str, Any, str, Iterable[str]]]:
+    """The releases a docket can match: id, day, district and match keys."""
+    for release_id, url, features, text in releases:
+        stored = tuple((features.get("legal_context") or {}).get("federal_districts") or ())
+        district = resolve_district(url, stored, text)
+        keys = press_keys(text, features.get("person_spans") or (), district)
+        if district and keys:
+            yield release_id, (features.get("date_range") or {}).get("start"), district, keys
 
 
 def release_index(releases: Iterable[Tuple[str, str, Dict[str, Any], str]]) -> Dict[str, Dict[str, Any]]:
     """Match key -> the releases that name a person, or print a case number, in that district, each with its date."""
     index: Dict[str, Dict[str, Any]] = {}
-    for release_id, url, features, text in releases:
-        stored = tuple((features.get("legal_context") or {}).get("federal_districts") or ())
-        for key in press_keys(text, features.get("person_spans") or (), resolve_district(url, stored, text)):
-            index.setdefault(key, {})[release_id] = (features.get("date_range") or {}).get("start")
+    for release_id, released, _district, keys in _matchable(releases):
+        for key in keys:
+            index.setdefault(key, {})[release_id] = released
     return index
 
 
@@ -140,16 +152,38 @@ def weeks(year: int, seed: int) -> List[List[str]]:
     return [[f"{day:%m/%d/%Y}" for day in span] for span in spans]
 
 
-def spread(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, years: Sequence[int], per_year: int, per_district: int, cases: int, seed: int) -> Dict[str, Any]:
+def court_windows(releases: Iterable[Tuple[str, str, Dict[str, Any], str]], years: Sequence[int]) -> Dict[str, List[List[str]]]:
+    """For each year, where and when the cases behind its releases were opened, as first day, last day and court.
+
+    Releases of one court whose days overlap share a window, under the year of the first.
+    """
+    days: Dict[str, List[date]] = {}
+    for _id, released, district, _keys in _matchable(releases):
+        if released and int(str(released)[:4]) in years:
+            days.setdefault(district, []).append(date.fromisoformat(str(released)[:10]))
+    plan: Dict[str, List[List[str]]] = {str(year): [] for year in years}
+    for district, released_on in sorted(days.items()):
+        spans: List[List[date]] = []
+        for day in sorted(released_on):
+            if spans and day - OPENED_BEFORE <= spans[-1][1]:
+                spans[-1][1] = day + OPENED_AFTER
+            else:
+                spans.append([day - OPENED_BEFORE, day + OPENED_AFTER, day])
+        for first, last, day in spans:
+            plan[str(day.year)].append([f"{first:%m/%d/%Y}", f"{last:%m/%d/%Y}", str(court_id_from_district(district))])
+    return plan
+
+
+def spread(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, years: Sequence[int], per_year: int, per_district: int, cases: int, seed: int, windows: Optional[Dict[str, List[List[str]]]] = None) -> Dict[str, Any]:
     """Read one page of each year in turn, until the year has ``per_year`` cases or no pages.
 
-    Every week of a year is opened once before a second page of any week is read. A year is the one in the case
+    A year is read in ``windows``, or in its weeks. Each is opened once before a second page of any is read. A year is the one in the case
     number, so cases that are already saved count toward it. The pages still to read are in the state.
     """
     state = load_state(out)
     plan = state.setdefault("years", {})
     for year in years:
-        plan.setdefault(str(year), weeks(year, seed) if per_year else [[f"01/01/{year}", f"12/31/{year}"]])
+        plan.setdefault(str(year), weeks(year, seed) if windows is None else windows[str(year)])
 
     def saved(court: str = "", year: int = 0) -> int:
         return sum((not court or row["court"] == court) and case_year(row["docket_number"]) == year for row in state["cases"].values())
@@ -172,7 +206,8 @@ def spread(client: Any, index: Dict[str, Dict[str, Any]], out: Path, *, years: S
             if isinstance(window, str):
                 page = client._request("GET", window).json()
             else:
-                page = client._request("GET", "search/", params=_query(window[0], "dateFiled asc", filed_before=window[1])).json()
+                more = dict(zip(("filed_before", "court"), window[1:]))
+                page = client._request("GET", "search/", params=_query(window[0], "dateFiled asc", **more)).json()
             _keep(client, page, index, out, state, wanted)
             state["requests"] += 1
             if len(state["cases"]) < cases:  # else the rest of this page is still to be read
@@ -216,7 +251,7 @@ def main(argv: Any = None) -> int:
     parser.add_argument("--cases", type=int, default=100, help="stop when this many court cases are saved (default: %(default)s)")
     parser.add_argument("--filed-after", default="01/01/2022", help="only dockets opened after this day, MM/DD/YYYY (default: %(default)s)")
     parser.add_argument("--years", type=_years, help="spread the cases over these years, such as 2013-2021")
-    parser.add_argument("--per-year", type=int, default=50, help="with --years: cases for each year, 0 for every match (default: %(default)s)")
+    parser.add_argument("--per-year", type=int, default=50, help="with --years: cases for each year, 0 for every match near the releases of these years (default: %(default)s)")
     parser.add_argument("--per-district", type=int, default=0, help="with --years: most cases from one district in a year, 0 for no limit (default: %(default)s)")
     parser.add_argument("--seed", type=int, default=0, help="with --years: draws the weeks (default: %(default)s)")
     parser.add_argument("--complete", action="store_true", help="fetch the remaining free filings of the cases found so far")
@@ -228,9 +263,11 @@ def main(argv: Any = None) -> int:
             complete(client, args.out)
         else:
             with closing(sqlite3.connect(f"file:{args.db.resolve()}?mode=ro", uri=True)) as db:
-                index = release_index(iter_releases(db.cursor(), "sqlite"))
+                releases = list(iter_releases(db.cursor(), "sqlite"))
+            index = release_index(releases)
             if args.years:
-                spread(client, index, args.out, years=args.years, per_year=args.per_year, per_district=args.per_district, cases=args.cases, seed=args.seed)
+                windows = None if args.per_year else court_windows(releases, args.years)
+                spread(client, index, args.out, years=args.years, per_year=args.per_year, per_district=args.per_district, cases=args.cases, seed=args.seed, windows=windows)
             else:
                 sweep(client, index, args.out, cases=args.cases, filed_after=args.filed_after)
     except RecapLimitReached as exc:
