@@ -93,11 +93,12 @@ async def api_post(
     path: str,
     body: dict | list,
     *,
+    params: dict[str, Any] | None = None,
     timeout: float = DEFAULT_TIMEOUT,
 ) -> dict | list:
     async with httpx.AsyncClient(base_url=BASE_URL, timeout=timeout) as client:
         try:
-            response = await client.post(path, json=body, headers=_headers())
+            response = await client.post(path, json=body, params=params, headers=_headers())
             response.raise_for_status()
             return response.json()
         except httpx.HTTPStatusError as exc:

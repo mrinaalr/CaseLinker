@@ -61,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto = modes.add_parser("auto", help="Automated analysis, or tag threading with --tags category:tag")
     auto.add_argument("--db", required=True)
     auto.add_argument("--tags", action="append", default=[])
+    auto.add_argument("--scope", choices=("all", "press", "pacer"), default="all", help="Press releases and court cases, or one of them")
 
     sql = modes.add_parser("sql", help="One read-only SELECT")
     sql.add_argument("--db", required=True)
@@ -166,7 +167,7 @@ def _analyze(args) -> int:
         if args.analyze_command == "schema":
             payload = schema(args.db, args.oxigraph_url)
         elif args.analyze_command == "auto":
-            payload = auto(args.db, args.tags or [])
+            payload = auto(args.db, args.tags or [], args.scope)
         elif args.analyze_command == "sql":
             query = _query_text(args.query, args.file)
             payload = sql_query(args.db, query)

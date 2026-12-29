@@ -1,0 +1,172 @@
+"""Every analysis route reads press releases, court cases, or both with a prosecution counted once. All made up."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_court_views import COURT, PRESS, client  # noqa: E402,F401
+
+OTHER = "tx_ag_2021_002"
+GET = [
+    "/api/stats", "/api/stats-detailed", "/api/tags", "/api/facet-distinct", "/api/facet-tree?max_depth=2", "/api/location-stats",
+    "/api/case-ids-by-filter?platform=Snapchat", "/api/technology-revolver", "/api/automated-analysis", "/api/cluster-groups",
+]
+
+
+def get(client, path, scope):
+    return client.get(f"{path}{'&' if '?' in path else '?'}scope={scope}")
+
+
+@pytest.mark.parametrize("path", GET)
+def test_an_unknown_scope_is_refused(client, path):
+    assert get(client, path, "court").status_code == 422
+
+
+@pytest.mark.parametrize("scope, total, sources", [("all", 2, ["TX_AG"]), ("press", 2, ["TX_AG"]), ("pacer", 1, ["PACER"])])
+def test_stats_count_a_prosecution_once(client, scope, total, sources):
+    stats = get(client, "/api/stats", scope).json()
+    assert (stats["total_cases"], stats["scope"], stats["sources"]) == (total, scope, sources)
+    assert stats["corpus"] == {"press": 2, "pacer": 1, "linked": 1}
+
+
+def test_features_of_both_documents_are_counted_and_a_repeated_value_once(client):
+    count = {scope: get(client, "/api/stats", scope).json()["unique_features"] for scope in ("all", "press", "pacer")}
+    facts = client.get(f"/api/cases/{COURT}").json()["facts"]
+    distinct = {(fact["field"], json.dumps(fact["value"], sort_keys=True)) for fact in facts}
+    assert count["pacer"] == len(distinct) < len(facts)
+    assert count["all"] == count["press"] + count["pacer"]
+
+
+def test_the_default_is_both(client):
+    for path in GET:
+        default, both = (r.json() for r in (client.get(path), get(client, path, "all")))
+        assert {**default, "cached": 0} == {**both, "cached": 0} if isinstance(both, dict) else default == both, path
+
+
+@pytest.mark.parametrize("scope, expected", [("all", [PRESS]), ("pacer", [COURT])])
+def test_what_only_the_filings_say_finds_the_release(client, scope, expected):
+    assert get(client, "/api/case-ids-by-filter?platform=Snapchat", scope).json()["case_ids"] == expected
+    members = client.post("/api/facet-cohort-members", json={"facet_constraints": {"platforms_used": ["Snapchat"]}, "facet_path": [], "scope": scope})
+    assert members.json()["count"] == 1
+    tagged = client.post(f"/api/return-tagged-cases?scope={scope}", json=[{"category": "platforms_used", "tag": "Snapchat"}]).json()
+    assert [c["id"] for c in tagged["cases"]] == expected
+    assert client.post(f"/api/tag-threader?scope={scope}", json=[{"category": "platforms_used", "tag": "Snapchat"}]).status_code == 200
+
+
+def test_press_alone_does_not_know_what_the_filings_say(client):
+    assert "Snapchat" not in get(client, "/api/tags", "press").json()["platforms_used"]
+    assert "Snapchat" in client.get("/api/tags").json()["platforms_used"]
+    refused = get(client, "/api/case-ids-by-filter?platform=Snapchat", "press")
+    assert refused.status_code == 400
+
+
+def test_a_court_case_is_placed_in_the_state_of_its_district(client):
+    states = {row["location"]: row for row in get(client, "/api/location-stats", "pacer").json()}
+    assert "Texas" in states
+
+
+def test_summaries_by_id_find_court_cases(client):
+    answer = client.post("/api/cases-summaries-by-ids", json={"ids": [PRESS, COURT, "no_such_2020_001"]}).json()
+    assert sorted(row["id"] for row in answer["summaries"]) == [COURT, PRESS] and answer["not_found"] == ["no_such_2020_001"]
+
+
+def test_the_analysis_of_court_cases_runs_on_request_and_the_large_ones_wait_for_the_precompute_script(client, monkeypatch):
+    monkeypatch.delenv("ALLOW_RUNTIME_CLUSTER_COMPUTE", raising=False)
+    for path in ("/api/automated-analysis", "/api/cluster-groups", "/api/technology-revolver"):
+        assert get(client, path, "pacer").status_code == 200, path
+        assert get(client, path, "all").status_code == get(client, path, "press").status_code == 503, path
+
+
+@pytest.mark.parametrize("sql", ["SELECT COUNT(*) FROM document_cases", "SELECT source, COUNT(*) FROM document_cases GROUP BY source"])
+def test_the_question_box_may_count_court_cases(client, sql):
+    import caselinker_court_views_app as main
+
+    assert main._nl_validate_select_sql(sql).startswith(sql)
+
+
+@pytest.mark.parametrize("sql", ["SELECT snippet FROM document_facts", "SELECT id FROM cases, document_filings", "SELECT extracted_features FROM document_cases", "SELECT * FROM document_cases"])
+def test_the_question_box_may_not_read_passages_or_filings(client, sql):
+    import caselinker_court_views_app as main
+
+    with pytest.raises(ValueError):
+        main._nl_validate_select_sql(sql)
+
+
+# --- MCP tools and the command line read the same scopes ---
+
+
+@pytest.fixture
+def mcp(client, monkeypatch):
+    import caselinker_court_views_app as main
+    from caselinker_mcp import server
+
+    async def api_get(path, params=None, **_):
+        return client.get(path, params=params).json()
+
+    async def api_post(path, body, params=None, **_):
+        return client.post(path, params=params, json=body).json()
+
+    monkeypatch.setattr(server, "api_get", api_get)
+    monkeypatch.setattr(server, "api_post", api_post)
+    monkeypatch.setenv("CASELINKER_DB", main.storage.db_path)
+    return server
+
+
+def run(call):
+    return asyncio.run(call)
+
+
+@pytest.mark.parametrize("scope, expected", [("all", [PRESS]), ("pacer", [COURT])])
+def test_mcp_filters_follow_the_scope(mcp, scope, expected):
+    assert run(mcp.get_case_ids_by_filter(platform="Snapchat", scope=scope))["case_ids"] == expected
+    assert run(mcp.build_conduct_cohort(platform="Snapchat", scope=scope))["case_ids"] == expected
+    assert run(mcp.get_corpus_stats(scope=scope))["scope"] == scope
+    assert run(mcp.get_facet_tree(case_ids=expected, scope=scope))["total_cases"] == 1
+
+
+def test_mcp_local_tools_read_a_court_case_by_its_own_id_unless_only_press_is_asked(mcp):
+    assert run(mcp.get_facet_tree(case_ids=[COURT, PRESS]))["total_cases"] == 2
+    assert run(mcp.get_facet_tree(case_ids=[COURT, PRESS], scope="press"))["total_cases"] == 1
+    assert run(mcp.filter_cases_by_jurisdiction([COURT, "no_such_2020_001"]))["counts"]["federal"] == 1
+
+
+def test_a_sentence_the_release_does_not_give_is_taken_from_the_judgment(mcp):
+    both = run(mcp.get_sentencing_stats([PRESS, OTHER]))
+    case = {row["case_id"]: row for row in both["cases"]}
+    assert (case[PRESS]["outcome"], case[PRESS]["months"], case[PRESS]["court_case_ids"]) == ("custodial", 120, [COURT])
+    assert case[OTHER]["outcome"] is None and both["from_court_filings"] == both["n_used"] == 1
+    assert run(mcp.get_sentencing_stats([PRESS, OTHER], scope="press"))["n_used"] == 0
+    court = run(mcp.get_sentencing_stats([PRESS, COURT, OTHER], scope="pacer"))
+    assert [row["outcome"] for row in court["cases"]] == ["custodial", "custodial", None]
+    assert "error" in run(mcp.get_sentencing_stats([PRESS], scope="court"))
+
+
+@pytest.mark.parametrize("terms, expected", [
+    ([{"months": 120}, {"defendant": 1, "months": 120}], ("custodial", None)),
+    ([{"defendant": 1, "months": 120}, {"defendant": 2, "months": 60}], (None, "multi_defendant_suspected")),
+    ([{"life": True}], ("life", None)),
+    ([{"unknown_total": True}], (None, "unparseable_term")),
+    ([], (None, "no_sentence")),
+])
+def test_judgments_that_do_not_state_one_term_are_not_used(terms, expected):
+    from caselinker_mcp.sentencing_stats import classify_judgments
+
+    got = classify_judgments(["pacer_x"], {"pacer_x": terms})
+    assert (got["outcome"], got["reason"]) == expected
+
+
+@pytest.mark.parametrize("scope, expected", [("all", PRESS), ("pacer", COURT)])
+def test_the_command_line_follows_the_scope(mcp, scope, expected, capsys):
+    import caselinker_court_views_app as main
+    from caselinker.cli import main as cli
+
+    assert cli(["analyze", "auto", "--db", main.storage.db_path, "--scope", scope, "--tags", "platforms_used:Snapchat"]) == 0
+    assert expected in capsys.readouterr().out
+    assert sqlite3.connect(main.storage.db_path).execute("SELECT COUNT(*) FROM cases").fetchone() == (2,)

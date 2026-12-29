@@ -71,6 +71,7 @@ if os.getenv("DATABASE_URL"):
 else:
     from caselinker.storage.storage import CaseStorage
     print("✅ Using SQLite database (local development)")
+from caselinker.analysis.scope import cases_in_scope, corpus_version, court_cases, join
 from caselinker.linkage.court_links import ID_PREFIX as COURT_ID_PREFIX
 from case_jurisdiction import derive_jurisdiction
 from corpus_export import iter_corpus_json
@@ -254,7 +255,7 @@ logger = logging.getLogger(__name__)
 # even if case_count is unchanged (stale cache previously reported 55 when PSC
 # was incorrectly folded into DOJ CEOS). 3: unique_features counts every value read from the
 # case text and stored (run/feature_count.py), not the March 2026 list.
-_STATS_TAXONOMY_VER = 3
+_STATS_TAXONOMY_VER = 5
 from feature_count import SOURCE_COUNT_FAMILY as _SOURCE_COUNT_FAMILY  # noqa: E402  (shared with the AfH numbers)
 from feature_count import source_count_key as _source_count_key  # noqa: E402
 
@@ -691,6 +692,8 @@ _NL_FORBIDDEN_IDENTIFIERS = (
     "victim_demographics",
     "perpetrator_demographics",
     "prosecution_outcomes",
+    "document_facts",
+    "document_filings",
     "precomputed_clusters",
     "cluster_groups_slim",
     "technology_revolver_slim",
@@ -813,14 +816,14 @@ def _nl_validate_select_sql(sql: str) -> str:
     for ident in _NL_FORBIDDEN_IDENTIFIERS:
         if re.search(rf"(?i)\b{re.escape(ident)}\b", s):
             raise ValueError(f"Disallowed identifier: {ident}")
-    if not re.search(r"(?is)\bfrom\s+cases\b", s):
-        raise ValueError("Query must read from the cases table (FROM cases)")
+    if not re.search(r"(?is)\bfrom\s+(?:cases|document_cases)\b", s):
+        raise ValueError("Query must read from the cases table (FROM cases) or the document_cases table")
     # Public SQL never returns source text: raw_data is off limits, extracted_features may filter but not be selected.
     if re.search(r"(?i)\braw_data\b", s):
         raise ValueError("raw_data (source text) is not available to the assistant")
     if re.search(r"(?i)\b(?:union|intersect|except)\b", s):
         raise ValueError("Compound SELECTs (UNION / INTERSECT / EXCEPT) are not allowed")
-    sel = re.match(r"(?is)^\s*select\s+(.*?)\s+from\s+cases\b", s)
+    sel = re.match(r"(?is)^\s*select\s+(.*?)\s+from\s+(?:cases|document_cases)\b", s)
     select_list = sel.group(1) if sel else s
     if re.search(r"(?i)\bextracted_features\b|\bselect\b", select_list):
         raise ValueError("extracted_features can filter rows (WHERE) but cannot be selected")
@@ -928,7 +931,7 @@ def _nl_tool_schema() -> List[Dict[str, Any]]:
             "function": {
                 "name": "query_cases_database",
                 "description": (
-                    "One read-only SELECT on `cases` for counts/filters/aggregates. "
+                    "One read-only SELECT on `cases` (press releases) or `document_cases` (court cases) for counts/filters/aggregates. "
                     "Never guess counts. JSON-ish columns are TEXT: use LIKE/ILIKE."
                 ),
                 "parameters": {
@@ -936,7 +939,7 @@ def _nl_tool_schema() -> List[Dict[str, Any]]:
                     "properties": {
                         "sql": {
                             "type": "string",
-                            "description": "Single SELECT, FROM cases only.",
+                            "description": "Single SELECT, FROM cases or FROM document_cases; may join document_case_links.",
                         }
                     },
                     "required": ["sql"],
@@ -950,11 +953,13 @@ def _nl_system_prompt(dialect_label: str) -> str:
     return f"""CaseLinker assistant (journalists, law enforcement, researchers). Database: {dialect_label}.
 
 Answer directly in plain language; avoid repetitive disclaimers unless the user asks for legal advice.
-For any count, filter, or aggregate from stored cases, call query_cases_database once with a single SELECT on table cases only. Never invent numbers.
+For any count, filter, or aggregate from stored cases, call query_cases_database once with a single SELECT. Never invent numbers.
 
 Table cases (TEXT unless noted): id, source, source_url, date_start, date_end, victim_count (int), perpetrator_count (int), relationship_to_victim, platforms_used, severity_indicators, case_topics, tags, notes, extracted_features. JSON arrays live as text—use LIKE or ILIKE (Postgres). extracted_features may be used in WHERE to filter but cannot be selected. Name columns (no SELECT *). Source text and person names are never available; do not try to name people. platforms_used is an alphabetical set, not the order platforms were used and not a pathway. Stated moves are not in that column.
 
-Tool SQL: one SELECT, must include FROM cases; no comments or multi-statement; server adds LIMIT 100.
+Table cases holds press releases. Table document_cases holds court cases read from federal filings (PACER, RECAP), with the columns id, source, date_start, date_end, victim_count, platforms_used, severity_indicators, case_topics, extracted_features. Table document_case_links (case_id, press_case_id) says which release a court case is about. The two are one prosecution, so say which table a count is from and never add the two counts together.
+
+Tool SQL: one SELECT, must include FROM cases or FROM document_cases; no comments or multi-statement; server adds LIMIT 100.
 
 After tool results, summarize briefly. If SQL fails, suggest a simpler query."""
 
@@ -1372,10 +1377,43 @@ def current_corpus():
     return ids, fp
 
 
-def _payload_is_current(payload) -> bool:
+def _payload_is_current(payload, scope: str = "all") -> bool:
     from corpus_cache import payload_matches_corpus
-    ids, _fp = current_corpus()
-    return payload_matches_corpus(payload, ids)
+    return payload_matches_corpus(payload, scoped_corpus(scope)[2])
+
+
+_court_cache: Tuple[float, List[Dict[str, Any]]] = (0.0, [])
+
+
+def _court_cases() -> List[Dict[str, Any]]:
+    """The stored court cases, read again after the time the case count is kept."""
+    global _court_cache
+    if time.time() - _court_cache[0] >= _CASE_COUNT_TTL:
+        try:
+            _court_cache = (time.time(), court_cases(storage))
+        except Exception as exc:
+            logger.warning("court cases not read: %s", exc)
+    return _court_cache[1]
+
+
+def scoped_corpus(scope: str = "all"):
+    """(row number, version, case ids) of the stored analysis of a scope (corpus_cache.scope_key)."""
+    from corpus_cache import scope_key
+    return scope_key(scope, current_corpus()[0], _court_cases())
+
+
+def scope_version(scope: str = "all"):
+    """What a cached answer for this scope depends on. The case count alone when no court case is in it, as before."""
+    count, read = get_case_count(), corpus_version(_court_cases())
+    if scope == "press" or (scope == "all" and not read):
+        return count
+    return f"{count}+{read}" if scope == "all" else f"pacer-{read or 0}"
+
+
+def corpus_counts() -> Dict[str, int]:
+    """Press releases, court cases, and how many releases have a court case."""
+    court = _court_cases()
+    return {"press": get_case_count(), "pacer": len(court), "linked": len({link["case_id"] for case in court for link in case["linked_cases"]})}
 
 
 def get_case_count() -> int:
@@ -1489,8 +1527,14 @@ def _runtime_cluster_compute_allowed() -> bool:
     return allow in ("1", "true", "yes", "on")
 
 
-def _schedule_automated_analysis_warmup(case_count: int, reason: str = "request") -> bool:
+def _analyze_court_cases() -> Dict[str, Any]:
+    """The analysis of the court cases alone. They are few and carry no text, so this runs on request."""
+    return run_automated_analysis([dict(case) for case in _court_cases()])
+
+
+def _schedule_automated_analysis_warmup(row: int, reason: str = "request", scope: str = "all") -> bool:
     """
+    ``row`` is the scope's row number in the stored analyses (scoped_corpus).
     Single-flight: start at most one background compute. Returns True if this call started it.
     Compute NEVER runs on the request thread. No-op on Railway unless explicitly allowed.
     """
@@ -1499,7 +1543,7 @@ def _schedule_automated_analysis_warmup(case_count: int, reason: str = "request"
     if not _runtime_cluster_compute_allowed():
         print(
             f"⏭️  Skipping runtime cluster/AA compute (reason={reason}, "
-            f"case_count={case_count}) — serve precomputed slim/Redis only"
+            f"scope={scope}) — serve precomputed slim/Redis only"
         )
         return False
 
@@ -1521,6 +1565,8 @@ def _schedule_automated_analysis_warmup(case_count: int, reason: str = "request"
                 f"[background compute=#{compute_id} reason={reason}]..."
             )
             cases = _load_cases_slim_chunked()
+            if scope == "all":
+                cases = join(cases, _court_cases())
             if not cases:
                 print("⚠️  Automated analysis warmup: no cases loaded")
                 return
@@ -1551,15 +1597,15 @@ def _schedule_automated_analysis_warmup(case_count: int, reason: str = "request"
                     "relationships": sorted(relationships), "status": sorted(status)
                 }
                 _tags_cache = tags_result
-                _tags_cache_case_count = len(cases)
-                set_cached(get_cache_key('tags', version=len(cases)), tags_result, ttl=86400)
+                _tags_cache_case_count = scope_version(scope)
+                set_cached(get_cache_key('tags', version=_tags_cache_case_count), tags_result, ttl=86400)
             except Exception as tag_err:
                 print(f"⚠️  Tags warm during AA compute failed: {tag_err}")
             del cases
             gc.collect()
 
-            stored_aa = storage.store_automated_analysis_slim(analysis_results, case_count)
-            stored_cg = storage.store_precomputed_clusters(analysis_results, case_count)
+            stored_aa = storage.store_automated_analysis_slim(analysis_results, row)
+            stored_cg = storage.store_precomputed_clusters(analysis_results, row)
             if not stored_aa:
                 print("❌ Failed to persist automated_analysis_slim after background compute")
             if not stored_cg:
@@ -1571,7 +1617,7 @@ def _schedule_automated_analysis_warmup(case_count: int, reason: str = "request"
                 "cached": True,
                 "source": "background",
             }
-            _ids, _fp = current_corpus()
+            _row, _fp, _ids = scoped_corpus(scope)
             cache_key = get_cache_key("automated-analysis", version=_fp)
             redis_ok = set_cached(cache_key, result, ttl=86400)
             _automated_analysis_mem_cache = result
@@ -1588,15 +1634,15 @@ def _schedule_automated_analysis_warmup(case_count: int, reason: str = "request"
             _cluster_groups_cache = cg_result
             _cluster_groups_cache_case_count = _fp
             if stored_aa and redis_ok:
-                print(f"✅ Automated analysis warmed and persisted ({case_count} cases, compute=#{compute_id})")
+                print(f"✅ Automated analysis warmed and persisted ({len(_ids)} cases, compute=#{compute_id})")
             elif redis_ok or _automated_analysis_mem_cache is not None:
                 print(
-                    f"✅ Automated analysis warmed in memory/Redis ({case_count} cases, compute=#{compute_id})"
+                    f"✅ Automated analysis warmed in memory/Redis ({len(_ids)} cases, compute=#{compute_id})"
                     + ("" if stored_aa else "; Postgres slim persist failed")
                 )
             else:
                 print(
-                    f"⚠️  Automated analysis computed ({case_count} cases, compute=#{compute_id}) "
+                    f"⚠️  Automated analysis computed ({len(_ids)} cases, compute=#{compute_id}) "
                     "but cache persist incomplete"
                 )
         except Exception as e:
@@ -1652,7 +1698,7 @@ try:
             try:
                 print("Pre-computing clusters in background...")
                 case_count = get_case_count()
-                _ids, _fp = current_corpus()
+                row, _fp, _ids = scoped_corpus()
                 cache_key = get_cache_key('cluster-groups', version=_fp)
                 cached_result = get_cached(cache_key)
                 if cached_result is not None and _payload_is_current(cached_result):
@@ -1660,7 +1706,7 @@ try:
                     _cluster_groups_cache_case_count = _fp
                     print(f"✅ Cluster cache warmed from Redis ({case_count} cases)")
                 else:
-                    slim_from_db = storage.get_cluster_groups_slim(case_count)
+                    slim_from_db = storage.get_cluster_groups_slim(row)
                     if slim_from_db and len(slim_from_db) > 0 and _payload_is_current(slim_from_db):
                         result = {"success": True, "case_groups": slim_from_db, "cached": True, "source": "startup"}
                         set_cached(cache_key, result, ttl=86400)
@@ -1679,7 +1725,7 @@ try:
                     _automated_analysis_mem_case_count = _fp
                     print(f"✅ Automated-analysis cache warmed from Redis ({case_count} cases)")
                 else:
-                    aa_from_db = storage.get_automated_analysis_slim(case_count)
+                    aa_from_db = storage.get_automated_analysis_slim(row)
                     if aa_from_db and _payload_is_current(aa_from_db):
                         aa_result = {
                             "success": True,
@@ -1707,12 +1753,12 @@ try:
                         )
                         return
                     # Single compute path also refreshes cluster + AA caches; skip dual case loads
-                    _schedule_automated_analysis_warmup(case_count, reason="startup")
+                    _schedule_automated_analysis_warmup(row, reason="startup")
                     return
 
                 # Warm tags when missing (slim load only — never include_raw_data)
-                if _tags_cache is None or _tags_cache_case_count != case_count:
-                    cases = _load_cases_slim_chunked()
+                if _tags_cache is None or _tags_cache_case_count != scope_version():
+                    cases = join(_load_cases_slim_chunked(), _court_cases())
                     if cases:
                         case_topics = set()
                         severity_indicators = set()
@@ -1737,8 +1783,8 @@ try:
                             "relationships": sorted(relationships), "status": sorted(status)
                         }
                         _tags_cache = tags_result
-                        _tags_cache_case_count = len(cases)
-                        set_cached(get_cache_key('tags', version=len(cases)), tags_result, ttl=86400)
+                        _tags_cache_case_count = scope_version()
+                        set_cached(get_cache_key('tags', version=_tags_cache_case_count), tags_result, ttl=86400)
                         del cases
                         gc.collect()
             except Exception as e:
@@ -1768,7 +1814,7 @@ async def serve_home():
 
 @app.get("/api/cases")
 @limiter.limit("100/minute")
-def get_all_cases(request: Request, include_raw_data: bool = False):
+def get_all_cases(request: Request, include_raw_data: bool = False, scope: CorpusScope = Query("press", description="press | pacer | all")):
     """
     Get all cases from database.
     Uses Redis caching for fast responses (shared across all workers/instances).
@@ -1776,6 +1822,8 @@ def get_all_cases(request: Request, include_raw_data: bool = False):
     Args:
         include_raw_data: If True, include full raw_data (slower, larger payload).
                          Default False for faster initial loads.
+        scope: ``press`` gives the press cases as stored, ``pacer`` the court cases, ``all`` the press cases
+               filled from their court cases.
     """
     global _cases_cache, _cases_cache_case_count
 
@@ -1783,6 +1831,8 @@ def get_all_cases(request: Request, include_raw_data: bool = False):
         raise HTTPException(status_code=403, detail=_BULK_CASES_FORBIDDEN_DETAIL)
     _log_full_export(request)
 
+    if scope != "press":
+        return cases_in_scope(storage, scope, include_raw_data=include_raw_data)
     try:
         # Get current case count for cache versioning
         current_case_count = get_case_count()
@@ -2007,6 +2057,8 @@ def cases_summaries_by_ids(request: Request, body: CaseIdsBody):
         )
     try:
         cases = storage.get_cases_by_ids(ids, include_raw_data=False)
+        filed = [i for i in ids if i.startswith(COURT_ID_PREFIX)]
+        cases += storage.get_document_cases(filed) if filed else []
         found = {c.get("id") for c in cases}
         return {
             "summaries": [_case_summary_slim(c) for c in cases],
@@ -2021,6 +2073,7 @@ def cases_summaries_by_ids(request: Request, body: CaseIdsBody):
 def get_case_count_endpoint(request: Request):
     """
     Total cases only (single COUNT query). For headers and spinners without downloading /api/cases.
+    ``count`` and ``press`` are the press releases, ``pacer`` the court cases, ``linked`` the releases with a court case.
 
     Redis-cached briefly so repeat reloads do not each hit the database; UIs also use sessionStorage.
     """
@@ -2036,7 +2089,7 @@ def get_case_count_endpoint(request: Request):
                 except (TypeError, ValueError):
                     pass
         n = storage.get_case_count()
-        out = {"count": n}
+        out = {**corpus_counts(), "count": n, "press": n}
         if REDIS_AVAILABLE:
             set_cached(get_cache_key("case-count-slim"), out, ttl=60)
         return out
@@ -2046,19 +2099,19 @@ def get_case_count_endpoint(request: Request):
 
 @app.get("/api/facet-distinct")
 @limiter.limit("60/minute")
-def get_facet_distinct(request: Request):
+def get_facet_distinct(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Distinct tag values per facet field (union of all tags on cases), for prune filters.
     The facet tree still partitions by primary bucket per level; filters match if any tag fits.
     """
     try:
-        current_case_count = get_case_count()
+        current_case_count = scope_version(scope)
         if REDIS_AVAILABLE:
             cache_key = get_cache_key("facet-distinct", field="all", version=current_case_count)
             cached = get_cached(cache_key)
             if cached is not None and "error" not in cached:
                 return cached
-        cases = storage.get_all_cases(include_raw_data=False) or []
+        cases = cases_in_scope(storage, scope) or []
         enrich_cases_with_era_period(cases)
         options: Dict[str, Any] = {}
         for field_key, label in DEFAULT_FACET_ORDER:
@@ -2098,6 +2151,7 @@ def get_facet_tree(
         description="Comma-separated facet field keys (subset, order follows DEFAULT). Omit for all dimensions. "
         "Send empty (include_facets=) for no splits — single cohort.",
     ),
+    scope: CorpusScope = Query("all", description="all | press | pacer"),
 ):
     """
     Deterministic facet decision tree over the case store (group-centric cohorts).
@@ -2107,7 +2161,7 @@ def get_facet_tree(
     global _facet_tree_cache_payload, _facet_tree_cache_key
 
     try:
-        current_count = get_case_count()
+        current_count = scope_version(scope)
         constraints = _parse_facet_constraints_param(facet_constraints)
         include_list = _parse_include_facets_param(include_facets)
         cache_key = _facet_tree_cache_key_tuple(current_count, max_depth, constraints, include_list)
@@ -2128,7 +2182,7 @@ def get_facet_tree(
         if _facet_tree_cache_payload is not None and _facet_tree_cache_key == cache_key:
             return _facet_tree_cache_payload
 
-        all_cases = storage.get_all_cases(include_raw_data=False) or []
+        all_cases = cases_in_scope(storage, scope) or []
         enrich_cases_with_era_period(all_cases)
         source_count = len(all_cases)
         cases = filter_cases_by_constraints(all_cases, constraints)
@@ -2193,6 +2247,7 @@ class FacetCohortMembersBody(BaseModel):
     facet_path: List[Dict[str, Any]] = Field(default_factory=list)
     facet_constraints: Dict[str, List[str]] = Field(default_factory=dict)
     access_key: Optional[str] = None
+    scope: CorpusScope = "all"
 
 
 def _facet_path_tuples(raw_path: List[Dict[str, Any]]) -> List[Tuple[str, str]]:
@@ -2221,7 +2276,7 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
         unknown = sorted(str(k) for k in (body.facet_constraints or {}) if str(k) not in valid_keys)
         if unknown:
             raise _facet_field_bad_request("Unknown facet_constraints field(s)", unknown)
-        current_count = get_case_count()
+        current_count = scope_version(body.scope)
         rk = None
         if REDIS_AVAILABLE:
             body_payload = body.model_dump() if hasattr(body, "model_dump") else body.dict()
@@ -2230,7 +2285,7 @@ def post_facet_cohort_members(request: Request, body: FacetCohortMembersBody):
             cached = get_cached(rk)
             if cached is not None and "error" not in cached:
                 return cached
-        all_cases = storage.get_all_cases(include_raw_data=False) or []
+        all_cases = cases_in_scope(storage, body.scope) or []
         enrich_cases_with_era_period(all_cases)
         constraints = body.facet_constraints or {}
         cases = filter_cases_by_constraints(all_cases, constraints)
@@ -2313,7 +2368,7 @@ def _is_generic_platform_tag(label: object) -> bool:
 
 @app.get("/api/tags")
 @limiter.limit("60/minute")
-def get_unique_tags(request: Request):
+def get_unique_tags(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Get unique tags/topics from all cases for populating selectors.
     Uses in-memory -> Redis -> DB. Tags rarely change when cases are static.
@@ -2321,7 +2376,7 @@ def get_unique_tags(request: Request):
     global _tags_cache, _tags_cache_case_count
 
     try:
-        current_case_count = get_case_count()
+        current_case_count = scope_version(scope)
 
         # 1. In-memory cache
         if _tags_cache is not None and _tags_cache_case_count == current_case_count:
@@ -2340,7 +2395,7 @@ def get_unique_tags(request: Request):
             return out
 
         # 3. Compute from cases
-        cases = storage.get_all_cases(include_raw_data=False)
+        cases = cases_in_scope(storage, scope)
         
         # Extract unique values
         case_topics = set()
@@ -2544,20 +2599,22 @@ def get_field_disagreements(
 
 @app.get("/api/stats")
 @limiter.limit("60/minute")
-def get_stats(request: Request):
+def get_stats(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
-    Get statistics about cases.
+    Get statistics about cases. ``scope`` is ``all`` (press releases and court cases, a prosecution counted once),
+    ``press`` or ``pacer``. ``corpus`` says how many of each are stored.
     Uses Redis caching for fast responses.
     """
     try:
         # Get current case count for cache versioning
-        current_case_count = get_case_count()
+        current_case_count = scope_version(scope)
         
         # Build cache key
         cache_key = get_cache_key(
             'stats',
             version=current_case_count,
             taxonomy=_STATS_TAXONOMY_VER,
+            scope=scope,
         )
         
         # Try Redis cache first
@@ -2567,9 +2624,11 @@ def get_stats(request: Request):
         
         # Cache miss - compute stats (no raw_data needed - faster)
         try:
-            cases = storage.get_all_cases(include_raw_data=False)
+            press = cases_in_scope(storage, "press") if scope != "pacer" else []
+            court = _court_cases() if scope != "press" else []
+            cases = join(press, court)
         except Exception:
-            cases = []
+            press = cases = []
         
         if not cases:
             result = {
@@ -2592,7 +2651,10 @@ def get_stats(request: Request):
         
         # Extracted features: every value read from the case text and stored (run/feature_count.py).
         from feature_count import EXCLUDED_ROLES, count_extracted_features
-        total_features = count_extracted_features(cases, storage.count_assertion_feature_values(EXCLUDED_ROLES))
+        # A court case's values come from other documents than its release's, so the two are added up.
+        total_features = storage.count_document_values() if scope != "press" else 0
+        if press:
+            total_features += count_extracted_features(press, storage.count_assertion_feature_values(EXCLUDED_ROLES))
 
         # Calculate unique organizations (already normalized at ingestion time)
         def parse_field(field):
@@ -2644,7 +2706,9 @@ def get_stats(request: Request):
             "date_range": {
                 "start": min(pub_starts) if pub_starts else None,
                 "end": corpus_end,
-            }
+            },
+            "scope": scope,
+            "corpus": corpus_counts(),
         }
         
         # Store in Redis cache (1 hour TTL)
@@ -2654,7 +2718,7 @@ def get_stats(request: Request):
     except Exception as e:
         # Fallback to direct computation
         try:
-            cases = storage.get_all_cases()
+            cases = cases_in_scope(storage, scope)
             return {
                 "total_cases": len(cases) if cases else 0,
                 "sources": [],
@@ -2676,7 +2740,7 @@ def get_stats(request: Request):
 
 @app.post("/api/tag-threader")
 @limiter.limit("60/minute")
-def get_tag_threader(request: Request, selected_tags: List[Dict[str, str]]):
+def get_tag_threader(request: Request, selected_tags: List[Dict[str, str]], scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Query cases matching selected tags and create threaded tag links.
     
@@ -2687,7 +2751,7 @@ def get_tag_threader(request: Request, selected_tags: List[Dict[str, str]]):
     Returns:
         Dictionary with intersection cases and tag results
     """
-    current_count = get_case_count()
+    current_count = scope_version(scope)
     if REDIS_AVAILABLE:
         tags_keyed = sorted(
             selected_tags or [],
@@ -2701,7 +2765,7 @@ def get_tag_threader(request: Request, selected_tags: List[Dict[str, str]]):
         cached = get_cached(rk)
         if cached is not None:
             return cached
-    cases = storage.get_all_cases()
+    cases = cases_in_scope(storage, scope, include_raw_data=True)
     result = tag_threader(cases, selected_tags)
     if REDIS_AVAILABLE:
         set_cached(rk, result, ttl=3600)
@@ -2710,7 +2774,7 @@ def get_tag_threader(request: Request, selected_tags: List[Dict[str, str]]):
 
 @app.post("/api/return-tagged-cases")
 @limiter.limit("60/minute")
-def get_tagged_cases(request: Request, selected_tags: List[Dict[str, str]]):
+def get_tagged_cases(request: Request, selected_tags: List[Dict[str, str]], scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Return all cases matching the selected tags.
     
@@ -2721,7 +2785,7 @@ def get_tagged_cases(request: Request, selected_tags: List[Dict[str, str]]):
     Returns:
         List of case dictionaries matching ALL selected tags
     """
-    current_count = get_case_count()
+    current_count = scope_version(scope)
     if REDIS_AVAILABLE:
         tags_keyed = sorted(
             selected_tags or [],
@@ -2735,7 +2799,7 @@ def get_tagged_cases(request: Request, selected_tags: List[Dict[str, str]]):
         cached = get_cached(rk)
         if cached is not None:
             return _sanitize_tagged_cases_response(request, cached)
-    cases = storage.get_all_cases()
+    cases = cases_in_scope(storage, scope, include_raw_data=True)
     matching_cases = return_tagged_cases(cases, selected_tags)
     out = {"cases": matching_cases}
     if REDIS_AVAILABLE:
@@ -2787,7 +2851,8 @@ def get_case_ids_by_filter(
     severity_indicator: str = None,
     platform: str = None,
     year: str = None,
-    investigation_type: str = None
+    investigation_type: str = None,
+    scope: CorpusScope = Query("all", description="all | press | pacer"),
 ):
     """
     Get case IDs filtered by various criteria.
@@ -2848,7 +2913,7 @@ def get_case_ids_by_filter(
         else:
             age_min = age_max = None
 
-        current_count = get_case_count()
+        current_count = scope_version(scope)
         rk = None
         if REDIS_AVAILABLE:
             ph = _redis_cache_payload_hash(applied)
@@ -2856,7 +2921,7 @@ def get_case_ids_by_filter(
             cached = get_cached(rk)
             if cached is not None and "error" not in cached:
                 return cached
-        cases = storage.get_all_cases(include_raw_data=False)
+        cases = cases_in_scope(storage, scope)
         
         import json
         def parse_field(field):
@@ -3000,7 +3065,7 @@ def clear_cache(request: Request):
 
 @app.get("/api/stats-detailed")
 @limiter.limit("60/minute")
-def get_detailed_stats(request: Request):
+def get_detailed_stats(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Get detailed statistics for visualization charts.
     Returns feature coverage, platform trends, organization involvement, etc.
@@ -3008,7 +3073,7 @@ def get_detailed_stats(request: Request):
     """
     try:
         # Get current case count for cache versioning
-        current_case_count = get_case_count()
+        current_case_count = scope_version(scope)
         
         # Build cache key
         cache_key = get_cache_key('stats-detailed', version=current_case_count)
@@ -3019,7 +3084,7 @@ def get_detailed_stats(request: Request):
             return cached_result
         
         # Cache miss - compute stats
-        cases = storage.get_all_cases(include_raw_data=False)
+        cases = cases_in_scope(storage, scope)
         total_cases = len(cases)
         
         if total_cases == 0:
@@ -3629,9 +3694,9 @@ def _technology_revolver_payload_dict(
     return out
 
 
-def _compute_technology_revolver_payload() -> Dict[str, Any]:
+def _compute_technology_revolver_payload(scope: str = "all") -> Dict[str, Any]:
     """Slim scan + batched narrative load; suitable for cold cache without reading every case_text."""
-    slim_cases = storage.get_all_cases(include_raw_data=False) or []
+    slim_cases = cases_in_scope(storage, scope) or []
     slim_annotated = _slim_cases_with_era_tag(slim_cases)
     total_cases, label_buckets, label_case_map, names_sorted = _aggregate_technology_revolver(
         slim_annotated, era_filter=None
@@ -3668,7 +3733,7 @@ def _compute_technology_revolver_payload() -> Dict[str, Any]:
 
 @app.get("/api/technology-revolver")
 @limiter.limit("30/minute")
-def get_technology_revolver(request: Request):
+def get_technology_revolver(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Technology revolver: distinct labels across platforms_used and technology-signal buckets,
     per-label case counts, text excerpts, and co-occurring case_topics / severity_indicators.
@@ -3680,7 +3745,7 @@ def get_technology_revolver(request: Request):
     """
     global _technology_revolver_cache, _technology_revolver_cache_case_count, _technology_revolver_cache_snippet_ver
     try:
-        current_case_count = get_case_count()
+        current_case_count, (row, _fp, _ids) = scope_version(scope), scoped_corpus(scope)
 
         if (
             _technology_revolver_cache is not None
@@ -3703,10 +3768,10 @@ def get_technology_revolver(request: Request):
             out["cached"] = True
             return out
 
-        slim_row = storage.get_technology_revolver_slim(current_case_count)
+        slim_row = storage.get_technology_revolver_slim(row)
         if (
             slim_row is not None
-            and int(slim_row.get("total_cases", -1)) == int(current_case_count)
+            and int(slim_row.get("total_cases", -1)) == len(_ids)
             and slim_row.get("snippet_ver") == _TECHNOLOGY_REVOLVER_SNIPPET_VER
         ):
             payload = dict(slim_row)
@@ -3719,13 +3784,13 @@ def get_technology_revolver(request: Request):
             return payload
 
         # Cold miss: never compute on Railway (OOM). Precompute via script.
-        if not _runtime_cluster_compute_allowed():
+        if scope != "pacer" and not _runtime_cluster_compute_allowed():
             return JSONResponse(
                 status_code=503,
                 content={
                     "error": "Technology-revolver cache not precomputed for this corpus. "
                     "Run scripts/run/precompute_clusters.py (runtime compute disabled).",
-                    "total_cases": current_case_count,
+                    "total_cases": len(_ids),
                     "chambers": [],
                     "generic_tags": [],
                     "cached": False,
@@ -3733,9 +3798,10 @@ def get_technology_revolver(request: Request):
                 },
             )
 
-        payload = _compute_technology_revolver_payload()
+        payload = _compute_technology_revolver_payload(scope)
         payload["cached"] = False
-        storage.store_technology_revolver_slim(payload, current_case_count)
+        if scope != "pacer":
+            storage.store_technology_revolver_slim(payload, row)
         set_cached(cache_key, payload, ttl=3600)
         _technology_revolver_cache = payload
         _technology_revolver_cache_case_count = current_case_count
@@ -3760,7 +3826,7 @@ def get_technology_revolver(request: Request):
 
 @app.get("/api/cluster-groups")
 @limiter.limit("60/minute")
-async def cluster_groups_endpoint(request: Request):
+async def cluster_groups_endpoint(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Lightweight endpoint for cluster / case-group visualizations.
     Returns slimmed case_groups (IDs only) - full case data fetched on click.
@@ -3769,14 +3835,13 @@ async def cluster_groups_endpoint(request: Request):
     """
     global _cluster_groups_cache, _cluster_groups_cache_case_count
     try:
-        current_case_count = get_case_count()
-        _ids, _fp = current_corpus()
+        row, _fp, _ids = scoped_corpus(scope)
 
         # 1. In-memory cache (fastest - no network/DB). Keyed by the id fingerprint,
         # not the case count: a renumber that keeps the count must miss.
         if (_cluster_groups_cache is not None and
                 _cluster_groups_cache_case_count == _fp and
-                _payload_is_current(_cluster_groups_cache)):
+                _payload_is_current(_cluster_groups_cache, scope)):
             _cluster_groups_cache['_cache_source'] = 'memory'
             return _cluster_groups_cache
 
@@ -3784,7 +3849,7 @@ async def cluster_groups_endpoint(request: Request):
 
         # 2. Redis cache
         cached_result = get_cached(cache_key)
-        if cached_result is not None and _payload_is_current(cached_result):
+        if cached_result is not None and _payload_is_current(cached_result, scope):
             cached_result['_cache_source'] = 'redis'
             _cluster_groups_cache = cached_result
             _cluster_groups_cache_case_count = _fp
@@ -3792,8 +3857,8 @@ async def cluster_groups_endpoint(request: Request):
 
         # 3. Slim table is still stored by case count. Refuse it when it cites
         # ids that are not in this corpus (the count can stay the same).
-        slim_groups = await asyncio.to_thread(storage.get_cluster_groups_slim, current_case_count)
-        if slim_groups and len(slim_groups) > 0 and _payload_is_current(slim_groups):
+        slim_groups = await asyncio.to_thread(storage.get_cluster_groups_slim, row)
+        if slim_groups and len(slim_groups) > 0 and _payload_is_current(slim_groups, scope):
             result = {
                 "success": True,
                 "case_groups": slim_groups,
@@ -3805,9 +3870,15 @@ async def cluster_groups_endpoint(request: Request):
             _cluster_groups_cache_case_count = _fp
             return result
 
+        if scope == "pacer":
+            analysis = await asyncio.to_thread(_analyze_court_cases)
+            result = {"success": True, "case_groups": _slim_for_cluster_groups(analysis.get("case_groups", [])), "cached": False, "source": "live"}
+            set_cached(cache_key, result, ttl=86400)
+            return result
+
         # 4. Cold: never compute inline. On Railway (default) refuse to spawn
         # background AA — that OOMs the dyno. Local may schedule warmup.
-        if _schedule_automated_analysis_warmup(current_case_count, reason="cluster-groups"):
+        if _schedule_automated_analysis_warmup(row, reason="cluster-groups", scope=scope):
             return JSONResponse(
                 status_code=202,
                 content={"status": "warming", "success": False, "case_groups": []},
@@ -3829,7 +3900,7 @@ async def cluster_groups_endpoint(request: Request):
 
 @app.get("/api/automated-analysis")
 @limiter.limit("30/minute")
-async def automated_analysis_endpoint(request: Request):
+async def automated_analysis_endpoint(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Full automated analysis (case groups, triaged cases, insights).
     Load order: memory → Redis → Postgres slim. Cold miss returns 202 only when
@@ -3837,13 +3908,12 @@ async def automated_analysis_endpoint(request: Request):
     """
     global _automated_analysis_mem_cache, _automated_analysis_mem_case_count
     try:
-        current_case_count = get_case_count()
-        _ids, _fp = current_corpus()
+        row, _fp, _ids = scoped_corpus(scope)
 
         if (
             _automated_analysis_mem_cache is not None
             and _automated_analysis_mem_case_count == _fp
-            and _payload_is_current(_automated_analysis_mem_cache)
+            and _payload_is_current(_automated_analysis_mem_cache, scope)
         ):
             analysis = _automated_analysis_mem_cache.get("analysis")
             return _build_automated_analysis_response(
@@ -3856,7 +3926,7 @@ async def automated_analysis_endpoint(request: Request):
         cache_key = get_cache_key('automated-analysis', version=_fp)
 
         cached_result = get_cached(cache_key)
-        if cached_result is not None and _payload_is_current(cached_result):
+        if cached_result is not None and _payload_is_current(cached_result, scope):
             analysis = cached_result.get("analysis")
             if isinstance(analysis, dict):
                 out = _build_automated_analysis_response(
@@ -3874,9 +3944,9 @@ async def automated_analysis_endpoint(request: Request):
         # Postgres slim is source of truth when Redis is cold. A row for this
         # count that cites the previous ids is a miss, not a hit.
         aa_from_db = await asyncio.to_thread(
-            storage.get_automated_analysis_slim, current_case_count
+            storage.get_automated_analysis_slim, row
         )
-        if aa_from_db and _payload_is_current(aa_from_db):
+        if aa_from_db and _payload_is_current(aa_from_db, scope):
             result = {
                 "success": True,
                 "analysis": aa_from_db,
@@ -3890,8 +3960,13 @@ async def automated_analysis_endpoint(request: Request):
                 aa_from_db, source="database", cached=True, public=not _has_bulk_corpus_access(request)
             )
 
+        if scope == "pacer":
+            analysis = await asyncio.to_thread(_analyze_court_cases)
+            set_cached(cache_key, {"success": True, "analysis": analysis, "cached": True, "source": "live"}, ttl=86400)
+            return _build_automated_analysis_response(analysis, source="live", cached=False)
+
         # Cold: never compute inline. Refuse spawn on Railway.
-        if _schedule_automated_analysis_warmup(current_case_count, reason="automated-analysis"):
+        if _schedule_automated_analysis_warmup(row, reason="automated-analysis", scope=scope):
             return JSONResponse(
                 status_code=202,
                 content={"status": "warming", "success": False},
@@ -3970,7 +4045,7 @@ async def serve_analysis():
 
 @app.get("/api/location-stats")
 @limiter.limit("60/minute")
-def get_location_stats(request: Request):
+def get_location_stats(request: Request, scope: CorpusScope = Query("all", description="all | press | pacer")):
     """
     Get aggregated location statistics (no raw cases).
     Returns location data with counts and case IDs for US map visualization.
@@ -3978,7 +4053,7 @@ def get_location_stats(request: Request):
     """
     try:
         # Get current case count for cache versioning
-        current_case_count = get_case_count()
+        current_case_count = scope_version(scope)
         
         # Build cache key
         cache_key = get_cache_key('location-stats', version=current_case_count)
@@ -3989,7 +4064,7 @@ def get_location_stats(request: Request):
             return cached_result
         
         # Cache miss - aggregate location data
-        cases = storage.get_all_cases(include_raw_data=False)
+        cases = cases_in_scope(storage, scope)
         
         # Aggregate locations
         location_map = {}

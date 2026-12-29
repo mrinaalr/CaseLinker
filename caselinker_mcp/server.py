@@ -469,10 +469,13 @@ def _store_graph_payload(payload: dict[str, Any]) -> str:
 
 
 @mcp.tool()
-async def get_corpus_stats() -> dict[str, Any]:
-    """Return corpus-wide statistics: total cases, sources, and feature counts."""
+async def get_corpus_stats(scope: str = "all") -> dict[str, Any]:
+    """Return corpus-wide statistics: total cases, sources, and feature counts.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/stats")
+        result = await api_get("/api/stats", params={"scope": scope})
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_corpus_stats failed")
@@ -603,7 +606,7 @@ async def get_field_disagreements(
 
 
 @mcp.tool()
-async def get_sentencing_stats(case_ids: list[str], by_jurisdiction: bool = True) -> dict[str, Any]:
+async def get_sentencing_stats(case_ids: list[str], by_jurisdiction: bool = True, scope: str = "all") -> dict[str, Any]:
     """Imposed-only sentencing summary for a case_id list (MCP-only, reads the local DB).
 
     Uses the persisted sentence-kind buckets (imposed / exposure / supervised_release /
@@ -622,6 +625,10 @@ async def get_sentencing_stats(case_ids: list[str], by_jurisdiction: bool = True
     by_jurisdiction repeats the counts and custodial_months for federal, state and unknown;
     unknown is never folded into either. Descriptive only; not a validated disparity claim.
     Hard cap: 1000 case_ids.
+
+    scope: with all (the default), a case whose release gives no usable term takes the prison term from the
+    judgment in its court case, when the filings state one term; it then carries court_case_ids, and
+    from_court_filings counts such cases. press reads releases only. pacer reads judgments only.
     """
     try:
         ids = [c.strip() for c in case_ids or [] if c and c.strip()]
@@ -631,18 +638,21 @@ async def get_sentencing_stats(case_ids: list[str], by_jurisdiction: bool = True
             return {"error": f"Too many case_ids ({len(ids)}); max 1000.", "n_requested": len(ids)}
         from caselinker_mcp.sentencing_stats import sentencing_stats_payload
 
-        return await asyncio.to_thread(sentencing_stats_payload, ids, by_jurisdiction)
+        return await asyncio.to_thread(sentencing_stats_payload, ids, by_jurisdiction, scope)
     except Exception as e:
         logger.exception("get_sentencing_stats failed")
         return {"error": f"{type(e).__name__}: {e}" if str(e) else type(e).__name__}
 
 
 @mcp.tool()
-async def get_cases_page(limit: int = 50, offset: int = 0) -> dict[str, Any]:
-    """Return a paginated page of case summaries (slim fields, no full narratives). limit capped at 500."""
+async def get_cases_page(limit: int = 50, offset: int = 0, scope: str = "press") -> dict[str, Any]:
+    """Return a paginated page of case summaries (slim fields, no full narratives). limit capped at 500.
+
+    scope: press (the default) or pacer, the court cases.
+    """
     try:
         capped = min(max(limit, 1), 500)
-        result = await api_get("/api/cases-summaries-chunk", params={"limit": capped, "offset": max(offset, 0)})
+        result = await api_get("/api/cases-summaries-chunk", params={"limit": capped, "offset": max(offset, 0), "scope": scope})
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_cases_page failed")
@@ -667,7 +677,7 @@ async def get_cases_by_ids(case_ids: list[str]) -> dict[str, Any]:
 
 
 @mcp.tool()
-async def filter_cases_by_tags(tags: list[str]) -> dict[str, Any]:
+async def filter_cases_by_tags(tags: list[str], scope: str = "all") -> dict[str, Any]:
     """Return cases matching ALL supplied tags (intersection logic).
 
     Tag dimensions (pass plain tag strings; category is inferred automatically):
@@ -689,6 +699,8 @@ async def filter_cases_by_tags(tags: list[str]) -> dict[str, Any]:
 
     Example: filter_cases_by_tags(["discord", "infant"]) returns cases involving
     Discord where an infant was a victim.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
     """
     try:
         payload = await _tags_to_api_payload(tags)
@@ -699,7 +711,7 @@ async def filter_cases_by_tags(tags: list[str]) -> dict[str, Any]:
                 "resolved_tags": [],
                 "note": "No tags provided; returning empty result.",
             }
-        result = await api_post("/api/return-tagged-cases", payload)
+        result = await api_post("/api/return-tagged-cases", payload, params={"scope": scope})
         if not isinstance(result, dict):
             return {"data": result, "resolved_tags": payload, "count": 0}
         cases = result.get("cases")
@@ -724,6 +736,7 @@ async def get_facet_tree(
     facet_constraints_json: str = "",
     include_facets: str = "",
     case_ids: list[str] | None = None,
+    scope: str = "all",
 ) -> dict[str, Any]:
     """Return the facet decision tree showing how cases partition across structured dimensions.
 
@@ -734,6 +747,8 @@ async def get_facet_tree(
       {"source": ["DOJ CEOS", "ICE"], "case_topics": ["online_only"]}
     include_facets: comma-separated field keys to split on (subset of DEFAULT_FACET_ORDER).
     max_depth: 1-11 for local builds; API path caps at 6 unless case_ids is set.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
     """
     try:
         if case_ids:
@@ -747,7 +762,7 @@ async def get_facet_tree(
             ids = [c.strip() for c in case_ids if c and c.strip()]
             if not ids:
                 return {"error": "case_ids is empty"}
-            cases = await asyncio.to_thread(load_cases_by_ids, ids)
+            cases = await asyncio.to_thread(load_cases_by_ids, ids, scope)
             if not cases:
                 return {"error": "No matching cases in database", "requested": len(ids)}
             depth = max_depth if max_depth > 0 else None
@@ -765,7 +780,7 @@ async def get_facet_tree(
             return payload
 
         depth = min(max(max_depth, 1), 6)
-        params: dict[str, str] = {"max_depth": str(depth)}
+        params: dict[str, str] = {"max_depth": str(depth), "scope": scope}
         if facet_constraints_json.strip():
             params["facet_constraints"] = facet_constraints_json.strip()
         if include_facets and include_facets.strip():
@@ -784,6 +799,7 @@ async def get_cohort_members(
     path: list[dict[str, str]],
     facet_constraints_json: str = "",
     case_ids: list[str] | None = None,
+    scope: str = "all",
 ) -> dict[str, Any]:
     """Return case IDs for a facet-tree cohort path.
 
@@ -797,6 +813,8 @@ async def get_cohort_members(
   facet_constraints_json: same prune JSON as get_facet_tree (applied before path matching).
 
     Small cohorts (<3 cases) on the API path may omit case_ids unless a demo access key is set.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
     """
     try:
         if case_ids:
@@ -807,7 +825,7 @@ async def get_cohort_members(
             )
 
             ids = [c.strip() for c in case_ids if c and c.strip()]
-            cases = await asyncio.to_thread(load_cases_by_ids, ids)
+            cases = await asyncio.to_thread(load_cases_by_ids, ids, scope)
             if not cases:
                 return {"error": "No matching cases in database", "requested": len(ids)}
             out = await asyncio.to_thread(
@@ -819,7 +837,7 @@ async def get_cohort_members(
             out["mode"] = "local_subset"
             return out
 
-        body: dict[str, Any] = {"facet_path": path}
+        body: dict[str, Any] = {"facet_path": path, "scope": scope}
         constraints = facet_constraints_json.strip()
         if constraints:
             try:
@@ -848,6 +866,8 @@ async def filter_cases_by_jurisdiction(case_ids: list[str], jurisdiction: str = 
     courts-martial are "unknown"; unknown is never folded into federal or state. Returns
     counts per label, each case's label and jurisdiction_basis (signal names), and case_ids
     filtered to `jurisdiction` when given. Hard cap: 1000 case_ids.
+
+    A court case is federal: its filings are from a federal court.
     """
     try:
         from case_jurisdiction import JURISDICTIONS, derive_jurisdiction
@@ -869,10 +889,13 @@ async def filter_cases_by_jurisdiction(case_ids: list[str], jurisdiction: str = 
         )
         found = {c["id"]: c for c in cases}
         labels = {cid: derive_jurisdiction(found[cid]) for cid in ids if cid in found}
+        filed = await asyncio.to_thread(CaseStorage(str(db)).get_document_cases, [i for i in ids if i not in found])
+        # RECAP and PACER hold the dockets of federal courts only.
+        labels.update({c["id"]: {"jurisdiction": "federal", "jurisdiction_basis": ["federal_court_filing"]} for c in filed})
         counts = {j: sum(1 for v in labels.values() if v["jurisdiction"] == j) for j in JURISDICTIONS}
         return {
             "counts": counts,
-            "not_found": [cid for cid in ids if cid not in found],
+            "not_found": [cid for cid in ids if cid not in labels],
             "cases": [{"case_id": cid, **v} for cid, v in labels.items()],
             "case_ids": [cid for cid, v in labels.items() if not want or v["jurisdiction"] == want],
             "jurisdiction_filter": want or None,
@@ -936,10 +959,13 @@ async def tree_traversal(
 
 
 @mcp.tool()
-async def run_automated_analysis() -> dict[str, Any]:
-    """Run automated corpus analysis: similarity groups, top-priority cases, platform insights, patterns, top keywords."""
+async def run_automated_analysis(scope: str = "all") -> dict[str, Any]:
+    """Run automated corpus analysis: similarity groups, top-priority cases, platform insights, patterns, top keywords.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/automated-analysis")
+        result = await api_get("/api/automated-analysis", params={"scope": scope})
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("run_automated_analysis failed")
@@ -1406,7 +1432,10 @@ async def get_lifecycle_cases() -> dict[str, Any]:
 
 @mcp.tool()
 async def get_case_count() -> dict[str, Any]:
-    """Return total case count only (fast COUNT query). Wraps GET /api/case-count."""
+    """Return total case count only (fast COUNT query). Wraps GET /api/case-count.
+
+    count and press are press releases, pacer is court cases, linked is releases that have a court case.
+    """
     try:
         result = await api_get("/api/case-count")
         return result if isinstance(result, dict) else {"count": result}
@@ -1416,10 +1445,13 @@ async def get_case_count() -> dict[str, Any]:
 
 
 @mcp.tool()
-async def get_facet_distinct() -> dict[str, Any]:
-    """Distinct tag values per facet field for search prune filters. Wraps GET /api/facet-distinct."""
+async def get_facet_distinct(scope: str = "all") -> dict[str, Any]:
+    """Distinct tag values per facet field for search prune filters. Wraps GET /api/facet-distinct.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/facet-distinct")
+        result = await api_get("/api/facet-distinct", params={"scope": scope})
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_facet_distinct failed")
@@ -1427,10 +1459,13 @@ async def get_facet_distinct() -> dict[str, Any]:
 
 
 @mcp.tool()
-async def get_unique_tags() -> dict[str, Any]:
-    """All unique tag values across the corpus (topics, severity, platforms, etc.). Wraps GET /api/tags."""
+async def get_unique_tags(scope: str = "all") -> dict[str, Any]:
+    """All unique tag values across the corpus (topics, severity, platforms, etc.). Wraps GET /api/tags.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/tags")
+        result = await api_get("/api/tags", params={"scope": scope})
         if isinstance(result, dict):
             ingest_unique_tags(result)
             return result
@@ -1441,16 +1476,18 @@ async def get_unique_tags() -> dict[str, Any]:
 
 
 @mcp.tool()
-async def tag_threader(tags: list[str]) -> dict[str, Any]:
+async def tag_threader(tags: list[str], scope: str = "all") -> dict[str, Any]:
     """Tag-threader analysis: intersection cases plus threaded tag links. Wraps POST /api/tag-threader.
 
     Uses the same fail-closed tag category resolver as filter_cases_by_tags.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
     """
     try:
         payload = await _tags_to_api_payload(tags)
         if not payload:
             return {"error": "Provide at least one tag"}
-        result = await api_post("/api/tag-threader", payload)
+        result = await api_post("/api/tag-threader", payload, params={"scope": scope})
         if isinstance(result, dict):
             out = dict(result)
             out["resolved_tags"] = payload
@@ -1473,6 +1510,7 @@ async def get_case_ids_by_filter(
     platform: str = "",
     year: str = "",
     investigation_type: str = "",
+    scope: str = "all",
 ) -> dict[str, Any]:
     """Filter case IDs by organization, platform, severity, year, etc.
 
@@ -1483,6 +1521,8 @@ async def get_case_ids_by_filter(
     Text filters ignore capitals and treat `_` as a space. A value that no case has is an
     error that names the closest stored values, so a count of 0 means no case matches every
     filter, not that a value was misspelled. A year or age_range with no cases is 0.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
     """
     try:
         params = {
@@ -1516,7 +1556,7 @@ async def get_case_ids_by_filter(
                 "case_ids": [],
                 "count": 0,
             }
-        result = await api_get("/api/case-ids-by-filter", params=params)
+        result = await api_get("/api/case-ids-by-filter", params={**params, "scope": scope})
         return result if isinstance(result, dict) else {"case_ids": result}
     except Exception as e:
         logger.exception("get_case_ids_by_filter failed")
@@ -1544,6 +1584,7 @@ async def build_conduct_cohort(
     age_range: str = "",
     investigation_type: str = "",
     locations: list[str] | None = None,
+    scope: str = "all",
 ) -> dict[str, Any]:
     """Build a conduct cohort in one call by intersecting the existing filters.
 
@@ -1560,6 +1601,8 @@ async def build_conduct_cohort(
     count_after / excluded, resolved_tags, and interpretation_kind
     "conduct_filter_intersection". The cohort is defined by these filters; it is
     not a validated same-conduct cohort and not a similarity score.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
     """
     steps: list[dict[str, Any]] = []
     resolved_tags: list[dict[str, str]] = []
@@ -1607,7 +1650,7 @@ async def build_conduct_cohort(
     try:
         if tags:
             resolved_tags = await _tags_to_api_payload(tags)
-            result = await api_post("/api/return-tagged-cases", resolved_tags)
+            result = await api_post("/api/return-tagged-cases", resolved_tags, params={"scope": scope})
             if not isinstance(result, dict) or not isinstance(result.get("cases"), list):
                 return _failed(step, (result or {}).get("error") if isinstance(result, dict) else "")
             _apply(step, {"tags": tags}, {str(c["id"]) for c in result["cases"] if c.get("id")})
@@ -1615,7 +1658,7 @@ async def build_conduct_cohort(
         for step, value in filters.items():
             if not value:
                 continue
-            result = await api_get("/api/case-ids-by-filter", params={step: value})
+            result = await api_get("/api/case-ids-by-filter", params={step: value, "scope": scope})
             if not isinstance(result, dict) or "error" in result or "case_ids" not in result:
                 return _failed(step, str(result.get("error", "")) if isinstance(result, dict) else "")
             _apply(step, {step: value}, {str(c) for c in result["case_ids"]})
@@ -1624,7 +1667,7 @@ async def build_conduct_cohort(
             step = "locations"
             from caselinker_mcp.facet_local import cohort_members_payload, load_cases_by_ids
 
-            cases = await asyncio.to_thread(load_cases_by_ids, sorted(current))
+            cases = await asyncio.to_thread(load_cases_by_ids, sorted(current), scope)
             matched: set[str] = set()
             for loc in locations:
                 out = await asyncio.to_thread(
@@ -1653,10 +1696,13 @@ async def build_conduct_cohort(
 
 
 @mcp.tool()
-async def get_stats_detailed() -> dict[str, Any]:
-    """Detailed visualization stats: feature coverage, platform trends, org frequency, etc. Wraps GET /api/stats-detailed."""
+async def get_stats_detailed(scope: str = "all") -> dict[str, Any]:
+    """Detailed visualization stats: feature coverage, platform trends, org frequency, etc. Wraps GET /api/stats-detailed.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/stats-detailed", timeout=BULK_TIMEOUT)
+        result = await api_get("/api/stats-detailed", params={"scope": scope}, timeout=BULK_TIMEOUT)
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_stats_detailed failed")
@@ -1664,10 +1710,13 @@ async def get_stats_detailed() -> dict[str, Any]:
 
 
 @mcp.tool()
-async def get_technology_revolver() -> dict[str, Any]:
-    """Technology revolver: platforms and investigation tech by era. Wraps GET /api/technology-revolver."""
+async def get_technology_revolver(scope: str = "all") -> dict[str, Any]:
+    """Technology revolver: platforms and investigation tech by era. Wraps GET /api/technology-revolver.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/technology-revolver", timeout=BULK_TIMEOUT)
+        result = await api_get("/api/technology-revolver", params={"scope": scope}, timeout=BULK_TIMEOUT)
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_technology_revolver failed")
@@ -1675,10 +1724,13 @@ async def get_technology_revolver() -> dict[str, Any]:
 
 
 @mcp.tool()
-async def get_cluster_groups() -> dict[str, Any]:
-    """Pre-computed similarity cluster groups (case IDs only). Wraps GET /api/cluster-groups."""
+async def get_cluster_groups(scope: str = "all") -> dict[str, Any]:
+    """Pre-computed similarity cluster groups (case IDs only). Wraps GET /api/cluster-groups.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/cluster-groups", timeout=BULK_TIMEOUT)
+        result = await api_get("/api/cluster-groups", params={"scope": scope}, timeout=BULK_TIMEOUT)
         return result if isinstance(result, dict) else {"data": result}
     except Exception as e:
         logger.exception("get_cluster_groups failed")
@@ -1686,10 +1738,13 @@ async def get_cluster_groups() -> dict[str, Any]:
 
 
 @mcp.tool()
-async def get_location_stats() -> dict[str, Any]:
-    """Aggregated location counts and case IDs for map visualizations. Wraps GET /api/location-stats."""
+async def get_location_stats(scope: str = "all") -> dict[str, Any]:
+    """Aggregated location counts and case IDs for map visualizations. Wraps GET /api/location-stats.
+
+    scope: all (press releases and court cases, a prosecution counted once, the default), press or pacer.
+    """
     try:
-        result = await api_get("/api/location-stats", timeout=BULK_TIMEOUT)
+        result = await api_get("/api/location-stats", params={"scope": scope}, timeout=BULK_TIMEOUT)
         if isinstance(result, list):
             return {"locations": result, "count": len(result)}
         return result if isinstance(result, dict) else {"data": result}

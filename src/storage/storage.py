@@ -462,6 +462,9 @@ class CaseStorage:
     def get_document_links(self) -> List[Dict[str, str]]:
         return self._read_documents(document_store.read_links, [])
 
+    def count_document_values(self) -> int:
+        return self._read_documents(document_store.count_values, 0)
+
     def persist_provenance_models(self, document, version) -> Tuple[str, str]:
         """Insert one source document + version. Idempotent for identical rows."""
         conn = get_connection(self.db_path)

@@ -303,6 +303,21 @@ def classify_case(
     return {"outcome": None, "reason": "no_sentence"}
 
 
+def classify_judgments(court_cases: Sequence[str], terms: Dict[str, List[Any]]) -> Dict[str, Any]:
+    """The prison term the judgments of these court cases state, when it is one term for one defendant."""
+    stated = [{k: v for k, v in term.items() if k != "defendant"} for case_id in court_cases for term in terms.get(case_id) or ()]
+    base = {"court_case_ids": list(court_cases)}
+    if not stated:
+        return {**base, "outcome": None, "reason": "no_sentence"}
+    if any(term != stated[0] for term in stated):
+        return {**base, "outcome": None, "reason": "multi_defendant_suspected"}
+    if stated[0].get("life"):
+        return {**base, "outcome": "life", "reason": None, "months": None}
+    if stated[0].get("months") is None:
+        return {**base, "outcome": None, "reason": "unparseable_term"}
+    return {**base, "outcome": "custodial", "reason": None, "months": stated[0]["months"]}
+
+
 def _aggregate(results: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     dropped = {r: 0 for r in DROP_REASONS}
     detail: Dict[str, int] = {}
@@ -356,12 +371,19 @@ def summarize(results: Dict[str, Dict[str, Any]], by_jurisdiction: bool = False)
     return out
 
 
-def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = True) -> Dict[str, Any]:
-    """Load only the requested cases from the local DB and summarize (MCP-local)."""
+def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = True, scope: str = "all") -> Dict[str, Any]:
+    """Load only the requested cases from the local DB and summarize (MCP-local).
+
+    A release that gives no usable term is filled from the judgment of its court case, unless ``scope`` is press.
+    """
+    from caselinker.analysis.scope import SCOPES
     from caselinker_mcp.facet_local import CaseStorage, _db_path
     from caselinker.storage.assertion_store import read_case_assertions
+    from caselinker.storage.document_store import read_judged_terms
     from caselinker.storage.storage import get_connection
 
+    if scope not in SCOPES:
+        raise ValueError(f"scope must be one of {', '.join(SCOPES)}")
     ids = list(dict.fromkeys(c.strip() for c in case_ids if c and c.strip()))
     db = _db_path()
     if not db.exists():
@@ -376,15 +398,30 @@ def sentencing_stats_payload(case_ids: Sequence[str], by_jurisdiction: bool = Tr
     conn = get_connection(storage.db_path)
     try:
         cursor = conn.cursor()
+        behind: Dict[str, List[str]] = {}
+        for court in storage.get_document_cases() if scope != "press" else ():
+            behind[court["id"]] = [court["id"]]
+            for link in court["linked_cases"]:
+                behind.setdefault(link["case_id"], []).append(court["id"])
+        terms = read_judged_terms(cursor) if behind else {}
         for cid in ids:
             case = cases.get(cid)
-            if case is None:
-                results[cid] = classify_case(None, None)
+            if case is None or scope == "pacer":
+                results[cid] = classify_judgments(behind[cid], terms) if cid in behind else classify_case(None, None)
+                if by_jurisdiction and cid in behind:
+                    results[cid].update(jurisdiction="federal", jurisdiction_basis=["federal_court_filing"])
                 continue
             got = read_case_assertions(cursor, cid, field="sentence", dialect="sqlite")
             results[cid] = classify_case(case, (got.get("resolutions") or {}).get("sentence"), got.get("assertions") or [])
+            if not results[cid]["outcome"] and cid in behind:
+                judged = classify_judgments(behind[cid], terms)
+                if judged["outcome"]:
+                    results[cid] = judged
             if by_jurisdiction:
                 results[cid].update(cj.derive_jurisdiction(case))
     finally:
         conn.close()
-    return summarize(results, by_jurisdiction=by_jurisdiction)
+    out = summarize(results, by_jurisdiction=by_jurisdiction)
+    if behind:
+        out["from_court_filings"] = sum(1 for r in results.values() if r.get("outcome") and r.get("court_case_ids"))
+    return out

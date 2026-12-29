@@ -22,7 +22,7 @@ def summary_api(tmp_path, monkeypatch):
     db_path = tmp_path / "summaries.db"
     monkeypatch.setattr(config, "DATABASE_PATH", str(db_path))
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.setenv("REDIS_URL", "")  # unset means the Redis of this machine
     monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
     monkeypatch.setenv("CASELINKER_NO_WARMUP", "1")
 
@@ -122,7 +122,7 @@ def test_summary_read_failure_returns_503_and_closes_sqlite(summary_api, monkeyp
 
 def test_case_count_failure_returns_503_and_closes_connection(summary_api, monkeypatch):
     client = summary_api
-    assert client.get("/api/case-count").json() == {"count": 1}
+    assert client.get("/api/case-count").json() == {"count": 1, "press": 1, "pacer": 0, "linked": 0}
 
     connections = []
 

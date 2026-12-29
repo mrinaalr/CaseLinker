@@ -86,3 +86,24 @@ def is_stated(value: Any) -> bool:
     if isinstance(value, str):
         return value.strip().lower() not in _UNSTATED
     return bool(value)
+
+
+def scope_key(scope: str, press_ids: Iterable[str], court: list) -> tuple[int, str, frozenset]:
+    """(row number, version, case ids) of the stored analysis of one scope.
+
+    Press alone keeps the keys it always had: the case count and the fingerprint. A scope with court cases in it
+    gets a negative row number made from its content, so it can never be mistaken for a press row.
+    """
+    from caselinker.analysis.scope import corpus_version
+
+    press = frozenset(press_ids)
+    fingerprint = corpus_fingerprint(press)
+    read = corpus_version(court)
+    if scope == "press" or (scope == "all" and not read):
+        return len(press), fingerprint, press
+    if scope == "pacer":
+        ids = frozenset(case["id"] for case in court)
+    else:
+        ids = press | {c["id"] for c in court if not press & {link["case_id"] for link in c.get("linked_cases") or ()}}
+    version = hashlib.sha256(f"{scope} {fingerprint} {read}".encode()).hexdigest()[:16]
+    return -int(version[:7], 16) - 1, version, ids

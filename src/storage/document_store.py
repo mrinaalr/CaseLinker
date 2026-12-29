@@ -233,6 +233,21 @@ def read_document_cases(cursor: Any, dialect: str = "sqlite", ids: Optional[Sequ
     return cases
 
 
+def read_judged_terms(cursor: Any, dialect: str = "sqlite") -> Dict[str, List[Any]]:
+    """Every prison term a court imposed, for each court case: what its judgment says, not a plea or a statute."""
+    cursor.execute(_sql(dialect, "SELECT DISTINCT case_id, value FROM document_facts WHERE field = ? AND standing = ?"), ("prison_term", "JUDICIAL_FINDING"))
+    terms: Dict[str, List[Any]] = {}
+    for row in _rows(cursor):
+        terms.setdefault(row["case_id"], []).append(json.loads(row["value"]))
+    return terms
+
+
+def count_values(cursor: Any) -> int:
+    """How many values were read from filings, each counted once for a case however many filings repeat it."""
+    cursor.execute("SELECT COUNT(*) AS n FROM (SELECT DISTINCT case_id, field, value FROM document_facts) AS kept")
+    return int(_rows(cursor)[0]["n"])
+
+
 def read_document_case(cursor: Any, case_id: str, dialect: str = "sqlite") -> Optional[Dict[str, Any]]:
     """One court case with its filings and facts: what the audit view shows."""
     found = read_document_cases(cursor, dialect, [case_id])
