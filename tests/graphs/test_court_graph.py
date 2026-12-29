@@ -140,3 +140,10 @@ def test_git_ignores_the_file_that_quotes_filings_and_keeps_the_graph():
     ignored = lambda name: subprocess.run(["git", "check-ignore", "-q", "--no-index", f"ontology/graph_output/{name}"], cwd=root).returncode == 0
     assert ignored(f"{COURT}.provenance.ttl") and ignored(f"analysis/{COURT}.provenance.ttl")
     assert not ignored(f"{COURT}.ttl") and not ignored(f"{COURT}.jsonld") and not ignored(f"{PRESS}.provenance.ttl")
+
+
+def test_no_number_of_charges_where_the_judgment_gives_none(built):
+    query = f'''SELECT ?label ?n {{ ?case dcterms:identifier "{COURT}" ; cac:hasStep ?proceeding . ?proceeding legal:hasCharge/rdfs:label ?label .
+               OPTIONAL {{ ?proceeding legal:chargeCount ?n }} }}'''
+    found = ask(read(built, COURT), "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>" + query)
+    assert found and {n for _, n in found} == {"None"}
