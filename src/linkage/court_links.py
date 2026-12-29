@@ -13,7 +13,9 @@ A release is linked when one of these holds:
   place, or says nothing of its place while the caption points to other releases.
 
 A name is never enough when the charges are plainly about something else, such as export control: every
-release in the corpus is about child exploitation, so a shared name is then a coincidence.
+release in the corpus is about child exploitation, so a shared name is then a coincidence. A name or a file
+name is also not enough when the case was opened long after the release: a release cannot be about it, so it
+is another person, or a later case against the same one.
 """
 
 from __future__ import annotations
@@ -31,12 +33,21 @@ from caselinker.processing.field_assertions.people_mask import NAME_SUFFIXES
 ID_PREFIX = "pacer_"
 
 _SALT = secrets.token_bytes(16)  # new in every process, so a key means nothing outside it
-# A capital "V." inside a line is a middle initial unless the government stands before it.
-_VERSUS = re.compile(r"(?m)(?:^|(?<=[\s)]))(?:v|vs)\s?\.(?=\s)|(?:^\s*|(?<=AMERICA\s)|(?<=America\s)|(?<=STATES\s)|(?<=States\s))(?:V|VS)\s?\.(?=\s)")
-# What follows the parties in a caption. Lawyers, judges and agents are named after these.
-_CAPTION_ENDS = re.compile(
-    r"\bdefendants?\b|\battorneys?\b|\bjudge\b|\bjudgment\b|\bindictment\b|\binformation\b|\bcomplaint\b|\bgrand\s+jury\b|\bassigned\b|"
-    r"\breferred\b|\bdate\s+filed\b|\bmemorandum\b|\bagreement\b|\bplea\b|\border\b|\bcounsel\b|\bUSM\b|\bcomes?\s+now\b|\bthe\s+(?:united|parties)\b", re.I)
+# A capital "V." inside a line is a middle initial unless the government stands before it. Scans often read "v." as "Vv.".
+# New York's federal courts write "- against -".
+_VERSUS = re.compile(
+    r"(?m)(?:^|(?<=[\s)]))(?:v|vs|V[vs])\s?\.(?=\s)|(?:^\s*|(?<=AMERICA\s)|(?<=America\s)|(?<=STATES\s)|(?<=States\s))(?:V|VS)\s?\.(?=\s)|"
+    r"^[ \t]*-+\s?(?:against|AGAINST|vs?\.?|VS?\.?)\s?-+[ \t]*$")
+# Where the parties end. Lawyers, judges and agents are named after these.
+_PARTIES_END = re.compile(
+    r"\bdefendants?\b|\battorneys?\b|\bjudge\W*$|\bgrand\s+jury\b|\bassigned\b|\breferred\b|\bcounsel\b|\bagent\b|\bUSM\b|\bcomes?\s+now\b|"
+    r"\bthe\s+(?:united|parties)\b|^\W*(?-i:I)\s?,", re.I)
+# A title ends the parties too, but some forms print it between the "v." and the name.
+_TITLE = re.compile(r"\bjudge\b|\b(?:judgment|indictment|information|complaint|memorandum|agreement|plea|order)\b|\bdate\s+filed\b", re.I)
+_NUMBER_OR_STAMP = re.compile(
+    r"\bcriminal\s+(?:no|case|action|number|docket)\b|\b(?:case|cause|docket|magistrate|mag|cr|crim|mj)\.?\s*(?:no|number|n[°º])\b|\bcase\s?:|"
+    r"^\W*no\s?[.:]|\bfiled\b|\bunder\s+seal\b|\d[-:]\s?(?:cr|mj)\b", re.I)
+_CASE_YEAR = re.compile(r"\b(\d{2})\s?-\s?(?:cr|mj)\s?-\s?\d", re.I)
 _DOCKET_PARTY = re.compile(r"\bDefendant\s*\(\d+\)\s*\n\s*([^\n]+)")
 _ALIAS = re.compile(r"\b(?:a/?k/?a|also\s+known\s+as|aka|d/?b/?a|f/?k/?a)\b[^\n]*(?:\n\s*[\"“][^\n]*)*", re.I)
 _NAME = re.compile(r"^[A-Z][A-Za-z'’.-]*(?:\s+[A-Z][A-Za-z'’.-]*){1,4}$")
@@ -60,21 +71,47 @@ def name_key(name: str) -> Optional[str]:
 
 def caption_defendants(text: str) -> Set[str]:
     """Name keys of the defendants on the first page of a filing or a docket sheet."""
-    pieces = [found[1] for found in _DOCKET_PARTY.finditer(text)]
-    versus = _VERSUS.search(text[:3000]) if not pieces else None
-    if versus:
-        party = text[versus.end() : versus.end() + 600]
-        ends = _CAPTION_ENDS.search(party)
-        party = _ALIAS.sub("\n", party[: ends.start()] if ends else party)
-        pieces = re.split(r"[\n,;)(\]\[|:_]+|\band\b", party)
+    listed = [found[1] for found in _DOCKET_PARTY.finditer(text)]
+    if listed:
+        return {key for line in listed for key in _names_in(line)}
+    versus = _VERSUS.search(text[:3000])
+    keys: Set[str] = set()
+    for line in _ALIAS.sub("\n", text[versus.end() : versus.end() + 600]).split("\n") if versus else ():
+        end, title, number = (pattern.search(line) for pattern in (_PARTIES_END, _TITLE, _NUMBER_OR_STAMP))
+        keys |= _names_in(line[: min((found.start() for found in (end, title, number) if found), default=len(line))])
+        if end or (title and keys):
+            break
+    return keys
+
+
+def _names_in(line: str) -> Set[str]:
     keys = set()
-    for piece in pieces:
+    for piece in re.split(r"[,;)(\]\[|:_]+|\band\b", line):
+        piece = re.sub(r"^\W*D-?\d+\b", "", piece)  # Michigan's captions number the defendants
         piece = re.sub(r"\s+", " ", re.sub(r"^\W+|\W+$|\b\d+\b", " ", piece)).strip()
         if _NAME.match(piece) and not {w.strip(".").lower() for w in piece.split()} & _NOT_A_NAME:
             key = name_key(piece)
             if key:
                 keys.add(key)
     return keys
+
+
+def opened(record: Dict[str, Any]) -> Optional[int]:
+    """The year in the case number a filing prints first, the earliest when the filings print several."""
+    return min(filter(None, (case_year(filing["pages"][0]["text"]) for filing in record["filings"])), default=None)
+
+
+def case_year(text: str) -> Optional[int]:
+    """The year in the first case number of a text."""
+    found = _CASE_YEAR.search(text)
+    return 2000 + int(found[1]) if found else None
+
+
+def too_old(released: Any, year: Optional[int]) -> bool:
+    """Whether a release came out before the year in front of the case. An arrest can be news a year before the
+    federal case number."""
+    written = str(released or "")[:4]
+    return bool(year and written.isdigit() and int(written) < year - 1)
 
 
 def _state(district: str) -> str:
@@ -119,10 +156,11 @@ def press_keys(text: str, spans: Iterable[Sequence[int]], district: Optional[str
 
 def links_for(cases: Sequence[Dict[str, Any]], releases: Iterable[Tuple[str, str, Dict[str, Any], str]]) -> List[Tuple[str, str, str]]:
     """(court case id, press case id, method) for every pair. ``releases`` yields (id, url, features, text)."""
-    named = {str(case["id"]).removeprefix(ID_PREFIX): case["id"] for case in cases}
+    named = {name: case["id"] for case in cases for name in (str(case["id"]).removeprefix(ID_PREFIX), *(case.get("file_keys") or ()))}
     wanted: Dict[str, Set[str]] = {}
     by_number_only: Set[str] = set()
     place: Dict[str, str] = {}
+    year = {case["id"]: case.get("opened") for case in cases}
     for case in cases:
         for key in case.get("link_keys") or ():
             wanted.setdefault(key, set()).add(case["id"])
@@ -137,14 +175,15 @@ def links_for(cases: Sequence[Dict[str, Any]], releases: Iterable[Tuple[str, str
             continue
         stored = tuple((features.get("legal_context") or {}).get("federal_districts") or ())
         district = resolve_district(url or "", stored, text)
+        released = (features.get("date_range") or {}).get("start")
         states = () if district else sorted(set(_STATE.findall(" ".join(map(str, features.get("locations") or ())))))
-        if press_id in named:
+        if press_id in named and named[press_id] not in by_number_only and not too_old(released, year[named[press_id]]):
             court = place[named[press_id]]
             known = bool(court and (district or states))
             by_file[(named[press_id], press_id)] = (district == court if district else _state(court)[6:] in states) if known else None
         for key, method in press_keys(text, features.get("person_spans") or (), district, states).items():
             for case_id in wanted.get(key, ()):
-                if method == "defendant" and case_id in by_number_only:
+                if method == "defendant" and (case_id in by_number_only or too_old(released, year[case_id])):
                     continue
                 found[(case_id, press_id)] = method  # a docket number comes after the names, so it wins
     pointed = {case_id for case_id, _ in found}

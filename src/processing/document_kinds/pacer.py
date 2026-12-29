@@ -450,20 +450,37 @@ def _with_office(files: Sequence[CourtFile]) -> Dict[int, Any]:
 
 
 def group_files(files: Sequence[CourtFile]) -> List[List[CourtFile]]:
-    """Files of one court case together: by the key in their names, else by the case number."""
+    """Files of one court case together. Two files belong together when they carry the same name key or print
+    the same case number. One prosecution is one case, so two names for one number are one case under the
+    first name."""
     dockets = _with_office(files)
     keys_of: Dict[Any, List[str]] = {}
     for at, f in enumerate(files):
         if f.key and at in dockets and f.key not in keys_of.setdefault(dockets[at], []):
             keys_of[dockets[at]].append(f.key)
-    for keys in keys_of.values():
-        if len(keys) > 1:
-            print(f"⚠️  {', '.join(keys)} print the same case number; kept apart as named", file=sys.stderr)
-    groups: Dict[Any, List[CourtFile]] = {}
+    leader = list(range(len(files)))
+
+    def lead(at: int) -> int:
+        while leader[at] != at:
+            at = leader[at]
+        return at
+
+    first: Dict[Any, int] = {}
     for at, f in enumerate(files):
-        named = keys_of.get(dockets.get(at), [])
-        group = f.key or (named[0] if len(named) == 1 else dockets.get(at)) or at
-        groups.setdefault(group, []).append(f)
+        docket = dockets.get(at)
+        # A number with no courthouse can belong to two cases, so it does not join files with different names.
+        sure = docket is not None and (docket[1][0] is not None or len(keys_of.get(docket, [])) < 2)
+        for mark in (f.key and ("name", f.key), docket if sure else None):
+            if mark:
+                a, b = sorted((lead(at), lead(first.setdefault(mark, at))))
+                leader[b] = a
+    groups: Dict[int, List[CourtFile]] = {}
+    for at, f in enumerate(files):
+        groups.setdefault(lead(at), []).append(f)
+    for group in groups.values():
+        names = list(dict.fromkeys(f.key for f in group if f.key))
+        if len(names) > 1:
+            print(f"✓ {', '.join(names)} print the same case number, so they are one court case", file=sys.stderr)
     return list(groups.values())
 
 
@@ -497,6 +514,7 @@ def _record(files: Sequence[CourtFile]) -> Dict[str, Any]:
         "id": _case_id(files),
         "source": SOURCE,
         "source_files": [f.path.name for f in files],
+        "file_keys": list(dict.fromkeys(f.key for f in files if f.key and not _RECAP_NAME.match(f.path.name))),
         "filings": filings,
     }
 
