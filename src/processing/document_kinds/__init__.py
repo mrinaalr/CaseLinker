@@ -1,0 +1,103 @@
+"""Which kind of document a PDF is, and how that kind becomes cases.
+
+A press release takes the route it always took: ``detect_source_from_content`` picks the agency and
+``batching`` splits the file. Every other kind is one module in this folder. It says how to recognize
+its files and how to batch them, and it is picked up by being here, so a fork adds a kind by adding a
+file:
+
+    from caselinker.processing.document_kinds import register_kind
+
+    def batch(paths):                       # every PDF of this kind in the run
+        return [{"id": "ticket_001", "source": "HELPDESK", "text": ...}]
+
+    register_kind(
+        "ticket",
+        file_name=lambda name: name.lower().startswith("ticket_"),
+        first_page=lambda text: "TICKET NUMBER" in text,
+        batch=batch,
+    )
+
+Fields for the new kind come from ``register_detector(name, ("ticket",), fn)``.
+
+The file name is asked first, for every kind, then the first page. A file no kind claims is a press
+release, as before.
+"""
+
+from __future__ import annotations
+
+import importlib
+import pkgutil
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence
+
+from caselinker.processing.field_assertions import detectors
+
+PRESS_RELEASE = "press_release"
+
+
+@dataclass(frozen=True)
+class DocumentKind:
+    name: str
+    file_name: Callable[[str], bool]
+    first_page: Callable[[str], bool]
+    batch: Callable[[Sequence[Path]], List[Dict[str, Any]]]
+
+
+_KINDS: Dict[str, DocumentKind] = {}
+_loaded = False
+_loading = threading.RLock()  # ingest asks from several threads at once
+
+
+def register_kind(
+    name: str,
+    *,
+    batch: Callable[[Sequence[Path]], List[Dict[str, Any]]],
+    file_name: Callable[[str], bool] = lambda _name: False,
+    first_page: Callable[[str], bool] = lambda _text: False,
+) -> None:
+    """Add a document kind. The name is then valid for ``register_detector`` too."""
+    if name == PRESS_RELEASE:
+        raise ValueError("press releases keep their own route")
+    if name in _KINDS:
+        raise ValueError(f"document kind {name!r} is already registered")
+    if name not in detectors.DOCUMENT_KINDS:
+        detectors.DOCUMENT_KINDS = (*detectors.DOCUMENT_KINDS, name)
+    _KINDS[name] = DocumentKind(name, file_name, first_page, batch)
+
+
+def _kinds() -> List[DocumentKind]:
+    global _loaded
+    with _loading:
+        if not _loaded:
+            for module in sorted(pkgutil.iter_modules(__path__), key=lambda m: m.name):
+                importlib.import_module(f"{__name__}.{module.name}")
+            _loaded = True
+        return list(_KINDS.values())
+
+
+def kind_of(file_name: str, first_page: str = "") -> str:
+    """The kind of one PDF, from its name, then from its first page."""
+    kinds = _kinds()
+    for kind in kinds:
+        if kind.file_name(file_name):
+            return kind.name
+    for kind in kinds:
+        if kind.first_page(first_page):
+            return kind.name
+    return PRESS_RELEASE
+
+
+def batch_kind(name: str, paths: Sequence[Path]) -> List[Dict[str, Any]]:
+    """Records of one kind. Each says which kind it is."""
+    _kinds()
+    records = _KINDS[name].batch([Path(p) for p in paths])
+    for record in records:
+        record["document_kind"] = name
+    return records
+
+
+def is_press_release(record: Dict[str, Any]) -> bool:
+    kind: Optional[str] = record.get("document_kind")
+    return not kind or kind == PRESS_RELEASE

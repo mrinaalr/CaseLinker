@@ -233,6 +233,18 @@ def store_cases(
 
     for case in cases:
         require_stored_case(case)
+    from caselinker.processing.document_kinds import is_press_release
+
+    # A row in ``cases`` is one press release. Counting a court case there too would count it twice.
+    unstored = [case for case in cases if not is_press_release(case)]
+    if unstored:
+        cases = [case for case in cases if is_press_release(case)]
+        kinds = ", ".join(sorted({case["document_kind"] for case in unstored}))
+        print(f"⚠️  {len(unstored)} record(s) of kind {kinds} not stored: the database has no tables for them yet")
+        if not cases:
+            if counts is not None:
+                counts.update(attempted=len(unstored), stored=0)
+            return 0
     if db_path:
         storage = CaseStorage(db_path)  # SQLite
     else:
@@ -280,7 +292,7 @@ def store_cases(
 
     stored_count = storage.store_cases(cases_to_store)
     if counts is not None:
-        counts.update(attempted=len(cases_to_store), stored=stored_count)
+        counts.update(attempted=len(cases_to_store) + len(unstored), stored=stored_count)
     return stored_count
 
 

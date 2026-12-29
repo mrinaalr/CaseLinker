@@ -19,6 +19,9 @@ Usage:
   # Berger + 3 more bridge cases, free RECAP only
   python collector/pacer/cases2records.py --batch bridge4 --key-docs --log-cost
 
+  # Every free filing of one docket, one request per 20 filings. Stays inside CourtListener's limits.
+  python collector/pacer/cases2records.py --free --court cand --docket 3:20-cr-00000 --corpus-id azicac_case_003
+
   # PAID — requires an explicit dollar cap. Charges your PACER account via recap-fetch.
   python collector/pacer/cases2records.py --preset wayerski --key-docs --charge-pacer --max-spend 10 --log-cost
 
@@ -52,12 +55,11 @@ BULK_DIR = ONTOLOGY_PACER / "BULK_FOLDER"
 DEFAULT_ENV = REPO_ROOT / ".env"
 
 from caselinker.collector.pacer.pacer_cost import append_cost_row, append_cost_rows, estimate_pacer_pdf_cost, estimate_transcript_pacer_cost  # noqa: E402
+from caselinker.collector.http_policy import COLLECTOR_UA  # noqa: E402
+from caselinker.collector.pacer.recap_limits import MAX_WAIT_S, RecapLimiter, RecapLimitReached, limiter_for  # noqa: E402
 
 API_BASE = "https://www.courtlistener.com/api/rest/v4/"
 STORAGE_BASE = "https://storage.courtlistener.com/"
-
-# CourtListener rate limits are tight on free tokens; stay under ~5 req/min.
-MIN_REQUEST_INTERVAL_S = 12.5
 
 # Pull priority for --key-docs (matches manual ICAC workflow in pacer_cost.csv).
 KEY_DOC_SKIP = re.compile(
@@ -305,7 +307,9 @@ def _sort_key_num(val: Any) -> Tuple[int, str]:
 
 
 class CourtListenerClient:
-    def __init__(self, token: str, min_interval: float = MIN_REQUEST_INTERVAL_S) -> None:
+    def __init__(
+        self, token: str, limiter: Optional[RecapLimiter] = None, *, max_wait_s: float = MAX_WAIT_S
+    ) -> None:
         if not token:
             raise ValueError(
                 "CourtListener API token required. Set COURTLISTENER_API_TOKEN in "
@@ -313,52 +317,54 @@ class CourtListenerClient:
             )
         self._session = requests.Session()
         self._session.headers["Authorization"] = f"Token {token}"
-        self._min_interval = min_interval
-        self._last_request = 0.0
-
-    def _throttle(self) -> None:
-        elapsed = time.monotonic() - self._last_request
-        if elapsed < self._min_interval:
-            time.sleep(self._min_interval - elapsed)
+        self._session.headers["User-Agent"] = COLLECTOR_UA
+        self._limiter = limiter or limiter_for(token)
+        self._max_wait_s = max_wait_s
 
     def _request(self, method: str, path: str, **kwargs: Any) -> requests.Response:
         url = urljoin(API_BASE, path.lstrip("/"))
+        if not url.startswith(API_BASE):
+            raise ValueError("refusing to send the CourtListener token to another address")
         for attempt in range(4):
-            self._throttle()
+            self._limiter.acquire(self._max_wait_s)
             resp = self._session.request(method, url, timeout=120, **kwargs)
-            self._last_request = time.monotonic()
-            if resp.status_code == 429 and attempt < 3:
-                retry_after = int(resp.headers.get("Retry-After", "15"))
-                time.sleep(retry_after + 2)
-                continue
+            if resp.status_code == 429:
+                self._limiter.refused(resp.headers.get("Retry-After"))
+                if attempt < 3:
+                    continue
             if resp.status_code == 401:
                 raise PermissionError(
                     "CourtListener returned 401 — check COURTLISTENER_API_TOKEN in .env"
                 )
             resp.raise_for_status()
             return resp
-        resp.raise_for_status()
-        return resp  # unreachable
+        raise AssertionError("unreachable")
 
     def paginate(self, path: str, params: Optional[Dict[str, Any]] = None) -> Iterator[Dict[str, Any]]:
-        url: Optional[str] = None
-        first = True
-        while url or first:
-            first = False
-            if url:
-                self._throttle()
-                resp = self._session.get(url, timeout=120)
-                self._last_request = time.monotonic()
-                if resp.status_code == 429:
-                    time.sleep(int(resp.headers.get("Retry-After", "15")) + 2)
-                    continue
-                resp.raise_for_status()
-            else:
-                resp = self._request("GET", path, params=params or {})
-            data = resp.json()
-            for item in data.get("results", []):
-                yield item
-            url = data.get("next")
+        data = self._request("GET", path, params=params or {}).json()
+        while True:
+            yield from data.get("results", [])
+            if not data.get("next"):
+                return
+            data = self._request("GET", data["next"]).json()
+
+    def free_filings(self, court: str, docket_number: str) -> List[Dict[str, Any]]:
+        """Every filing of one docket that RECAP holds for free, one request per 20 filings.
+
+        ``find_docket`` plus the entry and document lookups cost about ten requests a case. On a
+        free account that is a dozen cases a day; this is over a hundred.
+        """
+        found = self.paginate(
+            "search/",
+            {
+                "type": "rd",
+                "q": f'docketNumber:"{docket_number}"',
+                "court": court,
+                "available_only": "on",
+                "order_by": "entry_date_filed asc",
+            },
+        )
+        return [doc for doc in found if doc.get("is_available") and doc.get("filepath_local")]
 
     def find_docket(
         self,
@@ -492,10 +498,11 @@ class CourtListenerClient:
         return None
 
     def download_pdf(self, filepath_local: str) -> bytes:
-        url = urljoin(STORAGE_BASE, filepath_local.lstrip("/"))
-        self._throttle()
-        resp = self._session.get(url, timeout=180)
-        self._last_request = time.monotonic()
+        self._limiter.acquire_file()
+        # The files are public, so the API token stays with the API.
+        resp = requests.get(
+            urljoin(STORAGE_BASE, filepath_local.lstrip("/")), headers={"User-Agent": COLLECTOR_UA}, timeout=180
+        )
         resp.raise_for_status()
         return resp.content
 
@@ -968,6 +975,7 @@ def fetch_case_records(
                         file=sys.stderr,
                     )
                     break
+                charged = False
                 try:
                     print(f"  PACER purchase doc {doc_id} ({cost_action}) est ~${est:.2f} …")
                     client.fetch_missing_pdf(
@@ -975,6 +983,7 @@ def fetch_case_records(
                         pacer_username=pacer_username,
                         pacer_password=pacer_password,
                     )
+                    charged = True
                     print(f"  waiting for RECAP …")
                     doc = client.wait_for_recap_document(doc_id)
                     meta["is_available"] = True
@@ -993,6 +1002,7 @@ def fetch_case_records(
                         spend_cap.commit(actual_cost)
                     if log_cost:
                         cost_rows.append((case_id, docket_number, cost_action, actual_cost))
+                    charged = False
                     if pdf_path.exists():
                         print(f"  skip existing {pdf_path.name}")
                         meta["local_path"] = str(pdf_path.relative_to(REPO_ROOT))
@@ -1007,6 +1017,11 @@ def fetch_case_records(
                     result.downloaded.append(meta)
                     continue
                 except Exception as exc:  # noqa: BLE001
+                    if charged:  # bought, but not seen in RECAP yet: the money still counts
+                        if spend_cap is not None:
+                            spend_cap.commit(est)
+                        if log_cost:
+                            cost_rows.append((case_id, docket_number, cost_action, est))
                     meta["error"] = str(exc)
                     result.errors.append(meta)
                     print(f"  fetch failed doc {doc_id}: {exc}", file=sys.stderr)
@@ -1094,6 +1109,53 @@ def fetch_case_records(
     return result
 
 
+def save_free_filings(
+    client: CourtListenerClient,
+    *,
+    case_id: str,
+    court: str,
+    docket_number: str,
+    out_dir: Path,
+    max_docs: int = 20,
+) -> Dict[str, Any]:
+    """Save what RECAP holds for free on one docket. One request to list it, and nothing is bought.
+
+    Filings already on disk are not downloaded again.
+    """
+    filings = client.free_filings(court, docket_number)
+    used_names: Dict[str, int] = {}
+    saved, errors = [], []
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for doc in filings[:max_docs]:
+        description = (doc.get("short_description") or doc.get("description") or "").strip()
+        number = doc.get("document_number")
+        attachment = doc.get("attachment_number")
+        ecf = f"{number}-{attachment}" if attachment else str(number)
+        label = f"{doc_type_label(description, doc_num=number)} (doc {ecf})"
+        path = resolve_pdf_path(out_dir, case_id, label, doc_num=doc.get("id"), used_names=used_names)
+        row = {
+            "filename": path.name,
+            "docket_id": doc.get("docket_id"),
+            "document_id": doc.get("id"),
+            "document_number": number,
+            "attachment_number": attachment,
+            "page_count": doc.get("page_count"),
+            "description": description,
+        }
+        if not path.exists():
+            try:
+                content = client.download_pdf(doc["filepath_local"])
+            except requests.RequestException as exc:
+                errors.append({**row, "error": str(exc)})
+                continue
+            if not content.startswith(b"%PDF"):
+                errors.append({**row, "error": "not a PDF"})
+                continue
+            path.write_bytes(content)
+        saved.append(row)
+    return {"case_id": case_id, "free_filings": len(filings), "saved": saved, "errors": errors}
+
+
 def _spec_from_args(args: argparse.Namespace) -> CaseSpec:
     if not args.defendant or not args.district:
         raise SystemExit("--defendant and --district are required without --preset/--batch")
@@ -1111,6 +1173,10 @@ def _spec_from_args(args: argparse.Namespace) -> CaseSpec:
 
 
 def _resolve_specs(args: argparse.Namespace) -> List[CaseSpec]:
+    if args.free and not args.defendant:
+        court = district_to_court(args.district or "", args.court)
+        slug = args.corpus_id or args.slug or _slugify(args.docket)
+        return [CaseSpec(slug, "", "", args.district or court, court, args.docket, args.corpus_id or slug)]
     if args.batch == "recommended":
         return list(RECOMMENDED_CASES.values())
     if args.batch == "bridge4":
@@ -1149,6 +1215,14 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Base output directory (default: {BULK_DIR})",
     )
     parser.add_argument("--dry-run", action="store_true", help="Resolve docket and list docs only")
+    parser.add_argument(
+        "--free",
+        action="store_true",
+        help=(
+            "Save every filing RECAP holds for free on one docket. Needs only --docket and --court "
+            "(or --district). One API request per case, never buys."
+        ),
+    )
     parser.add_argument(
         "--key-docs",
         action="store_true",
@@ -1195,12 +1269,37 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _save_free(client: CourtListenerClient, specs: List[CaseSpec], out_dir: Path) -> int:
+    saved = 0
+    for spec in specs:
+        if not spec.docket:
+            print(f"FAILED {spec.slug}: --free needs a docket number", file=sys.stderr)
+            continue
+        try:
+            result = save_free_filings(
+                client, case_id=case_id_for(spec), court=spec.court, docket_number=spec.docket, out_dir=out_dir
+            )
+        except RecapLimitReached as exc:
+            print(f"STOPPED at {spec.slug}: {exc}", file=sys.stderr)
+            break
+        except (requests.RequestException, PermissionError) as exc:
+            print(f"FAILED {spec.slug}: {exc}", file=sys.stderr)
+            continue
+        saved += len(result["saved"])
+        print(f"{spec.slug}: {result['free_filings']} free in RECAP, {len(result['saved'])} on disk, {len(result['errors'])} errors")
+    return 0 if saved else 1
+
+
 def main(argv=None) -> int:
     _load_dotenv()
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if not args.preset and not args.batch and not args.defendant:
+    if args.free and (args.charge_pacer or args.transcripts or args.key_docs or args.dry_run):
+        parser.error("--free takes no --charge-pacer, --transcripts, --key-docs or --dry-run")
+    if args.free and not (args.preset or args.batch) and not (args.docket and (args.court or args.district)):
+        parser.error("--free needs --docket and --court (or --district)")
+    if not args.free and not args.preset and not args.batch and not args.defendant:
         parser.error("Provide --preset, --batch recommended, or --defendant with --district")
     if args.transcripts and not args.download:
         args.dry_run = True
@@ -1218,6 +1317,8 @@ def main(argv=None) -> int:
         return 1
 
     specs = _resolve_specs(args)
+    if args.free:
+        return _save_free(client, specs, args.output_base)
     results: List[FetchResult] = []
     for spec in specs:
         try:
@@ -1237,6 +1338,9 @@ def main(argv=None) -> int:
                     pacer_password=args.pacer_password,
                 )
             )
+        except RecapLimitReached as exc:
+            print(f"STOPPED at {spec.slug}: {exc}", file=sys.stderr)
+            break
         except Exception as exc:  # noqa: BLE001
             print(f"FAILED {spec.slug}: {exc}", file=sys.stderr)
             if len(specs) == 1:

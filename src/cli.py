@@ -108,6 +108,9 @@ def main(argv=None) -> int:
         print(len(cases))
         for case in cases:
             print(case.get("id"))
+            if case.get("filings"):
+                types = ", ".join(filing["doc_type"] for filing in case["filings"])
+                print(f"  {len(case['filings'])} filing(s): {types}", file=sys.stderr)
         if args.out:
             print(args.out)
         return 0

@@ -806,6 +806,20 @@ def _filled(value: Any) -> bool:
     return value not in (None, "", False)
 
 
+def _filings_as_batches(kind: str, path: Path) -> List[Dict[str, Any]]:
+    """A document that is not a press release, one text per filing, as its own batcher reads it."""
+    from caselinker.processing.document_kinds import batch_kind
+
+    batches = []
+    for record in batch_kind(kind, [path]):
+        parts = record.get("filings") or [{"filing_id": "", "pages": [{"text": record.get("text") or ""}]}]
+        for part in parts:
+            text = "\n".join(page["text"] for page in part["pages"])
+            case_id = f"{record['id']}:{part['filing_id']}".rstrip(":")
+            batches.append({"case_id": case_id, "case_text": text, "source": record["source"], "source_file": path.name})
+    return batches
+
+
 def _split_source(path: Path) -> Tuple[str, List[Dict[str, Any]]]:
     """Text -> source -> cases, the way ingest does it, with nothing stored."""
     pipeline = _pipeline()
@@ -821,6 +835,9 @@ def _split_source(path: Path) -> Tuple[str, List[Dict[str, Any]]]:
     if path.suffix.lower() == ".pdf":
         row = ingestion.ingest_file(str(path)).iloc[0]
         text, source = row["extracted_text"], row["source"]
+        if row.get("document_kind"):
+            batches = _filings_as_batches(row["document_kind"], path)
+            return (batches[0]["source"] if batches else source), batches
     else:
         text = path.read_text(encoding="utf-8", errors="replace")
         source = ingestion.detect_source_from_content(text, path.name)

@@ -6,15 +6,37 @@ token; search + RECAP storage downloads for ``is_available`` documents do not.
 
 from __future__ import annotations
 
+import asyncio
 import os
 from typing import Any
 import httpx
+
+from caselinker.collector.pacer.recap_limits import limiter_for
 
 DOJ_API_URL = "https://www.justice.gov/api/v1/press_releases.json"
 COURTLISTENER_SEARCH = "https://www.courtlistener.com/api/rest/v4/search/"
 COURTLISTENER_STORAGE = "https://storage.courtlistener.com"
 USER_AGENT = "CaseLinker-MCP/1.0 (research; free public records)"
 DEFAULT_TIMEOUT = 45.0
+# A tool call may wait out the per-minute limit. The hourly and daily ones come back as an error
+# that says when to try again.
+RECAP_TOOL_WAIT_S = 65.0
+
+
+def _cl_token() -> str:
+    return (os.getenv("COURTLISTENER_API_TOKEN") or os.getenv("COURTLISTENER_TOKEN") or "").strip()
+
+
+async def _cl_get(client: httpx.AsyncClient, url: str, params: dict[str, Any] | None = None) -> httpx.Response:
+    """One CourtListener request inside the account's allowance. A 429 is waited out once."""
+    limiter = limiter_for(_cl_token())
+    for attempt in range(2):
+        await asyncio.to_thread(limiter.acquire, RECAP_TOOL_WAIT_S)
+        resp = await client.get(url, params=params, headers=_cl_headers())
+        if resp.status_code != 429:
+            break
+        limiter.refused(resp.headers.get("Retry-After"))
+    return resp
 
 
 def _cl_headers() -> dict[str, str]:
@@ -22,7 +44,7 @@ def _cl_headers() -> dict[str, str]:
         "Accept": "application/json",
         "User-Agent": USER_AGENT,
     }
-    token = (os.getenv("COURTLISTENER_API_TOKEN") or os.getenv("COURTLISTENER_TOKEN") or "").strip()
+    token = _cl_token()
     if token:
         headers["Authorization"] = f"Token {token}"
     return headers
@@ -219,7 +241,7 @@ async def search_courtlistener(
 
     params = {"q": query, "type": search_type, "order_by": "score desc"}
     async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as client:
-        resp = await client.get(COURTLISTENER_SEARCH, params=params, headers=_cl_headers())
+        resp = await _cl_get(client, COURTLISTENER_SEARCH, params)
         resp.raise_for_status()
         payload = resp.json()
 
@@ -269,7 +291,7 @@ async def list_free_recap_documents(
 
     params = {"q": f"docket_id:{did}", "type": "rd", "order_by": "score desc"}
     async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as client:
-        resp = await client.get(COURTLISTENER_SEARCH, params=params, headers=_cl_headers())
+        resp = await _cl_get(client, COURTLISTENER_SEARCH, params)
         resp.raise_for_status()
         payload = resp.json()
 
@@ -305,13 +327,10 @@ async def resolve_free_recap_download(document_id: int | str) -> dict[str, Any]:
         return {"error": "document_id must be an integer"}
 
     # Search by id via type=rd; authenticated /api/rest/v4/recap-documents/{id}/ is preferred when token set
-    token = (os.getenv("COURTLISTENER_API_TOKEN") or os.getenv("COURTLISTENER_TOKEN") or "").strip()
+    token = _cl_token()
     async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as client:
         if token:
-            resp = await client.get(
-                f"https://www.courtlistener.com/api/rest/v4/recap-documents/{doc_id}/",
-                headers=_cl_headers(),
-            )
+            resp = await _cl_get(client, f"https://www.courtlistener.com/api/rest/v4/recap-documents/{doc_id}/")
             if resp.status_code == 200:
                 item = resp.json()
                 fp = item.get("filepath_local")
@@ -332,14 +351,14 @@ async def resolve_free_recap_download(document_id: int | str) -> dict[str, Any]:
                 }
 
         params = {"q": f"id:{doc_id}", "type": "rd"}
-        resp = await client.get(COURTLISTENER_SEARCH, params=params, headers=_cl_headers())
+        resp = await _cl_get(client, COURTLISTENER_SEARCH, params)
         resp.raise_for_status()
         payload = resp.json()
         results = payload.get("results") or []
         if not results:
             # Fallback: quote-less id search often fails; try exact
             params = {"q": str(doc_id), "type": "rd"}
-            resp = await client.get(COURTLISTENER_SEARCH, params=params, headers=_cl_headers())
+            resp = await _cl_get(client, COURTLISTENER_SEARCH, params)
             resp.raise_for_status()
             payload = resp.json()
             results = [

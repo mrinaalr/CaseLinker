@@ -172,3 +172,33 @@ def test_download_free_recap_refuses_a_paid_document(monkeypatch, tmp_path):
     assert out["pacer_purchases"] == 0
     assert out["is_available"] is False
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_document_bought_but_not_yet_in_recap_counts_against_the_cap(tmp_path):
+    mod = _cases2records()
+
+    class Client:
+        bought = []
+
+        def find_docket(self, **_kw):
+            return {"id": 1, "docket_number": "2:20-cr-00000", "case_name": "example"}
+
+        def list_docket_entry_descriptions(self, _docket):
+            return {}
+
+        def list_recap_documents(self, _docket):
+            return [{"id": n, "document_number": n, "description": f"INDICTMENT {n}", "page_count": 20} for n in (1, 2)]
+
+        def fetch_missing_pdf(self, doc_id, **_kw):
+            self.bought.append(doc_id)
+
+        def wait_for_recap_document(self, _doc_id):
+            raise TimeoutError("not in RECAP yet")
+
+    spec = mod.CaseSpec("example", "Example", "", "azd", "azd", docket="2:20-cr-00000", corpus_id="az_case_001")
+    cap = mod.SpendCap(3.0)  # search 0.10 + one 20-page document 2.00, and no room for a second
+    mod.fetch_case_records(
+        Client(), spec, output_base=tmp_path, charge_pacer=True, spend_cap=cap, pacer_username="u", pacer_password="p"
+    )
+    assert Client.bought == [1]
+    assert round(cap.spent, 2) == 2.10
