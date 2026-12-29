@@ -179,6 +179,12 @@ _FORFEITURE = re.compile(r"(?m)^\W*(?:NOTICE\s+OF\s+|CRIMINAL\s+|SPECIAL\s+)?(?:
 # "an officer empowered to enforce sections 2251 and 2252": what the affiant does for a living.
 _AUTHORITY = re.compile(r"\b(?:empowered|authorized)\s+(?:by\s+law\s+)?to\b|\benforc(?:e|ing)\b[^.]{0,60}\blaws?\b|\bI\s+(?:have\s+)?(?:investigat|receiv|participat)\w+\b", re.I)
 _VIOLATION = re.compile(r"\bviolat(?:ion|ing|ed|es?)\b", re.I)
+_FULL_STOP = re.compile(r"(?<=[a-z\d)])\.\s+(?=[A-Z\d])")  # not the ones in "U.S.C."
+# "Upon conviction of an offense in violation of", "he was convicted in New Jersey of": a forfeiture, or an earlier case. A count
+# that opens with the earlier conviction goes on to say what the defendant did.
+_CONVICTION_OF = re.compile(r"\bconvict(?:ed|ions?)\b(?:(?!\b(?:did|knowingly|attempted|conspired)\b)[^;])*$", re.I)
+# In a plea agreement: the counts that go away, and what the grand jury had charged.
+_NOT_PLEADED = re.compile(r"\bdismiss\w*\b|\bnot\s+(?:be\s+)?(?:prosecute|charge|file|bring)\w*\b|\bgrand\s+jury\b[^.]{0,80}\breturned\b", re.I)
 
 
 def _number(word: str) -> int:
@@ -190,7 +196,22 @@ def _pages(filing: Dict[str, Any]) -> List[Tuple[int, str]]:
 
 
 def _fact(filing: Dict[str, Any], field: str, value: Any, page: int, start: int, end: int, count: Optional[int] = None) -> Fact:
-    return Fact(field, value, filing["filing_id"], page, start, end, STANDING.get(filing["doc_type"], "UNKNOWN"), count)
+    return Fact(field, value, filing["filing_id"], page, start, end, filing.get("standing") or STANDING.get(filing["doc_type"], "UNKNOWN"), count)
+
+
+_OFFICER_SWEARS = re.compile(r"\b(?:your|the|this)\s+affiant\b|\bprobable\s+cause\b|\bbeing\s+(?:first\s+)?duly\s+sworn\b", re.I)
+_DEFENDANT_AGREES = re.compile(
+    r"\bplea\b|\bplead\w*\b|\bstipulat\w+\b|\bparties\s+agree\b|\bdefendant\s+(?:\w+\s+)?(?:admits|agrees|acknowledges)\b|\b(?:gone|proceeded?|went)\s+to\s+trial\b", re.I)
+
+
+def standing_of(filing: Dict[str, Any]) -> str:
+    """Who stands behind the filing. An agent's affidavit is often titled "Statement of Facts" too: what it says is sworn, not admitted."""
+    standing = STANDING.get(filing["doc_type"], "UNKNOWN")
+    if standing == "ADMITTED" and filing["doc_type"] == "statement_of_facts":
+        text = "\n".join(page["text"] for page in filing["pages"])
+        if _OFFICER_SWEARS.search(text) and not _DEFENDANT_AGREES.search(text):
+            return "SWORN_AFFIDAVIT"
+    return standing
 
 
 def read_charges(filing: Dict[str, Any]) -> List[Fact]:
@@ -219,7 +240,9 @@ def read_charges(filing: Dict[str, Any]) -> List[Fact]:
             else:
                 now = counts
             near = body[max(0, start - 160) : start]
-            if _AUTHORITY.search(re.split(r"(?<=[a-z\d)])\.\s+(?=[A-Z])", body[max(0, start - 260) : start])[-1]):
+            if _CONVICTION_OF.search(_FULL_STOP.split(body[max(0, start - 300) : start])[-1]):
+                continue
+            if _AUTHORITY.search(_FULL_STOP.split(body[max(0, start - 260) : start])[-1]):
                 continue
             if page > filing["pages"][0]["page"] and not (_VIOLATION.search(near) or here):
                 continue
@@ -250,7 +273,8 @@ def _plea_offenses(filing: Dict[str, Any]) -> List[Fact]:
         for plea in _PLEADS.finditer(text):
             for title, section, subs, start, end in statutes_in(text[plea.end() : plea.end() + 900]):
                 known = offense(title, section, subs)
-                if known:
+                before, after = _FULL_STOP.split(text[: plea.end() + start])[-1], _FULL_STOP.split(text[plea.end() + end - 1 :][:300])[0]
+                if known and not _NOT_PLEADED.search(before + after):
                     value = {"statute": f"{title} U.S.C. {section}{subs}", "offense": known[0]}
                     facts.setdefault(value["statute"], _fact(filing, "plea", value, page, plea.end() + start, plea.end() + end))
         if facts:
@@ -303,6 +327,9 @@ def _length(value: Dict[str, Any]) -> float:
 
 _TOTAL = re.compile(r"\btotal\s+(?:(?:prison\s+)?(?:term|sentence)\s+)?of\b\s*:?", re.I)
 _MADE_OF = re.compile(r"\b(?:term|sentence)\s+consists\s+of\b", re.I)
+# The form prints "for a total term of:" before whatever is typed in, also when that is a term for each count.
+_ON_A_COUNT = re.compile(r"\s*(?:\([^)]{0,20}\)\s*)?,?\s*(?:on|as\s+to|for|per)\s+(?:each\b|(?:the\s+)?counts?\b)", re.I)
+_ON_COUNTS = re.compile(r"\s*(?:\([^)]{0,20}\)\s*)?,?\s*(?:on|as\s+to|for|per)\s+(?:each\b|(?:the\s+)?counts\b)", re.I)
 
 
 def _prison(text: str) -> Optional[Tuple[Dict[str, Any], int, int]]:
@@ -315,19 +342,18 @@ def _prison(text: str) -> Optional[Tuple[Dict[str, Any], int, int]]:
     terms = list(_TERM.finditer(text))
     if not terms:
         return None
-    pick = terms[0]
-    values = [_months(term) for term in terms]
-    if len({_length(value) for value in values}) > 1:
-        totals = [t for total in _TOTAL.finditer(text) for t in terms if 0 <= t.start() - total.end() < 40]
-        parts = _MADE_OF.search(text)
-        if parts and terms[0].start() < parts.start():
-            pick = terms[0]
-        elif totals:
-            pick = max(totals, key=lambda term: _length(_months(term)))
-        elif re.search(r"\bconsecutive", text, re.I):
-            return {"unknown_total": True}, terms[0].start(), terms[-1].end()
-        else:
-            pick = max(terms, key=lambda term: _length(_months(term)))
+    totals = [t for total in _TOTAL.finditer(text) for t in terms if 0 <= t.start() - total.end() < 40 and not _ON_A_COUNT.match(text, t.end())]
+    several = len(terms) > 1 or _ON_COUNTS.match(text, terms[0].end())
+    parts = _MADE_OF.search(text)
+    longest = lambda some: max(some, key=lambda term: _length(_months(term)))
+    if parts and terms[0].start() < parts.start():
+        pick = terms[0]
+    elif totals:
+        pick = longest(totals)
+    elif several and re.search(r"\bconsecutive", text, re.I):
+        return {"unknown_total": True}, terms[0].start(), terms[-1].end()
+    else:
+        pick = longest(terms)
     return _months(pick), pick.start(), pick.end()
 
 
@@ -563,7 +589,7 @@ _STOCK = re.compile(
     r"\btraining\s+(?:and|,)\s+experience\b|\bI\s+(?:am|have\s+been)\s+(?:a|an|employed|assigned)\b|\bprobable\s+cause\b|"
     r"\b(?:individuals?|persons?|people|offenders?|collectors?|traffickers|users?|subscribers?|customers)\s+(?:who|often|may|can|commonly|typically|frequently|use)\b|"
     r"\b(?:is|are)\s+(?:an?|the)\s+(?:\w+[\s-]){0,4}(?:application|app|service|network|website|platform|program|company|provider|protocol|software|forum|messenger)\b|"
-    r"\b(?:refers?\s+to|is\s+defined|as\s+used\s+herein|means\s+any|includes\s+any)\b|\b(?:shall|must|may|agrees?\s+(?:to|not|that))\b|"
+    r"\b(?:refers?\s+to|is\s+defined|as\s+used\s+herein|means\s+any|includes\s+any)\b|\b(?:shall|must|may(?!\s+(?:\d|of\b))|agrees?\s+(?:to|not|that))\b|"
     r"\b(?:sworn|attested|subscribed)\b[^.]{0,80}\bby\b|\bP\.\s*4\.1\b|"  # an affidavit signed over FaceTime
     r"\binduc\w+,\s+(?:and\s+)?(?:entic|coerc)\w+|\bfor\s+the\s+purpose\s+of\s+producing\b|"
     r"\bU\.?S\.?S\.?G\.?|\bguidelines?\b|\bF\.\s?(?:2d|3d|4th|Supp)|\bcustomers?\b",
@@ -711,7 +737,8 @@ def read_facts(record: Dict[str, Any]) -> List[Fact]:
 
     The conduct wordings were written for child exploitation cases, so they are read only there.
     """
-    facts = [fact for filing in record["filings"] for reader in READERS for fact in reader(filing)]
+    filings = [{**filing, "standing": standing_of(filing)} for filing in record["filings"]]
+    facts = [fact for filing in filings for reader in READERS for fact in reader(filing)]
     if any(is_child_offense(fact.value["statute"]) for fact in facts if fact.field in ("charge", "plea", "conviction")):
         return facts
     return [fact for fact in facts if fact.field != "conduct"]
