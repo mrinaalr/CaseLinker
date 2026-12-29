@@ -519,7 +519,12 @@ _LEGAL_AFTER = re.compile(r"^\s*(?:or\s+(?:older|younger|over|under)|and\s+(?:un
 # A child who does not exist (an undercover officer's persona), and a child described in a seized file.
 _PERSONA = re.compile(r"\bundercover\b|\bUC\b|\bpersona\b|\bpurport\w*\b|\bposing\s+as\b|\bfictiti\w+\b|\bbelieved\s+(?:to\s+be|was)\b|\bdecoy\b", re.I)
 _IN_MATERIAL = re.compile(r"\bdepict\w*\b|\bappear\w*\s+to\s+be\b|\b(?:video|image|photo\w*|picture|file)s?\s+(?:of|show\w*|is|was)\b|\bapproximately\s+\w+\s+years?\b", re.I)
-_LABEL = re.compile(r"\b(?P<kind>Minor\s+Victim|Child\s+Victim|Victim|Minor|MV|Jane\s+Doe|John\s+Doe|Child)[\s-]*(?:No\.\s*|#)?(?P<n>\d{1,2}|[A-H](?![\w.]))", re.I)
+# "sends a video of a five- to eight-year-old boy": the words before the age say the child is in a file.
+_FILE_OF = re.compile(r"\b(?:video|image|photo\w*|picture|file)s?\b[^.;]{0,60}\bof\s+(?:an?|the|one|two|three|\w+-?\s+to|approximately|\s)*$", re.I)
+# Not "a minor 2. To engage in ...", an item of a list, nor "Minor Victim 75%", nor "the minor victim a video".
+_LABEL = re.compile(
+    r"(?<!\ba\s)(?<!\bany\s)\b(?P<kind>Minor\s+Victim|Child\s+Victim|Victim|Minor|MV|Jane\s+Doe|John\s+Doe|Child)[\s-]*(?:No\.\s*|#)?"
+    r"(?P<n>\d{1,2}(?![\d%])|(?-i:[A-H])(?![\w.]))", re.I)
 
 
 def read_victims(filing: Dict[str, Any]) -> List[Fact]:
@@ -537,7 +542,11 @@ def read_victims(filing: Dict[str, Any]) -> List[Fact]:
             sentence = sentence_at(text, found.start(), found.end())[2]
             if not _CHILD.search(sentence):
                 continue
-            who = "persona" if _PERSONA.search(sentence) else "in_material" if _IN_MATERIAL.search(sentence) else "child"
+            named = _LABEL.search(before) or _LABEL.match(after.lstrip(" ,-"))  # "Minor Victim 1, a 13-year-old": a child the filing knows
+            if _PERSONA.search(sentence):
+                who = "persona"
+            else:
+                who = "in_material" if not named and (_IN_MATERIAL.search(sentence) or _FILE_OF.search(before)) else "child"
             facts.append(_fact(filing, "victim_age", {"age": age, "who": who}, page, found.start(), found.end()))
         for found in _LABEL.finditer(text):
             kind = "minor victim" if found["kind"].lower().startswith(("minor", "mv", "child", "victim")) else found["kind"].lower()
