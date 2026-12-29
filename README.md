@@ -285,8 +285,6 @@ flowchart LR
   RES --> PG["Provenance graph<br/>attribution for every value"]
 ```
 
-Each court case is read by rules from its PACER / RECAP filings. A filing is recognized by its name or first page and grouped with the others of the same prosecution. Every value keeps its filing, its page, and who states it, so an allegation is never stored as a finding. The case then maps to the same graphs as a press case and links to its release. Page text is not stored, and names are withheld ([reading court filings](https://github.com/mrinaalr/CaseLinker/blob/main/ARCHITECTURE.md#court-filings) · [naming your files](https://github.com/mrinaalr/CaseLinker/blob/main/src/processing/README.md#court-filings)).
-
 > [!NOTE]
 >
 > ### Your own data source
