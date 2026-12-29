@@ -2,7 +2,7 @@
 
 The CaseLinker MCP (Model Context Protocol) server exposes structured tools to agents and AI Applications (Cursor, Claude Desktop, and other MCP clients). Tools include corpus search and analysis, knowledge graphs, triage, free court records search (via CourtListener), and the **collector suite** (press PDFs and free RECAP downloads).
 
-- **32** tools wrap the CaseLinker REST API
+- **33** tools wrap the CaseLinker REST API
 - **8** are MCP-only corpus / graph helpers
 - **1** SPARQL tool (`sparql_query`) — live `/sparql`, local Oxigraph, or local `.nq`
 - **4** search free public court and DOJ press records

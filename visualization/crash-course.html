@@ -243,10 +243,10 @@
     .stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px 52px;
+      gap: 18px 36px;
       margin-top: 16px;
     }
-    .stat { min-width: 7rem; }
+    .stat { min-width: 6rem; }
     .stat b {
       display: block;
       font-family: "Instrument Serif", Georgia, serif;
@@ -460,7 +460,7 @@
           <div class="col">
             <h2>Collect</h2>
             <button class="node" data-go="collect"><strong>Press-release suite</strong><span>Listing, URL list, or DOJ API → merged PDF</span></button>
-            <button class="node" data-go="pacer"><strong>PACER / RECAP</strong><span>CourtListener free archive; court docs collected at $3–5 each (dataset pacer-v1: 30 cases, 98 documents)</span></button>
+            <button class="node" data-go="pacer"><strong>PACER / RECAP</strong><span>Free court filings from CourtListener, read by rules and linked to the release about the same case</span></button>
           </div>
           <div class="arrow" aria-hidden="true">→</div>
           <div class="col">
@@ -474,7 +474,7 @@
             <h2>Query</h2>
             <button class="node" data-go="onto"><strong>CASE / UCO / CAC</strong><span>Deterministic mapping. No invented predicates.</span></button>
             <button class="node" data-go="sparql"><strong>SPARQL</strong><span>Query language for graphs. SQL’s analogue.</span></button>
-            <button class="node" data-go="tools"><strong>App, REST, MCP</strong><span>63 tools locally, 48 hosted.</span></button>
+            <button class="node" data-go="tools"><strong>App, REST, MCP</strong><span>65 tools locally, 49 hosted.</span></button>
           </div>
           <div class="arrow" aria-hidden="true">→</div>
           <div class="col">
@@ -567,7 +567,7 @@
         points: [
           ["src/main.py", "CLI for processing PDFs. Extract text, identify sources, split cases, extract features, store, pre-compute clusters."],
           ["run/main.py", "Main application. Visualization interface, REST API, GET|POST /sparql."],
-          ["caselinker_mcp/server.py", "MCP server. 63 tools locally, 48 hosted. Corpus tools do not write the database. Collector WRITE, duplicate audit, and repair-and-expand register on local MCP only."]
+          ["caselinker_mcp/server.py", "MCP server. 65 tools locally, 49 hosted. Corpus tools do not write the database. Collector WRITE, duplicate audit, and repair-and-expand register on local MCP only."]
         ],
         figure: "PDFs  →  src/main.py  →  SQLite or PostgreSQL  →  run/main.py  +  MCP",
         links: [repo("README.md#entry-points", "README.md · Entry Points"), repo("caselinker_mcp/README.md")]
@@ -675,7 +675,7 @@
         points: [
           ["Web — pick by job", "Filtering and Look-ups: Search. Tag intersection and grouping: Analysis. Rank a narrative: Triage. Extraction QA: Audit. Platform affordances: Visualization. Court-record phases: Lifecycle. Typed relations: Ontology & Graphs. Era narratives: Case Studies. Tech-by-era: Tech Landscape. NL over stats: LLM. Browser API lab: Query."],
           ["REST API", "Interactive docs at /docs. The UI and MCP wrap the same routes. Public is rate limited. CaseLinker-Key unlocks bulk export, full narratives, and the lifecycle and trajectory-analysis JSON."],
-          ["MCP", "63 tools locally, 48 hosted. 32 call the REST API, 8 are corpus-graph helpers, 1 runs SPARQL, 5 read free public records, and 2 read the local database. 57 public and 6 trusted-key sensitive. Hosted MCP omits 8 collector WRITE tools, 2 duplicate-audit tools, and 5 repair-and-expand tools."]
+          ["MCP", "65 tools locally, 49 hosted. 33 call the REST API, 8 are corpus-graph helpers, 1 runs SPARQL, 5 read free public records, and 2 read the local database. 59 public and 6 trusted-key sensitive. Hosted MCP omits 8 collector WRITE tools, 2 duplicate-audit tools, the record-link tool, and 5 repair-and-expand tools."]
         ],
         figure: "Job  →  Web page  ·  same job  →  /api/*  ·  agent  →  MCP tool",
         links: [repo("caselinker_mcp/tool_registry.md"), app("/docs", "/docs"), app("/under-the-hood", "Under the Hood"), app("/crash-course#s/surfaces", "Deeper · surfaces")]
@@ -973,10 +973,10 @@
         station: "tools",
         kicker: "Deeper · tools",
         nav: "MCP",
-        title: "MCP: 63 tools locally, 48 hosted",
+        title: "MCP: 65 tools locally, 49 hosted",
         lede: "sparql_query runs SPARQL 1.1 Query. Session CAC graphs are built from case IDs.",
         points: [
-          ["Split", "32 REST wrappers, 8 corpus-graph helpers (tree_traversal, list_sources, case2cac, graph traversal, export_case_graph_ttl), 1 SPARQL tool. Local only: 8 collector WRITE, 2 duplicate audit, 5 repair-and-expand."],
+          ["Split", "33 REST wrappers, 8 corpus-graph helpers (tree_traversal, list_sources, case2cac, graph traversal, export_case_graph_ttl), 1 SPARQL tool. Local only: 8 collector WRITE, 2 duplicate audit, 1 record links, 5 repair-and-expand."],
           ["Workflow", "filter_cases_by_tags or get_cohort_members → case2cac → graph_summarize / graph_compare_cohorts → export_case_graph_ttl."],
           ["Session graphs", "Redis on Railway (2-hour TTL); in-memory fallback locally."],
           ["Auth", "MCP_ACCESS_KEY gates who may connect over SSE or Streamable HTTP. CaseLinker-Key is separate: it affects the six trusted-key-sensitive tools."]

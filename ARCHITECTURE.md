@@ -96,7 +96,7 @@ flowchart TD
 
   subgraph SERVE["Serving · run/ · caselinker_mcp/"]
     API["FastAPI<br/>14 pages · REST · /sparql · /resource"]
-    MCP["MCP server · 64 local / 48 hosted"]
+    MCP["MCP server · 65 local / 49 hosted"]
   end
 
   NEWS --> URLS
