@@ -5,7 +5,16 @@ DOCUMENT_KINDS = ("press_release",)
 FIELDS = {"registration_ordered": "literal"}
 
 _PATTERN = re.compile(
-    r"\b(?:must register|required to register|ordered to register)(?:\s+as\s+a\s+sex\s+offender)?\b",
+    r"(?<!would\sbe\s)\b(?:"
+    r"(?:must\s+(?:also\s+)?register|will\s+have\s+to\s+register|required\s+to\s+register|"
+    r"ordered\s+(?:(?:him|her|them|the\s+defendant|defendant)\s+)?to\s+register)"
+    r"(?:\s+as\s+a\s+sex\s+offender)?|"
+    r"will\s+be\s+a\s+Tier\s+(?:I{1,3}|[123])\s+sex\s+offender"
+    r")\b",
+    re.IGNORECASE,
+)
+_UNDETERMINED_PREFIX = re.compile(
+    r"\b(?:would|could|may|might)\s+(?:also\s+)?be\s+$",
     re.IGNORECASE,
 )
 
@@ -16,4 +25,5 @@ def detect_registration_ordered(ctx):
          "confidence": 0.8}
         for m in _PATTERN.finditer(ctx.text)
         if m.end() - m.start() <= 80
+        and not _UNDETERMINED_PREFIX.search(ctx.text[max(0, m.start() - 32):m.start()])
     ]
