@@ -106,3 +106,52 @@ def test_twitter_aliases_to_stored_label():
     assert resolve_tags(["twitter"]) == [
         {"tag": "twitter / x", "category": "platforms_used"}
     ]
+
+
+def test_only_stored_severity_tags_are_listed():
+    from caselinker_mcp.tag_categories import _TAG_CATEGORIES
+
+    listed = {
+        tag for tag, cat in _TAG_CATEGORIES.items() if cat == "severity_indicators"
+    }
+    stored = {
+        "infant",
+        "very_young",
+        "under_12",
+        "sexual_abuse",
+        "grooming",
+        "multiple_perpetrators",
+    }
+    assert listed == stored
+
+
+def test_removed_severity_tags_fail_closed():
+    for stale in ("under_10", "rape", "physical_abuse"):
+        with pytest.raises(UnknownTagError) as exc:
+            resolve_tags([stale])
+        assert stale in exc.value.unknown
+
+
+def test_under_12_case_is_in_severe_group():
+    from caselinker.analysis.analysis import find_severe_cases
+
+    cases = [
+        {"id": "c1", "severity_indicators": ["under_12"]},
+        {"id": "c2", "severity_indicators": []},
+    ]
+    severe = find_severe_cases(cases)
+    assert [c["id"] for c in severe] == ["c1"]
+
+
+def test_severity_insight_counts_cases_not_tags():
+    from caselinker.analysis.analysis import generate_automated_insights
+
+    cases = [
+        {"id": "c1", "severity_indicators": ["under_12", "infant"]},
+        {"id": "c2", "severity_indicators": ["under_12"]},
+        {"id": "c3", "severity_indicators": ["grooming"]},
+    ]
+    found = generate_automated_insights(cases)
+    [insight] = [i for i in found.get("insights", []) if i["type"] == "severity_analysis"]
+    assert insight["cases"] == ["c1", "c2"]
+    assert insight["description"].startswith("2 cases") and "under 12" in insight["description"]

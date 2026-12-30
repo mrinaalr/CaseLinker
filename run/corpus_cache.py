@@ -19,9 +19,12 @@ _CASE_ID = re.compile(r"^(?:[a-z0-9]+(?:_[a-z0-9]+)*_\d{4}_\d{3,4}|pacer_[a-z0-9
 _UNSTATED = frozenset({"", "unknown", "null", "none", "n/a", "na", "unspecified"})
 
 
-def corpus_fingerprint(ids: Iterable[str]) -> str:
+def corpus_fingerprint(ids: Iterable[str], updated_at: str | None = None) -> str:
     clean = sorted({i for i in ids if i})
-    return hashlib.sha256("\n".join(clean).encode()).hexdigest()[:16]
+    payload = "\n".join(clean)
+    if updated_at:
+        payload = f"{payload}\n@updated_at={updated_at}"
+    return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
 
 def cited_case_ids(obj: Any, out: Set[str] | None = None) -> Set[str]:
@@ -88,17 +91,25 @@ def is_stated(value: Any) -> bool:
     return bool(value)
 
 
-def scope_key(scope: str, press_ids: Iterable[str], court: list, read: str | None = None) -> tuple[int, str, frozenset]:
+def scope_key(
+    scope: str,
+    press_ids: Iterable[str],
+    court: list,
+    read: str | None = None,
+    press_updated: str | None = None,
+) -> tuple[int, str, frozenset]:
     """(row number, version, case ids) of the stored analysis of one scope.
 
     Press alone keeps the keys it always had: the case count and the fingerprint. A scope with court cases in it
     gets a negative row number made from its content, so it can never be mistaken for a press row. ``read`` is the
-    version of the court cases when the caller already has it.
+    version of the court cases when the caller already has it, and ``press_updated`` folds in the latest press
+    ``updated_at`` timestamp so in-place edits invalidate cached answers.
     """
     from caselinker.analysis.scope import corpus_version
 
     press = frozenset(press_ids)
-    fingerprint = corpus_fingerprint(press)
+    id_fingerprint = corpus_fingerprint(press)
+    fingerprint = corpus_fingerprint(press, press_updated)
     read = corpus_version(court) if read is None else read
     if scope == "press" or (scope == "all" and not read):
         return len(press), fingerprint, press
@@ -106,5 +117,6 @@ def scope_key(scope: str, press_ids: Iterable[str], court: list, read: str | Non
         ids = frozenset(case["id"] for case in court)
     else:
         ids = press | {c["id"] for c in court if not press & {link["case_id"] for link in c.get("linked_cases") or ()}}
+    row_hash = hashlib.sha256(f"{scope} {id_fingerprint} {read}".encode()).hexdigest()[:16]
     version = hashlib.sha256(f"{scope} {fingerprint} {read}".encode()).hexdigest()[:16]
-    return -int(version[:7], 16) - 1, version, ids
+    return -int(row_hash[:7], 16) - 1, version, ids

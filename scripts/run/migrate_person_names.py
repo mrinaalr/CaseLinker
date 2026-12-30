@@ -235,8 +235,12 @@ def main() -> None:
         return
 
     ph = _ph(dialect)
+    now = datetime.now().isoformat()
     try:
-        cur.executemany(f"UPDATE cases SET extracted_features = {ph} WHERE id = {ph}", f_updates)
+        cur.executemany(
+            f"UPDATE cases SET extracted_features = {ph}, updated_at = {ph} WHERE id = {ph}",
+            [(feats_json, now, case_id) for feats_json, case_id in f_updates],
+        )
         _lift_triggers(cur, dialect)
         cur.executemany(f"UPDATE field_assertions SET extras_json = {ph} WHERE id = {ph}", a_updates)
         cur.executemany(f"UPDATE field_resolutions SET final_json = {ph} WHERE id = {ph}", r_updates)

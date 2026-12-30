@@ -219,36 +219,6 @@ def api_get(params: dict) -> dict:
     return r.json()
 
 
-def page_term(term: str, *, limit_pages: int | None) -> list[dict]:
-    out: list[dict] = []
-    page = 0
-    while True:
-        data = api_get(
-            {
-                "parameters[title]": term,
-                "pagesize": PAGESIZE,
-                "page": page,
-                "sort": "date",
-                "direction": "DESC",
-            }
-        )
-        results = data.get("results") or []
-        total = int(data.get("metadata", {}).get("resultset", {}).get("count") or 0)
-        out.extend(results)
-        print(
-            f"    [{term}] page {page} +{len(results)} (have {len(out)}/{total})",
-            file=sys.stderr,
-        )
-        if not results:
-            break
-        if (page + 1) * PAGESIZE >= total:
-            break
-        page += 1
-        if limit_pages is not None and page >= limit_pages:
-            break
-    return out
-
-
 def canonical_url(raw: str) -> str:
     raw = (raw or "").strip()
     if not raw:

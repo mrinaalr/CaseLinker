@@ -88,6 +88,10 @@ ADDED_PLATFORM_CASES = [
     ("Freenet", "Investigators found files shared through Freenet on the computer."),
     ("LiveMe", "He streamed video on LiveMe and spoke with viewers."),
     ("Viber", "They communicated on Viber to arrange the meeting."),
+    ("Gigatribe", "He shared the files on GigaTribe, a peer-to-peer network."),
+    ("Gigatribe", "An agent found the folder through the Gigatribe program."),
+    ("Google Hangouts", "He sent her messages on Google Hangouts for a month."),
+    ("Google Hangouts", "The images were sent through the Google Hangout application."),
     ("Google Photos", "The files were saved in a Google Photo account."),
     ("LiveMe", "He used the app Live.me to stream video."),
 ]
@@ -104,6 +108,20 @@ def test_added_platform_names_resolve_to_platforms_used_tag_category(name):
 
     assert infer_tag_category(name) == "platforms_used"
     assert infer_tag_category(name.lower()) == "platforms_used"
+
+
+def test_gigatribe_has_one_label_in_platforms_signals_and_graph():
+    from caselinker.graphs.features_to_cac import PLATFORM_MAP
+    from caselinker.processing.pattern.pattern_processing import extract_technology_signals
+
+    sentence = "He shared the files on GigaTribe, a peer-to-peer network."
+    assert platforms(sentence) == ["Gigatribe"]
+    assert extract_technology_signals({"case_text": sentence})["p2p_clients"] == ["Gigatribe"]
+    assert PLATFORM_MAP["Gigatribe"] == PLATFORM_MAP["LimeWire"]
+
+
+def test_a_hangout_without_google_is_not_a_platform():
+    assert platforms("The park is a hangout for teenagers, and he hangs out there.") == []
 
 
 def test_live_me_in_a_sentence_is_not_liveme():

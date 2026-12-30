@@ -75,7 +75,7 @@ def _remote(main):
 
 
 def _loopback(main):
-    return TestClient(main.app, client=("127.0.0.1", 50000))
+    return TestClient(main.app, client=("127.0.0.1", 50000), base_url="http://localhost:8000")
 
 
 ROUTES = ["/api/cases/c1/assertions", "/api/assertions/disagreements"]

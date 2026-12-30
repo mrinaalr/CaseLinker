@@ -1,187 +1,211 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
+@prefix cacontology-taskforce: <https://cacontology.projectvic.org/taskforce#> .
+@prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-undercover: <https://cacontology.projectvic.org/undercover#> .
+@prefix cacontology-us-ncmec: <https://cacontology.projectvic.org/us/ncmec#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns4: <https://cacontology.projectvic.org/core#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns6: <https://cacontology.projectvic.org#> .
-@prefix ns7: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450> a ns6:CACInvestigation,
-        ns4:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1/extraction-confidence> a cac-core:AssessmentResult ;
+    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
+    cac-core:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1> ;
+    cac-core:hasConfidence 0.65 ;
+    cac-core:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    cacontology-temporal:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1> ;
+    cacontology-temporal:concernsAgeQuality cacontology-temporal:Age ;
+    cacontology-temporal:hasAgeInYears 34.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1/has-role> a uco-core:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2023_450/press/doj_safe_childhood_2023_450> a uco-core:Relationship ;
+    rdfs:label "same defendant and place" ;
+    uco-core:isDirectional false ;
+    uco-core:kindOfRelationship "Related_To" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2023_450> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "CEOS" ;
+    uco-core:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    uco-core:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/hsi> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "Homeland Security Investigations" ;
+    uco-core:name "Homeland Security Investigations" .
+
+<https://w3id.org/caselinker/resource/agency/usao-southern-district-of-iowa> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office, Southern District of Iowa" ;
+    skos:altLabel "U.S. Attorney's Office" ;
+    cacontology-multi:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/southern-district-of-iowa> ;
+    uco-core:name "U.S. Attorney's Office, Southern District of Iowa" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2023_450" ;
-    dcterms:created "2026-12-26T14:14:21.529609"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:56:54.464797"^^xsd:dateTime ;
     dcterms:date "2023-03-03"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2023_450" ;
-    dcterms:modified "2026-12-26T14:14:21.529609"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:56:54.464797"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
+    dcterms:relation <https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2023_450> ;
     dcterms:source <https://www.justice.gov/usao-sdia/pr/cedar-rapids-man-sentenced-federal-prison-child-pornography-charge> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/cedar-rapids-city-ia>,
         <https://w3id.org/caselinker/resource/location/iowa-city-city-ia>,
         <https://w3id.org/caselinker/resource/location/iowa-ia> ;
-    ns6:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/phase/sentenced> ;
-    ns6:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/phase/sentenced> ;
-    ns6:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/possession>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/phase/sentenced> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/phase/sentenced> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/legal-step/sentenced>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/operation> ;
-    ns3:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/operation>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/step/search-warrant> ;
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/usao-southern-district-of-iowa> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1>,
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/cybertip>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/kik> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1/extraction-confidence> a ns4:AssessmentResult ;
-    rdfs:label "Assessment Result · admission/1/extraction-confidence" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1> ;
-    ns4:hasConfidence 0.65 ;
-    ns4:usesMethod <https://w3id.org/caselinker/resource/extractor/perpetrator-admissions> .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "CSAM" ;
+    skos:altLabel "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1/age> a ns5:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 34.0 .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns2:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns2:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/hsi> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "Homeland Security Investigations" ;
-    ns2:name "Homeland Security Investigations" .
-
-<https://w3id.org/caselinker/resource/agency/usao-southern-district-of-iowa> a ns4:OrganizationLikeEntity,
-        ns3:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office, Southern District of Iowa" ;
-    skos:altLabel "U.S. Attorney's Office" ;
-    ns3:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/southern-district-of-iowa> ;
-    ns2:name "U.S. Attorney's Office, Southern District of Iowa" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/charge/1> a ns1:CSAM_Possession,
-        ns1:CriminalCharge ;
-    rdfs:label "child pornography" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/cybertip> a <https://cacontology.projectvic.org/us/ncmec#NCMECCybertipReport> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/cybertip> a cacontology-us-ncmec:NCMECCybertipReport ;
     rdfs:label "CyberTipline report" ;
-    ns2:name "observe" .
+    uco-core:name "observe" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/project-safe-childhood> a ns4:Event,
-        ns3:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/project-safe-childhood> a cac-core:Event,
+        cacontology-multi:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/legal-proceeding> a ns4:Event,
-        ns4:LegalEvent,
-        ns1:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/southern-district-of-iowa> ;
-    ns1:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns1:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/charge/1> ;
-    ns1:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/1>,
+    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/charge/1> ;
+    cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/legal-step/sentenced> a ns4:Event,
-        ns4:LegalEvent,
-        ns1:LegalProceeding,
-        ns1:SentencingHearing ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/legal-step/sentenced> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding,
+        cacontology-legal-outcomes:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/operation> a ns4:Event,
-        <https://cacontology.projectvic.org/taskforce#ReactiveOperation> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/operation> a cac-core:Event,
+        cacontology-taskforce:ReactiveOperation ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/1> a ns1:CriminalSentence,
-        ns1:PrisonSentence ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/1> a cacontology-legal-outcomes:CriminalSentence,
+        cacontology-legal-outcomes:PrisonSentence ;
     rdfs:label "108 months" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
+    cac-core:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/2> a ns1:CriminalSentence,
-        ns1:SupervisedRelease ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/2> a cacontology-legal-outcomes:CriminalSentence,
+        cacontology-legal-outcomes:SupervisedRelease ;
     rdfs:label "five years supervised release" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
+    cac-core:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/3> a ns1:CriminalSentence,
-        ns1:MonetaryPenalty ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/sentence/3> a cacontology-legal-outcomes:CriminalSentence,
+        cacontology-legal-outcomes:MonetaryPenalty ;
     rdfs:label "$21,000" ;
-    ns4:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
+    cac-core:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns3:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/step/search-warrant> a cac-core:Event,
+        cac-core:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/united-states> a cacontology-multi:FederalJurisdiction ;
     rdfs:label "United States" ;
-    ns2:name "United States" .
+    uco-core:name "United States" .
 
-<https://w3id.org/caselinker/resource/location/cedar-rapids-city-ia> a ns4:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/cedar-rapids-city-ia> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Cedar Rapids city" ;
     dcterms:identifier "fips:1912000" ;
     skos:altLabel "Cedar Rapids" ;
-    ns2:name "Cedar Rapids city" .
+    uco-core:name "Cedar Rapids city" .
 
-<https://w3id.org/caselinker/resource/location/iowa-city-city-ia> a ns4:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/iowa-city-city-ia> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Iowa City city" ;
     dcterms:identifier "fips:1938595" ;
     skos:altLabel "Iowa City" ;
-    ns2:name "Iowa City city" .
+    uco-core:name "Iowa City city" .
 
-<https://w3id.org/caselinker/resource/location/iowa-ia> a ns4:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/iowa-ia> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Iowa" ;
     dcterms:identifier "fips:19" ;
-    ns2:name "Iowa" .
+    uco-core:name "Iowa" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1> a <https://cacontology.projectvic.org/undercover#IncriminatingStatement> ;
-    rdfs:label "possessing, accessing, and receiving child pornography" ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/admission/1> a cacontology-undercover:IncriminatingStatement ;
+    rdfs:label "possessing, accessing, and receiving CSAM" ;
     dcterms:source <https://www.justice.gov/usao-sdia/pr/cedar-rapids-man-sentenced-federal-prison-child-pornography-charge> ;
-    ns2:description "possessing, accessing, and receiving child pornography" ;
-    ns2:tag "harm_conduct" .
+    uco-core:description "possessing, accessing, and receiving child pornography" ;
+    uco-core:tag "harm_conduct" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/possession> a ns6:CSAMIncident,
-        ns4:Event ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns6:severityLevel 3 ;
-    ns6:usesChannel <https://w3id.org/caselinker/resource/platform/kik> .
+    cacontology:severityLevel 3 ;
+    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/kik> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/phase/sentenced> a ns4:Phase,
-        ns1:SentencingPhase ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/phase/sentenced> a cac-core:Phase,
+        cacontology-legal-outcomes:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
-<https://w3id.org/caselinker/resource/jurisdiction/southern-district-of-iowa> a ns3:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/case/pacer_doj_safe_childhood_2023_450> a cac-core:EnduringEntity ;
+    rdfs:label "Case pacer_doj_safe_childhood_2023_450" ;
+    dcterms:identifier "pacer_doj_safe_childhood_2023_450" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/southern-district-of-iowa> a cacontology-multi:FederalJurisdiction ;
     rdfs:label "Southern District of Iowa" ;
-    ns7:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    ns2:name "Southern District of Iowa" .
+    cacontology-legal:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
+    uco-core:name "Southern District of Iowa" .
 
-<https://w3id.org/caselinker/resource/platform/kik> a ns4:DigitalSystemEntity,
-        <https://cacontology.projectvic.org/platforms#MessagingService> ;
+<https://w3id.org/caselinker/resource/platform/kik> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:MessagingService ;
     rdfs:label "Kik" ;
-    ns2:name "Kik" .
+    uco-core:name "Kik" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> a ns6:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/role/offender/1> a cacontology:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;
-    ns6:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/possession> .
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_450/event/possession> .
 

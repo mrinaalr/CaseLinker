@@ -43,6 +43,7 @@ clean_urls_from_text = batching.clean_artifacts_from_text  # Backward compatibil
 
 _perp_adm_path = Path(__file__).parent / "perpetrator_admissions.py"
 import caselinker.processing.pattern.perpetrator_admissions as _perp_adm_mod
+from caselinker.processing.field_assertions.span_gate import sentence_at as _sentence_at
 extract_perpetrator_admissions = _perp_adm_mod.extract_perpetrator_admissions
 perpetrator_admission_themes = _perp_adm_mod.perpetrator_admission_themes
 
@@ -798,6 +799,33 @@ _VICTIM_COUNT_INITIATIVE_PHRASES: Tuple[str, ...] = (
 
 _VICTIM_COUNT_MAX = 200
 
+# Sentence-level guard against agency/annual rollups (#269): skip a victim count
+# when its own sentence talks about a year, a task force, or an office rather than
+# this specific case or defendant.
+_VICTIM_COUNT_CASE_ANCHOR_RE = re.compile(
+    r"\b(?:in\s+this\s+(?:case|matter|investigation|prosecution|proceeding)"
+    r"|this\s+(?:case|investigation|prosecution)"
+    r"|defendant(?:'s|’s)?|suspect(?:'s|’s)?|perpetrator(?:'s|’s)?|accused"
+    r"|pleaded\s+guilty|pled\s+guilty"
+    r"|was\s+(?:sentenced|convicted|charged|arrested|indicted)"
+    r"|sentenced\s+to|charged\s+with|convicted\s+of|indicted\s+(?:on|for)"
+    r"|(?:he|she)\s+(?:\w+\s+){0,2}(?:abused|exploited|harmed|molested|victimized)"
+    r"|(?:from|at|in)\s+(?:his|her|their)\s+(?:home|residence|house|apartment|computer|phone|device))\b",
+    re.IGNORECASE,
+)
+
+_VICTIM_COUNT_AGENCY_OR_YEAR_RE = re.compile(
+    r"\b(?:task\s+forces?"
+    r"|(?:[\w'’\-]+(?:'s|’s)\s+|the\s+(?:[\w'’\-]+\s+){0,3})office"
+    r"|icac"
+    r"|(?:in|during|for|throughout)\s+(?:fiscal\s+year\s+|fy\s*|calendar\s+year\s+)?(?:19|20)\d{2}"
+    r"|since\s+(?:(?:19|20)\d{2}|(?:its\s+)?(?:inception|creation|launch|establishment|founding))"
+    r"|(?:this|last|past|each|every|per)\s+year"
+    r"|over\s+the\s+(?:past|last)\s+(?:\w+\s+)?years?"
+    r"|annually|year-to-date)\b",
+    re.IGNORECASE,
+)
+
 
 def _parse_victim_count_digits(raw: str) -> Optional[int]:
     try:
@@ -819,12 +847,23 @@ def _victim_count_child_context(case_text: str, start: int, end: int) -> bool:
     ))
 
 
+def _victim_count_sentence_is_agency_total(case_text: str, start: int, end: int) -> bool:
+    """True when the match's own sentence is a yearly/task-force/office rollup, not this case."""
+    sent_start, sent_end = _sentence_at(case_text, start, end)
+    sentence = case_text[sent_start:sent_end]
+    if _VICTIM_COUNT_CASE_ANCHOR_RE.search(sentence):
+        return False
+    return bool(_VICTIM_COUNT_AGENCY_OR_YEAR_RE.search(sentence))
+
+
 def _victim_count_match_excluded(case_text: str, start: int, end: int) -> bool:
     """True when the match sits in offender/charge/arrest or initiative rollup context."""
     narrow_start = max(0, start - 30)
     narrow_end = min(len(case_text), end + 90)
     narrow = case_text[narrow_start:narrow_end]
     if any(pat.search(narrow) for pat in _VICTIM_COUNT_EXCLUSION_RES):
+        return True
+    if _victim_count_sentence_is_agency_total(case_text, start, end):
         return True
     wide_start = max(0, start - 200)
     wide_end = min(len(case_text), end + 200)
@@ -1037,62 +1076,6 @@ _GRAND_JURY_ROSTER_RE = re.compile(
     re.IGNORECASE,
 )
 
-# --- multi_defendant_operation (explicit signals; not digest) -----------------
-
-_JOINT_PROSECUTION_RE = re.compile(
-    r"\b(?:"
-    r"co-?defendants?|"
-    r"conspiracy\s+to\s+(?:distribute|possess|produce)|"
-    r"indicted\s+together|"
-    r"members\s+of\s+a\s+(?:chat\s+room|group)|"
-    r"(?:five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\s+defendants?\s+indicted|"
-    r"defendants?\s+indicted\s+in\s+a\s+conspiracy|"
-    r"grand\s+jury\s+(?:in|has)\s+charged\s+(?:five|six|seven|eight|nine|ten|\d{1,2})\s+"
-    r"(?:men|people|individuals|defendants?)|"
-    r"charges\s+against\s+(?:five|six|seven|eight|nine|ten|\d{1,2})\s+individuals"
-    r")\b",
-    re.IGNORECASE,
-)
-_N_SUSPECTS_SINGLE_OP_RE = re.compile(
-    r"\b(?:"
-    r"\d{1,2}\s+suspects?\s+were\s+arrested\s+(?:in|on|during|over)\s+"
-    r"(?:an\s+)?(?:operation|sweep|sting|initiative)\b|"
-    r"arrested\s+(?:a\s+)?(?:total\s+of\s+)?\d{1,2}\s+(?:people|suspects?|men|individuals)\s+"
-    r"(?:in|on|during)\s+(?:an\s+)?(?:operation|sweep|sting)\s+known\s+as\b|"
-    r"operation\s+known\s+as\s+[\"']?[A-Z]"
-    r")\b",
-    re.IGNORECASE,
-)
-_SINGLE_SWEEP_NARRATIVE_RE = re.compile(
-    r"\b(?:"
-    r"(?:police|sheriff|authorities)\s+(?:on\s+)?(?:tuesday|wednesday|thursday|friday|"
-    r"saturday|sunday|monday|\w+\s+\d{1,2})\s+announced\s+the\s+arrest\s+of\s+"
-    r"(?:a\s+)?(?:dozen|twelve|eleven|ten|nine|eight|seven|six|five|\d{1,2})\s+"
-    r"(?:individuals?|people|suspects?|men)\b|"
-    r"announced\s+arrests?\s+of\s+\d{1,2}\s+child\s+predators?\b|"
-    r"\d{1,2}\s+(?:search\s+warrants|arrests?)\s+(?:were\s+)?(?:executed|made)\s+"
-    r"(?:in|across|today|as\s+a\s+result)"
-    r")\b",
-    re.IGNORECASE,
-)
-_GBI_COORDINATED_OP_RE = re.compile(
-    r"search\s+warrants\s+were\s+executed[\s\S]{0,800}arrests?\s+have\s+been\s+made",
-    re.IGNORECASE,
-)
-_SJPD_TABLE_OP_RE = re.compile(
-    r"Arrests\s+\d{1,2}\s+Suspects?\s+in\s+.{0,40}?\bOperation\b",
-    re.IGNORECASE,
-)
-_STING_OPERATION_ARRESTS_RE = re.compile(
-    r"\b\d{1,2}\s+(?:individuals|people|suspects?|men|defendants)\s+"
-    r"(?:were\s+)?arrested\b[\s\S]{0,400}?\bOperation\s+[A-Z]",
-    re.IGNORECASE,
-)
-_ENTERPRISE_PROSECUTION_RE = re.compile(
-    r"\binternational\s+child\s+exploitation\s+enterprise\b",
-    re.IGNORECASE,
-)
-
 _COMMA_AGE_SENTENCING_KEYWORDS = (
     "sentenced",
     "sentence",
@@ -1277,25 +1260,6 @@ def _press_digest_pollution_signals(case_text: str, source: str = "") -> Tuple[b
     if _GRAND_JURY_ROSTER_RE.search(text) and bullet_indict >= 3:
         triggered.append(f"grand_jury_roster>={bullet_indict}")
 
-    return bool(triggered), triggered
-
-
-def _multi_defendant_operation_signals(case_text: str) -> Tuple[bool, List[str]]:
-    """Explicit single-operation / joint-prosecution markers (Type 1)."""
-    text = case_text or ""
-    triggered: List[str] = []
-    checks = (
-        (_JOINT_PROSECUTION_RE, "joint_prosecution"),
-        (_N_SUSPECTS_SINGLE_OP_RE, "n_suspects_single_op"),
-        (_SINGLE_SWEEP_NARRATIVE_RE, "single_sweep_narrative"),
-        (_GBI_COORDINATED_OP_RE, "gbi_search_warrants_arrests"),
-        (_SJPD_TABLE_OP_RE, "sjpd_table_operation"),
-        (_STING_OPERATION_ARRESTS_RE, "sting_operation_arrests"),
-        (_ENTERPRISE_PROSECUTION_RE, "enterprise_prosecution"),
-    )
-    for pattern, label in checks:
-        if pattern.search(text):
-            triggered.append(label)
     return bool(triggered), triggered
 
 
@@ -1562,55 +1526,426 @@ def extract_perpetrator_demographics(case: Dict[str, Any]) -> Optional[Dict[str,
     return demographics if demographics['ages'] or demographics['is_registered'] else None
 
 
+_REL_SENTENCE_SPLIT_RE = re.compile(
+    r'(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bJr)(?<!\bSr)(?<!\bSt)'
+    r'(?<!\bSgt)(?<!\bDet)(?<!\bLt)(?<!\bNo)(?<!\bU\.S)(?<!\bv)'
+    r'(?:[.!?]+|\n+)\s+'
+)
+
+_REL_UNDERCOVER_RE = re.compile(
+    r'\b(?:undercover|posed\s+as|posing\s+as|pretend(?:ed|ing)?\s+to\s+be|'
+    r'impersonat(?:ed|ing)|acting\s+as\s+(?:a|an|the))\b',
+    re.IGNORECASE,
+)
+
+_REL_REPORTER_ACTION_RE = re.compile(
+    r'^\s*(?:who\s+)?(?:called|contacted|notified|alerted|reported|told|informed|'
+    r'went\s+to|discovered|found|saw|noticed|caught|walked\s+in|brought|'
+    r'turned\s+over|gave|handed|testified|spoke|filed|made\s+a\s+report)\b',
+    re.IGNORECASE,
+)
+
+# Case-sensitive optional short appositive between subject and accused verb,
+# e.g. ", 42," or ", John Doe, 38," or " from Austin, Texas,".
+_REL_OPTIONAL_SUBJECT_APPOSITIVE_RE = re.compile(
+    r'^(?:'
+    r',\s*(?:age\s+)?\d{1,3}\s*,'
+    r'|,\s*(?:of|from)\s+[A-Z][A-Za-z.\'-]+(?:\s+[A-Z][A-Za-z.\'-]+){0,2}(?:,\s*[A-Z][A-Za-z.]+)?\s*,'
+    r'|\s+(?:of|from)\s+[A-Z][A-Za-z.\'-]+(?:\s+[A-Z][A-Za-z.\'-]+){0,2}(?:,\s*[A-Z][A-Za-z.]+)?\s*,?'
+    r'|,\s*[A-Z][A-Za-z.\'-]+(?:\s+[A-Z][A-Za-z.\'-]+){0,3}(?:,\s*(?:age\s+)?\d{1,3})?\s*,'
+    r')'
+)
+
+_REL_START_ACCUSED_VERB_RE = re.compile(
+    r'^\s*(?:who\s+)?'
+    r'(?:(?:also|allegedly|repeatedly|sexually|previously|subsequently|later|eventually|'
+    r'recently|today|yesterday|has\s+been|had\s+been|was|were|is|has|had)\s+){0,3}'
+    r'(?:arrested|charged|indicted|sentenced|convicted|plead(?:ed|s)?\s+guilty|'
+    r'pled\s+guilty|admitted|accused|prosecuted|jailed|imprisoned|found\s+guilty|'
+    r'detained|apprehended|booked|arraigned|faces\s+(?:up\s+to|charges|a\s+maximum|life|mandatory)|'
+    r'abused|molested|assaulted|exploited|raped|filmed|photographed|recorded|'
+    r'produced|victimized|trafficked|enticed|groomed|coerced|solicited)\b',
+    re.IGNORECASE,
+)
+
+_REL_OFFENSE_CONTEXT_RE = re.compile(
+    r'\b(?:abus(?:ed|ing)|molest(?:ed|ing)|assault(?:ed|ing)|exploit(?:ed|ing)|'
+    r'rap(?:ed|ing)|film(?:ed|ing)|photograph(?:ed|ing)|record(?:ed|ing)|'
+    r'videotap(?:ed|ing)|produc(?:ed|ing)|victimiz(?:ed|ing)|traffick(?:ed|ing)|'
+    r'entic(?:ed|ing)|groom(?:ed|ing)|coerc(?:ed|ing)|solicit(?:ed|ing)|sexually|'
+    r'pornography|csam|indecent|lewd|inappropriate|explicit|nude|naked|touch(?:ed|ing)|'
+    r'fondl(?:ed|ing)|penetrat(?:ed|ing)|sodomy|incest|abuse\s+of|'
+    r'exploitation\s+of|assault\s+of|molestation\s+of)\b',
+    re.IGNORECASE,
+)
+
+# Direct offense verb or offense-noun + preposition immediately before possessive
+# "his/her/their <kin>", e.g. "abusing his stepdaughter", "explicit images of her son".
+_REL_DIRECT_OFFENSE_PREFIX_RE = re.compile(
+    r'(?:'
+    r'(?:(?:sexually|repeatedly|secretly|illegally|unlawfully|forcibly)\s+)*'
+    r'(?:abus(?:ed|ing)|molest(?:ed|ing)|assault(?:ed|ing)|exploit(?:ed|ing)|'
+    r'rap(?:ed|ing)|film(?:ed|ing)|photograph(?:ed|ing)|record(?:ed|ing)|'
+    r'videotap(?:ed|ing)|captur(?:ed|ing)|produc(?:ed|ing)|victimiz(?:ed|ing)|'
+    r'traffick(?:ed|ing)|entic(?:ed|ing)|groom(?:ed|ing)|coerc(?:ed|ing)|'
+    r'solicit(?:ed|ing)|touch(?:ed|ing)|fondl(?:ed|ing)|penetrat(?:ed|ing)|'
+    r'sodomi[sz](?:ed|ing)|violat(?:ed|ing)|harass(?:ed|ing)|'
+    r'forc(?:ed|ing)|us(?:ed|ing)|direct(?:ed|ing)|instruct(?:ed|ing)|'
+    r'induc(?:ed|ing)|persuad(?:ed|ing)|lur(?:ed|ing)|drugg(?:ed|ing)|'
+    r'expos(?:ed|ing)\s+(?:himself|herself|themselves)\s+to)'
+    r'|'
+    r'(?:(?:sexual|sex|oral\s+sex|inappropriate(?:\s+sexual)?|lewd|indecent|child)\s+)?'
+    r'(?:abuse|molestation|assault|exploitation|rape|incest|trafficking|victimization|'
+    r'pornography|csam|liberties)\s+(?:of|involving|depicting|showing|with|against|on|upon|to)'
+    r'|'
+    r'(?:sex(?:ual)?|oral\s+sex|inappropriate(?:\s+sexual)?|lewd|indecent)\s+'
+    r'(?:acts?|conduct|contact|intercourse|offenses?|crimes?)\s+'
+    r'(?:with|against|on|upon|to|involving)'
+    r'|'
+    r'(?:sexually\s+explicit|explicit|nude|naked|lewd|indecent|inappropriate|'
+    r'pornographic|illicit|sexual|sex|covert|hidden[- ]camera|lascivious)\s+'
+    r'(?:[a-z-]+\s+){0,1}'
+    r'(?:images?|photos?|photographs?|pictures?|videos?|recordings?|files?|'
+    r'material|content|messages?|chats?)\s+'
+    r'(?:of|involving|depicting|showing|with|to)'
+    r')\s+(?:both\s+|one\s+of\s+|two\s+of\s+)?$',
+    re.IGNORECASE,
+)
+
+# Public appeals / advisory sentences where "their child" refers to the public's children.
+_REL_ADVISORY_RE = re.compile(
+    r'\b(?:anyone\s+who|if\s+you\s+(?:believe|suspect|think|know|have)|reason\s+to\s+believe|'
+    r'we\s+(?:urge|encourage|ask|remind)|'
+    r'(?:urged?|encourag(?:ed?|ing)|remind(?:ed|ing)?)\s+(?:all\s+|every\s+)?'
+    r'(?:parents?|families|guardians?|teachers?|the\s+public)|'
+    r'should\s+(?:call|contact|notify|report|speak|talk)|'
+    r'talk\s+(?:with|to)\s+(?:their|your)\s+children)\b',
+    re.IGNORECASE,
+)
+
+_REL_EARLIER_PERSON_RE = re.compile(
+    r'\b(?:mothers?|fathers?|parents?|wom[ae]n|girls?|girlfriend|paramour|reporting\s+party|s?he\s+reported)\b',
+    re.IGNORECASE,
+)
+
+_REL_LEGAL_ACCUSED_AFTER_RE = re.compile(
+    r'^(?:,\s*(?:age\s+)?\d{1,3}\s*,|\s+of\s+(?:two|three|four|five|\d+|(?:a|an|the)\s+[\w\s-]{1,20}))?\s*'
+    r'(?:was\s+|were\s+|has\s+been\s+|had\s+been\s+|is\s+)?'
+    r'(?:arrested|charged|indicted|sentenced|convicted|plead(?:ed|s)?\s+guilty|'
+    r'pled\s+guilty|admitted|accused|prosecuted|jailed|imprisoned|found\s+guilty|'
+    r'detained|apprehended|booked|arraigned|faces\s+charges)\b',
+    re.IGNORECASE,
+)
+
+_REL_NON_SUBJECT_PREFIX_RE = re.compile(
+    r'\b(?:paid|coerced|forced|convinced|persuaded|asked|told|induced|directed|'
+    r'instructed|enticed|lured|to|of|from|with|by|against)\s+(?:(?:a|an|the)\s+)?$',
+    re.IGNORECASE,
+)
+
+_VICTIM_NOUN_RE = (
+    r'(?:minor\s+|young\s+|child\s+|juvenile\s+|teenage\s+|\d+-year-old\s+)?'
+    r'(?:victim|child|girl|boy|minor|teen|teenager|juvenile|student|player|athlete)'
+)
+
+_KIN_TERMS = (
+    'father', 'mother', 'parent',
+    'brother', 'sister', 'sibling',
+    'uncle', 'aunt', 'cousin',
+    'teacher', 'coach',
+)
+_KIN_ALT = '|'.join(_KIN_TERMS)
+
+_ROLE_MODIFIERS = (
+    r'(?:(?:former|local|retired|ex-|volunteer|part-time|full-time|longtime|veteran|'
+    r'youth|school|high\s+school|middle\s+school|elementary(?:\s+school)?|junior\s+high|'
+    r'grade\s+school|public\s+school|private\s+school|christian\s+school|catholic\s+school|'
+    r'charter\s+school|preschool|kindergarten|daycare|substitute|special\s+education|'
+    r'\d+(?:st|nd|rd|th)[- ]grade|(?:first|second|third|fourth|fifth|sixth|seventh|eighth)[- ]grade|'
+    r'music|band|choir|piano|guitar|voice|vocal|drama|theater|theatre|art|math|science|'
+    r'english|history|gym|pe|physical\s+education|sunday\s+school|bible|church|sports|athletic|'
+    r'soccer|football|basketball|baseball|softball|swim(?:ming)?|track|volleyball|'
+    r'tennis|wrestling|hockey|ice\s+hockey|field\s+hockey|lacrosse|gymnastics|'
+    r'cheer(?:leading)?|dance|karate|martial\s+arts|taekwondo|boxing|golf|rugby|'
+    r'diving|skating|ski|cross[- ]country|water\s+polo|little\s+league|pee\s+wee|aau|'
+    r'travel|club|varsity|assistant|head|private|'
+    r'biological|adoptive|foster|step|older|younger|elder|half)\s+){0,4}'
+)
+
+# 1. Explicit victim-relative phrase tied to accused as subject, copula, or appositive:
+#    "the victim's father was arrested", "the biological father of the victim was indicted",
+#    "John Doe, the victim's uncle, pleaded guilty", "defendant was the child's mother".
+_REL_VICTIM_POSSESSIVE_RE = re.compile(
+    rf'\bthe\s+{_VICTIM_NOUN_RE}(?:\'s|’s)\s+(?:biological\s+|adoptive\s+|foster\s+|older\s+|younger\s+)?'
+    rf'(?P<rel>{_KIN_ALT})\b',
+    re.IGNORECASE,
+)
+
+_REL_OF_VICTIM_RE = re.compile(
+    rf'\b(?:the\s+)?(?:biological\s+|adoptive\s+|foster\s+|older\s+|younger\s+)?'
+    rf'(?P<rel>{_KIN_ALT})\s+of\s+the\s+{_VICTIM_NOUN_RE}\b',
+    re.IGNORECASE,
+)
+
+_REL_COPULA_VERB_RE = (
+    r'(?:(?:also|formerly|previously)\s+)?'
+    r'(?:(?:is|was)(?:\s+(?:also|formerly|previously))?'
+    r'(?:\s+(?:working|serving|employed)\s+as)?'
+    r'|(?:has|had)\s+been(?:\s+(?:working|serving|employed)\s+as)?'
+    r'|had\s+(?:worked|served|acted)\s+as'
+    r'|(?:served|worked|acted)\s+as)'
+)
+
+_REL_COPULA_RE = re.compile(
+    rf'\b(?:the\s+)?(?:defendant|accused|suspect|perpetrator|offender|man|woman|he|she)\s+'
+    rf'{_REL_COPULA_VERB_RE}\s+(?:the\s+|a\s+|an\s+)?'
+    rf'(?:{_VICTIM_NOUN_RE}(?:\'s|’s)\s+)?{_ROLE_MODIFIERS}(?P<rel>{_KIN_ALT})\b',
+    re.IGNORECASE,
+)
+
+# Proper-name copula for teacher/coach:
+# "John Doe was working as an elementary school teacher when he was arrested."
+# "John Doe is a tennis coach for children."
+_REL_PROPER_NAME_ROLE_COPULA_RE = re.compile(
+    rf'(?<![\'’]s\s)\b(?P<subj>[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z\'-]+){{0,2}})'
+    rf'(?:,\s*(?:age\s+)?\d{{1,3}}\s*,)?\s+'
+    rf'(?i:{_REL_COPULA_VERB_RE})\s+(?i:the\s+|a\s+|an\s+)'
+    rf'(?i:{_ROLE_MODIFIERS})(?P<rel>(?i:teacher|coach))\b'
+)
+
+_REL_NON_NAME_SUBJECTS = frozenset({
+    'the', 'a', 'an', 'this', 'that', 'these', 'those', 'who', 'whom', 'which', 'what',
+    'someone', 'anyone', 'everyone', 'nobody', 'police', 'authorities', 'investigators',
+    'prosecutors', 'officials', 'victim', 'victims', 'witness', 'witnesses', 'mother',
+    'father', 'parent', 'parents', 'wife', 'husband', 'sister', 'brother', 'daughter',
+    'son', 'child', 'children', 'girl', 'boy', 'minor', 'student', 'teacher', 'coach',
+    'officer', 'detective', 'agent', 'deputy', 'trooper', 'sergeant', 'captain',
+    'lieutenant', 'judge', 'attorney', 'chief', 'sheriff', 'inspector', 'special',
+    'undercover', 'federal', 'state', 'local', 'former', 'when', 'while', 'after',
+    'before', 'because', 'although', 'however', 'during', 'according', 'there', 'here',
+})
+
+_REL_NON_ACCUSED_TITLE_PREFIX_RE = re.compile(
+    r'(?:\b(?:officer|detective|det\.|sgt\.|lt\.|capt\.|agent|deputy|trooper|judge|'
+    r'prosecutor|attorney|victim|witness|mother|father|parent|wife|husband|sister|'
+    r'brother|aunt|uncle|grandmother|grandfather),?\s*|[\'’]s\s+)$',
+    re.IGNORECASE,
+)
+
+# 2. Noun-role phrasing for teacher/coach (avoids verb "would coach her"):
+#    "Middle school teacher sentenced to 30 years in federal prison."
+#    "a youth soccer coach was arrested", "John Doe, a high school teacher, was sentenced",
+#    "his position as a teacher/coach".
+_REL_ROLE_SUBJECT_RE = re.compile(
+    rf'(?:^|\b(?:a|an|the|former|local)\s+){_ROLE_MODIFIERS}(?P<rel>teacher|coach)\b',
+    re.IGNORECASE,
+)
+
+_REL_HEADLINE_LOC_ROLE_RE = re.compile(
+    rf'^(?P<loc>[A-Z][A-Za-z.-]+(?:\s+[A-Z][A-Za-z.-]+)?)\s+'
+    rf'(?i:{_ROLE_MODIFIERS})(?P<rel>(?i:teacher|coach))\b'
+)
+
+_REL_POSITION_AS_RE = re.compile(
+    rf'\b(?:position|role|authority|trust|job|work|employment)\s+as\s+(?:a|an|the)\s+'
+    rf'{_ROLE_MODIFIERS}(?P<rel>{_KIN_ALT})\b',
+    re.IGNORECASE,
+)
+
+# 3. Possessive victim kinship tied to accused in an offense context:
+#    "abused his 10-year-old daughter" -> father, "exploited her son" -> mother,
+#    "abused their child" -> parent, "molested his younger sister" -> brother,
+#    "abused his niece" -> uncle, "abused her nephew" -> aunt, "abused his cousin" -> cousin.
+_REL_POSSESSIVE_VICTIM_RE = re.compile(
+    r'\b(?P<pron>his|her|their)\s+'
+    r'(?:own\s+|biological\s+|adoptive\s+|foster\s+|young(?:er)?\s+|minor\s+|'
+    r'juvenile\s+|teenage\s+|infant\s+|toddler\s+|\d+-year-old\s+){0,3}'
+    r'(?P<target>daughters?|sons?|child(?:ren)?|stepdaughters?|stepsons?|stepchild(?:ren)?|'
+    r'sisters?|brothers?|siblings?|nieces?|nephews?|cousins?)\b'
+    r'(?![\s-]+(?:porn|sex|abuse|exploit|victim|erotica))'
+    r'(?![\'’]s\b)',
+    re.IGNORECASE,
+)
+
+_REL_STRANGER_RE = re.compile(
+    r'\b(?:(?:defendant|accused|suspect|perpetrator|offender|he|she)\s+(?:was|is)\s+'
+    r'(?:a\s+)?(?:complete\s+|total\s+)?stranger\b|'
+    r'\b(?:complete\s+|total\s+)?stranger\s+to\s+the\s+(?:victim|child|girl|boy|minor|family)\b)',
+    re.IGNORECASE,
+)
+
+
+def _map_possessive_target(pronoun: str, target: str) -> str:
+    p = pronoun.lower()
+    t = target.lower()
+    if t in (
+        'daughter', 'daughters', 'son', 'sons', 'child', 'children',
+        'stepdaughter', 'stepdaughters', 'stepson', 'stepsons', 'stepchild', 'stepchildren',
+    ):
+        if p == 'his':
+            return 'father'
+        if p == 'her':
+            return 'mother'
+        return 'parent'
+    if t in ('sister', 'sisters', 'brother', 'brothers', 'sibling', 'siblings'):
+        if p == 'his':
+            return 'brother'
+        if p == 'her':
+            return 'sister'
+        return 'sibling'
+    if t in ('niece', 'nieces', 'nephew', 'nephews'):
+        if p == 'his':
+            return 'uncle'
+        if p == 'her':
+            return 'aunt'
+        return 'unknown'
+    if t in ('cousin', 'cousins'):
+        return 'cousin'
+    return 'unknown'
+
+
+def _clause_around(sentence: str, start: int, end: int) -> tuple[str, str]:
+    """Return (before, after) within the local clause around a match."""
+    before_full = sentence[:start]
+    after_full = sentence[end:]
+    boundary = r'(?:;|,\s*(?:and|but|while|after|when|because|who|leading)\b|\b(?:after|when|because|before|while)\b)'
+    clause_break = re.search(rf'{boundary}(?!.*{boundary})', before_full, re.IGNORECASE)
+    before = before_full[clause_break.end():] if clause_break else before_full
+    after_break = re.search(boundary, after_full, re.IGNORECASE)
+    after = after_full[:after_break.start()] if after_break else after_full
+    return before, after
+
+
+def _after_has_immediate_accused_verb(after: str) -> bool:
+    """True when an accused/offense verb immediately follows a subject/appositive."""
+    rest = _REL_OPTIONAL_SUBJECT_APPOSITIVE_RE.sub('', after, count=1)
+    return bool(_REL_START_ACCUSED_VERB_RE.match(rest))
+
+
+def _has_unaccused_earlier_person(before: str) -> bool:
+    """True when an earlier mother, girlfriend or reporter is not the person arrested/charged."""
+    for pm in _REL_EARLIER_PERSON_RE.finditer(before):
+        prefix = before[:pm.start()]
+        suffix = before[pm.end():]
+        if _REL_NON_SUBJECT_PREFIX_RE.search(prefix):
+            return True
+        if not _REL_LEGAL_ACCUSED_AFTER_RE.match(suffix):
+            return True
+    return False
+
+
+def _match_grounded_in_sentence(sentence: str) -> Optional[str]:
+    # Check copula patterns: "the defendant was the victim's father / a youth coach"
+    for m in _REL_COPULA_RE.finditer(sentence):
+        before = sentence[:m.start()]
+        after = sentence[m.end():]
+        if _REL_UNDERCOVER_RE.search(before) or _REL_REPORTER_ACTION_RE.match(after):
+            continue
+        return m.group('rel').lower()
+
+    # Check proper-name copula for teacher/coach:
+    # "John Doe was working as an elementary school teacher..." / "John Doe is a tennis coach..."
+    if not _REL_ADVISORY_RE.search(sentence):
+        for m in _REL_PROPER_NAME_ROLE_COPULA_RE.finditer(sentence):
+            subj_first = m.group('subj').split()[0].lower()
+            if subj_first in _REL_NON_NAME_SUBJECTS:
+                continue
+            before = sentence[:m.start()]
+            after = sentence[m.end():]
+            if _REL_UNDERCOVER_RE.search(before) or _REL_REPORTER_ACTION_RE.match(after):
+                continue
+            if _REL_NON_ACCUSED_TITLE_PREFIX_RE.search(before):
+                continue
+            return m.group('rel').lower()
+
+    # Check "position/role/trust as a teacher/coach/..."
+    for m in _REL_POSITION_AS_RE.finditer(sentence):
+        before = sentence[:m.start()]
+        if _REL_UNDERCOVER_RE.search(before):
+            continue
+        return m.group('rel').lower()
+
+    # Check "the victim's <rel>" and "<rel> of the victim" with immediate accused verb
+    for pattern in (_REL_VICTIM_POSSESSIVE_RE, _REL_OF_VICTIM_RE):
+        for m in pattern.finditer(sentence):
+            before, after = _clause_around(sentence, m.start(), m.end())
+            if _REL_UNDERCOVER_RE.search(sentence[:m.start()]):
+                continue
+            if _REL_REPORTER_ACTION_RE.match(after):
+                continue
+            is_appositive = bool(re.search(r',\s*$', before)) and bool(re.match(r'\s*,', after))
+            after_for_verb = after.lstrip(' ,') if is_appositive else after
+            if _after_has_immediate_accused_verb(after_for_verb):
+                return m.group('rel').lower()
+
+    # Check noun-role teacher/coach directly tied to an immediate accused verb
+    for m in _REL_ROLE_SUBJECT_RE.finditer(sentence):
+        before, after = _clause_around(sentence, m.start(), m.end())
+        if _REL_UNDERCOVER_RE.search(sentence[:m.start()]):
+            continue
+        if _REL_REPORTER_ACTION_RE.match(after):
+            continue
+        is_appositive = bool(re.search(r',\s*$', before)) and bool(re.match(r'\s*,', after))
+        after_for_verb = after.lstrip(' ,') if is_appositive else after
+        if _after_has_immediate_accused_verb(after_for_verb):
+            return m.group('rel').lower()
+
+    # Check location-prefixed headline teacher/coach: "Texas middle school teacher sentenced..."
+    m = _REL_HEADLINE_LOC_ROLE_RE.match(sentence)
+    if m:
+        loc_first = m.group('loc').split()[0].lower()
+        after = sentence[m.end():]
+        if (
+            loc_first not in _REL_NON_NAME_SUBJECTS
+            and not _REL_UNDERCOVER_RE.search(sentence[:m.start()])
+            and not _REL_REPORTER_ACTION_RE.match(after)
+            and _after_has_immediate_accused_verb(after)
+        ):
+            return m.group('rel').lower()
+
+    # Check possessive victim kinship directly preceded by an offense phrase:
+    # "abused his 10-year-old daughter", "explicit images of her daughter"
+    if (
+        _REL_OFFENSE_CONTEXT_RE.search(sentence)
+        and not _REL_UNDERCOVER_RE.search(sentence)
+        and not _REL_ADVISORY_RE.search(sentence)
+    ):
+        for m in _REL_POSSESSIVE_VICTIM_RE.finditer(sentence):
+            before = sentence[:m.start()]
+            if not _REL_DIRECT_OFFENSE_PREFIX_RE.search(before):
+                continue
+            if _has_unaccused_earlier_person(before):
+                continue
+            mapped = _map_possessive_target(m.group('pron'), m.group('target'))
+            if mapped != 'unknown':
+                return mapped
+
+    # Check explicit stranger relationship to the victim
+    if _REL_STRANGER_RE.search(sentence) and not _REL_UNDERCOVER_RE.search(sentence):
+        return 'stranger'
+
+    return None
+
+
 def extract_relationship(case: Dict[str, Any]) -> Optional[str]:
     """
-    Extract relationship to victim.
-    Patterns: "father", "mother", "brother", "sister", "uncle", "aunt", "cousin", "stranger", "teacher", "coach"
-    Defaults to "unknown" when no kin/teacher/coach language is detected (not the same as stranger).
-    Note: "biological father" is extracted as "father" (same as "mother").
+    Extract the accused's relationship to the victim when grounded in a sentence
+    tying the relationship to the accused (not a reporting relative, undercover
+    officer persona, or verb use such as "would coach her").
+    Defaults to "unknown" when no accused-to-victim relationship is established.
     """
     case_text = case.get('case_text', '')
     if not case_text:
         return 'unknown'
-    
-    # Check for family relationships (father, mother, parent)
-    # Note: "biological father" is extracted as "father" (removed biological prefix)
-    if re.search(r'\bfather\b', case_text, re.IGNORECASE):
-        return 'father'
-    if re.search(r'\bmother\b', case_text, re.IGNORECASE):
-        return 'mother'
-    if re.search(r'\bparent\b', case_text, re.IGNORECASE):
-        return 'parent'
-    
-    # Check for siblings
-    if re.search(r'\bbrother\b', case_text, re.IGNORECASE):
-        return 'brother'
-    if re.search(r'\bsister\b', case_text, re.IGNORECASE):
-        return 'sister'
-    if re.search(r'\bsibling\b', case_text, re.IGNORECASE):
-        return 'sibling'
-    
-    # Check for extended family
-    if re.search(r'\buncle\b', case_text, re.IGNORECASE):
-        return 'uncle'
-    if re.search(r'\baunt\b', case_text, re.IGNORECASE):
-        return 'aunt'
-    if re.search(r'\bcousin\b', case_text, re.IGNORECASE):
-        return 'cousin'
-    
-    # Check for teacher
-    if re.search(r'\bteacher\b', case_text, re.IGNORECASE):
-        return 'teacher'
 
-    # Check for coach
-    if re.search(r'\bcoach\b', case_text, re.IGNORECASE):
-        return 'coach'
-    
-    # Check for stranger (explicit mention)
-    if re.search(r'\bstranger\b', case_text, re.IGNORECASE):
-        return 'stranger'
-    
-    # No kin/teacher language detected — do not assume stranger
+    for sentence in _REL_SENTENCE_SPLIT_RE.split(case_text.strip()):
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+        rel = _match_grounded_in_sentence(sentence)
+        if rel:
+            return rel
+
     return 'unknown'
 
 
@@ -1738,6 +2073,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("BitTorrent", r"\bBitTorrent\b"),
     ("LimeWire", r"\bLimeWire\b|\bLime\s*Wire\b"),
     ("Kazaa", r"\bKazaa\b"),
+    ("Gigatribe", r"\bGigaTribe\b"),
     # Anonymization — context-required; no bare \bTor\b (avoids senator/director/factor substrings)
     (
         "Tor",
@@ -1768,6 +2104,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Freenet", r"\bFreenet\b"),
     ("LiveMe", r"\bLive\.?Me\b"),
     ("Viber", r"\bViber\b"),
+    ("Google Hangouts", r"\bGoogle\s+Hangouts?\b"),
     # Generics (after named brands)
     ("online", r"\bonline\b"),
     (
@@ -2252,6 +2589,45 @@ def _is_junk_prosecution_charge(charge: str) -> bool:
     return False
 
 
+# Where a charge ends when no comma or period does it: the judge, the date, the court, the next clause.
+_CHARGE_TAIL_RE = re.compile(
+    r"\s+(?:"
+    r"(?:before|after|following|announced|today|yesterday|stemming|arising|according\s+to|filed|pending"
+    r"|as\s+well\s+as|as\s+part\s+of|in\s+con(?:nection|junction)\s+with|related\s+to\s+(?:his|her|their)"
+    r"|for\s+(?:his|her|their)|(?:to|of|for|on|in)\s+which\s+(?:he|she|they)|which\s+(?:he|she|they|was|were|are))\b"
+    r"|against(?=\s*$|\s+(?:him|her|them)\b|\s+(?!Child|Minor|Nature|Person)(?-i:[A-Z][a-z]))"
+    r"|(?:by|in\s+front\s+of)\s+(?:[\w.]+\s+){0,4}(?:judge|jury|court|attorney)\b"
+    r"|(?:and\s+)?(?:(?:he|she|they)\s+)?(?<!who )(?<!which )(?<!that )(?:was|were|is|are|has|had|will|faces)\b"
+    r"|and\s+(?:his|her|their|he|she|they|sentenced|remanded|ordered|admitted|then|also)\b"
+    r"|(?:(?:from|on|in|between|since)\s+)+(?:or\s+about\s+)?(?:(?:19|20)\d\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+    r"|(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?|may\s+\d)\b"
+    r"|in\s+(?:[\w.]+\s+){0,4}(?:court|county|jury\s+trial)\b"
+    r").*$",
+    re.IGNORECASE,
+)
+# "two counts before Judge ...", "both counts on Tuesday": what follows the number is not a charge.
+_NOT_A_CHARGE_RE = re.compile(
+    r"(?:before|after|against|in|on|at|by|with|from|to|and|or|was|were|is|are|he|she|they|which|who|said|sentenced"
+    r"|stemming|arising|that|alleg(?:ed|ing)\s+that|information\s+which|charging\s+documents"
+    r"|each|(?:the\s+)?(?:\w+\s+)?(?:indictment|complaint))\b",
+    re.IGNORECASE,
+)
+# Without "of" ("5 counts sexual abuse"), the next words are a charge only when they name an offense.
+_OFFENSE_WORD_RE = re.compile(
+    r"child|minor|juvenile|sex|porn|abus|exploit|possess|distribut|produc|receiv|receipt|traffick|assault|rape|sodomy|molest|indecen"
+    r"|obscen|lewd|solicit|entic|luring|groom|coerc|transport|transmi|disseminat|pander|promot|conspir|kidnap|murder|weapon|firearm"
+    r"|drug|batter|burglar|theft|fraud|stalk|harass|extort|voyeur|endanger|neglect|cruelty|incest|felony|misdemeanor|class\s|degree"
+    r"|offen[cs]|violat|attempt|unlawful|illegal|criminal|computer|register|brib|obstruct|tamper|robbery|larceny|corrupt|furnish",
+    re.IGNORECASE,
+)
+
+
+def _trim_charge_tail(charge: str) -> str:
+    """'possession of X before Judge Y' -> 'possession of X'."""
+    charge = re.sub(r"^for\s+", "", charge, flags=re.IGNORECASE)
+    return re.sub(r"(?:\s+(?:and|or)|[\s(\u2013\u2014-])+$", "", _CHARGE_TAIL_RE.sub("", charge))
+
+
 # Terminal-stage-wins precedence (low → high). If text mentions both
 # "arrested" and "convicted", booking_status becomes "convicted".
 #
@@ -2280,9 +2656,24 @@ _PROSECUTION_STATUS_PRECEDENCE: Tuple[Tuple[int, str, str], ...] = (
     ),
 )
 
+# Counts written as words ("five counts") read like digits, up to twenty.
+_COUNT_NUMBER_WORDS = {
+    word: n
+    for n, word in enumerate(
+        "one two three four five six seven eight nine ten eleven twelve thirteen "
+        "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(),
+        start=1,
+    )
+}
+
 # "N count(s) [of] CHARGE" — stop at newline (not comma-only) to avoid swallowing bylines.
+# "Lying to an officer, one count" ends a line: a next line with a capital is another entry of the list.
+# A charge also ends where the next count starts ("... and two counts of ...").
+# A hyphen before the number blocks "ninety-nine counts" from matching "nine counts".
+_COUNT_NUMBER = r'(?:\d+|' + '|'.join(_COUNT_NUMBER_WORDS) + r')'
 _CHARGE_COUNT_RE = re.compile(
-    r'(\d+)\s+counts?\s+(?:of\s+)?([^\n,;]+?)(?=\s*(?:,|\.|;|\n|$))',
+    r'(?<![\w-])(' + _COUNT_NUMBER + r')(?:\s*\(\d+\))?\s+counts?(?:\s+(?P<of>(?:each\s+)?of\s+)|[ \t]+|[ \t]*\n[ \t]*(?=(?-i:[a-z])))(?P<charge>[^\n,;]+?)'
+    r'(?=\s*(?:,|\.|;|\n|$)|\s+and\s+' + _COUNT_NUMBER + r'(?:\s*\(\d+\))?\s+counts?\b)',
     re.IGNORECASE,
 )
 
@@ -2346,7 +2737,10 @@ _SENTENCE_DURATION_RES: Tuple[re.Pattern, ...] = (
     re.compile(r'\bmandatory\s+minimum(?:\s+sentence)?\b', re.I),
     re.compile(r'\b\d{1,3}\s+(?:years?|yrs?)\b', re.I),
     re.compile(r'\b\d{1,3}\s+months?\b', re.I),
-    re.compile(r'\$\s*[\d,]+(?:\.\d{2})?', re.I),
+    re.compile(
+        r'\$\s*\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?',
+        re.I,
+    ),
     re.compile(r'\bprobation\b', re.I),
     re.compile(r'\bsupervised\s+release\b', re.I),
 )
@@ -2517,13 +2911,34 @@ def _extract_prosecution_status(case_text: str) -> Optional[str]:
     return best_status
 
 
+def cut_charges_at_people(charges: List[Dict[str, Any]], person_names: List[str]) -> List[Dict[str, Any]]:
+    """A charge ends where a person of the release is named ("possession of X [name] of [town]")."""
+    names, surnames = set(), set()
+    for name in person_names:
+        words = re.sub(r"\s+", " ", name).strip().split(" ")
+        if len(words) < 2 or _OFFENSE_WORD_RE.search(name):
+            continue
+        names.add(" ".join(words))
+        if len(words[-1]) > 3:
+            surnames.add(words[-1])
+    if not names:
+        return charges
+    any_of = lambda values: "|".join(re.escape(v) for v in sorted(values, key=len, reverse=True)) or r"(?!)"
+    at_name = re.compile(
+        rf"(?:^|\s+)(?:(?:and|by|against|of|to|that|for)\s+)?(?:{any_of(names)})\b.*$"
+        rf"|(?:\s+(?:and|by|against|that|which)\s+|^(?:charge\s+)?)(?:{any_of(surnames)})(?:\s+(?:with|allegedly)\b.*)?$"
+    )
+    out = [{**c, "charge": _trim_charge_tail(at_name.sub("", c["charge"]))} for c in charges]
+    return [c for c in out if not _is_junk_prosecution_charge(c["charge"])]
+
+
 def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
     charges: List[Dict[str, Any]] = []
     seen: set = set()
 
     def _add(count: int, charge: str) -> None:
-        charge = _normalize_prosecution_charge_text(charge)
-        if _is_junk_prosecution_charge(charge):
+        charge = _trim_charge_tail(_normalize_prosecution_charge_text(charge))
+        if _is_junk_prosecution_charge(charge) or _NOT_A_CHARGE_RE.match(charge):
             return
         key = (count, charge.lower())
         if key in seen:
@@ -2532,22 +2947,28 @@ def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
         charges.append({'count': count, 'charge': charge})
 
     for match in _CHARGE_COUNT_RE.finditer(case_text):
+        word = match.group(1).lower()
         try:
-            _add(int(match.group(1)), match.group(2))
+            number = _COUNT_NUMBER_WORDS.get(word) or int(word)
+            if match.group("of") or _OFFENSE_WORD_RE.search(match.group("charge")):
+                _add(number, match.group("charge"))
         except (ValueError, IndexError):
             continue
 
     bare_text = _text_without_program_boilerplate(case_text)
     for pattern, label in _BARE_CHARGE_PHRASES:
         if pattern.search(bare_text):
+            # A charge already counted with its number is not a second count of 1.
+            if any(c["charge"].lower() == label.lower() for c in charges):
+                continue
             _add(1, label)
 
     # A shorter phrase inside a longer one is the same charge, not a second count.
     return [
         c for c in charges
         if not any(
-            c["charge"].lower() != other["charge"].lower()
-            and c["charge"].lower() in other["charge"].lower()
+            (c["charge"].lower() != other["charge"].lower() and c["charge"].lower() in other["charge"].lower())
+            or (c["count"] == 1 and c["charge"].lower() == other["charge"].lower() and other["count"] > 1)
             for other in charges
         )
     ]
@@ -2777,12 +3198,17 @@ def extract_severity(case: Dict[str, Any]) -> List[str]:
         except (ValueError, IndexError):
             continue
     
-    # Extract "X year old" patterns - check if age < 12
-    age_pattern = r'(\d+)\s+year\s+old'
+    # Extract "X year old" / "X-year-old" / "X years old" patterns (digits or words) - check if age < 12
+    word_ages = {
+        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+        "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    }
+    age_pattern = r'\b(?<!ty[\s-])(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven)[\s-]+years?[\s-]+old'
     age_matches = re.finditer(age_pattern, case_text, re.IGNORECASE)
     for match in age_matches:
         try:
-            age = int(match.group(1))
+            raw = match.group(1).lower()
+            age = word_ages[raw] if raw in word_ages else int(raw)
             if age < 12:
                 has_under_12 = True
         except (ValueError, IndexError):

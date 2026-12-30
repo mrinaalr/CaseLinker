@@ -290,15 +290,6 @@ def facet_order_subset(
     return sub if sub else list(base)
 
 
-def distinct_primary_buckets(
-    cases: List[Dict[str, Any]],
-    field_key: str,
-) -> List[str]:
-    """Sorted unique primary_bucket values for one field across cases (∅ last among empties)."""
-    seen = {primary_bucket(c, field_key) for c in cases}
-    return sorted(seen, key=lambda x: (x == EMPTY_BUCKET, x.upper()))
-
-
 def distinct_field_values(
     cases: List[Dict[str, Any]],
     field_key: str,

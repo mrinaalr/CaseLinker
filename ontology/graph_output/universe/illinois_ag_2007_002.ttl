@@ -1,179 +1,202 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
+@prefix cacontology-production: <https://cacontology.projectvic.org/production#> .
+@prefix cacontology-registry: <https://cacontology.projectvic.org/sex-offender-registry#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/core#> .
-@prefix ns4: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns5: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns6: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002> a ns1:CACInvestigation,
-        ns3:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/assessment/semantic/registered-sex-offender> a cac-core:AssessmentResult ;
+    rdfs:label "semantic similarity · registered_sex_offender" ;
+    dcterms:subject cacontology-registry:RegisteredSexOffender ;
+    cac-core:assesses <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/narrative> ;
+    cac-core:hasConfidence 0.4531 ;
+    cac-core:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/role/offender/1/has-role> a uco-core:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/pacer_doj_ceos_2009_002/press/illinois_ag_2007_002> a uco-core:Relationship ;
+    rdfs:label "same defendant and place" ;
+    uco-core:isDirectional false ;
+    uco-core:kindOfRelationship "Related_To" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/pacer_doj_ceos_2009_002> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002> .
+
+<https://w3id.org/caselinker/resource/agency/attorney-generals-office-il-unverified> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:StateAgency ;
+    rdfs:label "Attorney General's Office" ;
+    uco-core:name "Attorney General's Office" .
+
+<https://w3id.org/caselinker/resource/agency/granite-city-police-department-il> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:LocalAgency ;
+    rdfs:label "Granite City Police Department" ;
+    dcterms:identifier "ori:IL0600700" ;
+    uco-core:name "Granite City Police Department" .
+
+<https://w3id.org/caselinker/resource/agency/icac> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    uco-core:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/illinois-high-tech-crimes-bureau> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:LocalAgency ;
+    rdfs:label "Illinois High Tech Crimes Bureau" ;
+    uco-core:name "Illinois High Tech Crimes Bureau" .
+
+<https://w3id.org/caselinker/resource/agency/madison-county-sheriff-s-office-il> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:LocalAgency ;
+    rdfs:label "Madison County Sheriff's Office" ;
+    dcterms:identifier "ori:IL0600000" ;
+    uco-core:name "Madison County Sheriff's Office" .
+
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case illinois_ag_2007_002" ;
-    dcterms:created "2026-12-26T14:22:08.889694"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:08:26.134633"^^xsd:dateTime ;
     dcterms:date "2007-08-31"^^xsd:date ;
     dcterms:identifier "illinois_ag_2007_002" ;
-    dcterms:modified "2026-12-26T14:22:08.889694"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:08:26.134633"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/provenance> ;
     dcterms:publisher "ILLINOIS AG" ;
+    dcterms:relation <https://w3id.org/caselinker/resource/case/pacer_doj_ceos_2009_002> ;
     dcterms:source <https://illinoisattorneygeneral.gov/News-Room/2006-2018-Press-Archive/200708-31%20My%20Space%20Sex%20Offender%20Arrested.pdf> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/edwardsville-city-il>,
         <https://w3id.org/caselinker/resource/location/granite-city-city-il>,
         <https://w3id.org/caselinker/resource/location/illinois-il>,
         <https://w3id.org/caselinker/resource/location/madison-county-il> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/phase/charged> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/phase/charged> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/distribution>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/phase/charged> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/phase/charged> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/distribution>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/possession>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/production>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/step/search-warrant> ;
-    ns5:involvesAgency <https://w3id.org/caselinker/resource/agency/attorney-generals-office-il-unverified>,
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/attorney-generals-office-il-unverified>,
         <https://w3id.org/caselinker/resource/agency/granite-city-police-department-il>,
         <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/illinois-high-tech-crimes-bureau>,
         <https://w3id.org/caselinker/resource/agency/madison-county-sheriff-s-office-il> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/person/offender/1>,
+    uco-core:object <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/myspace>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/assessment/semantic/registered-sex-offender> a ns3:AssessmentResult ;
-    rdfs:label "semantic similarity · registered_sex_offender" ;
-    dcterms:subject <https://cacontology.projectvic.org/sex-offender-registry#RegisteredSexOffender> ;
-    ns3:assesses <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/narrative> ;
-    ns3:hasConfidence 0.4531 ;
-    ns3:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "solicitation of CSAM (Class 1 Felony)" ;
+    skos:altLabel "solicitation of Child Pornography (Class 1 Felony)" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/role/offender/1/has-role> a ns2:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/role/offender/1> .
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/2> a cacontology-legal-outcomes:CSAM_Production,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "production of CSAM" ;
+    skos:altLabel "production of Child Pornography" .
 
-<https://w3id.org/caselinker/resource/agency/attorney-generals-office-il-unverified> a ns3:OrganizationLikeEntity,
-        ns5:StateAgency ;
-    rdfs:label "Attorney General's Office" ;
-    ns2:name "Attorney General's Office" .
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/3> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Aggravated Sexual Abuse (Class 2 Felony)" .
 
-<https://w3id.org/caselinker/resource/agency/granite-city-police-department-il> a ns3:OrganizationLikeEntity,
-        ns5:LocalAgency ;
-    rdfs:label "Granite City Police Department" ;
-    dcterms:identifier "ori:IL0600700" ;
-    ns2:name "Granite City Police Department" .
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/4> a cacontology-legal-outcomes:CSAM_Distribution,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "distribution of CSAM" ;
+    skos:altLabel "distribution of child pornography" .
 
-<https://w3id.org/caselinker/resource/agency/icac> a ns3:OrganizationLikeEntity,
-        ns5:FederalAgency ;
-    rdfs:label "ICAC Task Force" ;
-    skos:altLabel "ICAC" ;
-    ns2:name "ICAC Task Force" .
-
-<https://w3id.org/caselinker/resource/agency/illinois-high-tech-crimes-bureau> a ns3:OrganizationLikeEntity,
-        ns5:LocalAgency ;
-    rdfs:label "Illinois High Tech Crimes Bureau" ;
-    ns2:name "Illinois High Tech Crimes Bureau" .
-
-<https://w3id.org/caselinker/resource/agency/madison-county-sheriff-s-office-il> a ns3:OrganizationLikeEntity,
-        ns5:LocalAgency ;
-    rdfs:label "Madison County Sheriff's Office" ;
-    dcterms:identifier "ori:IL0600000" ;
-    ns2:name "Madison County Sheriff's Office" .
-
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/1> a ns4:CSAM_Possession,
-        ns4:CriminalCharge ;
-    rdfs:label "possession of" .
-
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/2> a ns4:CSAM_Distribution,
-        ns4:CriminalCharge ;
-    rdfs:label "distribution of child pornography" .
-
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/3> a ns4:CSAM_Production,
-        ns4:CriminalCharge ;
-    rdfs:label "production of child pornography" .
-
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/4> a ns4:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/5> a cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child exploitation" ;
-    dcterms:subject ns1:ChildSexualAbuseEvent .
+    dcterms:subject cacontology:ChildSexualAbuseEvent .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/distribution> a ns3:Event,
-        ns4:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/distribution> a cac-core:Event,
+        cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/possession> a ns1:CSAMIncident,
-        ns3:Event ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/production> a ns3:Event,
-        <https://cacontology.projectvic.org/production#ProductionOffense> ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/event/production> a cac-core:Event,
+        cacontology-production:ProductionOffense ;
     rdfs:label "Production Offense · event/production" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/legal-proceeding> a ns3:Event,
-        ns3:LegalEvent,
-        ns4:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): Madison County Jail" ;
-    ns4:chargeCount "15"^^xsd:nonNegativeInteger ;
-    ns4:hasCharge <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/1>,
+    cacontology-legal-outcomes:chargeCount "28"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/1>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/2>,
         <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/3>,
-        <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/4> .
+        <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/4>,
+        <https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/charge/5> .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/role/offender/1> a ns4:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/step/search-warrant> a ns3:Event,
-        ns3:InvestigativeAction ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/step/search-warrant> a cac-core:Event,
+        cac-core:InvestigativeAction ;
     rdfs:label "search warrant" .
 
-<https://w3id.org/caselinker/resource/location/edwardsville-city-il> a ns3:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/edwardsville-city-il> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Edwardsville city" ;
     dcterms:identifier "fips:1722697" ;
     skos:altLabel "Edwardsville" ;
-    ns2:name "Edwardsville city" .
+    uco-core:name "Edwardsville city" .
 
-<https://w3id.org/caselinker/resource/location/granite-city-city-il> a ns3:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/granite-city-city-il> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Granite City city" ;
     dcterms:identifier "fips:1730926" ;
     skos:altLabel "Granite City" ;
-    ns2:name "Granite City city" .
+    uco-core:name "Granite City city" .
 
-<https://w3id.org/caselinker/resource/location/illinois-il> a ns3:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/illinois-il> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Illinois" ;
     dcterms:identifier "fips:17" ;
-    ns2:name "Illinois" .
+    uco-core:name "Illinois" .
 
-<https://w3id.org/caselinker/resource/location/madison-county-il> a ns3:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/madison-county-il> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Madison County" ;
     dcterms:identifier "fips:17119" ;
-    ns2:name "Madison County" .
+    uco-core:name "Madison County" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns3:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns6:platformType "generic-tag" ;
-    ns2:name "internet" .
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "internet" .
 
-<https://w3id.org/caselinker/resource/platform/myspace> a ns3:DigitalSystemEntity,
-        ns6:SocialMediaPlatform ;
+<https://w3id.org/caselinker/resource/platform/myspace> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:SocialMediaPlatform ;
     rdfs:label "MySpace" ;
-    ns6:platformType "legacy" ;
-    ns2:name "MySpace" .
+    cacontology-platforms:platformType "legacy" ;
+    uco-core:name "MySpace" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns3:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns6:platformType "generic-tag" ;
-    ns2:name "online" .
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "online" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/phase/charged> a ns1:LegalProcessPhase,
-        ns3:Phase ;
+<https://w3id.org/caselinker/resource/case/illinois_ag_2007_002/phase/charged> a cacontology:LegalProcessPhase,
+        cac-core:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
+
+<https://w3id.org/caselinker/resource/case/pacer_doj_ceos_2009_002> a cac-core:EnduringEntity ;
+    rdfs:label "Case pacer_doj_ceos_2009_002" ;
+    dcterms:identifier "pacer_doj_ceos_2009_002" .
 

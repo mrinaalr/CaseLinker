@@ -2962,24 +2962,6 @@ class CaseToCAC:
             )
         return [merged[k] for k in order]
 
-    @classmethod
-    def classify_charge_string(cls, charge_str: str) -> Tuple[str, str]:
-        """
-        Classify a charge string for audits (no graph side effects).
-
-        Returns (short class name, match kind) where kind is 'pattern',
-        'generic_cluster', 'generic', or 'empty'.
-        """
-        if not charge_str or not str(charge_str).strip():
-            return ("—", "empty")
-        lower = re.sub(r'\s+', ' ', str(charge_str).lower()).strip()
-        for pattern, class_uri, cluster in CHARGE_MATCH_RULES:
-            if pattern.lower() in lower:
-                if cluster:
-                    return (f"CriminalCharge:{cluster}", "generic_cluster")
-                return (class_uri.split("#")[-1], "pattern")
-        return ("CriminalCharge", "generic")
-
     @staticmethod
     def _match_sentence(sent_str: str) -> URIRef:
         """Match a sentence string to a CAC sentence class."""

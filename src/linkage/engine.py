@@ -9,8 +9,10 @@ Fellegi–Sunter weights turn each field into agree, disagree, or missing. A
 missing field adds nothing. The same district and the same office-prefixed
 docket is a deterministic same-proceeding link. A docket number with no
 resolved district is only a weighted comparison, and that pair cannot rise
-above possible_link. A bare number with no office prefix is not used: districts
-reuse numbers.
+above possible_link. A number printed with no office (``22-cr-61``) is weaker,
+because two offices in one district can reuse it: the same district and a
+shared such number is a possible_link, never same_proceeding, and it is flagged
+``shared_number_without_office``.
 
 State and publication date define the block, so they are not comparison
 fields: inside the block almost every pair agrees, and a disagreement would
@@ -60,6 +62,13 @@ NO_DISTRICT = (
 
 _DOCKET = re.compile(
     r"\b(?:(?P<office>\d{1,2})\s*:\s*)?(?P<yy>\d{2})\s*[- ]\s*cr\s*[- ]\s*0*(?P<num>\d{1,6})\b",
+    re.IGNORECASE,
+)
+# A number printed without an office. An office digit and colon before it means
+# it is not bare: ``Case 2:22cr61`` is read by the group, then skipped.
+_OFFICE = r"(?:(?P<office>\d{1,2})\s*:\s*)?"
+_DOCKET_BARE = re.compile(
+    r"\b" + _OFFICE + r"(?:(?P<yy>\d{2})\s*[- ]?\s*cr\s*[- ]?\s*|cr\s*[- ]?\s*(?P<yy2>\d{2})\s*-\s*)0*(?P<num>\d{1,6})\b",
     re.IGNORECASE,
 )
 _MONTHS = re.compile(r"(\d{1,3})\s*-?\s*months?\b", re.IGNORECASE)
@@ -112,6 +121,7 @@ class Record:
     district: Optional[str]
     docket_full: frozenset
     operations: frozenset
+    docket_bare: frozenset = frozenset()
 
 
 def extract_dockets(text: str) -> Tuple[Docket, ...]:
@@ -121,6 +131,18 @@ def extract_dockets(text: str) -> Tuple[Docket, ...]:
         if match.group("office") is None:
             continue
         key = (int(match.group("office")), int(match.group("yy")), int(match.group("num")))
+        if key not in found:
+            found.append(key)
+    return tuple(found)
+
+
+def extract_bare_dockets(text: str) -> Tuple[Tuple[int, int], ...]:
+    """(year, number) for dockets printed with no office. Office-prefixed ones are dropped."""
+    found = []
+    for match in _DOCKET_BARE.finditer(text or ""):
+        if match.group("office") is not None:
+            continue
+        key = (int(match.group("yy") or match.group("yy2")), int(match.group("num")))
         if key not in found:
             found.append(key)
     return tuple(found)
@@ -201,6 +223,7 @@ def record_from_parts(
     charge_text = _strings(charges)
     sentence_text = _strings(sentences)
     stored = tuple(str(x) for x in _as_list(federal_districts))
+    full = frozenset(extract_dockets(text or ""))
     return Record(
         case_id=case_id,
         source=(source or "").strip(),
@@ -211,8 +234,9 @@ def record_from_parts(
         charges=charge_families(charge_text),
         sentences=sentence_months(sentence_text),
         district=resolve_district(source_url or "", stored, text or ""),
-        docket_full=frozenset(extract_dockets(text or "")),
+        docket_full=full,
         operations=frozenset(s.casefold() for s in _strings(operations)),
+        docket_bare=frozenset() if full else frozenset(extract_bare_dockets(text or "")),
     )
 
 
@@ -399,7 +423,9 @@ def decide(
     reach ``possible_link`` and no higher. ``link_at`` is the best non-match
     score; beating it is recorded by the report and does not change the label.
     A shared operation name is not a proceeding. An impossible stage order or
-    a conflicting sentence is ``non_link`` unless the docket rule fired.
+    a conflicting sentence is ``non_link`` unless the docket rule fired or the
+    pair shares a number printed without an office in one district, which is
+    a ``possible_link`` and sets ``shared_number_without_office``.
     Hiding district or docket also turns the docket rule off, so a measurement
     can ask what the other fields do alone.
     """
@@ -408,9 +434,19 @@ def decide(
         hidden.add("docket_full")
     det = deterministic(left, right) and "district" not in hidden and "docket_full" not in hidden
     total, agreed = score_pair(left, right, weights, hide_fields=tuple(hidden))
+    shared = bool(
+        not det
+        and left.district
+        and left.district == right.district
+        and left.docket_bare & right.docket_bare
+        and "district" not in hidden
+        and "docket_full" not in hidden
+    )
     if det:
         decision = "same_proceeding"
         total, agreed = score_pair(left, right, weights, hide_docket=False)
+    elif shared:
+        decision = "possible_link"
     elif left.operations & right.operations or _conflict(left, right):
         decision = "non_link"
     elif total >= possible_at:
@@ -423,6 +459,7 @@ def decide(
         "decision": decision,
         "score": round(total, 4),
         "deterministic_docket": det,
+        "shared_number_without_office": shared,
         "facets": list(facets_for(left, right)) if decision == "same_proceeding" else [],
         "differences": list(differences_for(left, right)) if decision == "same_proceeding" else [],
         "agreed": list(agreed) if decision != "non_link" else [],
@@ -769,7 +806,7 @@ def links_for_case(case_id: str, *, db_path: Optional[Path] = None, limit: int =
         if result["decision"] == "non_link":
             continue
         ranked.append(result)
-    ranked.sort(key=lambda item: (item["decision"] != "same_proceeding", -item["score"], item["other_case_id"]))
+    ranked.sort(key=lambda item: (item["decision"] != "same_proceeding", not item["shared_number_without_office"], -item["score"], item["other_case_id"]))
     shown = ranked[: max(0, limit)]
     return {
         "write": False,

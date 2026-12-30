@@ -17,7 +17,7 @@ import re
 DOCUMENT_KINDS = ("press_release",)
 FIELDS = {"restitution": "money"}
 
-_MONEY = r"(\$\s?\d(?:[\d,]*\d)?(?:\.\d{2})?(?:\s*(?:million|thousand))?)"
+_MONEY = r"(\$\s?\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?)"
 # "$5,000 in restitution", "$2,500 restitution"
 _AMOUNT_FIRST = re.compile(_MONEY + r"\s+(?:in\s+)?restitution\b", re.IGNORECASE)
 # "restitution of $5,000", "restitution in the amount of $5,000", "restitution totaling $5,000"

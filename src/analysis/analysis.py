@@ -88,15 +88,7 @@ def _case_matches_tag(case: Dict[str, Any], tag: str, category: str) -> bool:
     """
     if category == 'case_topics':
         topics = case.get('case_topics', [])
-        # Special handling for "stranger": show all cases NOT family-tagged
-        if tag == 'stranger':
-            has_family = isinstance(topics, list) and 'family' in topics
-            relationship = case.get('relationship_to_victim', '')
-            family_relationships = ['father', 'mother', 'parent', 'brother', 'sister', 'sibling', 'uncle', 'aunt', 'cousin', 'teacher', 'coach']
-            has_family_rel = relationship and any(fam in relationship.lower() for fam in family_relationships)
-            return not has_family and not has_family_rel
-        else:
-            return isinstance(topics, list) and tag in topics
+        return isinstance(topics, list) and tag in topics
     
     elif category == 'severity_indicators':
         if tag == 'very_young':
@@ -131,15 +123,7 @@ def _case_matches_tag(case: Dict[str, Any], tag: str, category: str) -> bool:
     
     elif category == 'relationship_to_victim':
         relationship = case.get('relationship_to_victim', '')
-        # Special handling for "stranger": show all cases NOT family-tagged
-        if tag == 'stranger':
-            topics = case.get('case_topics', [])
-            has_family = isinstance(topics, list) and 'family' in topics
-            family_relationships = ['father', 'mother', 'parent', 'brother', 'sister', 'sibling', 'uncle', 'aunt', 'cousin', 'teacher', 'coach']
-            has_family_rel = relationship and any(fam in relationship.lower() for fam in family_relationships)
-            return not has_family and not has_family_rel
-        else:
-            return relationship and relationship.lower() == tag.lower()
+        return bool(relationship and str(relationship).strip().lower() == tag.lower())
     
     elif category == 'registered_sex_offender':
         return tag == 'registered_sex_offender' and case.get('perpetrator_registered_sex_offender') is True
@@ -631,33 +615,6 @@ def calculate_case_similarity(case1: Dict[str, Any], case2: Dict[str, Any]) -> f
     return _feat_similarity(_feat_from_case(case1), _feat_from_case(case2))
 
 
-class _UnionFind:
-    __slots__ = ("parent", "rank")
-
-    def __init__(self, n: int):
-        self.parent = list(range(n))
-        self.rank = [0] * n
-
-    def find(self, x: int) -> int:
-        p = self.parent
-        while p[x] != x:
-            p[x] = p[p[x]]
-            x = p[x]
-        return x
-
-    def union(self, a: int, b: int) -> None:
-        ra, rb = self.find(a), self.find(b)
-        if ra == rb:
-            return
-        if self.rank[ra] < self.rank[rb]:
-            self.parent[ra] = rb
-        elif self.rank[ra] > self.rank[rb]:
-            self.parent[rb] = ra
-        else:
-            self.parent[rb] = ra
-            self.rank[ra] += 1
-
-
 def _sample_pair_indices(n: int, cap: int = _METRIC_PAIR_CAP) -> List[Tuple[int, int]]:
     """Deterministic pair sample: diagonal stripes, then stride fill. O(cap)."""
     if n < 2:
@@ -860,52 +817,6 @@ def analyze_group_characteristics(group_cases: List[Dict[str, Any]]) -> Dict[str
     }
 
 
-def find_physical_abuse_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """
-    Find cases that fit the Physical Abuse Cluster.
-    
-    Criteria: Cases must have BOTH:
-    - physical_abuse in severity_indicators
-    - hands_on in case_topics
-    
-    Args:
-        all_cases: List of all case dictionaries
-        
-    Returns:
-        List of cases matching Physical Abuse Cluster criteria
-    """
-    matching_cases = []
-    
-    for case in all_cases:
-        # Parse JSON strings
-        severity = case.get('severity_indicators', [])
-        if isinstance(severity, str):
-            try:
-                severity = json.loads(severity)
-            except:
-                severity = []
-        if not isinstance(severity, list):
-            severity = []
-        
-        topics = case.get('case_topics', [])
-        if isinstance(topics, str):
-            try:
-                topics = json.loads(topics)
-            except:
-                topics = []
-        if not isinstance(topics, list):
-            topics = []
-        
-        # Must have BOTH physical_abuse AND hands_on
-        has_physical_abuse = 'physical_abuse' in severity
-        has_hands_on = 'hands_on' in topics
-        
-        if has_physical_abuse and has_hands_on:
-            matching_cases.append(case)
-    
-    return matching_cases
-
-
 def find_online_only_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
     Find cases that fit the Online-Only Cluster.
@@ -1019,7 +930,7 @@ def find_severe_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     - infant in severity_indicators
     - very_young in severity_indicators
     - sexual_abuse in severity_indicators
-    - under_10 in severity_indicators
+    - under_12 in severity_indicators
     
     Args:
         all_cases: List of case dictionaries
@@ -1040,7 +951,7 @@ def find_severe_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             severity = []
         
         # Check for severe indicators
-        severe_indicators = ['infant', 'very_young', 'sexual_abuse', 'under_10', 'under_5', 'under_7', 'under_9']
+        severe_indicators = ['infant', 'very_young', 'sexual_abuse', 'under_12']
         has_severe = any(indicator in severity for indicator in severe_indicators)
         
         if has_severe:
@@ -1523,10 +1434,7 @@ def triage_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             'sexual_abuse': 18.0,  # Very high weight - sexual abuse is extremely severe
             'multiple_perpetrators': 15.0,  # High weight - multiple perpetrators indicates higher complexity, coordination, and severity
             'very_young': 10.0,  # Increased - very young is also critical
-            'under_10': 7.0,  # Increased
-            'under_5': 8.0,  # Keep for backward compatibility
-            'under_9': 6.0,  # Keep for backward compatibility
-            'under_7': 6.0,  # Keep for backward compatibility
+            'under_12': 7.0,
         }
         
         # Calculate base severity score
@@ -1728,13 +1636,11 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
         })
     
     # Insight 2: Severity distribution
-    all_severity = []
     high_severity_cases = []
-    high_severity_indicators = ['infant', 'very_young', 'under_5']
+    high_severity_indicators = ['infant', 'very_young', 'under_12']
     for case in all_cases:
         severity = case.get('severity_indicators') or []
         if isinstance(severity, list):
-            all_severity.extend(severity)
             # Check if case has high severity indicators
             has_high_severity = any(sev in severity for sev in high_severity_indicators)
             if has_high_severity:
@@ -1742,17 +1648,14 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
                 if case_id:
                     high_severity_cases.append(case_id)
     
-    if all_severity:
-        severity_counts = Counter(all_severity)
-        high_sev_count = sum(severity_counts.get(sev, 0) for sev in high_severity_indicators)
-        if high_sev_count > 0:
-            insights.append({
-                'type': 'severity_analysis',
-                'title': 'High Severity Cases',
-                'description': f"{high_sev_count} cases involve high-severity indicators (infant, very young)",
-                'severity': 'warning',
-                'cases': high_severity_cases
-            })
+    if high_severity_cases:
+        insights.append({
+            'type': 'severity_analysis',
+            'title': 'High Severity Cases',
+            'description': f"{len(high_severity_cases)} cases involve high-severity indicators (infant, very young, under 12)",
+            'severity': 'warning',
+            'cases': high_severity_cases
+        })
     
     # Insight 3: Case topics distribution
     all_topics = []
@@ -1787,21 +1690,30 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
             'count': rso_count
         })
     
-    # Pattern: Family vs stranger relationship
+    # Pattern: Family vs stranger relationship (only when most cases have a known relationship)
     family_count = sum(1 for case in all_cases if 'family' in (case.get('case_topics') or []))
-    stranger_count = len(all_cases) - family_count  # Total cases minus family cases
-    if family_count > stranger_count:
-        patterns.append({
-            'pattern': 'relationship_pattern',
-            'description': f"Family-related cases ({family_count}) outnumber stranger cases ({stranger_count})",
-            'count': family_count
-        })
-    elif stranger_count > family_count:
-        patterns.append({
-            'pattern': 'relationship_pattern',
-            'description': f"Stranger cases ({stranger_count}) outnumber family-related cases ({family_count})",
-            'count': stranger_count
-        })
+    stranger_count = sum(
+        1 for case in all_cases
+        if str(case.get('relationship_to_victim') or '').strip().lower() == 'stranger'
+    )
+    unknown_relationship_count = sum(
+        1 for case in all_cases
+        if not case.get('relationship_to_victim')
+        or str(case.get('relationship_to_victim')).strip().lower() == 'unknown'
+    )
+    if all_cases and unknown_relationship_count * 2 <= len(all_cases):
+        if family_count > stranger_count:
+            patterns.append({
+                'pattern': 'relationship_pattern',
+                'description': f"Family-related cases ({family_count}) outnumber stranger cases ({stranger_count})",
+                'count': family_count
+            })
+        elif stranger_count > family_count:
+            patterns.append({
+                'pattern': 'relationship_pattern',
+                'description': f"Stranger cases ({stranger_count}) outnumber family-related cases ({family_count})",
+                'count': stranger_count
+            })
     
     # Pattern: Investigation type distribution (exclude "unknown": keyword hit but no specific type)
     investigation_types = {}

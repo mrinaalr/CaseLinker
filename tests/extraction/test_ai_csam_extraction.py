@@ -53,6 +53,33 @@ class TestAiCsamLexical(unittest.TestCase):
             )
         )
 
+    def test_non_ai_wording_does_not_match(self):
+        for text in (
+            "computer-generated images of a minor were listed in the report",
+            "digitally generated images of a minor were listed in the report",
+            "the charge was obscene visual representations of a minor",
+            "computer-generated or animated content showing children",
+        ):
+            self.assertIsNone(ai.AI_CSAM_TOPIC_RE.search(text), text)
+
+    def test_ai_morphing_wording_matches(self):
+        for text in (
+            "he admitted using AI to morph ordinary photos",
+            "she utilized AI to manipulate and merge their images",
+            "the images were artificial intelligence (AI) morphed",
+            "he produced the images through AI morphing",
+            "he received artificial intelligence-morphed images",
+            "using artificial intelligence (AI) to turn them into fake images",
+        ):
+            self.assertTrue(ai.AI_CSAM_TOPIC_RE.search(text), text)
+
+    def test_law_sentence_does_not_match(self):
+        self.assertIsNone(
+            ai.AI_CSAM_TOPIC_RE.search(
+                "the new law applies regardless of whether it was created by AI"
+            )
+        )
+
     def test_generic_ai_speech_does_not_match(self):
         speech = (
             "The advent of artificial intelligence has additionally made CSAM "

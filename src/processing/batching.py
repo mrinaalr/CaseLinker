@@ -1666,6 +1666,7 @@ def _merged_news_dateline_year(text: str) -> Optional[str]:
 # CEOS material under justice.gov/archives/criminal/... is a static-era corpus (~1990s–2008).
 # Scraped PDFs sometimes pick up modern “updated” masthead dates; cap using URL path when possible.
 _DOJ_ARCHIVES_MAX_PUBLICATION_YEAR = 2008
+_DOJ_USAO_ARCHIVES_MAX_PUBLICATION_YEAR = 2010
 
 
 def _four_digit_years_in_string_bounded(s: str, y_min: int, y_max: int) -> List[int]:
@@ -1683,8 +1684,13 @@ def _resolve_doj_archives_batch_year(url: str, dateline_year: str) -> str:
     """
     If masthead dateline exceeds the archive era, prefer a year embedded in the Source URL
     (common on justice.gov paths), else clamp to the archive ceiling.
+    Legacy /usao/ office archives run through 2010; other archives stay capped at 2008.
     """
-    cap = _DOJ_ARCHIVES_MAX_PUBLICATION_YEAR
+    cap = (
+        _DOJ_USAO_ARCHIVES_MAX_PUBLICATION_YEAR
+        if "/usao/" in (url or "").lower()
+        else _DOJ_ARCHIVES_MAX_PUBLICATION_YEAR
+    )
     ds = str(dateline_year).strip() if dateline_year else ""
     if ds.isdigit() and int(ds) <= cap:
         return ds
@@ -2196,11 +2202,6 @@ def _batch_merged_icac_news_cases(
             }
         ]
     return cases
-
-
-def _batch_svicac_cases(text: str, org_name: str, source_file: str = None) -> List[Dict[str, Any]]:
-    """Backward-compatible name; same as ``_batch_merged_icac_news_cases(..., \"SVICAC\")``."""
-    return _batch_merged_icac_news_cases(text, org_name, source_file, "SVICAC")
 
 
 def _batch_idaho_icac_cases(text: str, org_name: str, source_file: str = None) -> List[Dict[str, Any]]:

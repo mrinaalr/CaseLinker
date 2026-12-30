@@ -274,6 +274,11 @@ class MergeProcessing:
         )
         person_names = [text[s:e] for s, e in merged["person_spans"]]
 
+        # Nor is a person part of a charge.
+        outcome = merged.get("prosecution_outcome")
+        if isinstance(outcome, dict) and outcome.get("charges"):
+            outcome["charges"] = _pattern_processing().cut_charges_at_people(outcome["charges"], person_names)
+
         # A person is not a location or an organization. Readers sometimes file one there;
         # drop those entries before they are merged, grounded, stored or aggregated.
         people = pk.case_people(text, person_names)

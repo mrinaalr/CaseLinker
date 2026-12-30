@@ -11,9 +11,7 @@ src_path = Path(__file__).parent
 
 from caselinker.storage.case_storage_utils import CaseIdCollision
 from caselinker.processing.processing import process_cases
-import difflib
 import os
-import re
 
 # Use PostgreSQL if DATABASE_URL is set, otherwise use SQLite
 if os.getenv("DATABASE_URL"):
@@ -59,7 +57,13 @@ def main():
 
         from caselinker.parallel import ingest_workers
 
-        run_pipeline(file_paths, workers=ingest_workers())
+        result = run_pipeline(file_paths, workers=ingest_workers())
+        unread = (result or {}).get("unread_files") or []
+        if unread:
+            print(f"\n❌ {len(unread)} PDF(s) could not be read:", file=sys.stderr)
+            for path in unread:
+                print(f"  - {path}", file=sys.stderr)
+            sys.exit(1)
 
     except CaseIdCollision as e:
         print(f"\n❌ Case ID collision: {e}")
@@ -85,18 +89,25 @@ def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
     from caselinker.ingestion.ingestion import ingest_multiple_pdfs
     from caselinker.pipeline import process_frame
 
+    unread: List[str] = []
     if len(file_paths) == 1:
         from caselinker.ingestion.ingestion import ingest_file
-        df = ingest_file(file_paths[0], file_type='pdf')
-        text = str(df.iloc[0].get('extracted_text', '') or '')
-        source = str(df.iloc[0].get('source', 'unknown') or 'unknown')
-        source_url = df.iloc[0].get('source_url')
-        print(f"✓ Extracted {len(text):,} characters from {file_paths[0]}")
-        print(f"✓ Detected source: {source}")
-        if source_url:
-            print(f"✓ Source URL: {source_url}")
+        try:
+            df = ingest_file(file_paths[0], file_type='pdf')
+        except Exception as exc:
+            unread.append(file_paths[0])
+            print(f"❌ Cannot read {file_paths[0]}: {exc}", file=sys.stderr)
+            df = _empty_ingest_frame()
+        else:
+            text = str(df.iloc[0].get('extracted_text', '') or '')
+            source = str(df.iloc[0].get('source', 'unknown') or 'unknown')
+            source_url = df.iloc[0].get('source_url')
+            print(f"✓ Extracted {len(text):,} characters from {file_paths[0]}")
+            print(f"✓ Detected source: {source}")
+            if source_url:
+                print(f"✓ Source URL: {source_url}")
     else:
-        df = ingest_multiple_pdfs(file_paths)
+        df = ingest_multiple_pdfs(file_paths, unread=unread)
         print(f"\n✓ Successfully ingested {len(df)} PDF file(s)")
 
     print("\n" + "="*60)
@@ -105,7 +116,7 @@ def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
     db_path = get_database_path()
     fingerprint_storage = CaseStorage(db_path) if db_path else CaseStorage()
     fingerprint_index = fingerprint_storage.load_fingerprint_index()
-    cases = process_frame(df, fingerprint_index=fingerprint_index, workers=workers)
+    cases = process_frame(df, fingerprint_index=fingerprint_index, workers=workers) if len(df) else []
     if fingerprint_index.pending_duplicates:
         print(
             f"✓ fingerprint gate: skipped {len(fingerprint_index.pending_duplicates)} "
@@ -181,7 +192,15 @@ def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
             import traceback
             traceback.print_exc()
     return {"parsed": len(cases), "attempted": counts.get("attempted", len(cases)),
-            "stored": counts.get("stored", stored_count)}
+            "stored": counts.get("stored", stored_count), "unread": len(unread),
+            "unread_files": list(unread)}
+
+
+def _empty_ingest_frame():
+    """An ingestion frame with no rows, for a run where no PDF could be read."""
+    import pandas as pd
+
+    return pd.DataFrame(columns=["source_file", "extracted_text", "source", "source_url"])
 
 
 def get_database_path() -> Optional[str]:
@@ -244,7 +263,6 @@ def store_cases(
     read_from_filings = [case for case in cases if not is_press_release(case)]
     cases = [case for case in cases if is_press_release(case)]
 
-    # Text-similarity novelty filter stays off (difflib over full case text).
     # Processing gate: do not write a case whose article URL is already held
     # by another source. Same-source repeats are a source-PDF problem.
     cases_to_store = cases
@@ -291,186 +309,6 @@ def store_cases(
     if counts is not None:
         counts.update(attempted=len(cases_to_store) + len(read_from_filings) - len(left_out), stored=stored_count)
     return stored_count
-
-
-def _normalize_text_for_exact_match(text: Any) -> str:
-    if not isinstance(text, str):
-        return ""
-    return re.sub(r"\s+", " ", text.strip().lower())
-
-
-def _get_case_text(case: Dict[str, Any]) -> str:
-    t = case.get("case_text")
-    if not t and isinstance(case.get("raw_data"), dict):
-        t = case.get("raw_data", {}).get("case_text")
-    return t if isinstance(t, str) else ""
-
-
-def _ncmec_novelty_corpus_year(case: Dict[str, Any]) -> Optional[int]:
-    """2022–2024 NCMEC media / state PDFs only; other years pass through without this filter."""
-    if str(case.get("source", "")).upper() != "NCMEC":
-        return None
-    sf = ""
-    if isinstance(case.get("raw_data"), dict):
-        sf = str(case.get("raw_data", {}).get("source_file") or "")
-    if not sf:
-        sf = str(case.get("source_file") or "")
-    for y in (2024, 2023, 2022):
-        if str(y) in sf:
-            return y
-    cid = str(case.get("id") or "")
-    m = re.search(r"_(202[234])_\d{3}", cid, re.I)
-    if m:
-        return int(m.group(1))
-    return None
-
-
-def _is_ncmec_novelty_target(case: Dict[str, Any]) -> bool:
-    return _ncmec_novelty_corpus_year(case) is not None
-
-
-def _norm_text_duplicate_ratio(
-    norm_candidate: str, pool_norm_texts: List[str], threshold: float
-) -> bool:
-    """True if normalized candidate is >= ``threshold`` similar to any pooled normalized text (difflib)."""
-    if not norm_candidate:
-        return False
-    ln = len(norm_candidate)
-    for other in pool_norm_texts:
-        if not other:
-            continue
-        lo = len(other)
-        if min(ln, lo) / max(ln, lo, 1) < 0.97:
-            continue
-        sm = difflib.SequenceMatcher(None, norm_candidate, other)
-        if sm.quick_ratio() < threshold:
-            continue
-        if sm.ratio() >= threshold:
-            return True
-    return False
-
-
-def _filter_incoming_cases_by_novelty(
-    incoming_cases: List[Dict[str, Any]],
-    storage: "CaseStorage",
-    *,
-    doj_similarity_threshold: float = 0.98,
-    ncmec_norm_ratio_threshold: float = 0.99,
-) -> List[Dict[str, Any]]:
-    """
-    Ordered novelty gate before insert:
-
-    - **DOJ CEOS / DOJ ARCHIVES**: skip empty text; skip if normalized ``case_text`` already seen (DB or earlier
-      in this batch); skip if ``calculate_case_similarity`` vs any case in the pool (DB + kept so
-      far) is >= ``doj_similarity_threshold``.
-
-    - **NCMEC (2022–2024 only)**: skip empty normalized text; skip exact normalized duplicate; skip
-      if difflib ratio on **normalized** text vs pool is >= ``ncmec_norm_ratio_threshold``.
-      Does **not** use ``calculate_case_similarity`` (NCMEC prose is structurally similar).
-
-    - **All other sources**: pass through, but each kept row is added to the pool so later DOJ/NCMEC
-      rows can match against them.
-    """
-    if not incoming_cases:
-        return incoming_cases
-
-    try:
-        from caselinker.analysis.analysis import calculate_case_similarity
-    except Exception:
-        calculate_case_similarity = None
-
-    DOJ_SOURCES = {"DOJ CEOS", "DOJ AI CSAM", "DOJ ARCHIVES", "DOJ SAFE CHILDHOOD"}
-
-    pool: List[Dict[str, Any]] = list(storage.get_all_cases(include_raw_data=True))
-    norm_seen: set[str] = set()
-    pool_norm_texts: List[str] = []
-    for ex in pool:
-        nt = _normalize_text_for_exact_match(_get_case_text(ex))
-        if nt:
-            norm_seen.add(nt)
-            pool_norm_texts.append(nt)
-
-    out: List[Dict[str, Any]] = []
-    dropped_doj_empty = dropped_doj_exact = dropped_doj_sim = 0
-    dropped_ncmec_empty = dropped_ncmec_exact = dropped_ncmec_near = 0
-
-    for c in incoming_cases:
-        src_u = str(c.get("source", "")).upper()
-        text = _get_case_text(c)
-        ntext = _normalize_text_for_exact_match(text)
-
-        if src_u in DOJ_SOURCES:
-            if not ntext:
-                dropped_doj_empty += 1
-                continue
-            if ntext in norm_seen:
-                dropped_doj_exact += 1
-                continue
-            if calculate_case_similarity is not None:
-                max_sim = 0.0
-                # Only compare to other DOJ press rows — not the full AG/ICAC pool.
-                for ex in pool:
-                    ex_src = str(ex.get("source", "")).upper().replace("_", " ")
-                    if ex_src not in DOJ_SOURCES:
-                        continue
-                    try:
-                        sim = float(calculate_case_similarity(c, ex))
-                    except Exception:
-                        sim = 0.0
-                    max_sim = max(max_sim, sim)
-                    if max_sim >= doj_similarity_threshold:
-                        break
-                if max_sim >= doj_similarity_threshold:
-                    dropped_doj_sim += 1
-                    continue
-            out.append(c)
-            norm_seen.add(ntext)
-            pool_norm_texts.append(ntext)
-            pool.append(c)
-            continue
-
-        if _is_ncmec_novelty_target(c):
-            if not ntext:
-                dropped_ncmec_empty += 1
-                continue
-            if ntext in norm_seen:
-                dropped_ncmec_exact += 1
-                continue
-            if _norm_text_duplicate_ratio(ntext, pool_norm_texts, ncmec_norm_ratio_threshold):
-                dropped_ncmec_near += 1
-                continue
-            out.append(c)
-            norm_seen.add(ntext)
-            pool_norm_texts.append(ntext)
-            pool.append(c)
-            continue
-
-        out.append(c)
-        if ntext:
-            norm_seen.add(ntext)
-            pool_norm_texts.append(ntext)
-        pool.append(c)
-
-    if dropped_doj_empty or dropped_doj_exact or dropped_doj_sim:
-        n_doj = sum(
-            1 for x in incoming_cases if str(x.get("source", "")).upper() in DOJ_SOURCES
-        )
-        kept_doj = sum(1 for x in out if str(x.get("source", "")).upper() in DOJ_SOURCES)
-        print(
-            f"✓ DOJ novelty filter: kept {kept_doj}/{n_doj} "
-            f"(dropped empty={dropped_doj_empty}, exact={dropped_doj_exact}, "
-            f"similar={dropped_doj_sim}, threshold={doj_similarity_threshold:.2f})"
-        )
-    if dropped_ncmec_empty or dropped_ncmec_exact or dropped_ncmec_near:
-        n_nc = sum(1 for x in incoming_cases if _is_ncmec_novelty_target(x))
-        kept_nc = sum(1 for x in out if _is_ncmec_novelty_target(x))
-        print(
-            f"✓ NCMEC (2022–2024) novelty filter: kept {kept_nc}/{n_nc} "
-            f"(dropped empty={dropped_ncmec_empty}, exact={dropped_ncmec_exact}, "
-            f"norm-difflib>={ncmec_norm_ratio_threshold:.2f}={dropped_ncmec_near})"
-        )
-
-    return out
 
 
 def get_all_stored_cases(db_path: Optional[str]) -> List[Dict[str, Any]]:

@@ -75,6 +75,7 @@ from caselinker.analysis.scope import cases_in_scope, corpus_version, court_case
 from caselinker.linkage.court_links import ID_PREFIX as COURT_ID_PREFIX
 from case_jurisdiction import derive_jurisdiction
 from corpus_export import iter_corpus_json
+import question_sql
 from platform_affordance_evidence_freshness import (
     read_live_identity,
     require_fresh_block,
@@ -102,7 +103,10 @@ except ImportError:
     def set_cached(key, value, ttl=3600):
         return False
     def get_cache_key(endpoint, **kwargs):
-        return f"caselinker:{endpoint}"
+        params = '_'.join(f"{k}:{v}" for k, v in sorted(kwargs.items()))
+        return f"caselinker:{endpoint}:{params}" if params else f"caselinker:{endpoint}"
+    def clear_all_cache():
+        return 0
 
 from sparql_proxy import (
     SparqlRejected,
@@ -283,10 +287,17 @@ def read_utf8_text_file(path: Path) -> str:
 
 
 def _is_local_request(request: Request) -> bool:
-    """Treat localhost traffic as internal for local development (connection peer, not X-Forwarded-For)."""
+    """Treat localhost traffic as internal for local development (connection peer, not X-Forwarded-For).
+
+    A page from another website can make the browser on this machine send a request too. Its address is then
+    in Origin or Host, so both have to be local as well.
+    """
     peer = request.scope.get("caselinker.peer")
-    host = peer[0] if peer else ""
-    return host in {"127.0.0.1", "::1", "localhost"}
+    names = [peer[0] if peer else "", request.url.hostname]
+    if "origin" in request.headers:
+        found = re.fullmatch(r"https?://\[?([^/\]]+?)\]?(?::\d+)?", request.headers["origin"])
+        names.append(found[1] if found else "")
+    return all(name in {"127.0.0.1", "::1", "localhost", "0.0.0.0"} for name in names)
 
 
 _BULK_CASES_FORBIDDEN_DETAIL = (
@@ -433,16 +444,16 @@ def _sanitize_case_for_public(case: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _sanitize_tagged_cases_response(request: Request, out: Dict[str, Any]) -> Dict[str, Any]:
-    """Strip raw_data from tagged-case payloads for callers without bulk corpus access."""
+    """A tag can match most of the corpus, so its cases carry fields and no text without bulk corpus access.
+
+    The text of one case, with people masked, is at GET /api/cases/{case_id}.
+    """
     if _has_bulk_corpus_access(request):
         return out
-    return {
-        "cases": [
-            _sanitize_case_for_public(dict(c))
-            for c in out.get("cases", [])
-            if isinstance(c, dict)
-        ],
-    }
+    cases = [_sanitize_case_for_public(dict(c)) for c in out.get("cases", []) if isinstance(c, dict)]
+    for case in cases:
+        case.pop("case_text_redacted", None)
+    return {"cases": cases}
 
 
 def _extract_case_text_value(case: Dict[str, Any]) -> str:
@@ -827,10 +838,9 @@ def _nl_validate_select_sql(sql: str) -> str:
     select_list = sel.group(1) if sel else s
     if re.search(r"(?i)\bextracted_features\b|\bselect\b", select_list):
         raise ValueError("extracted_features can filter rows (WHERE) but cannot be selected")
-    if re.search(r"(?<![(\w])\*", select_list.replace("count(*)", "").replace("COUNT(*)", "")):
-        raise ValueError("SELECT * is not allowed; name the columns")
     if re.search(r"(?is)\binto\s+", s):
         raise ValueError("SELECT INTO is not allowed")
+    question_sql.check(s)
     return _nl_ensure_outer_limit(s, cap=100)
 
 
@@ -900,6 +910,8 @@ def _nl_execute_cases_select(sql: str, *, use_postgres: bool, sqlite_path: str) 
         conn = get_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("SET LOCAL statement_timeout = %s", (question_sql.TIME_LIMIT_S * 1000,))
             cur.execute(validated)
             rows = cur.fetchall() or []
             return [dict(x) for x in rows]
@@ -914,8 +926,10 @@ def _nl_execute_cases_select(sql: str, *, use_postgres: bool, sqlite_path: str) 
     path = Path(sqlite_path).resolve()
     if not path.is_file():
         raise FileNotFoundError(f"SQLite database not found: {path}")
-    conn = sqlite3.connect(str(path), timeout=15.0)
+    conn = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    stop_at = time.monotonic() + question_sql.TIME_LIMIT_S
+    conn.set_progress_handler(lambda: time.monotonic() > stop_at, 10_000)
     try:
         cur = conn.execute(validated)
         rows = cur.fetchall()
@@ -1318,7 +1332,7 @@ def _triage_saved_bundle_corpus_live(constraints: Dict[str, List[str]]) -> Dict[
 
 
 def _facet_tree_cache_key_tuple(
-    case_count: int,
+    case_count: Any,
     max_depth: Optional[int],
     constraints: Dict[str, List[str]],
     include_facets: Optional[List[str]],
@@ -1332,9 +1346,11 @@ def _facet_tree_cache_key_tuple(
     cons = json.dumps(constraints, sort_keys=True, ensure_ascii=True)
     return (case_count, max_depth, cons, inc)
 
-# Cached case count (avoids DB hit on every request - case count rarely changes)
+# Cached case count & latest updated_at (avoids DB hit on every request)
 _case_count_cache = None
 _case_count_cache_time = 0.0
+_case_updated_cache = None
+_case_updated_cache_time = 0.0
 _CASE_COUNT_TTL = 30  # seconds
 
 
@@ -1362,7 +1378,7 @@ _corpus_fp_time = 0.0
 
 
 def current_corpus():
-    """(id set, fingerprint). Cached with the case count. The fingerprint changes when ids change."""
+    """(id set, fingerprint). Cached with the case count. Changes when ids or updated_at change."""
     global _corpus_ids_cache, _corpus_fp_cache, _corpus_fp_time
     now = time.time()
     if _corpus_fp_cache and (now - _corpus_fp_time) < _CASE_COUNT_TTL:
@@ -1370,7 +1386,7 @@ def current_corpus():
     from corpus_cache import corpus_fingerprint
     rows = storage.get_source_date_rows()
     ids = frozenset(row[0] for row in rows if row and row[0])
-    fp = corpus_fingerprint(ids)
+    fp = corpus_fingerprint(ids, get_cases_last_updated())
     _corpus_ids_cache = ids
     _corpus_fp_cache = fp
     _corpus_fp_time = now
@@ -1407,15 +1423,21 @@ def _court_version() -> str:
 def scoped_corpus(scope: str = "all"):
     """(row number, version, case ids) of the stored analysis of a scope (corpus_cache.scope_key)."""
     from corpus_cache import scope_key
-    return scope_key(scope, current_corpus()[0], _court_cases(), _court_version())
+    return scope_key(
+        scope,
+        current_corpus()[0],
+        _court_cases(),
+        _court_version(),
+        press_updated=get_cases_last_updated(),
+    )
 
 
 def scope_version(scope: str = "all"):
-    """What a cached answer for this scope depends on. The case count alone when no court case is in it, as before."""
-    count, read = get_case_count(), _court_version()
+    """What a cached answer for this scope depends on: press count + latest updated_at, and court version."""
+    press_ver, read = cases_version(), _court_version()
     if scope == "press" or (scope == "all" and not read):
-        return count
-    return f"{count}+{read}" if scope == "all" else f"pacer-{read or 0}"
+        return press_ver
+    return f"{press_ver}+{read}" if scope == "all" else f"pacer-{read or 0}"
 
 
 def corpus_counts() -> Dict[str, int]:
@@ -1440,6 +1462,32 @@ def get_case_count() -> int:
         return count
     except Exception:
         return _case_count_cache if _case_count_cache is not None else 0
+
+
+def get_cases_last_updated() -> Optional[str]:
+    """
+    Latest updated_at timestamp across stored cases (MAX(updated_at)).
+    Cached for the same TTL as get_case_count() so in-place edits invalidate caches.
+    """
+    global _case_updated_cache, _case_updated_cache_time
+    try:
+        now = time.time()
+        if _case_updated_cache_time and (now - _case_updated_cache_time) < _CASE_COUNT_TTL:
+            return _case_updated_cache
+        getter = getattr(storage, "get_cases_last_updated", None)
+        updated = getter() if callable(getter) else None
+        _case_updated_cache = updated
+        _case_updated_cache_time = now
+        return updated
+    except Exception:
+        return _case_updated_cache
+
+
+def cases_version() -> str:
+    """Cache version for press cases combining count and latest updated_at."""
+    count = get_case_count()
+    updated = get_cases_last_updated()
+    return f"{count}:{updated}" if updated else str(count)
 
 
 def _slim_for_cluster_groups(case_groups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -1842,8 +1890,8 @@ def get_all_cases(request: Request, include_raw_data: bool = False, scope: Corpu
     if scope != "press":
         return cases_in_scope(storage, scope, include_raw_data=include_raw_data)
     try:
-        # Get current case count for cache versioning
-        current_case_count = get_case_count()
+        # Get current corpus version for cache invalidation
+        current_case_count = cases_version()
 
         # If Redis is available, prefer shared cache (works across workers)
         if REDIS_AVAILABLE:
@@ -1970,7 +2018,7 @@ def cases_summaries_chunk(
 
 _SOURCES_STATS_TTL = 3600  # seconds; also versioned by case count, so new cases show at once
 _sources_stats_mem: Optional[Dict[str, Any]] = None
-_sources_stats_mem_count: Optional[int] = None
+_sources_stats_mem_count: Optional[Any] = None
 _SOURCE_YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
 _CASE_ID_YEAR_RE = re.compile(r"_((?:19|20)\d{2})_")
 
@@ -2025,7 +2073,7 @@ def sources_stats(request: Request):
     Cached in memory and Redis, keyed by case count so new ingests invalidate it.
     """
     global _sources_stats_mem, _sources_stats_mem_count
-    count = get_case_count()
+    count = cases_version()
     headers = {"Cache-Control": "public, max-age=300"}
     if _sources_stats_mem is not None and _sources_stats_mem_count == count:
         return JSONResponse(_sources_stats_mem, headers=headers)
@@ -3007,11 +3055,56 @@ def get_case_ids_by_filter(
         raise HTTPException(status_code=503, detail="Filtered case IDs unavailable") from e
 
 
+def _clear_in_memory_caches() -> None:
+    """Reset all in-process cached API answers and corpus version trackers."""
+    global _case_count_cache, _case_count_cache_time
+    global _case_updated_cache, _case_updated_cache_time
+    global _corpus_ids_cache, _corpus_fp_cache, _corpus_fp_time
+    global _court_cache
+    global _tags_cache, _tags_cache_case_count
+    global _cases_cache, _cases_cache_case_count
+    global _facet_tree_cache_payload, _facet_tree_cache_key
+    global _sources_stats_mem, _sources_stats_mem_count
+    global _cluster_groups_cache, _cluster_groups_cache_case_count
+    global _automated_analysis_mem_cache, _automated_analysis_mem_case_count
+    global _technology_revolver_cache, _technology_revolver_cache_case_count, _technology_revolver_cache_snippet_ver
+    global _wording
+    global _ontology_feature_rows_mem, _ontology_feature_rows_count
+
+    _case_count_cache = None
+    _case_count_cache_time = 0.0
+    _case_updated_cache = None
+    _case_updated_cache_time = 0.0
+    _corpus_ids_cache = None
+    _corpus_fp_cache = None
+    _corpus_fp_time = 0.0
+    _court_cache = (0.0, [], "")
+    _tags_cache = None
+    _tags_cache_case_count = None
+    _cases_cache = {"include_raw_false": None, "include_raw_true": None}
+    _cases_cache_case_count = None
+    _facet_tree_cache_payload = None
+    _facet_tree_cache_key = None
+    _sources_stats_mem = None
+    _sources_stats_mem_count = None
+    _cluster_groups_cache = None
+    _cluster_groups_cache_case_count = None
+    _automated_analysis_mem_cache = None
+    _automated_analysis_mem_case_count = None
+    _technology_revolver_cache = None
+    _technology_revolver_cache_case_count = None
+    _technology_revolver_cache_snippet_ver = None
+    with _wording_lock:
+        _wording = (None, {})
+    _ontology_feature_rows_mem = None
+    _ontology_feature_rows_count = None
+
+
 @app.post("/api/cache/clear")
 @limiter.limit("10/hour")  # Rate limit to prevent abuse
 def clear_cache(request: Request):
     """
-    Clear all cached data (useful when code changes but case count stays same).
+    Clear all cached data (useful when code changes or cases are updated in place).
     Requires authentication token or environment variable for security.
     """
     try:
@@ -3027,19 +3120,20 @@ def clear_cache(request: Request):
                 status_code=403,
                 detail="Unauthorized. Provide ?token=YOUR_TOKEN.",
             )
-        
+
+        _clear_in_memory_caches()
         if REDIS_AVAILABLE:
             cleared = clear_all_cache()
             return {
                 "success": True,
-                "message": f"Cleared {cleared} cache entries",
-                "cache_type": "Redis"
+                "message": f"Cleared {cleared} Redis cache entries and in-memory caches",
+                "cache_type": "Redis+Memory"
             }
         else:
             return {
                 "success": True,
-                "message": "No Redis cache to clear (using direct database queries)",
-                "cache_type": "None"
+                "message": "Cleared in-memory caches (no Redis cache configured)",
+                "cache_type": "Memory"
             }
     except HTTPException:
         raise
@@ -3165,7 +3259,7 @@ def get_detailed_stats(request: Request, scope: CorpusScope = Query("all", descr
                         if year_match and year_match.isdigit():
                             year = year_match
             
-            if year and year.isdigit() and 2010 <= int(year) <= 2025:
+            if year and year.isdigit():
                 platforms = parse_field(case.get('platforms_used', []))
                 for platform in platforms:
                     if _is_generic_platform_tag(platform):
@@ -4415,7 +4509,7 @@ def api_triage_eval(
     if criterion not in ("gini", "entropy", "log_loss"):
         raise HTTPException(status_code=400, detail="criterion must be gini, entropy, or log_loss")
 
-    current_count = get_case_count()
+    current_count = cases_version()
     eval_ph = None
     if REDIS_AVAILABLE:
         eval_ph = _redis_cache_payload_hash(
@@ -4516,7 +4610,7 @@ def api_triage_model_corpus(
     facet filter). Does not read triage_corpus_predictions.json.
     """
     constraints = _parse_facet_constraints_param(facet_constraints)
-    current_count = get_case_count()
+    current_count = cases_version()
     rk = None
     if REDIS_AVAILABLE:
         ph = _redis_cache_payload_hash({"facet_constraints": facet_constraints or ""})
@@ -5471,11 +5565,6 @@ def _ontology_class_index_cached(pool_norm: str, payload: Dict[str, Any]) -> Dic
     _ontology_class_index_mem[mem_key] = out
     _ontology_class_facet_mem[mem_key] = facets_out
     return out
-
-
-def _ontology_class_facets_cached(pool_norm: str, payload: Dict[str, Any]) -> list:
-    """Build CAC class facets once per merged-graph manifest (not every lookup)."""
-    return _ontology_class_index_cached(pool_norm, payload)["facets"]
 
 
 def _ontology_merged_for_lookup(pool_norm: str) -> Dict[str, Any]:

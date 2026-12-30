@@ -805,24 +805,6 @@ class NERExtractor:
         
         return enhanced_case
     
-    def get_entity_statistics(self, entities: Dict[str, List[str]]) -> Dict[str, Any]:
-        """
-        Get statistics about extracted entities.
-        
-        Args:
-            entities: Dictionary of extracted entities
-            
-        Returns:
-            Statistics dictionary
-        """
-        return {
-            'total_entities': sum(len(v) for v in entities.values()),
-            'organizations_count': len(entities.get('organizations', [])),
-            'locations_count': len(entities.get('locations', [])),
-            'dates_count': len(entities.get('dates', [])),
-            'ages_count': len(entities.get('ages', []))
-        }
-    
     def _is_available(self) -> bool:
         """Check if NER extraction is available."""
         if self.backend == 'stanza':

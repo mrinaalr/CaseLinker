@@ -194,19 +194,6 @@ class MLModelManager:
                 self.model_status['summarization'] = False
                 return None
     
-    def is_model_available(self, model_name: str) -> bool:
-        """Check if a model is available and loaded."""
-        return self.model_status.get(model_name, False)
-    
-    def get_status(self) -> Dict[str, Any]:
-        """Get status of all models."""
-        return {
-            'ml_enabled': self.enable_ml,
-            'dependencies': self.dependencies_available,
-            'model_status': self.model_status,
-            'loaded_models': list(self.models.keys())
-        }
-    
     def clear_cache(self):
         """Clear model cache (useful for memory management)."""
         self.models.clear()

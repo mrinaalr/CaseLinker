@@ -92,16 +92,46 @@ _PERSON_CHARGE = re.compile(
 )
 
 
+_SENTENCE_SPLIT = re.compile(r"[.!?\n]+")
+_ADULT_AGE_CHILD_WORD = re.compile(
+    r"\b(?:1[89]|[2-9]\d)[\s-]+years?[\s-]+old\s+(?:girls?|boys?|teenagers?|juveniles?)\b",
+    re.I,
+)
+_EXTRA_CHILD = re.compile(
+    r"\b(?:"
+    r"girls?|boys?|teenagers?|juveniles?|"
+    # an age, not the law ("under 18 U.S.C.") and not a term ("under 10 years in prison")
+    r"under\s+(?:the\s+age\s+of\s+)?(?:1[0-8]|[1-9])\b(?!\s*U(?:SC?)?\b|\s+(?:months?|counts?)\b|\s+years?\s+(?:in|of(?!\s+age))\b)|"
+    r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen)-year-olds?"
+    r")\b",
+    re.I,
+)
+_EXTRA_CRIME = re.compile(
+    # whole words: "failure" is not "lure" and "Middlesex" is not "sex"
+    r"\b(?:sex|porn|exploit|indecent|molest|obscen|solicit|lur(?:e[ds]?|ing)\b|rap(?:e[ds]?|ing)\b)",
+    re.I,
+)
+
+
 def _about_children(blob: str) -> bool:
     if _CHILD.search(blob):
         return True
-    return bool(
+    if bool(
         re.search(r"\bchild(?:ren)?\b|\bminors?\b", blob, re.I)
         and re.search(r"sexual|porn|indecent|luring|exploit|sex\b", blob, re.I)
-    ) or bool(
+    ):
+        return True
+    if bool(
         re.search(r"\b(?:1[0-7]|[1-9])-year-old\b", blob, re.I)
         and re.search(r"sex|porn|exploit|indecent|lur", blob, re.I)
-    )
+    ):
+        return True
+    for sentence in _SENTENCE_SPLIT.split(blob):
+        cleaned = _ADULT_AGE_CHILD_WORD.sub(" ", sentence)
+        if _EXTRA_CHILD.search(cleaned) and _EXTRA_CRIME.search(cleaned):
+            return True
+    return False
 
 
 def lead_text(body: str) -> str:
