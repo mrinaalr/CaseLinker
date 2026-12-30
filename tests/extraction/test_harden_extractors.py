@@ -69,6 +69,36 @@ def test_a_longer_charge_is_not_counted_again_as_its_shorter_phrase():
     assert labels.count("child pornography") == 0
 
 
+def test_counts_written_as_words_keep_their_number():
+    spelled = "He was charged with five counts of sexual exploitation of a minor."
+    assert proc._extract_prosecution_charges(spelled) == [
+        {"count": 5, "charge": "sexual exploitation of a minor"}
+    ]
+
+    digits = "He was charged with 5 counts of sexual exploitation of a minor."
+    assert proc._extract_prosecution_charges(digits) == [
+        {"count": 5, "charge": "sexual exploitation of a minor"}
+    ]
+
+    two_charges = (
+        "He was charged with two counts of possession of child pornography "
+        "and 10 counts of sexual exploitation of a minor."
+    )
+    assert proc._extract_prosecution_charges(two_charges) == [
+        {"count": 2, "charge": "possession of child pornography"},
+        {"count": 10, "charge": "sexual exploitation of a minor"},
+    ]
+
+    each = "He faces two counts each of sexual exploitation of a minor."
+    assert proc._extract_prosecution_charges(each) == [
+        {"count": 2, "charge": "sexual exploitation of a minor"}
+    ]
+
+    # "nine" inside a hyphenated "ninety-nine" must not be read as a count of nine.
+    hyphen = "He faces ninety-nine counts of sexual exploitation of a minor."
+    assert 9 not in [c["count"] for c in proc._extract_prosecution_charges(hyphen)]
+
+
 def test_one_city_is_not_multi_state():
     dc = "WASHINGTON — A man in Washington, D.C., pleaded guilty."
     assert "multi_state" not in proc.extract_topics({"case_text": dc})
@@ -116,3 +146,47 @@ def test_under_12_accepts_hyphens_plurals_and_word_ages():
     ):
         assert "under_12" in proc.extract_severity({"case_text": text}), text
     assert "under_12" not in proc.extract_severity({"case_text": "The victim was a 12-year-old child."})
+
+
+def test_task_force_and_office_yearly_totals_are_not_case_victim_counts():
+    for text in (
+        "In 2024, the task force was involved in rescuing more than 45 child victims.",
+        "In 2025, the Attorney General's office rescued 30 child victims.",
+        "Since 2019, the ICAC task force has helped rescue 60 minor victims.",
+        "Last year, the office identified more than 25 child victims.",
+        "The task force was involved in rescuing 45 sexually exploited child victims.",
+    ):
+        assert proc.extract_victim_count({"case_text": text}) is None, text
+
+
+def test_real_case_victim_counts_survive_alongside_agency_footer():
+    assert proc.extract_victim_count(
+        {"case_text": "Investigators identified 3 child victims in this case."}
+    ) == 3
+    assert proc.extract_victim_count(
+        {"case_text": "The task force identified 3 child victims in this case."}
+    ) == 3
+    assert proc.extract_victim_count(
+        {"case_text": "In 2024, the defendant abused 2 child victims."}
+    ) == 2
+
+    mixed = (
+        "Corin Ashcombe was arrested after investigators identified 3 child victims in this case. "
+        "In 2024, the task force was involved in rescuing more than 45 child victims."
+    )
+    assert proc.extract_victim_count({"case_text": mixed}) == 3
+
+    from caselinker.processing import processing
+
+    raw = {
+        "case_text": mixed,
+        "case_id": "synthetic_victim_count_footer",
+        "source": "TEST",
+        "source_file": "test.pdf",
+        "year": "2025",
+    }
+    features = processing.extract_features(raw)
+    case = processing.assign_comparison_values(
+        processing.MergeProcessing().merge_features(features, None)
+    )
+    assert case["victim_count"] == 3

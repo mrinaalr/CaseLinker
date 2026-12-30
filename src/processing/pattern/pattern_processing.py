@@ -43,6 +43,7 @@ clean_urls_from_text = batching.clean_artifacts_from_text  # Backward compatibil
 
 _perp_adm_path = Path(__file__).parent / "perpetrator_admissions.py"
 import caselinker.processing.pattern.perpetrator_admissions as _perp_adm_mod
+from caselinker.processing.field_assertions.span_gate import sentence_at as _sentence_at
 extract_perpetrator_admissions = _perp_adm_mod.extract_perpetrator_admissions
 perpetrator_admission_themes = _perp_adm_mod.perpetrator_admission_themes
 
@@ -798,6 +799,33 @@ _VICTIM_COUNT_INITIATIVE_PHRASES: Tuple[str, ...] = (
 
 _VICTIM_COUNT_MAX = 200
 
+# Sentence-level guard against agency/annual rollups (#269): skip a victim count
+# when its own sentence talks about a year, a task force, or an office rather than
+# this specific case or defendant.
+_VICTIM_COUNT_CASE_ANCHOR_RE = re.compile(
+    r"\b(?:in\s+this\s+(?:case|matter|investigation|prosecution|proceeding)"
+    r"|this\s+(?:case|investigation|prosecution)"
+    r"|defendant(?:'s|’s)?|suspect(?:'s|’s)?|perpetrator(?:'s|’s)?|accused"
+    r"|pleaded\s+guilty|pled\s+guilty"
+    r"|was\s+(?:sentenced|convicted|charged|arrested|indicted)"
+    r"|sentenced\s+to|charged\s+with|convicted\s+of|indicted\s+(?:on|for)"
+    r"|(?:he|she)\s+(?:\w+\s+){0,2}(?:abused|exploited|harmed|molested|victimized)"
+    r"|(?:from|at|in)\s+(?:his|her|their)\s+(?:home|residence|house|apartment|computer|phone|device))\b",
+    re.IGNORECASE,
+)
+
+_VICTIM_COUNT_AGENCY_OR_YEAR_RE = re.compile(
+    r"\b(?:task\s+forces?"
+    r"|(?:[\w'’\-]+(?:'s|’s)\s+|the\s+(?:[\w'’\-]+\s+){0,3})office"
+    r"|icac"
+    r"|(?:in|during|for|throughout)\s+(?:fiscal\s+year\s+|fy\s*|calendar\s+year\s+)?(?:19|20)\d{2}"
+    r"|since\s+(?:(?:19|20)\d{2}|(?:its\s+)?(?:inception|creation|launch|establishment|founding))"
+    r"|(?:this|last|past|each|every|per)\s+year"
+    r"|over\s+the\s+(?:past|last)\s+(?:\w+\s+)?years?"
+    r"|annually|year-to-date)\b",
+    re.IGNORECASE,
+)
+
 
 def _parse_victim_count_digits(raw: str) -> Optional[int]:
     try:
@@ -819,12 +847,23 @@ def _victim_count_child_context(case_text: str, start: int, end: int) -> bool:
     ))
 
 
+def _victim_count_sentence_is_agency_total(case_text: str, start: int, end: int) -> bool:
+    """True when the match's own sentence is a yearly/task-force/office rollup, not this case."""
+    sent_start, sent_end = _sentence_at(case_text, start, end)
+    sentence = case_text[sent_start:sent_end]
+    if _VICTIM_COUNT_CASE_ANCHOR_RE.search(sentence):
+        return False
+    return bool(_VICTIM_COUNT_AGENCY_OR_YEAR_RE.search(sentence))
+
+
 def _victim_count_match_excluded(case_text: str, start: int, end: int) -> bool:
     """True when the match sits in offender/charge/arrest or initiative rollup context."""
     narrow_start = max(0, start - 30)
     narrow_end = min(len(case_text), end + 90)
     narrow = case_text[narrow_start:narrow_end]
     if any(pat.search(narrow) for pat in _VICTIM_COUNT_EXCLUSION_RES):
+        return True
+    if _victim_count_sentence_is_agency_total(case_text, start, end):
         return True
     wide_start = max(0, start - 200)
     wide_end = min(len(case_text), end + 200)
