@@ -41,13 +41,16 @@ def cited_case_ids(obj: Any, out: Set[str] | None = None) -> Set[str]:
     return out
 
 
-def payload_matches_corpus(payload: Any, ids: Iterable[str]) -> bool:
-    """True when a cluster or analysis payload belongs to this id set."""
+def payload_matches_corpus(payload: Any, ids: Iterable[str], linked: Iterable[str] = ()) -> bool:
+    """True when a cluster or analysis payload belongs to this id set.
+
+    ``linked`` are court cases counted as part of a release. A payload may cite them, not list them as members.
+    """
     current = set(ids)
     if not current:
         return False
     cited = cited_case_ids(payload)
-    if not cited or not cited <= current:
+    if not cited or not cited <= current.union(linked):
         return False
     for group in _groups(payload):
         members = group.get("cases") or group.get("case_ids")

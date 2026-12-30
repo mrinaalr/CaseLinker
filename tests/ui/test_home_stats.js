@@ -14,7 +14,7 @@ async function line(corpus) {
   const nodes = ["total_cases", "court_cases", "unique_features"].map((key) => ({ key, textContent: "", getAttribute: () => key }));
   const court = { hidden: true };
   const document = { querySelectorAll: () => nodes, getElementById: () => court };
-  const answer = { total_cases: 14564, unique_features: 348821, corpus };
+  const answer = { total_cases: corpus && corpus.pacer ? 14638 : 14564, unique_features: 348821, corpus }; // with the court cases that have no release
   new Function("fetch", "document", script)(() => Promise.resolve({ ok: true, json: () => answer }), document);
   await new Promise(setImmediate);
   return [court.hidden, ...nodes.map((node) => node.textContent)];

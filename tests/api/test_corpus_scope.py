@@ -32,11 +32,20 @@ def test_an_unknown_scope_is_refused(client, path):
     assert get(client, path, "court").status_code == 422
 
 
-@pytest.mark.parametrize("scope, total, sources", [("all", 2, ["TX_AG"]), ("press", 2, ["TX_AG"]), ("pacer", 1, ["PACER"])])
-def test_stats_count_a_prosecution_once(client, scope, total, sources):
+@pytest.mark.parametrize("scope, total, sources, counted", [("all", 2, ["TX_AG"], 2), ("press", 2, ["TX_AG"], 1), ("pacer", 1, ["PACER"], 1)])
+def test_stats_count_a_prosecution_once_and_court_filings_as_one_source(client, scope, total, sources, counted):
     stats = get(client, "/api/stats", scope).json()
-    assert (stats["total_cases"], stats["scope"], stats["sources"]) == (total, scope, sources)
+    assert (stats["total_cases"], stats["scope"], stats["sources"], stats["source_count"]) == (total, scope, sources, counted)
     assert stats["corpus"] == {"press": 2, "pacer": 1, "linked": 1}
+
+
+def test_a_court_case_without_a_release_is_a_case_and_not_a_release(client, monkeypatch):
+    main = sys.modules["caselinker_court_views_app"]
+    alone = [{**case, "linked_cases": []} for case in main._court_cases()]
+    monkeypatch.setattr(main, "_court_cases", lambda: alone)
+    stats = get(client, "/api/stats", "all").json()
+    assert (stats["total_cases"], stats["corpus"]["press"], sorted(stats["sources"]), stats["source_count"]) == (3, 2, ["PACER", "TX_AG"], 2)
+    assert get(client, "/api/stats", "pacer").json()["source_count"] == 1
 
 
 def test_features_of_both_documents_are_counted_and_a_repeated_value_once(client):
@@ -275,6 +284,16 @@ def test_the_precompute_script_stores_a_row_the_api_finds_for_press_and_for_both
         for scope in ("press", "all")
         for endpoint in ("automated-analysis", "cluster-groups")
     }
+
+
+def test_a_stored_analysis_that_names_a_releases_court_case_is_served(client, monkeypatch):
+    main = sys.modules["caselinker_court_views_app"]
+    row = main.scoped_corpus("all")[0]
+    analysis = {"case_groups": [], "triaged_cases": [{"id": PRESS, "court_case_ids": [COURT]}], "summary": {"total_cases": 2}}
+    monkeypatch.setattr(main, "_automated_analysis_mem_cache", None)
+    monkeypatch.setattr(main.storage, "get_automated_analysis_slim", lambda asked: analysis if asked == row else None, raising=False)
+    served = get(client, "/api/automated-analysis", "all")
+    assert (served.status_code, served.json().get("source")) == (200, "database")
 
 
 def test_an_analysis_of_both_leaves_the_kept_court_cases_as_they_are():

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "run"))
 from feature_count import source_count_key  # noqa: E402
 
 
-def _load_builder(rows):
+def _load_builder(rows, court=()):
     """Execute the aggregate helpers from run/main.py against a fake storage."""
     tree = ast.parse((ROOT / "run" / "main.py").read_text(encoding="utf-8"))
     wanted = {"_source_key", "_year_of", "_build_sources_stats", "_SOURCE_YEAR_RE", "_CASE_ID_YEAR_RE"}
@@ -31,7 +31,7 @@ def _load_builder(rows):
 
     namespace = {"re": re, "datetime": datetime, "timezone": timezone, "Dict": Dict, "List": List,
                  "Any": Any, "Optional": Optional, "storage": Storage(),
-                 "_source_count_key": source_count_key}
+                 "_source_count_key": source_count_key, "_court_cases": lambda: list(court)}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), "main_sources_stats", "exec"), namespace)
     return namespace["_build_sources_stats"]
 
@@ -62,6 +62,10 @@ class SourcesStatsTest(unittest.TestCase):
                             ("doj_safe_childhood_2024_001", "DOJ SAFE CHILDHOOD", "2024-01-01")]
         stats = _load_builder(rows)()
         self.assertEqual((len(stats["sources"]), stats["source_count"]), (7, 5))
+
+    def test_federal_court_filings_count_as_one_source(self):
+        stats = _load_builder(self.ROWS, court=[{"id": "pacer_a"}, {"id": "pacer_b"}])()
+        self.assertEqual((stats["source_count"], stats["case_count"]), (5, 6))
 
     def test_year_span_reads_the_calendar_year_not_a_timezone_shifted_one(self):
         ny = self.stats["sources"]["NEWYORK SP"]

@@ -259,7 +259,7 @@ logger = logging.getLogger(__name__)
 # even if case_count is unchanged (stale cache previously reported 55 when PSC
 # was incorrectly folded into DOJ CEOS). 3: unique_features counts every value read from the
 # case text and stored (run/feature_count.py), not the March 2026 list.
-_STATS_TAXONOMY_VER = 5
+_STATS_TAXONOMY_VER = 6
 from caselinker.sources import page_cards  # noqa: E402
 from feature_count import SOURCE_COUNT_FAMILY as _SOURCE_COUNT_FAMILY  # noqa: E402  (shared with the AfH numbers)
 from feature_count import source_count_key as _source_count_key  # noqa: E402
@@ -1396,7 +1396,8 @@ def current_corpus():
 
 def _payload_is_current(payload, scope: str = "all") -> bool:
     from corpus_cache import payload_matches_corpus
-    return payload_matches_corpus(payload, scoped_corpus(scope)[2])
+    linked = {case["id"] for case in _court_cases()} if scope == "all" else ()
+    return payload_matches_corpus(payload, scoped_corpus(scope)[2], linked)
 
 
 _court_cache: Tuple[float, List[Dict[str, Any]], str] = (0.0, [], "")  # when read, the cases, their version
@@ -2055,7 +2056,7 @@ def _build_sources_stats() -> Dict[str, Any]:
             entry["years_by_id"][m.group(1)] = entry["years_by_id"].get(m.group(1), 0) + 1
     return {
         "case_count": len(rows),
-        "source_count": len({_source_count_key(key) for key in per}),
+        "source_count": len({_source_count_key(key) for key in per}) + bool(_court_cases()),  # federal court filings are one source
         "min_year": min(all_years) if all_years else None,
         "max_year": max(all_years) if all_years else None,
         "sources": per,
@@ -2076,8 +2077,8 @@ def sources_stats(request: Request):
     """
     Public per-source aggregate for the Sources page and external callers: case count,
     first/last year and per-year counts (year parsed from the case id) for every stored
-    source key, plus corpus totals. source_count is the number of press sources, as in /api/stats:
-    DOJ archives count under CEOS and DOJ AI CSAM under Project Safe Childhood. A few KB instead of the full summaries stream.
+    source key, plus corpus totals. source_count is the number of sources, as in /api/stats: federal court filings
+    are one, DOJ archives count under CEOS and DOJ AI CSAM under Project Safe Childhood. A few KB instead of the full summaries stream.
     Cached in memory and Redis, keyed by case count so new ingests invalidate it.
     """
     global _sources_stats_mem, _sources_stats_mem_count
@@ -2755,7 +2756,8 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
         result = {
             "total_cases": len(cases),
             "sources": list(sources),
-            "source_count": len({_source_count_key(s) for s in sources}),
+            # Federal court filings are one source, also when every court case is counted as part of its release.
+            "source_count": len({_source_count_key(s) for s in sources} | ({"PACER"} if court else set())),
             "unique_features": total_features,
             "unique_organizations": len(distinct_named_agencies(agency_labels)),
             "date_range": {
