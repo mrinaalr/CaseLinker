@@ -183,7 +183,11 @@ def test_ingest_grouped_leaves_unread_pdfs_out_of_the_done_file(monkeypatch, tmp
     module = _load_grouped_script()
     monkeypatch.setattr(module.os, "chdir", lambda _p: None)
 
-    assert module.main() == 0
+    assert module.main() == 1
     assert seen == [good, damaged]
     assert done_file.read_text(encoding="utf-8").split() == [good]
-    assert "not marked done" in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert "not marked done" in captured.out
+    assert "1 PDF(s) could not be read" in captured.err
+    assert damaged in captured.err
+    assert good not in captured.err

@@ -113,6 +113,7 @@ def main() -> int:
     workers = args.workers or ingest_workers()
 
     t_all = time.perf_counter()
+    unread: list[str] = []
     groups = _groups(pdfs, group_size)
     total_groups = len(groups)
     for n, group in enumerate(groups, 1):
@@ -136,6 +137,7 @@ def main() -> int:
         # A PDF that could not be read is never marked done, so the next run retries it;
         # the PDFs of the group that were read and stored are still recorded.
         unread_files = set(result.get("unread_files") or ())
+        unread.extend(p for p in group if p in unread_files)
         stored_all = bool(result.get("parsed")) and result.get("stored") == result.get("attempted")
         if done_path and stored_all:
             read_pdfs = [p for p in group if p not in unread_files]
@@ -151,6 +153,11 @@ def main() -> int:
         f"\n✓ All finished in one process ({time.perf_counter() - t_all:.1f}s wall)",
         flush=True,
     )
+    if unread:
+        print(f"\n❌ {len(unread)} PDF(s) could not be read:", file=sys.stderr)
+        for path in unread:
+            print(f"  - {path}", file=sys.stderr)
+        return 1
     return 0
 
 
