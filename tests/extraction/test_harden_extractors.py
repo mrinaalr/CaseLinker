@@ -105,3 +105,47 @@ def test_dc_counts_once_however_often_it_is_named():
     assert "multi_state" in proc.extract_topics({"case_text": two_states})
     dc_and_state = "He drove from Washington, D.C. to Maryland."
     assert "multi_state" in proc.extract_topics({"case_text": dc_and_state})
+
+
+def test_task_force_and_office_yearly_totals_are_not_case_victim_counts():
+    for text in (
+        "In 2024, the task force was involved in rescuing more than 45 child victims.",
+        "In 2025, the Attorney General's office rescued 30 child victims.",
+        "Since 2019, the ICAC task force has helped rescue 60 minor victims.",
+        "Last year, the office identified more than 25 child victims.",
+        "The task force was involved in rescuing 45 sexually exploited child victims.",
+    ):
+        assert proc.extract_victim_count({"case_text": text}) is None, text
+
+
+def test_real_case_victim_counts_survive_alongside_agency_footer():
+    assert proc.extract_victim_count(
+        {"case_text": "Investigators identified 3 child victims in this case."}
+    ) == 3
+    assert proc.extract_victim_count(
+        {"case_text": "The task force identified 3 child victims in this case."}
+    ) == 3
+    assert proc.extract_victim_count(
+        {"case_text": "In 2024, the defendant abused 2 child victims."}
+    ) == 2
+
+    mixed = (
+        "Corin Ashcombe was arrested after investigators identified 3 child victims in this case. "
+        "In 2024, the task force was involved in rescuing more than 45 child victims."
+    )
+    assert proc.extract_victim_count({"case_text": mixed}) == 3
+
+    from caselinker.processing import processing
+
+    raw = {
+        "case_text": mixed,
+        "case_id": "synthetic_victim_count_footer",
+        "source": "TEST",
+        "source_file": "test.pdf",
+        "year": "2025",
+    }
+    features = processing.extract_features(raw)
+    case = processing.assign_comparison_values(
+        processing.MergeProcessing().merge_features(features, None)
+    )
+    assert case["victim_count"] == 3
