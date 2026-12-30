@@ -57,8 +57,3 @@ def load_victim_age_overrides(reload: bool = False) -> Dict[Tuple[str, int], str
 
     _cache = out
     return out
-
-
-def clear_overrides_cache() -> None:
-    global _cache
-    _cache = None

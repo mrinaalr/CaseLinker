@@ -26,8 +26,6 @@ from tqdm import tqdm
 # Import batching functions directly from batching module
 _batching_path = Path(__file__).parent / "batching.py"
 import caselinker.processing.batching as batching
-try_append_source_url_continuation = batching.try_append_source_url_continuation
-consume_same_line_slug_after_url = batching.consume_same_line_slug_after_url
 
 # Import from pattern (ai_extraction_patterns lives in same directory)
 _pattern_layer_dir = Path(__file__).parent / "pattern"
@@ -38,6 +36,7 @@ clean_artifacts_from_text = batching.clean_artifacts_from_text
 clean_urls_from_text = batching.clean_artifacts_from_text  # Backward compatibility alias
 
 # Import pattern processing functions
+_extract_source_url = pattern_processing._extract_source_url
 _pattern_process_cases = pattern_processing.process_cases
 extract_features = pattern_processing.extract_features
 assign_comparison_values = pattern_processing.assign_comparison_values
@@ -104,42 +103,6 @@ def _extraction_versions(ner_backend: str, llm_cfg: Any, llm_digest: Any) -> Dic
             "prompt_id": f"{llm_module.PROMPT_ID}@{llm_module.PROMPT_SHA}",
         })
     return versions
-
-
-def _extract_source_url(case_text: str) -> str:
-    """Extract URL only from `Source: <url>` lines."""
-    if not isinstance(case_text, str) or not case_text:
-        return ""
-    lines = case_text.splitlines()
-    break_re = re.compile(r"^(?:[A-Za-z][A-Za-z ]{0,40}:|Case\s+\d+\s*:)", re.IGNORECASE)
-    for i, line in enumerate(lines):
-        m = re.match(r"^\s*Source:\s*(https?://\S*)", line, flags=re.IGNORECASE)
-        if not m:
-            continue
-        url = m.group(1).strip()
-        spaced_slug_segments = 0
-        extra, add = consume_same_line_slug_after_url(url, line[m.end() :])
-        url = extra
-        spaced_slug_segments += add
-        j = i + 1
-        while j < len(lines):
-            nxt = lines[j].strip()
-            if not nxt or break_re.match(nxt):
-                break
-            if nxt.lower().startswith("http://") or nxt.lower().startswith("https://"):
-                break
-            tup = try_append_source_url_continuation(url, nxt, spaced_slug_segments)
-            if tup is None:
-                break
-            frag, is_spaced = tup
-            url += frag
-            if is_spaced:
-                spaced_slug_segments += 1
-            j += 1
-            if url.lower().endswith(".pdf"):
-                break
-        return url.rstrip('.,);]')
-    return ""
 
 
 # Cases handed to a process at a time. spaCy reads them together.

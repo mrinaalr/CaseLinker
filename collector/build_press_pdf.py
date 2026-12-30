@@ -619,16 +619,6 @@ def fetch(url: str, headers: dict[str, str], *, verify: bool = True) -> str | No
     return got.text if got else None
 
 
-def fetch_bytes(url: str, headers: dict[str, str], *, verify: bool = True) -> bytes | None:
-    got = fetch_http(
-        url,
-        headers,
-        verify=verify,
-        accept="application/pdf,*/*;q=0.8",
-    )
-    return got.content if got else None
-
-
 def _publication_date_from_filename(url: str) -> date | None:
     """Best-effort date from common city press-release PDF names."""
     slug = url.rstrip("/").split("/")[-1]
@@ -1183,42 +1173,6 @@ def is_njoag_icac_url(url: str) -> bool:
 
 def filter_njoag_icac_urls(urls: list[str]) -> list[str]:
     return [u for u in urls if is_njoag_icac_url(u)]
-
-
-def extract_njoag_urls_from_merged_text(text: str) -> list[str]:
-    """Rebuild full njoag.gov URLs from merged PDF text (handles wrapped Source: lines)."""
-    urls: list[str] = []
-    lines = text.split("\n")
-    i = 0
-    while i < len(lines):
-        m = re.match(r"^Source:\s*(https://www\.njoag\.gov/\S*)", lines[i])
-        if m:
-            url = m.group(1).strip()
-            j = i + 1
-            while j < len(lines):
-                nxt = lines[j].strip()
-                if not nxt:
-                    j += 1
-                    continue
-                if (
-                    nxt.startswith("Source:")
-                    or nxt.startswith("Office of")
-                    or nxt.startswith("TRENTON")
-                    or nxt.startswith("Media Inquiries")
-                ):
-                    break
-                if re.match(r"^[-a-z0-9%]+/?$", nxt) or (
-                    nxt.startswith("-") and " " not in nxt
-                ):
-                    url += nxt.lstrip("-") if nxt.startswith("-") else nxt
-                    j += 1
-                    continue
-                break
-            urls.append(url.rstrip("/").split()[0])
-            i = j
-            continue
-        i += 1
-    return sorted(set(urls))
 
 
 def _cut_njoag_contamination(body: str, *, min_chars: int = 200) -> str:

@@ -313,11 +313,6 @@ def ungrounded_agency_scope(mention: str, ground: Optional[Dict[str, Any]], *, f
     return "state" if (gnd.get("state_hint") or "").strip() else "case"
 
 
-def unverified_state_slug(slug: str, state_hint: str) -> str:
-    """``attorney-generals-office-nj-unverified``: never equal to a grounded ``{name}-{st}`` slug."""
-    return f"{slug}-{state_hint.strip().lower()}-unverified"
-
-
 def readable_agency_slug(
     *,
     agency_name: str,

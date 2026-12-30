@@ -5473,11 +5473,6 @@ def _ontology_class_index_cached(pool_norm: str, payload: Dict[str, Any]) -> Dic
     return out
 
 
-def _ontology_class_facets_cached(pool_norm: str, payload: Dict[str, Any]) -> list:
-    """Build CAC class facets once per merged-graph manifest (not every lookup)."""
-    return _ontology_class_index_cached(pool_norm, payload)["facets"]
-
-
 def _ontology_merged_for_lookup(pool_norm: str) -> Dict[str, Any]:
     """Prefer in-process merged payload; fall back to disk/redis/build."""
     # pool=full has no pre-merged payload — borrow universe facets/index.

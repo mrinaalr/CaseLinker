@@ -2198,11 +2198,6 @@ def _batch_merged_icac_news_cases(
     return cases
 
 
-def _batch_svicac_cases(text: str, org_name: str, source_file: str = None) -> List[Dict[str, Any]]:
-    """Backward-compatible name; same as ``_batch_merged_icac_news_cases(..., \"SVICAC\")``."""
-    return _batch_merged_icac_news_cases(text, org_name, source_file, "SVICAC")
-
-
 def _batch_idaho_icac_cases(text: str, org_name: str, source_file: str = None) -> List[Dict[str, Any]]:
     """
     Split Idaho ICAC cases by navigation button pattern.
