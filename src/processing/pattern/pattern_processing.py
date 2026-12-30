@@ -2346,7 +2346,10 @@ _SENTENCE_DURATION_RES: Tuple[re.Pattern, ...] = (
     re.compile(r'\bmandatory\s+minimum(?:\s+sentence)?\b', re.I),
     re.compile(r'\b\d{1,3}\s+(?:years?|yrs?)\b', re.I),
     re.compile(r'\b\d{1,3}\s+months?\b', re.I),
-    re.compile(r'\$\s*[\d,]+(?:\.\d{2})?', re.I),
+    re.compile(
+        r'\$\s*\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?',
+        re.I,
+    ),
     re.compile(r'\bprobation\b', re.I),
     re.compile(r'\bsupervised\s+release\b', re.I),
 )
