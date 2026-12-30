@@ -1462,3 +1462,30 @@ def test_both_readers_of_victim_ages_report_the_same_span():
         assert pp.victim_age_span(demo) == want
         assert facts(sanitizer_mod.ContentSanitizer.__new__(sanitizer_mod.ContentSanitizer),
                      {"case_demographics": demo}).get("victim_age_range") == want
+
+
+@pytest.mark.parametrize(
+    "phrase, expected_amount",
+    [
+        ("$1.2 million", 1_200_000.0),
+        ("$1.25 million", 1_250_000.0),
+        ("$12 billion", 12_000_000_000.0),
+        ("$5,000.50", 5_000.50),
+        ("$4,000", 4_000.0),
+        ("$7.5 thousand", 7_500.0),
+    ],
+)
+def test_money_amounts_keep_single_decimals_and_scale_words(phrase, expected_amount):
+    text = f"Corin Ashcombe was sentenced to 10 years in prison and ordered to pay {phrase} in restitution."
+    case, res = run(text, "money_amount_regression")
+    assert sentence_final(res)["fine"] == [phrase]
+    assert A.patterns.sg.money_value(phrase) == expected_amount
+    amount_assertions = [
+        a for a in case["assertions"]
+        if a["field"] == "sentence" and (a.get("extras") or {}).get("pattern") == "amount"
+    ]
+    assert len(amount_assertions) == 1
+    assert amount_assertions[0]["value"] == phrase
+    assert amount_assertions[0]["extras"]["amount"] == expected_amount
+    legacy = A.patterns._pp.extract_prosecution_outcome({"case_text": text})
+    assert phrase in legacy["sentences"]

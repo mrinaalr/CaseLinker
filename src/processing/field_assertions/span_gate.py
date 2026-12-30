@@ -495,7 +495,8 @@ LIFE_RE = re.compile(
     re.IGNORECASE,
 )
 MONEY_RE = re.compile(
-    r"\$\s?\d(?:[\d,]*\d)?(?:\.\d{2})?(?:\s*(?:million|thousand))?(?:-thousand(?:-dollars)?)?", re.IGNORECASE
+    r"\$\s?\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?(?:-thousand(?:-dollars)?)?",
+    re.IGNORECASE,
 )
 
 _UNIT_MONTHS = {"year": 12, "yr": 12, "month": 1, "week": 0, "day": 0}
@@ -519,14 +520,16 @@ def duration_months(match: re.Match) -> Optional[float]:
 
 def money_value(token: str) -> Optional[float]:
     s = normalize_surface(token).lower().replace(" ", "")
-    m = re.match(r"\$([\d,]+(?:\.\d{2})?)", s)
+    m = re.match(r"\$([\d,]+(?:\.\d{1,2})?)", s)
     if not m:
         return None
     try:
         amount = float(m.group(1).replace(",", ""))
     except ValueError:
         return None
-    if "million" in s:
+    if "billion" in s:
+        amount *= 1_000_000_000
+    elif "million" in s:
         amount *= 1_000_000
     elif "thousand" in s:
         amount *= 1_000
