@@ -69,6 +69,18 @@ def test_a_longer_charge_is_not_counted_again_as_its_shorter_phrase():
     assert labels.count("child pornography") == 0
 
 
+def test_counts_written_as_words_keep_their_number():
+    spelled = "He was charged with five counts of sexual exploitation of a minor."
+    assert proc._extract_prosecution_charges(spelled) == [
+        {"count": 5, "charge": "sexual exploitation of a minor"}
+    ]
+
+    digits = "He was charged with 5 counts of sexual exploitation of a minor."
+    assert proc._extract_prosecution_charges(digits) == [
+        {"count": 5, "charge": "sexual exploitation of a minor"}
+    ]
+
+
 def test_one_city_is_not_multi_state():
     dc = "WASHINGTON — A man in Washington, D.C., pleaded guilty."
     assert "multi_state" not in proc.extract_topics({"case_text": dc})

@@ -2280,9 +2280,19 @@ _PROSECUTION_STATUS_PRECEDENCE: Tuple[Tuple[int, str, str], ...] = (
     ),
 )
 
+# Counts written as words ("five counts") read like digits, up to twenty.
+_COUNT_NUMBER_WORDS = {
+    word: n
+    for n, word in enumerate(
+        "one two three four five six seven eight nine ten eleven twelve thirteen "
+        "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(),
+        start=1,
+    )
+}
+
 # "N count(s) [of] CHARGE" — stop at newline (not comma-only) to avoid swallowing bylines.
 _CHARGE_COUNT_RE = re.compile(
-    r'(\d+)\s+counts?\s+(?:of\s+)?([^\n,;]+?)(?=\s*(?:,|\.|;|\n|$))',
+    r'\b(\d+|' + '|'.join(_COUNT_NUMBER_WORDS) + r')\s+counts?\s+(?:of\s+)?([^\n,;]+?)(?=\s*(?:,|\.|;|\n|$))',
     re.IGNORECASE,
 )
 
@@ -2532,14 +2542,19 @@ def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
         charges.append({'count': count, 'charge': charge})
 
     for match in _CHARGE_COUNT_RE.finditer(case_text):
+        word = match.group(1).lower()
         try:
-            _add(int(match.group(1)), match.group(2))
+            number = _COUNT_NUMBER_WORDS.get(word) or int(word)
+            _add(number, match.group(2))
         except (ValueError, IndexError):
             continue
 
     bare_text = _text_without_program_boilerplate(case_text)
     for pattern, label in _BARE_CHARGE_PHRASES:
         if pattern.search(bare_text):
+            # A charge already counted with its number is not a second count of 1.
+            if any(c["charge"].lower() == label.lower() for c in charges):
+                continue
             _add(1, label)
 
     # A shorter phrase inside a longer one is the same charge, not a second count.
