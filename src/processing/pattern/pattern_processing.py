@@ -2589,6 +2589,45 @@ def _is_junk_prosecution_charge(charge: str) -> bool:
     return False
 
 
+# Where a charge ends when no comma or period does it: the judge, the date, the court, the next clause.
+_CHARGE_TAIL_RE = re.compile(
+    r"\s+(?:"
+    r"(?:before|after|following|announced|today|yesterday|stemming|arising|according\s+to|filed|pending"
+    r"|as\s+well\s+as|as\s+part\s+of|in\s+con(?:nection|junction)\s+with|related\s+to\s+(?:his|her|their)"
+    r"|for\s+(?:his|her|their)|(?:to|of|for|on|in)\s+which\s+(?:he|she|they)|which\s+(?:he|she|they|was|were|are))\b"
+    r"|against(?=\s*$|\s+(?:him|her|them)\b|\s+(?!Child|Minor|Nature|Person)(?-i:[A-Z][a-z]))"
+    r"|(?:by|in\s+front\s+of)\s+(?:[\w.]+\s+){0,4}(?:judge|jury|court|attorney)\b"
+    r"|(?:and\s+)?(?:(?:he|she|they)\s+)?(?<!who )(?<!which )(?<!that )(?:was|were|is|are|has|had|will|faces)\b"
+    r"|and\s+(?:his|her|their|he|she|they|sentenced|remanded|ordered|admitted|then|also)\b"
+    r"|(?:(?:from|on|in|between|since)\s+)+(?:or\s+about\s+)?(?:(?:19|20)\d\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+    r"|(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?|may\s+\d)\b"
+    r"|in\s+(?:[\w.]+\s+){0,4}(?:court|county|jury\s+trial)\b"
+    r").*$",
+    re.IGNORECASE,
+)
+# "two counts before Judge ...", "both counts on Tuesday": what follows the number is not a charge.
+_NOT_A_CHARGE_RE = re.compile(
+    r"(?:before|after|against|in|on|at|by|with|from|to|and|or|was|were|is|are|he|she|they|which|who|said|sentenced"
+    r"|stemming|arising|that|alleg(?:ed|ing)\s+that|information\s+which|charging\s+documents"
+    r"|each|(?:the\s+)?(?:\w+\s+)?(?:indictment|complaint))\b",
+    re.IGNORECASE,
+)
+# Without "of" ("5 counts sexual abuse"), the next words are a charge only when they name an offense.
+_OFFENSE_WORD_RE = re.compile(
+    r"child|minor|juvenile|sex|porn|abus|exploit|possess|distribut|produc|receiv|receipt|traffick|assault|rape|sodomy|molest|indecen"
+    r"|obscen|lewd|solicit|entic|luring|groom|coerc|transport|transmi|disseminat|pander|promot|conspir|kidnap|murder|weapon|firearm"
+    r"|drug|batter|burglar|theft|fraud|stalk|harass|extort|voyeur|endanger|neglect|cruelty|incest|felony|misdemeanor|class\s|degree"
+    r"|offen[cs]|violat|attempt|unlawful|illegal|criminal|computer|register|brib|obstruct|tamper|robbery|larceny|corrupt|furnish",
+    re.IGNORECASE,
+)
+
+
+def _trim_charge_tail(charge: str) -> str:
+    """'possession of X before Judge Y' -> 'possession of X'."""
+    charge = re.sub(r"^for\s+", "", charge, flags=re.IGNORECASE)
+    return re.sub(r"(?:\s+(?:and|or)|[\s(\u2013\u2014-])+$", "", _CHARGE_TAIL_RE.sub("", charge))
+
+
 # Terminal-stage-wins precedence (low → high). If text mentions both
 # "arrested" and "convicted", booking_status becomes "convicted".
 #
@@ -2628,11 +2667,12 @@ _COUNT_NUMBER_WORDS = {
 }
 
 # "N count(s) [of] CHARGE" — stop at newline (not comma-only) to avoid swallowing bylines.
+# "Lying to an officer, one count" ends a line: a next line with a capital is another entry of the list.
 # A charge also ends where the next count starts ("... and two counts of ...").
 # A hyphen before the number blocks "ninety-nine counts" from matching "nine counts".
 _COUNT_NUMBER = r'(?:\d+|' + '|'.join(_COUNT_NUMBER_WORDS) + r')'
 _CHARGE_COUNT_RE = re.compile(
-    r'(?<![\w-])(' + _COUNT_NUMBER + r')(?:\s*\(\d+\))?\s+counts?\s+(?:(?:each\s+)?of\s+)?([^\n,;]+?)'
+    r'(?<![\w-])(' + _COUNT_NUMBER + r')(?:\s*\(\d+\))?\s+counts?(?:\s+(?P<of>(?:each\s+)?of\s+)|[ \t]+|[ \t]*\n[ \t]*(?=(?-i:[a-z])))(?P<charge>[^\n,;]+?)'
     r'(?=\s*(?:,|\.|;|\n|$)|\s+and\s+' + _COUNT_NUMBER + r'(?:\s*\(\d+\))?\s+counts?\b)',
     re.IGNORECASE,
 )
@@ -2871,13 +2911,34 @@ def _extract_prosecution_status(case_text: str) -> Optional[str]:
     return best_status
 
 
+def cut_charges_at_people(charges: List[Dict[str, Any]], person_names: List[str]) -> List[Dict[str, Any]]:
+    """A charge ends where a person of the release is named ("possession of X [name] of [town]")."""
+    names, surnames = set(), set()
+    for name in person_names:
+        words = re.sub(r"\s+", " ", name).strip().split(" ")
+        if len(words) < 2 or _OFFENSE_WORD_RE.search(name):
+            continue
+        names.add(" ".join(words))
+        if len(words[-1]) > 3:
+            surnames.add(words[-1])
+    if not names:
+        return charges
+    any_of = lambda values: "|".join(re.escape(v) for v in sorted(values, key=len, reverse=True)) or r"(?!)"
+    at_name = re.compile(
+        rf"(?:^|\s+)(?:(?:and|by|against|of|to|that|for)\s+)?(?:{any_of(names)})\b.*$"
+        rf"|(?:\s+(?:and|by|against|that|which)\s+|^(?:charge\s+)?)(?:{any_of(surnames)})(?:\s+(?:with|allegedly)\b.*)?$"
+    )
+    out = [{**c, "charge": _trim_charge_tail(at_name.sub("", c["charge"]))} for c in charges]
+    return [c for c in out if not _is_junk_prosecution_charge(c["charge"])]
+
+
 def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
     charges: List[Dict[str, Any]] = []
     seen: set = set()
 
     def _add(count: int, charge: str) -> None:
-        charge = _normalize_prosecution_charge_text(charge)
-        if _is_junk_prosecution_charge(charge):
+        charge = _trim_charge_tail(_normalize_prosecution_charge_text(charge))
+        if _is_junk_prosecution_charge(charge) or _NOT_A_CHARGE_RE.match(charge):
             return
         key = (count, charge.lower())
         if key in seen:
@@ -2889,7 +2950,8 @@ def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
         word = match.group(1).lower()
         try:
             number = _COUNT_NUMBER_WORDS.get(word) or int(word)
-            _add(number, match.group(2))
+            if match.group("of") or _OFFENSE_WORD_RE.search(match.group("charge")):
+                _add(number, match.group("charge"))
         except (ValueError, IndexError):
             continue
 

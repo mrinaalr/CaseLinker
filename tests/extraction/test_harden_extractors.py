@@ -10,6 +10,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 PATTERN = ROOT / "src" / "processing" / "pattern"
 for p in (ROOT / "src" / "processing", PATTERN):
@@ -67,6 +69,41 @@ def test_a_longer_charge_is_not_counted_again_as_its_shorter_phrase():
     labels = [c["charge"] for c in proc._extract_prosecution_charges(text)]
     assert "possession of child pornography" in " ".join(labels)
     assert labels.count("child pornography") == 0
+
+
+@pytest.mark.parametrize("text, charge", [
+    ("two counts of possession of child pornography before United States District Judge Ada Quill.", "possession of child pornography"),
+    ("two counts of distribution of child pornography on February 5.", "distribution of child pornography"),
+    ("two counts of rape in Quarry County Common Pleas Court.", "rape"),
+    ("two counts of sexual exploitation of a minor and was sentenced to prison.", "sexual exploitation of a minor"),
+    ("two counts of possession of child pornography announced United States Attorney Ada Quill.", "possession of child pornography"),
+    ("two counts Sexual Abuse of a Minor.", "Sexual Abuse of a Minor"),
+    ("two counts\npossession of child pornography.", "possession of child pornography"),
+    ("two counts of sexual contact with a person who was under 13.", "sexual contact with a person who was under 13"),
+    ("two counts of sexual assault against a child.", "sexual assault against a child"),
+    ("two counts of failure to register as a sex offender.", "failure to register as a sex offender"),
+])
+def test_a_charge_ends_where_the_next_clause_starts(text, charge):
+    assert {"count": 2, "charge": charge} in proc._extract_prosecution_charges(text)
+
+
+@pytest.mark.parametrize("text", [
+    "He pleaded guilty to two counts before United States District Judge Ada Quill.",
+    "He was found guilty of both. Two counts on Tuesday.",
+    "One Count\nAda Quill Marden",
+    "Lying to a peace officer, one count\n\nSexual predators were arrested that week.",
+    "Incest\nSix counts\nBestiality, a sex offense",
+    "He is named in two counts of the federal indictment.",
+])
+def test_words_after_a_count_that_are_not_a_charge_are_left_out(text):
+    assert proc._extract_prosecution_charges(text) == []
+
+
+def test_a_charge_never_carries_a_person_of_the_release():
+    charges = [{"count": 3, "charge": c} for c in (
+        "possession of obscene matter Ada Quill of Marden", "possession of obscene matter and Quill", "Ada Quill", "sexual assault in the second degree")]
+    assert [c["charge"] for c in proc.cut_charges_at_people(charges, ["Ada Quill", "Child Pornography"])] == [
+        "possession of obscene matter", "possession of obscene matter", "sexual assault in the second degree"]
 
 
 def test_counts_written_as_words_keep_their_number():
