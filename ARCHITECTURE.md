@@ -381,7 +381,7 @@ extracted_features:
 document_version_id, extraction_run_id
 ```
 
-**Two databases, one schema.** [`storage.py`](src/storage/storage.py) (SQLite) and [`storage_postgres.py`](src/storage/storage_postgres.py) (psycopg2 pool) both call `apply_*_schema` from the provenance, assertion and fingerprint modules. `DATABASE_URL` selects Postgres; `CASELINKER_DB` points SQLite elsewhere. [`test_storage_parity.py`](tests/storage/test_storage_parity.py) keeps them aligned.
+**Two databases, one class.** Every query is written once, in [`case_storage_base.py`](src/storage/case_storage_base.py). [`storage.py`](src/storage/storage.py) (SQLite) and [`storage_postgres.py`](src/storage/storage_postgres.py) (psycopg2 pool, and the retry of a dropped connection) add how a connection is opened and a `Dialect` with the SQL that differs. `DATABASE_URL` selects Postgres; `CASELINKER_DB` points SQLite elsewhere. [`test_storage_parity.py`](tests/storage/test_storage_parity.py) calls every public method on both and compares the answers.
 
 **Reproduce the corpus.** `GET /api/corpus` streams every table as one JSON object (trusted key); [`scripts/run/import_corpus_from_api.py`](scripts/run/import_corpus_from_api.py) rebuilds a local SQLite from it. Or ingest PDFs yourself.
 
@@ -684,7 +684,7 @@ CaseLinker/
 │   │   ├── pattern/  regex extractors, assertion_patterns.py, statute_lookup.py, temporal_tags.py
 │   │   └── ml/       ner_extraction.py, stanza_batches.py, stanza_cache.py, spacy_patterns.py, semantic_concepts.py,
 │   │                                  llm_extraction.py, age_student.py, content_sanitization.py
-│   ├── storage/                 storage.py, storage_postgres.py, assertion_store.py, provenance.py,
+│   ├── storage/                 case_storage_base.py, storage.py, storage_postgres.py, assertion_store.py, provenance.py,
 │   │                                  document_store.py, fingerprint_store.py, facet_tree.py, case_storage_utils.py
 │   │   ├── document_kinds/            one module per kind of PDF: pacer.py
 │   │   └── court/                     facts.py, case.py, sequence.py, snippets.py, ordinary_words.txt
