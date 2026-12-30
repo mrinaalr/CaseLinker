@@ -3259,7 +3259,7 @@ def get_detailed_stats(request: Request, scope: CorpusScope = Query("all", descr
                         if year_match and year_match.isdigit():
                             year = year_match
             
-            if year and year.isdigit() and 2010 <= int(year) <= 2025:
+            if year and year.isdigit():
                 platforms = parse_field(case.get('platforms_used', []))
                 for platform in platforms:
                     if _is_generic_platform_tag(platform):
