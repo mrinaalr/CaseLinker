@@ -684,8 +684,8 @@ async def filter_cases_by_tags(tags: list[str], scope: str = "all") -> dict[str,
       - case_topics: csam, production, possession, distribution, sextortion,
                      trafficking, ai_csam, project_safe_childhood, online_only,
                      hands_on, multi_state, international, family, stranger
-      - severity_indicators: infant, very_young, under_10, under_12, grooming,
-                             sexual_abuse, multiple_perpetrators, rape, physical_abuse
+      - severity_indicators: infant, very_young, under_12, grooming,
+                             sexual_abuse, multiple_perpetrators
       - platforms_used: facebook, discord, kik, telegram, roblox, snapchat,
                         whatsapp, tor, dark_web, and others from get_unique_tags.
         online, internet, social media, and chat are stored here as generic tags.

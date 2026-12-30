@@ -54,11 +54,8 @@ _TAG_CATEGORIES: dict[str, str] = {
     "infant": "severity_indicators",
     "multiple_perpetrators": "severity_indicators",
     "sexual_abuse": "severity_indicators",
-    "under_10": "severity_indicators",
     "under_12": "severity_indicators",
     "very_young": "severity_indicators",
-    "rape": "severity_indicators",
-    "physical_abuse": "severity_indicators",
     # investigation_type (API category is singular; /api/tags key is plural)
     "proactive": "investigation_type",
     "reactive": "investigation_type",
