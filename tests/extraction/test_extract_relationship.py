@@ -80,6 +80,10 @@ def test_extract_relationship_captures_accused_grounded_mentions(text: str, expe
         ("The victim's father, John Doe, 42, was sentenced to 25 years in prison.", "father"),
         ("Texas high school coach pleaded guilty to child exploitation.", "coach"),
         ("John Doe used his 9-year-old daughter to produce child pornography.", "father"),
+        ("The public is encouraged to call if they have any reason to believe John Doe exploited their children.", "unknown"),
+        ("John Doe sent money to the women while they abused their children.", "unknown"),
+        ("She reported that John Doe had recorded her son.", "unknown"),
+        ("John Doe recorded his girlfriend abusing her child.", "unknown"),
     ],
 )
 def test_extract_relationship_patterns_from_releases(text: str, expected: str):

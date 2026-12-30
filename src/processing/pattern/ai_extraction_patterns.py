@@ -21,7 +21,7 @@ AI_CSAM_TOPIC_RE = re.compile(
     | \bdeepfake
     | \bai\s+csam\b
     | \b(?:using|used|use|utiliz\w+)\s+(?:ai|artificial\s+intelligence(?:\s*\(ai\))?)\s+to\s+(?:morph|manipulat|merge|turn|transform|alter)\w*
-    | \b(?:artificial\s+intelligence\s*\(ai\)|ai)[-\s]+morphed\b
+    | \b(?:artificial\s+intelligence(?:\s*\(ai\))?|ai)[-\s]+morph(?:ed|ing)\b
     | \bartificial\s+intelligence\b(?:(?!\beasier\b)[^.]){0,60}\bto\s+(?:creat|generat|produc|manufactur)\w*
     | \bartificial\s+intelligence\b[^.]{0,60}\b(?:created|generated|produced|manufactured)\b
     | \b(?:created|generated|produced|manufactured)\b[^.]{0,100}\b(?:using|with|by|via|through)\s+(?:generative\s+)?artificial\s+intelligence\b

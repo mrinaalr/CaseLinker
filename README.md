@@ -423,8 +423,7 @@ CaseLinker/
 │   ├── main.py                       # FastAPI app: pages + REST API + /sparql + /resource
 │   ├── deref.py                      # w3id resource / provenance content negotiation
 │   ├── sparql_proxy.py               # SPARQL parser policy (LIMIT / Update / SERVICE)
-│   ├── redis_cache.py                # Optional Redis caching (production)
-│   └── auth.py                       # Access gates / keys for sensitive views
+│   └── redis_cache.py                # Optional Redis caching (production)
 ├── collector/                        # press → PDF, plus collector/pacer/ court fetch
 ├── scripts/                          # README.md: what each script does and writes
 │   ├── oxigraph/                     # Oxigraph bulk reload, PACER N-Quads, cache warm

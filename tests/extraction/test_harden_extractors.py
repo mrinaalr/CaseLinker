@@ -143,9 +143,11 @@ def test_under_12_accepts_hyphens_plurals_and_word_ages():
         "The victim was 10 years old.",
         "The victim was a 10 year old child.",
         "The victim was a six-year-old child.",
+        "The images showed 3 to 5 year olds.",
     ):
         assert "under_12" in proc.extract_severity({"case_text": text}), text
-    assert "under_12" not in proc.extract_severity({"case_text": "The victim was a 12-year-old child."})
+    for text in ("The victim was a 12-year-old child.", "A twenty-six-year-old man was arrested."):
+        assert "under_12" not in proc.extract_severity({"case_text": text}), text
 
 
 def test_task_force_and_office_yearly_totals_are_not_case_victim_counts():

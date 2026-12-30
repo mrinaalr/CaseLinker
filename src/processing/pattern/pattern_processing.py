@@ -1614,7 +1614,7 @@ _REL_DIRECT_OFFENSE_PREFIX_RE = re.compile(
 
 # Public appeals / advisory sentences where "their child" refers to the public's children.
 _REL_ADVISORY_RE = re.compile(
-    r'\b(?:anyone\s+who|if\s+you\s+(?:believe|suspect|think|know|have)|'
+    r'\b(?:anyone\s+who|if\s+you\s+(?:believe|suspect|think|know|have)|reason\s+to\s+believe|'
     r'we\s+(?:urge|encourage|ask|remind)|'
     r'(?:urged?|encourag(?:ed?|ing)|remind(?:ed|ing)?)\s+(?:all\s+|every\s+)?'
     r'(?:parents?|families|guardians?|teachers?|the\s+public)|'
@@ -1624,7 +1624,7 @@ _REL_ADVISORY_RE = re.compile(
 )
 
 _REL_EARLIER_PERSON_RE = re.compile(
-    r'\b(?:mother|father|parents?|woman|girl)\b',
+    r'\b(?:mothers?|fathers?|parents?|wom[ae]n|girls?|girlfriend|paramour|reporting\s+party|s?he\s+reported)\b',
     re.IGNORECASE,
 )
 
@@ -1823,7 +1823,7 @@ def _after_has_immediate_accused_verb(after: str) -> bool:
 
 
 def _has_unaccused_earlier_person(before: str) -> bool:
-    """True when an earlier mother/father/parent/woman/girl is not the person arrested/charged."""
+    """True when an earlier mother, girlfriend or reporter is not the person arrested/charged."""
     for pm in _REL_EARLIER_PERSON_RE.finditer(before):
         prefix = before[:pm.start()]
         suffix = before[pm.end():]
@@ -2632,8 +2632,8 @@ _COUNT_NUMBER_WORDS = {
 # A hyphen before the number blocks "ninety-nine counts" from matching "nine counts".
 _COUNT_NUMBER = r'(?:\d+|' + '|'.join(_COUNT_NUMBER_WORDS) + r')'
 _CHARGE_COUNT_RE = re.compile(
-    r'(?<![\w-])(' + _COUNT_NUMBER + r')\s+counts?\s+(?:(?:each\s+)?of\s+)?([^\n,;]+?)'
-    r'(?=\s*(?:,|\.|;|\n|$)|\s+and\s+' + _COUNT_NUMBER + r'\s+counts?\b)',
+    r'(?<![\w-])(' + _COUNT_NUMBER + r')(?:\s*\(\d+\))?\s+counts?\s+(?:(?:each\s+)?of\s+)?([^\n,;]+?)'
+    r'(?=\s*(?:,|\.|;|\n|$)|\s+and\s+' + _COUNT_NUMBER + r'(?:\s*\(\d+\))?\s+counts?\b)',
     re.IGNORECASE,
 )
 
@@ -2905,8 +2905,8 @@ def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
     return [
         c for c in charges
         if not any(
-            c["charge"].lower() != other["charge"].lower()
-            and c["charge"].lower() in other["charge"].lower()
+            (c["charge"].lower() != other["charge"].lower() and c["charge"].lower() in other["charge"].lower())
+            or (c["count"] == 1 and c["charge"].lower() == other["charge"].lower() and other["count"] > 1)
             for other in charges
         )
     ]
@@ -3141,7 +3141,7 @@ def extract_severity(case: Dict[str, Any]) -> List[str]:
         "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
         "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
     }
-    age_pattern = r'\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven)[\s-]+years?[\s-]+old\b'
+    age_pattern = r'\b(?<!ty[\s-])(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven)[\s-]+years?[\s-]+old'
     age_matches = re.finditer(age_pattern, case_text, re.IGNORECASE)
     for match in age_matches:
         try:
