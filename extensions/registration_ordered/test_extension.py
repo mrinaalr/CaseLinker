@@ -17,6 +17,7 @@ def test_detector_finds_additional_registration_wording():
         ("He will be a Tier III sex offender upon his release.", "will be a Tier III sex offender"),
         ("He must also register as a sex offender.", "must also register as a sex offender"),
         ("He will have to register as a sex offender.", "will have to register as a sex offender"),
+        ("He will also have to register as a sex offender.", "will also have to register as a sex offender"),
         ("The court ordered him to register as a sex offender.", "ordered him to register as a sex offender"),
         ("He is required\nto register as a sex offender.", "required\nto register as a sex offender"),
     ]
@@ -31,6 +32,7 @@ def test_detector_skips_undecided_registration():
     for text in [
         "He would be required to register if found guilty.",
         "He would\nbe required to register if convicted.",
+        "If convicted, John Doe will have to register as a sex offender.",
     ]:
         out = repair_expand.rehearse_extension("registration_ordered", [{"case_id": "s", "text": text}])
         assert out["errors"] == []

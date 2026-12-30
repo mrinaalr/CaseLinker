@@ -94,20 +94,22 @@ _PERSON_CHARGE = re.compile(
 
 _SENTENCE_SPLIT = re.compile(r"[.!?\n]+")
 _ADULT_AGE_CHILD_WORD = re.compile(
-    r"\b(?:1[89]|[2-9]\d)-year-old\s+(?:girls?|boys?|teenagers?|juveniles?)\b",
+    r"\b(?:1[89]|[2-9]\d)[\s-]+years?[\s-]+old\s+(?:girls?|boys?|teenagers?|juveniles?)\b",
     re.I,
 )
 _EXTRA_CHILD = re.compile(
     r"\b(?:"
     r"girls?|boys?|teenagers?|juveniles?|"
-    r"under\s+(?:the\s+age\s+of\s+)?(?:1[0-8]|[1-9])(?:\s+years?(?:\s+of\s+age)?)?|"
+    # an age, not the law ("under 18 U.S.C.") and not a term ("under 10 years in prison")
+    r"under\s+(?:the\s+age\s+of\s+)?(?:1[0-8]|[1-9])\b(?!\s*U(?:SC?)?\b|\s+(?:months?|counts?)\b|\s+years?\s+(?:in|of(?!\s+age))\b)|"
     r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
     r"thirteen|fourteen|fifteen|sixteen|seventeen)-year-olds?"
     r")\b",
     re.I,
 )
 _EXTRA_CRIME = re.compile(
-    r"sex(?:ual)?|porn|exploit|indecent|lur(?:e|ed|ing)?|molest|obscen",
+    # whole words: "failure" is not "lure" and "Middlesex" is not "sex"
+    r"\b(?:sex|porn|exploit|indecent|molest|obscen|solicit|lur(?:e[ds]?|ing)\b|rap(?:e[ds]?|ing)\b)",
     re.I,
 )
 

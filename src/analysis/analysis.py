@@ -1636,13 +1636,11 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
         })
     
     # Insight 2: Severity distribution
-    all_severity = []
     high_severity_cases = []
     high_severity_indicators = ['infant', 'very_young', 'under_12']
     for case in all_cases:
         severity = case.get('severity_indicators') or []
         if isinstance(severity, list):
-            all_severity.extend(severity)
             # Check if case has high severity indicators
             has_high_severity = any(sev in severity for sev in high_severity_indicators)
             if has_high_severity:
@@ -1650,17 +1648,14 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
                 if case_id:
                     high_severity_cases.append(case_id)
     
-    if all_severity:
-        severity_counts = Counter(all_severity)
-        high_sev_count = sum(severity_counts.get(sev, 0) for sev in high_severity_indicators)
-        if high_sev_count > 0:
-            insights.append({
-                'type': 'severity_analysis',
-                'title': 'High Severity Cases',
-                'description': f"{high_sev_count} cases involve high-severity indicators (infant, very young)",
-                'severity': 'warning',
-                'cases': high_severity_cases
-            })
+    if high_severity_cases:
+        insights.append({
+            'type': 'severity_analysis',
+            'title': 'High Severity Cases',
+            'description': f"{len(high_severity_cases)} cases involve high-severity indicators (infant, very young, under 12)",
+            'severity': 'warning',
+            'cases': high_severity_cases
+        })
     
     # Insight 3: Case topics distribution
     all_topics = []

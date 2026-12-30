@@ -1,49 +1,40 @@
-"""Platform trends include every numeric case year, not just 2010 to 2025."""
+"""Platform trends include every case year, not just 2010 to 2025 (#248)."""
 
 from __future__ import annotations
 
-import ast
-from collections import Counter, defaultdict
+import importlib.util
+import sys
 from pathlib import Path
 
-
-def _extract_year_gate_source() -> str:
-    src = Path("run/main.py").read_text()
-    tree = ast.parse(src)
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "get_detailed_stats":
-            for child in ast.walk(node):
-                if isinstance(child, ast.If):
-                    cond = ast.unparse(child.test)
-                    if "year and year.isdigit()" in cond:
-                        return cond
-    raise AssertionError("Could not find platform trend year check in run/main.py")
+import pytest
+from fastapi.testclient import TestClient
 
 
-def _compute_platform_trend_years(cases):
-    """Mirror the year-filtering loop in get_detailed_stats using the real condition."""
-    cond = _extract_year_gate_source()
-    platform_by_year = defaultdict(Counter)
-    for case in cases:
-        date_range = case.get("date_range") or {}
-        start = str(date_range.get("start") or "")
-        year = start[:4] if len(start) >= 4 else ""
-        if eval(cond, {"year": year}):
-            for platform in case.get("platforms_used") or []:
-                platform_by_year[year][platform] += 1
-    return sorted(platform_by_year.keys()), {y: dict(c) for y, c in platform_by_year.items()}
+@pytest.fixture
+def api(tmp_path, monkeypatch):
+    import config
+
+    monkeypatch.setattr(config, "DATABASE_PATH", str(tmp_path / "trends.db"))
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("REDIS_URL", "")  # unset means the Redis of this machine
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
+    monkeypatch.setenv("CASELINKER_NO_WARMUP", "1")
+    name = "caselinker_trend_years_app"
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parents[2] / "run" / "main.py")
+    main = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, name, main)
+    spec.loader.exec_module(main)
+    for case_id, year, platform in (("a", "2008", "IRC"), ("b", "2025", "Discord"), ("c", "2026", "Telegram"), ("d", None, "Snapchat")):
+        assert main.storage.store_case({
+            "id": case_id, "source": "TEST", "platforms_used": [platform],
+            "date_range": {"start": f"{year}-01-19", "end": f"{year}-01-19"} if year else {},
+        })
+    with TestClient(main.app) as client:
+        yield client
 
 
-def test_platform_trends_include_2008_2025_2026_and_skip_undated():
-    cases = [
-        {"date_range": {"start": "2008-03-14"}, "platforms_used": ["IRC"]},
-        {"date_range": {"start": "2025-07-01"}, "platforms_used": ["Discord"]},
-        {"date_range": {"start": "2026-01-19"}, "platforms_used": ["Telegram"]},
-        {"date_range": {}, "platforms_used": ["Snapchat"]},
-    ]
-    years, by_year = _compute_platform_trend_years(cases)
-    assert years == ["2008", "2025", "2026"]
-    assert by_year["2008"] == {"IRC": 1}
-    assert by_year["2025"] == {"Discord": 1}
-    assert by_year["2026"] == {"Telegram": 1}
-    assert "Snapchat" not in str(by_year)
+def test_platform_trends_include_2008_2025_2026_and_skip_undated(api):
+    trends = api.get("/api/stats-detailed").json()["platform_trends"]
+    assert trends["years"] == ["2008", "2025", "2026"]
+    assert trends["data"]["2008"]["IRC"] == trends["data"]["2025"]["Discord"] == trends["data"]["2026"]["Telegram"] == 1
+    assert "Snapchat" not in trends["platforms"]

@@ -16,6 +16,7 @@ def test_detector_finds_additional_forfeiture_wording():
     samples = [
         ("He consented to the forfeiture of his devices.", "consented to the forfeiture"),
         ("He must forfeit his laptop.", "must forfeit"),
+        ("He will be required to forfeit devices used in the offense.", "will be required to forfeit"),
         ("The court ordered him to forfeit the phone.", "ordered him to forfeit"),
         ("The judge ordered forfeiture of the hard drive.", "ordered forfeiture of"),
         ("The court entered an order forfeiting the computer.", "entered an order forfeiting"),

@@ -141,3 +141,17 @@ def test_under_12_case_is_in_severe_group():
     ]
     severe = find_severe_cases(cases)
     assert [c["id"] for c in severe] == ["c1"]
+
+
+def test_severity_insight_counts_cases_not_tags():
+    from caselinker.analysis.analysis import generate_automated_insights
+
+    cases = [
+        {"id": "c1", "severity_indicators": ["under_12", "infant"]},
+        {"id": "c2", "severity_indicators": ["under_12"]},
+        {"id": "c3", "severity_indicators": ["grooming"]},
+    ]
+    found = generate_automated_insights(cases)
+    [insight] = [i for i in found.get("insights", []) if i["type"] == "severity_analysis"]
+    assert insight["cases"] == ["c1", "c2"]
+    assert insight["description"].startswith("2 cases") and "under 12" in insight["description"]
