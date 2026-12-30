@@ -54,8 +54,10 @@ _SINGLE = {
     "ne", "nv", "nh", "nj", "nm", "nd", "or", "ri", "sc", "sd", "ut", "vt", "wy", "gu", "pr", "vi",
 }
 _DIV = {"nd": "Northern", "sd": "Southern", "ed": "Eastern", "wd": "Western", "md": "Middle", "cd": "Central"}
+_LETTER_DIV = {"n": "Northern", "s": "Southern", "e": "Eastern", "w": "Western", "m": "Middle", "c": "Central"}
 
 _USAO = re.compile(r"usao-([a-z0-9]+)", re.IGNORECASE)
+_USAO_PATH = re.compile(r"/usao/([a-z]{2,3})(?:/|\?|$)", re.IGNORECASE)
 _DIV_WORD = "Northern|Southern|Eastern|Western|Middle|Central"
 _STATE_ALT = "|".join(re.escape(s) for s in sorted(FEDERAL_DISTRICTS, key=len, reverse=True))
 _DISTRICT_PHRASE = re.compile(
@@ -98,11 +100,26 @@ def district_from_court_id(court_id: str) -> Optional[str]:
     return canonical_district(_DIV.get(division), state)
 
 
+def _district_from_legacy_usao_code(code: str) -> Optional[str]:
+    """``gan`` -> ``Northern District of Georgia``, ``nv`` -> ``District of Nevada``."""
+    code = (code or "").lower().strip()
+    if len(code) == 2 and code in _SINGLE:
+        return canonical_district(None, _POSTAL[code])
+    if len(code) == 3 and code[:2] in _POSTAL and code[2] in _LETTER_DIV:
+        return canonical_district(_LETTER_DIV[code[2]], _POSTAL[code[:2]])
+    return None
+
+
 def district_from_url(url: str) -> Optional[str]:
-    """The USAO slug in a justice.gov URL, if it names one district."""
+    """The USAO slug or legacy ``/usao/<office>/`` code in a justice.gov URL, if it names one district."""
     found = []
-    for match in _USAO.finditer(url or ""):
+    text = url or ""
+    for match in _USAO.finditer(text):
         district = district_from_slug(match.group(1))
+        if district and district not in found:
+            found.append(district)
+    for match in _USAO_PATH.finditer(text):
+        district = _district_from_legacy_usao_code(match.group(1))
         if district and district not in found:
             found.append(district)
     if len(found) == 1:
