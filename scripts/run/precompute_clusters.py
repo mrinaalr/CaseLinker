@@ -80,7 +80,7 @@ def main() -> int:
     # Court cases alone are few enough for the API to work out on request.
     stored = True
     for scope, rows in [("press", cases), *([("all", join(cases, court))] if court else [])]:
-        row, fp, _ids = scope_key(scope, [case["id"] for case in cases], court)
+        row, fp, _ids = scope_key(scope, [case["id"] for case in cases], court, press_updated=pg.get_cases_last_updated())
         t0 = time.perf_counter()
         print(f"Running automated analysis (clusters), {scope}…", flush=True)
         analysis = run_automated_analysis(rows)
