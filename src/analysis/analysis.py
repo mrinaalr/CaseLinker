@@ -88,15 +88,7 @@ def _case_matches_tag(case: Dict[str, Any], tag: str, category: str) -> bool:
     """
     if category == 'case_topics':
         topics = case.get('case_topics', [])
-        # Special handling for "stranger": show all cases NOT family-tagged
-        if tag == 'stranger':
-            has_family = isinstance(topics, list) and 'family' in topics
-            relationship = case.get('relationship_to_victim', '')
-            family_relationships = ['father', 'mother', 'parent', 'brother', 'sister', 'sibling', 'uncle', 'aunt', 'cousin', 'teacher', 'coach']
-            has_family_rel = relationship and any(fam in relationship.lower() for fam in family_relationships)
-            return not has_family and not has_family_rel
-        else:
-            return isinstance(topics, list) and tag in topics
+        return isinstance(topics, list) and tag in topics
     
     elif category == 'severity_indicators':
         if tag == 'very_young':
@@ -131,15 +123,7 @@ def _case_matches_tag(case: Dict[str, Any], tag: str, category: str) -> bool:
     
     elif category == 'relationship_to_victim':
         relationship = case.get('relationship_to_victim', '')
-        # Special handling for "stranger": show all cases NOT family-tagged
-        if tag == 'stranger':
-            topics = case.get('case_topics', [])
-            has_family = isinstance(topics, list) and 'family' in topics
-            family_relationships = ['father', 'mother', 'parent', 'brother', 'sister', 'sibling', 'uncle', 'aunt', 'cousin', 'teacher', 'coach']
-            has_family_rel = relationship and any(fam in relationship.lower() for fam in family_relationships)
-            return not has_family and not has_family_rel
-        else:
-            return relationship and relationship.lower() == tag.lower()
+        return bool(relationship and str(relationship).strip().lower() == tag.lower())
     
     elif category == 'registered_sex_offender':
         return tag == 'registered_sex_offender' and case.get('perpetrator_registered_sex_offender') is True
@@ -1787,21 +1771,30 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
             'count': rso_count
         })
     
-    # Pattern: Family vs stranger relationship
+    # Pattern: Family vs stranger relationship (only when most cases have a known relationship)
     family_count = sum(1 for case in all_cases if 'family' in (case.get('case_topics') or []))
-    stranger_count = len(all_cases) - family_count  # Total cases minus family cases
-    if family_count > stranger_count:
-        patterns.append({
-            'pattern': 'relationship_pattern',
-            'description': f"Family-related cases ({family_count}) outnumber stranger cases ({stranger_count})",
-            'count': family_count
-        })
-    elif stranger_count > family_count:
-        patterns.append({
-            'pattern': 'relationship_pattern',
-            'description': f"Stranger cases ({stranger_count}) outnumber family-related cases ({family_count})",
-            'count': stranger_count
-        })
+    stranger_count = sum(
+        1 for case in all_cases
+        if str(case.get('relationship_to_victim') or '').strip().lower() == 'stranger'
+    )
+    unknown_relationship_count = sum(
+        1 for case in all_cases
+        if not case.get('relationship_to_victim')
+        or str(case.get('relationship_to_victim')).strip().lower() == 'unknown'
+    )
+    if all_cases and unknown_relationship_count * 2 <= len(all_cases):
+        if family_count > stranger_count:
+            patterns.append({
+                'pattern': 'relationship_pattern',
+                'description': f"Family-related cases ({family_count}) outnumber stranger cases ({stranger_count})",
+                'count': family_count
+            })
+        elif stranger_count > family_count:
+            patterns.append({
+                'pattern': 'relationship_pattern',
+                'description': f"Stranger cases ({stranger_count}) outnumber family-related cases ({family_count})",
+                'count': stranger_count
+            })
     
     # Pattern: Investigation type distribution (exclude "unknown": keyword hit but no specific type)
     investigation_types = {}
