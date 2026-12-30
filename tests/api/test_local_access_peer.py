@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import os
 import sys
 from pathlib import Path
@@ -73,7 +74,7 @@ def _remote(main):
 
 
 def _loopback(main):
-    return TestClient(main.app, client=("127.0.0.1", 50000))
+    return TestClient(main.app, client=("127.0.0.1", 50000), base_url="http://localhost:8000")
 
 
 def test_spoofed_forwarded_for_is_not_local(main):
@@ -84,6 +85,39 @@ def test_spoofed_forwarded_for_is_not_local(main):
     assert c.get("/api/lifecycle/cases", headers=SPOOF).status_code == 403
     one = c.get("/api/cases/c1", headers=SPOOF).json()
     assert "raw_data" not in one and "raw_data" not in one["extracted_features"]
+
+
+OWN_PAGE = [{}, {"Origin": "http://localhost:8000"}, {"Origin": "http://127.0.0.1:3000"}, {"Origin": "http://[::1]:8000"}]
+OTHER_PAGE = [
+    {"Origin": "https://other.example"}, {"Origin": "http://localhost.other.example"}, {"Origin": "null"}, {"Origin": ""},
+    {"Origin": "http://localhost:8000@other.example"}, {"Host": "other.example"}, {"Host": "other.example:8000"},
+]
+
+
+@pytest.mark.parametrize("headers", OWN_PAGE)
+def test_a_local_page_reads_the_local_corpus(main, monkeypatch, headers):
+    monkeypatch.setattr(main, "iter_corpus_json", lambda storage: iter(["{}"]))
+    assert _loopback(main).get("/api/corpus", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("headers", OTHER_PAGE)
+def test_another_website_in_the_same_browser_is_not_local(main, headers):
+    c = _loopback(main)
+    assert c.get("/api/corpus", headers=headers).status_code == 403
+    assert "raw_data" not in c.get("/api/cases/c1", headers=headers).json()
+
+
+def test_a_tag_search_returns_text_only_with_corpus_access(main, monkeypatch):
+    case = {"id": "x_2021_001", "platforms_used": ["Snapchat"], "raw_data": {"case_text": "Rowan Brambleton, 38, used Snapchat."}, "extracted_features": {"case_text": "Rowan Brambleton, 38, used Snapchat."}}
+    monkeypatch.setattr(main, "cases_in_scope", lambda *a, **k: [json.loads(json.dumps(case))])
+    monkeypatch.setattr(main, "scope_version", lambda scope: 1)
+    ask = lambda c, **k: c.post("/api/return-tagged-cases", json=[{"category": "platforms_used", "tag": "Snapchat"}], **k)
+    public = ask(_remote(main))
+    assert [c["id"] for c in public.json()["cases"]] == ["x_2021_001"]
+    assert public.json()["cases"][0]["platforms_used"] == ["Snapchat"]
+    assert "38, used" not in public.text
+    for allowed in (ask(_loopback(main)), ask(_remote(main), headers={"CaseLinker-Key": "k-test"})):
+        assert "38, used" in allowed.text
 
 
 def test_full_exports_are_logged_without_the_key(main, monkeypatch, caplog):

@@ -696,6 +696,7 @@ async def filter_cases_by_tags(tags: list[str], scope: str = "all") -> dict[str,
 
     Unknown tags fail closed with an error (they are never treated as platforms).
     Response includes resolved_tags showing the inferred {tag, category} pairs.
+    Cases carry extracted fields. Read the text of one case with get_case.
 
     Example: filter_cases_by_tags(["discord", "infant"]) returns cases involving
     Discord where an infant was a victim.
