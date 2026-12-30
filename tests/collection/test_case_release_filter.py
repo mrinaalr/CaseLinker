@@ -75,3 +75,57 @@ def test_policy_title_is_skipped():
         "Publication of policy on the investigation of sexual crime and crimes against children",
         "The investigation policy sets out how reports are handled.",
     ) == "skip"
+
+
+def test_juvenile_indecent_behavior_is_kept():
+    assert classify_release(
+        "Indecent behavior charge",
+        "John Doe was charged with indecent behavior with juveniles.",
+    ) == "keep"
+
+
+def test_teenager_sexual_messages_is_kept():
+    assert classify_release(
+        "Sentencing announcement",
+        "John Doe was sentenced for sending sexual messages to a teenager.",
+    ) == "keep"
+
+
+def test_under_17_obscene_images_is_kept():
+    assert classify_release(
+        "Federal indictment",
+        "Jane Doe is accused of obscene images of persons under 17.",
+    ) == "keep"
+
+
+def test_adult_age_girl_is_skipped():
+    assert classify_release(
+        "Sentencing announcement",
+        "John Doe was sentenced for forcing a 19-year-old girl into prostitution.",
+    ) == "skip"
+    assert classify_release(
+        "Arrest announcement",
+        "John Doe was arrested for sexual abuse of a 19-year-old girl.",
+    ) == "skip"
+
+
+def test_child_word_without_crime_word_is_skipped():
+    assert classify_release(
+        "Burglary arrest",
+        "Teenager charged after a burglary. The boy was arrested on Monday.",
+    ) == "skip"
+    assert classify_release(
+        "Case update",
+        "John Doe was sentenced for sexual assault. The girl testified.",
+    ) == "skip"
+
+
+def test_word_age_and_molest_are_kept():
+    assert classify_release(
+        "Arrest announcement",
+        "John Doe was arrested for molesting a boy.",
+    ) == "keep"
+    assert classify_release(
+        "Indictment",
+        "John Doe was indicted for sexual abuse of a five-year-old.",
+    ) == "keep"
