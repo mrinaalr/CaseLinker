@@ -215,7 +215,7 @@ LIMIT 50
 | Fact | How to read it |
 |---|---|
 | Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (**14,564**; `press`, `pacer` and `linked` count each kind) |
-| Extracted features / agencies | `GET /api/stats` → `unique_features` **352,613** (press **348,544**, court **4,069**), `unique_organizations` **5,161** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
+| Extracted features / agencies | `GET /api/stats` → `unique_features` **352,389** (press **348,320**, court **4,069**), `unique_organizations` **5,161** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
 | Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (**15,010**: 14,564 press + 446 court) |
 | Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (**15,010**: 14,564 press + 446 court) |
 | Named graphs (press release) | one per case + one provenance graph; **14,564** cases |
