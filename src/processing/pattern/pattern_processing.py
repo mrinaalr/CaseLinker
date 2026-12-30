@@ -2073,6 +2073,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("BitTorrent", r"\bBitTorrent\b"),
     ("LimeWire", r"\bLimeWire\b|\bLime\s*Wire\b"),
     ("Kazaa", r"\bKazaa\b"),
+    ("Gigatribe", r"\bGigaTribe\b"),
     # Anonymization — context-required; no bare \bTor\b (avoids senator/director/factor substrings)
     (
         "Tor",
@@ -2103,6 +2104,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Freenet", r"\bFreenet\b"),
     ("LiveMe", r"\bLive\.?Me\b"),
     ("Viber", r"\bViber\b"),
+    ("Google Hangouts", r"\bGoogle\s+Hangouts?\b"),
     # Generics (after named brands)
     ("online", r"\bonline\b"),
     (
