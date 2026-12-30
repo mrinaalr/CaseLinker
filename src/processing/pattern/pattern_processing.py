@@ -1562,55 +1562,248 @@ def extract_perpetrator_demographics(case: Dict[str, Any]) -> Optional[Dict[str,
     return demographics if demographics['ages'] or demographics['is_registered'] else None
 
 
+_REL_SENTENCE_SPLIT_RE = re.compile(
+    r'(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bJr)(?<!\bSr)(?<!\bSt)'
+    r'(?<!\bSgt)(?<!\bDet)(?<!\bLt)(?<!\bNo)(?<!\bU\.S)(?<!\bv)'
+    r'(?:[.!?]+|\n+)\s+'
+)
+
+_REL_UNDERCOVER_RE = re.compile(
+    r'\b(?:undercover|posed\s+as|posing\s+as|pretend(?:ed|ing)?\s+to\s+be|'
+    r'impersonat(?:ed|ing)|acting\s+as\s+(?:a|an|the))\b',
+    re.IGNORECASE,
+)
+
+_REL_REPORTER_ACTION_RE = re.compile(
+    r'^\s*(?:who\s+)?(?:called|contacted|notified|alerted|reported|told|informed|'
+    r'went\s+to|discovered|found|saw|noticed|caught|walked\s+in|brought|'
+    r'turned\s+over|gave|handed|testified|spoke|filed|made\s+a\s+report)\b',
+    re.IGNORECASE,
+)
+
+_REL_ACCUSED_VERB_RE = re.compile(
+    r'\b(?:was\s+|were\s+|has\s+been\s+|had\s+been\s+|is\s+)?'
+    r'(?:arrested|charged|indicted|sentenced|convicted|plead(?:ed)?\s+guilty|'
+    r'pled\s+guilty|admitted|accused|prosecuted|jailed|imprisoned|found\s+guilty|'
+    r'detained|apprehended|booked|arraigned|faces\s+charges|abused|molested|'
+    r'assaulted|exploited|raped|filmed|photographed|recorded|produced|'
+    r'victimized|trafficked|enticed|groomed|coerced|solicited|sexually\s+abused|'
+    r'sexually\s+exploited|sexually\s+assaulted)\b',
+    re.IGNORECASE,
+)
+
+_REL_OFFENSE_CONTEXT_RE = re.compile(
+    r'\b(?:abus(?:ed|ing)|molest(?:ed|ing)|assault(?:ed|ing)|exploit(?:ed|ing)|'
+    r'rap(?:ed|ing)|film(?:ed|ing)|photograph(?:ed|ing)|record(?:ed|ing)|'
+    r'produc(?:ed|ing)|victimiz(?:ed|ing)|traffick(?:ed|ing)|entic(?:ed|ing)|'
+    r'groom(?:ed|ing)|coerc(?:ed|ing)|solicit(?:ed|ing)|sexually|pornography|'
+    r'csam|indecent|lewd|inappropriate|explicit|nude|naked|touch(?:ed|ing)|'
+    r'fondl(?:ed|ing)|penetrat(?:ed|ing)|sodomy|incest|abuse\s+of|'
+    r'exploitation\s+of|assault\s+of|molestation\s+of)\b',
+    re.IGNORECASE,
+)
+
+_VICTIM_NOUN_RE = (
+    r'(?:minor\s+|young\s+|child\s+|juvenile\s+|teenage\s+|\d+-year-old\s+)?'
+    r'(?:victim|child|girl|boy|minor|teen|teenager|juvenile|student|player|athlete)'
+)
+
+_KIN_TERMS = (
+    'father', 'mother', 'parent',
+    'brother', 'sister', 'sibling',
+    'uncle', 'aunt', 'cousin',
+    'teacher', 'coach',
+)
+_KIN_ALT = '|'.join(_KIN_TERMS)
+
+_ROLE_MODIFIERS = (
+    r'(?:(?:former|local|youth|school|high\s+school|middle\s+school|elementary(?:\s+school)?|'
+    r'preschool|daycare|substitute|special\s+education|music|band|choir|art|math|science|'
+    r'english|history|gym|pe|physical\s+education|sunday\s+school|bible|church|'
+    r'soccer|football|basketball|baseball|softball|swim(?:ming)?|track|volleyball|'
+    r'tennis|wrestling|hockey|lacrosse|gymnastics|cheer(?:leading)?|dance|karate|'
+    r'martial\s+arts|little\s+league|travel|club|varsity|assistant|head|private|'
+    r'biological|adoptive|foster|step|older|younger|elder|half)\s+){0,4}'
+)
+
+# 1. Explicit victim-relative phrase tied to accused as subject, copula, or appositive:
+#    "the victim's father was arrested", "the biological father of the victim was indicted",
+#    "John Doe, the victim's uncle, pleaded guilty", "defendant was the child's mother".
+_REL_VICTIM_POSSESSIVE_RE = re.compile(
+    rf'\bthe\s+{_VICTIM_NOUN_RE}(?:\'s|’s)\s+(?:biological\s+|adoptive\s+|foster\s+|older\s+|younger\s+)?'
+    rf'(?P<rel>{_KIN_ALT})\b',
+    re.IGNORECASE,
+)
+
+_REL_OF_VICTIM_RE = re.compile(
+    rf'\b(?:the\s+)?(?:biological\s+|adoptive\s+|foster\s+|older\s+|younger\s+)?'
+    rf'(?P<rel>{_KIN_ALT})\s+of\s+the\s+{_VICTIM_NOUN_RE}\b',
+    re.IGNORECASE,
+)
+
+_REL_COPULA_RE = re.compile(
+    rf'\b(?:the\s+)?(?:defendant|accused|suspect|perpetrator|offender|man|woman|he|she)\s+'
+    rf'(?:is|was|served\s+as|worked\s+as|acted\s+as)\s+(?:the\s+|a\s+|an\s+)?'
+    rf'(?:{_VICTIM_NOUN_RE}(?:\'s|’s)\s+)?{_ROLE_MODIFIERS}(?P<rel>{_KIN_ALT})\b',
+    re.IGNORECASE,
+)
+
+# 2. Noun-role phrasing for teacher/coach (avoids verb "would coach her"):
+#    "a youth soccer coach was arrested", "John Doe, a high school teacher, was sentenced",
+#    "his position as a teacher/coach".
+_REL_ROLE_SUBJECT_RE = re.compile(
+    rf'\b(?:a|an|the|former|local)\s+{_ROLE_MODIFIERS}(?P<rel>teacher|coach)\b',
+    re.IGNORECASE,
+)
+
+_REL_POSITION_AS_RE = re.compile(
+    rf'\b(?:position|role|authority|trust|job|work|employment)\s+as\s+(?:a|an|the)\s+'
+    rf'{_ROLE_MODIFIERS}(?P<rel>{_KIN_ALT})\b',
+    re.IGNORECASE,
+)
+
+# 3. Possessive victim kinship tied to accused in an offense context:
+#    "abused his 10-year-old daughter" -> father, "exploited her son" -> mother,
+#    "abused their child" -> parent, "molested his younger sister" -> brother,
+#    "abused his niece" -> uncle, "abused her nephew" -> aunt, "abused his cousin" -> cousin.
+_REL_POSSESSIVE_VICTIM_RE = re.compile(
+    r'\b(?P<pron>his|her|their)\s+'
+    r'(?:own\s+|biological\s+|adoptive\s+|foster\s+|young(?:er)?\s+|minor\s+|'
+    r'juvenile\s+|teenage\s+|infant\s+|toddler\s+|\d+-year-old\s+){0,3}'
+    r'(?P<target>daughter|son|child|children|stepdaughter|stepson|stepchild|'
+    r'sister|brother|sibling|niece|nephew|cousin)\b',
+    re.IGNORECASE,
+)
+
+_REL_STRANGER_RE = re.compile(
+    r'\b(?:(?:defendant|accused|suspect|perpetrator|offender|he|she)\s+(?:was|is)\s+'
+    r'(?:a\s+)?(?:complete\s+|total\s+)?stranger\b|'
+    r'\b(?:complete\s+|total\s+)?stranger\s+to\s+the\s+(?:victim|child|girl|boy|minor|family)\b)',
+    re.IGNORECASE,
+)
+
+
+def _map_possessive_target(pronoun: str, target: str) -> str:
+    p = pronoun.lower()
+    t = target.lower()
+    if t in ('daughter', 'son', 'child', 'children', 'stepdaughter', 'stepson', 'stepchild'):
+        if p == 'his':
+            return 'father'
+        if p == 'her':
+            return 'mother'
+        return 'parent'
+    if t in ('sister', 'brother', 'sibling'):
+        if p == 'his':
+            return 'brother'
+        if p == 'her':
+            return 'sister'
+        return 'sibling'
+    if t in ('niece', 'nephew'):
+        if p == 'his':
+            return 'uncle'
+        if p == 'her':
+            return 'aunt'
+        return 'unknown'
+    if t == 'cousin':
+        return 'cousin'
+    return 'unknown'
+
+
+def _clause_around(sentence: str, start: int, end: int) -> tuple[str, str]:
+    """Return (before, after) within the local clause around a match."""
+    before_full = sentence[:start]
+    after_full = sentence[end:]
+    boundary = r'(?:;|,\s*(?:and|but|while|after|when|because|who|leading)\b|\b(?:after|when|because|before|while)\b)'
+    clause_break = re.search(rf'{boundary}(?!.*{boundary})', before_full, re.IGNORECASE)
+    before = before_full[clause_break.end():] if clause_break else before_full
+    after_break = re.search(boundary, after_full, re.IGNORECASE)
+    after = after_full[:after_break.start()] if after_break else after_full
+    return before, after
+
+
+def _match_grounded_in_sentence(sentence: str) -> Optional[str]:
+    # Check copula patterns: "the defendant was the victim's father / a youth coach"
+    for m in _REL_COPULA_RE.finditer(sentence):
+        before = sentence[:m.start()]
+        if _REL_UNDERCOVER_RE.search(before):
+            continue
+        return m.group('rel').lower()
+
+    # Check "position/role/trust as a teacher/coach/..."
+    for m in _REL_POSITION_AS_RE.finditer(sentence):
+        before = sentence[:m.start()]
+        if _REL_UNDERCOVER_RE.search(before):
+            continue
+        return m.group('rel').lower()
+
+    # Check "the victim's <rel>" and "<rel> of the victim"
+    for pattern in (_REL_VICTIM_POSSESSIVE_RE, _REL_OF_VICTIM_RE):
+        for m in pattern.finditer(sentence):
+            before, after = _clause_around(sentence, m.start(), m.end())
+            if _REL_UNDERCOVER_RE.search(sentence[:m.start()]):
+                continue
+            # Exclude relatives who reported/discovered/testified rather than being the accused.
+            if _REL_REPORTER_ACTION_RE.match(after):
+                continue
+            # Require the match to be tied to an accused/legal/offense action in the same
+            # clause (subject of accused verb, or appositive ", the victim's father, was ...").
+            is_appositive = bool(re.search(r',\s*$', before)) and bool(re.match(r'\s*,', after))
+            after_for_verb = after.lstrip(' ,') if is_appositive else after
+            if _REL_ACCUSED_VERB_RE.search(after_for_verb) or (
+                is_appositive and _REL_ACCUSED_VERB_RE.search(sentence)
+            ):
+                # Make sure no subordinate boundary ("after the girl's mother ...") separates
+                # the match from an earlier accused verb when the relative itself has no accused verb.
+                if not re.search(r'\b(?:after|when|because|once)\s+$', sentence[:m.start()], re.IGNORECASE) or _REL_ACCUSED_VERB_RE.match(after_for_verb.lstrip()):
+                    return m.group('rel').lower()
+
+    # Check noun-role teacher/coach directly tied to an accused verb or appositive
+    for m in _REL_ROLE_SUBJECT_RE.finditer(sentence):
+        before, after = _clause_around(sentence, m.start(), m.end())
+        if _REL_UNDERCOVER_RE.search(sentence[:m.start()]):
+            continue
+        if _REL_REPORTER_ACTION_RE.match(after):
+            continue
+        is_appositive = bool(re.search(r',\s*$', before)) and bool(re.match(r'\s*,', after))
+        after_for_verb = after.lstrip(' ,') if is_appositive else after
+        if _REL_ACCUSED_VERB_RE.search(after_for_verb) or (
+            is_appositive and _REL_ACCUSED_VERB_RE.search(sentence)
+        ):
+            return m.group('rel').lower()
+
+    # Check possessive victim kinship in an offense context: "abused his 10-year-old daughter"
+    if _REL_OFFENSE_CONTEXT_RE.search(sentence) and not _REL_UNDERCOVER_RE.search(sentence):
+        for m in _REL_POSSESSIVE_VICTIM_RE.finditer(sentence):
+            mapped = _map_possessive_target(m.group('pron'), m.group('target'))
+            if mapped != 'unknown':
+                return mapped
+
+    # Check explicit stranger relationship to the victim
+    if _REL_STRANGER_RE.search(sentence) and not _REL_UNDERCOVER_RE.search(sentence):
+        return 'stranger'
+
+    return None
+
+
 def extract_relationship(case: Dict[str, Any]) -> Optional[str]:
     """
-    Extract relationship to victim.
-    Patterns: "father", "mother", "brother", "sister", "uncle", "aunt", "cousin", "stranger", "teacher", "coach"
-    Defaults to "unknown" when no kin/teacher/coach language is detected (not the same as stranger).
-    Note: "biological father" is extracted as "father" (same as "mother").
+    Extract the accused's relationship to the victim when grounded in a sentence
+    tying the relationship to the accused (not a reporting relative, undercover
+    officer persona, or verb use such as "would coach her").
+    Defaults to "unknown" when no accused-to-victim relationship is established.
     """
     case_text = case.get('case_text', '')
     if not case_text:
         return 'unknown'
-    
-    # Check for family relationships (father, mother, parent)
-    # Note: "biological father" is extracted as "father" (removed biological prefix)
-    if re.search(r'\bfather\b', case_text, re.IGNORECASE):
-        return 'father'
-    if re.search(r'\bmother\b', case_text, re.IGNORECASE):
-        return 'mother'
-    if re.search(r'\bparent\b', case_text, re.IGNORECASE):
-        return 'parent'
-    
-    # Check for siblings
-    if re.search(r'\bbrother\b', case_text, re.IGNORECASE):
-        return 'brother'
-    if re.search(r'\bsister\b', case_text, re.IGNORECASE):
-        return 'sister'
-    if re.search(r'\bsibling\b', case_text, re.IGNORECASE):
-        return 'sibling'
-    
-    # Check for extended family
-    if re.search(r'\buncle\b', case_text, re.IGNORECASE):
-        return 'uncle'
-    if re.search(r'\baunt\b', case_text, re.IGNORECASE):
-        return 'aunt'
-    if re.search(r'\bcousin\b', case_text, re.IGNORECASE):
-        return 'cousin'
-    
-    # Check for teacher
-    if re.search(r'\bteacher\b', case_text, re.IGNORECASE):
-        return 'teacher'
 
-    # Check for coach
-    if re.search(r'\bcoach\b', case_text, re.IGNORECASE):
-        return 'coach'
-    
-    # Check for stranger (explicit mention)
-    if re.search(r'\bstranger\b', case_text, re.IGNORECASE):
-        return 'stranger'
-    
-    # No kin/teacher language detected — do not assume stranger
+    for sentence in _REL_SENTENCE_SPLIT_RE.split(case_text.strip()):
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+        rel = _match_grounded_in_sentence(sentence)
+        if rel:
+            return rel
+
     return 'unknown'
 
 
