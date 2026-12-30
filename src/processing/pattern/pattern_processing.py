@@ -2291,8 +2291,12 @@ _COUNT_NUMBER_WORDS = {
 }
 
 # "N count(s) [of] CHARGE" — stop at newline (not comma-only) to avoid swallowing bylines.
+# A charge also ends where the next count starts ("... and two counts of ...").
+# A hyphen before the number blocks "ninety-nine counts" from matching "nine counts".
+_COUNT_NUMBER = r'(?:\d+|' + '|'.join(_COUNT_NUMBER_WORDS) + r')'
 _CHARGE_COUNT_RE = re.compile(
-    r'\b(\d+|' + '|'.join(_COUNT_NUMBER_WORDS) + r')\s+counts?\s+(?:of\s+)?([^\n,;]+?)(?=\s*(?:,|\.|;|\n|$))',
+    r'(?<![\w-])(' + _COUNT_NUMBER + r')\s+counts?\s+(?:(?:each\s+)?of\s+)?([^\n,;]+?)'
+    r'(?=\s*(?:,|\.|;|\n|$)|\s+and\s+' + _COUNT_NUMBER + r'\s+counts?\b)',
     re.IGNORECASE,
 )
 

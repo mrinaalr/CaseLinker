@@ -80,6 +80,24 @@ def test_counts_written_as_words_keep_their_number():
         {"count": 5, "charge": "sexual exploitation of a minor"}
     ]
 
+    two_charges = (
+        "He was charged with two counts of possession of child pornography "
+        "and 10 counts of sexual exploitation of a minor."
+    )
+    assert proc._extract_prosecution_charges(two_charges) == [
+        {"count": 2, "charge": "possession of child pornography"},
+        {"count": 10, "charge": "sexual exploitation of a minor"},
+    ]
+
+    each = "He faces two counts each of sexual exploitation of a minor."
+    assert proc._extract_prosecution_charges(each) == [
+        {"count": 2, "charge": "sexual exploitation of a minor"}
+    ]
+
+    # "nine" inside a hyphenated "ninety-nine" must not be read as a count of nine.
+    hyphen = "He faces ninety-nine counts of sexual exploitation of a minor."
+    assert 9 not in [c["count"] for c in proc._extract_prosecution_charges(hyphen)]
+
 
 def test_one_city_is_not_multi_state():
     dc = "WASHINGTON — A man in Washington, D.C., pleaded guilty."
