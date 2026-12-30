@@ -1134,6 +1134,14 @@ def extract_pdf_text(pdf_path: str) -> str:
         raise Exception(f"Error extracting text from PDF: {str(e)}") from e
 
 
+_INGEST_COLUMNS = ["source_file", "extracted_text", "source", "source_url"]
+_NO_TEXT_MESSAGE = "no text found; a scanned PDF needs OCR first"
+
+
+def _empty_text_error(path: Path) -> ValueError:
+    return ValueError(f"{path.name}: {_NO_TEXT_MESSAGE}")
+
+
 def _other_kind_row(path: Path, text: str) -> Optional[Dict[str, Any]]:
     """The row of a PDF that is not a press release, or None. Its kind reads the file itself."""
     from caselinker.processing.document_kinds import PRESS_RELEASE, kind_of
@@ -1175,6 +1183,8 @@ def ingest_file(file_path: str, file_type: Optional[str] = None, source_url: Opt
         other = _other_kind_row(path, text)
         if other:
             return pd.DataFrame([other])
+        if not text.strip():
+            raise _empty_text_error(path)
         source = detect_source_from_content(text, path.name)
         text = _prepare_international_text(text, source)
         detected_source_url = extract_source_url_from_text(text)
@@ -1233,6 +1243,10 @@ def _ingest_one_pdf_row(
             print(f"✓ Ingested: {path.name} ({len(text):,} characters) - Document kind: {other['document_kind']}")
             return other
 
+        if not text.strip():
+            print(f"❌ Error processing {path.name}: {_NO_TEXT_MESSAGE}")
+            return None
+
         org_name = detect_source_from_content(text, path.name)
         text = _prepare_international_text(text, org_name)
         detected_source_url = extract_source_url_from_text(text)
@@ -1266,6 +1280,7 @@ def ingest_multiple_pdfs(
     source_urls_by_file: Optional[Dict[str, str]] = None,
     default_source_url: Optional[str] = None,
     max_workers: Optional[int] = None,
+    unread: Optional[List[str]] = None,
 ) -> pd.DataFrame:
     """
     Ingest multiple PDF files and return a combined DataFrame.
@@ -1278,7 +1293,10 @@ def ingest_multiple_pdfs(
         source_urls_by_file: Optional mapping of filename or full path to source URL
         default_source_url: Optional fallback source URL for files not in mapping
         max_workers: Parallel extract workers (default env INGEST_PDF_WORKERS or 4)
-        
+        unread: When given, the paths of the PDFs that could not be read are appended
+            to it. The call then returns an empty frame instead of raising when none
+            of the PDFs could be read.
+
     Returns:
         DataFrame with ingested data from all PDFs (same order as pdf_paths)
     """
@@ -1314,8 +1332,12 @@ def ingest_multiple_pdfs(
                 all_data[futures[fut]] = fut.result()
 
     rows = [row for row in all_data if row is not None]
+    if unread is not None:
+        unread.extend(path for path, row in zip(pdf_paths, all_data) if row is None)
     if not rows:
-        raise ValueError("No PDFs were successfully ingested")
+        if unread is None:
+            raise ValueError("No PDFs were successfully ingested")
+        return pd.DataFrame(columns=_INGEST_COLUMNS)
 
     return pd.DataFrame(rows)
 

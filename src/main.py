@@ -59,7 +59,13 @@ def main():
 
         from caselinker.parallel import ingest_workers
 
-        run_pipeline(file_paths, workers=ingest_workers())
+        result = run_pipeline(file_paths, workers=ingest_workers())
+        unread = (result or {}).get("unread_files") or []
+        if unread:
+            print(f"\n❌ {len(unread)} PDF(s) could not be read:", file=sys.stderr)
+            for path in unread:
+                print(f"  - {path}", file=sys.stderr)
+            sys.exit(1)
 
     except CaseIdCollision as e:
         print(f"\n❌ Case ID collision: {e}")
@@ -85,18 +91,25 @@ def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
     from caselinker.ingestion.ingestion import ingest_multiple_pdfs
     from caselinker.pipeline import process_frame
 
+    unread: List[str] = []
     if len(file_paths) == 1:
         from caselinker.ingestion.ingestion import ingest_file
-        df = ingest_file(file_paths[0], file_type='pdf')
-        text = str(df.iloc[0].get('extracted_text', '') or '')
-        source = str(df.iloc[0].get('source', 'unknown') or 'unknown')
-        source_url = df.iloc[0].get('source_url')
-        print(f"✓ Extracted {len(text):,} characters from {file_paths[0]}")
-        print(f"✓ Detected source: {source}")
-        if source_url:
-            print(f"✓ Source URL: {source_url}")
+        try:
+            df = ingest_file(file_paths[0], file_type='pdf')
+        except Exception as exc:
+            unread.append(file_paths[0])
+            print(f"❌ Cannot read {file_paths[0]}: {exc}", file=sys.stderr)
+            df = _empty_ingest_frame()
+        else:
+            text = str(df.iloc[0].get('extracted_text', '') or '')
+            source = str(df.iloc[0].get('source', 'unknown') or 'unknown')
+            source_url = df.iloc[0].get('source_url')
+            print(f"✓ Extracted {len(text):,} characters from {file_paths[0]}")
+            print(f"✓ Detected source: {source}")
+            if source_url:
+                print(f"✓ Source URL: {source_url}")
     else:
-        df = ingest_multiple_pdfs(file_paths)
+        df = ingest_multiple_pdfs(file_paths, unread=unread)
         print(f"\n✓ Successfully ingested {len(df)} PDF file(s)")
 
     print("\n" + "="*60)
@@ -105,7 +118,7 @@ def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
     db_path = get_database_path()
     fingerprint_storage = CaseStorage(db_path) if db_path else CaseStorage()
     fingerprint_index = fingerprint_storage.load_fingerprint_index()
-    cases = process_frame(df, fingerprint_index=fingerprint_index, workers=workers)
+    cases = process_frame(df, fingerprint_index=fingerprint_index, workers=workers) if len(df) else []
     if fingerprint_index.pending_duplicates:
         print(
             f"✓ fingerprint gate: skipped {len(fingerprint_index.pending_duplicates)} "
@@ -181,7 +194,15 @@ def run_pipeline(file_paths: List[str], workers: int = 1) -> Dict[str, int]:
             import traceback
             traceback.print_exc()
     return {"parsed": len(cases), "attempted": counts.get("attempted", len(cases)),
-            "stored": counts.get("stored", stored_count)}
+            "stored": counts.get("stored", stored_count), "unread": len(unread),
+            "unread_files": list(unread)}
+
+
+def _empty_ingest_frame():
+    """An ingestion frame with no rows, for a run where no PDF could be read."""
+    import pandas as pd
+
+    return pd.DataFrame(columns=["source_file", "extracted_text", "source", "source_url"])
 
 
 def get_database_path() -> Optional[str]:

@@ -133,13 +133,19 @@ def main() -> int:
         # Done only when every case the group yielded was stored: a dropped connection
         # can leave stored < attempted, and the next run must retry that group. A group
         # that yielded no cases is retried too (a parse failure must not be skipped).
-        complete = bool(result.get("parsed")) and result.get("stored") == result.get("attempted")
-        if done_path and complete:
-            with done_path.open("a", encoding="utf-8") as handle:
-                handle.writelines(f"{p}\n" for p in group)
-        elif done_path:
+        # A PDF that could not be read is never marked done, so the next run retries it;
+        # the PDFs of the group that were read and stored are still recorded.
+        unread_files = set(result.get("unread_files") or ())
+        stored_all = bool(result.get("parsed")) and result.get("stored") == result.get("attempted")
+        if done_path and stored_all:
+            read_pdfs = [p for p in group if p not in unread_files]
+            if read_pdfs:
+                with done_path.open("a", encoding="utf-8") as handle:
+                    handle.writelines(f"{p}\n" for p in read_pdfs)
+        if done_path and (not stored_all or unread_files):
             print(f"!!! [{n}/{total_groups}] not marked done: stored {result.get('stored')} of "
-                  f"{result.get('attempted')} attempted ({result.get('parsed')} parsed)", flush=True)
+                  f"{result.get('attempted')} attempted ({result.get('parsed')} parsed, "
+                  f"{result.get('unread', len(unread_files))} unread)", flush=True)
 
     print(
         f"\n✓ All finished in one process ({time.perf_counter() - t_all:.1f}s wall)",
