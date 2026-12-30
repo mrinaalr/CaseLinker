@@ -536,7 +536,7 @@ API families (full list with parameters in the README and at [`/docs`](https://c
 |---|---|---|
 | Corpus reads | `/api/cases-summaries-chunk`, `/api/cases-summaries-by-ids`, `/api/cases/{id}`, `/api/case-count`, `/api/case-ids-by-filter`, `/api/tags` | Public, rate limited. Single cases are sanitized (no `raw_data`) and capped at 20 narratives per IP per day |
 | Assertions | `/api/cases/{id}/assertions`, `/api/assertions/disagreements` | Public offsets; span excerpts and LLM quotes need a trusted key |
-| Search and cohorts | `/api/facet-tree`, `/api/facet-distinct`, `/api/facet-cohort-members`, `/api/cohort-sparql`, `/api/return-tagged-cases`, `/api/tag-threader` | Public; small cohorts behind `COHORT_DEMO_ACCESS_KEY` |
+| Search and cohorts | `/api/facet-tree`, `/api/facet-distinct`, `/api/facet-cohort-members`, `/api/cohort-sparql`, `/api/return-tagged-cases`, `/api/tag-threader` | Public; small cohorts behind `COHORT_DEMO_ACCESS_KEY`; `/api/return-tagged-cases` returns release text only with bulk access |
 | Analysis | `/api/automated-analysis`, `/api/cluster-groups`, `/api/stats`, `/api/stats-detailed`, `/api/location-stats`, `/api/technology-revolver`, `/api/triage-eval`, `/api/triage-model-corpus`, `/api/triage-live` | Public, served from precomputed caches |
 | Graphs | `/api/ontology/cases`, `/api/ontology/merged`, `/api/ontology/lookup`, `/api/ontology/pacer`, static `/ontology/graph_output/…`, `GET\|POST /sparql`, `/resource/{path}`, `/ns/provenance` | Public; SPARQL 30/min |
 | Research | `/api/platform-affordance-evidence`, `/api/case-studies` | Public |

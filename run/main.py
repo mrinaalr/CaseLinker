@@ -75,6 +75,7 @@ from caselinker.analysis.scope import cases_in_scope, corpus_version, court_case
 from caselinker.linkage.court_links import ID_PREFIX as COURT_ID_PREFIX
 from case_jurisdiction import derive_jurisdiction
 from corpus_export import iter_corpus_json
+import question_sql
 from platform_affordance_evidence_freshness import (
     read_live_identity,
     require_fresh_block,
@@ -283,10 +284,17 @@ def read_utf8_text_file(path: Path) -> str:
 
 
 def _is_local_request(request: Request) -> bool:
-    """Treat localhost traffic as internal for local development (connection peer, not X-Forwarded-For)."""
+    """Treat localhost traffic as internal for local development (connection peer, not X-Forwarded-For).
+
+    A page from another website can make the browser on this machine send a request too. Its address is then
+    in Origin or Host, so both have to be local as well.
+    """
     peer = request.scope.get("caselinker.peer")
-    host = peer[0] if peer else ""
-    return host in {"127.0.0.1", "::1", "localhost"}
+    names = [peer[0] if peer else "", request.url.hostname]
+    if "origin" in request.headers:
+        found = re.fullmatch(r"https?://\[?([^/\]]+?)\]?(?::\d+)?", request.headers["origin"])
+        names.append(found[1] if found else "")
+    return all(name in {"127.0.0.1", "::1", "localhost", "0.0.0.0"} for name in names)
 
 
 _BULK_CASES_FORBIDDEN_DETAIL = (
@@ -433,16 +441,16 @@ def _sanitize_case_for_public(case: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _sanitize_tagged_cases_response(request: Request, out: Dict[str, Any]) -> Dict[str, Any]:
-    """Strip raw_data from tagged-case payloads for callers without bulk corpus access."""
+    """A tag can match most of the corpus, so its cases carry fields and no text without bulk corpus access.
+
+    The text of one case, with people masked, is at GET /api/cases/{case_id}.
+    """
     if _has_bulk_corpus_access(request):
         return out
-    return {
-        "cases": [
-            _sanitize_case_for_public(dict(c))
-            for c in out.get("cases", [])
-            if isinstance(c, dict)
-        ],
-    }
+    cases = [_sanitize_case_for_public(dict(c)) for c in out.get("cases", []) if isinstance(c, dict)]
+    for case in cases:
+        case.pop("case_text_redacted", None)
+    return {"cases": cases}
 
 
 def _extract_case_text_value(case: Dict[str, Any]) -> str:
@@ -827,10 +835,9 @@ def _nl_validate_select_sql(sql: str) -> str:
     select_list = sel.group(1) if sel else s
     if re.search(r"(?i)\bextracted_features\b|\bselect\b", select_list):
         raise ValueError("extracted_features can filter rows (WHERE) but cannot be selected")
-    if re.search(r"(?<![(\w])\*", select_list.replace("count(*)", "").replace("COUNT(*)", "")):
-        raise ValueError("SELECT * is not allowed; name the columns")
     if re.search(r"(?is)\binto\s+", s):
         raise ValueError("SELECT INTO is not allowed")
+    question_sql.check(s)
     return _nl_ensure_outer_limit(s, cap=100)
 
 
@@ -900,6 +907,8 @@ def _nl_execute_cases_select(sql: str, *, use_postgres: bool, sqlite_path: str) 
         conn = get_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         try:
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("SET LOCAL statement_timeout = %s", (question_sql.TIME_LIMIT_S * 1000,))
             cur.execute(validated)
             rows = cur.fetchall() or []
             return [dict(x) for x in rows]
@@ -914,8 +923,10 @@ def _nl_execute_cases_select(sql: str, *, use_postgres: bool, sqlite_path: str) 
     path = Path(sqlite_path).resolve()
     if not path.is_file():
         raise FileNotFoundError(f"SQLite database not found: {path}")
-    conn = sqlite3.connect(str(path), timeout=15.0)
+    conn = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=15.0)
     conn.row_factory = sqlite3.Row
+    stop_at = time.monotonic() + question_sql.TIME_LIMIT_S
+    conn.set_progress_handler(lambda: time.monotonic() > stop_at, 10_000)
     try:
         cur = conn.execute(validated)
         rows = cur.fetchall()
