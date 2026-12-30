@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -14,10 +13,10 @@
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case pa_ag_2025_025" ;
-    dcterms:created "2026-12-26T14:37:16.268588"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:13:56.121518"^^xsd:dateTime ;
     dcterms:date "2025-02-07"^^xsd:date ;
     dcterms:identifier "pa_ag_2025_025" ;
-    dcterms:modified "2026-12-26T14:37:16.268588"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:13:56.121518"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/provenance> ;
     dcterms:publisher "PA AG" ;
     dcterms:source <https://www.attorneygeneral.gov/taking-action/bedford-county-foster-father-jailed-up-to-eight-years-for-violently-shaking-toddler-causing-serious-injury/> ;
@@ -26,11 +25,9 @@
         <https://w3id.org/caselinker/resource/location/hopewell-borough-pa> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/event/trust-violation>,
-        <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/legal-proceeding>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/legal-step/sentenced> ;
-    uco-core:object <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/offender/1>,
-        <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/victim/1> .
+    uco-core:object <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
@@ -45,23 +42,15 @@
     uco-core:source <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/offender/1> ;
     uco-core:target <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/victim/1/has-role> a uco-core:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    uco-core:isDirectional true ;
-    uco-core:kindOfRelationship "Has_Role" ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/victim/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/victim/1> .
-
-<https://w3id.org/caselinker/resource/case/pa_ag_2025_025/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/relationship/father> .
+<https://w3id.org/caselinker/resource/case/pa_ag_2025_025/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "corruption of minors and furnishing alcohol to minors for providing alcohol to several juveniles at his home in" .
 
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
+    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/charge/1> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/sentence/1>,
         <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/sentence/2> .
 
@@ -70,16 +59,6 @@
         cacontology-legal-outcomes:LegalProceeding,
         cacontology-legal-outcomes:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
-
-<https://w3id.org/caselinker/resource/case/pa_ag_2025_025/relationship/father> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/father" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/victim/1> .
 
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/sentence/1> a cacontology-legal-outcomes:CriminalSentence,
         cacontology-legal-outcomes:PrisonSentence ;
@@ -111,18 +90,12 @@
     skos:altLabel "Hopewell" ;
     uco-core:name "Hopewell borough" .
 
-<https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/victim/1> a uco-identity:Person ;
-    rdfs:label "Person · person/victim/1" .
-
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/phase/sentenced> a cac-core:Phase,
         cacontology-legal-outcomes:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
-
-<https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" .
 
 <https://w3id.org/caselinker/resource/case/pa_ag_2025_025/role/offender/1> a cacontology:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" .

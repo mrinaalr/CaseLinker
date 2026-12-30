@@ -2,6 +2,7 @@
 @prefix cacontology: <https://cacontology.projectvic.org#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -13,10 +14,10 @@
 <https://w3id.org/caselinker/resource/case/de_ag_2025_001> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case de_ag_2025_001" ;
-    dcterms:created "2026-12-26T13:26:28.659181"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:51:50.249135"^^xsd:dateTime ;
     dcterms:date "2025-05-14"^^xsd:date ;
     dcterms:identifier "de_ag_2025_001" ;
-    dcterms:modified "2026-12-26T13:26:28.659181"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:51:50.249135"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/de_ag_2025_001/provenance> ;
     dcterms:publisher "DE AG" ;
     dcterms:source <https://news.delaware.gov/2025/05/14/doj-secures-conviction-for-rape-of-child> ;
@@ -25,6 +26,7 @@
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/de_ag_2025_001/phase/pleaded-guilty> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/de_ag_2025_001/phase/pleaded-guilty> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/de_ag_2025_001/event/hands-on>,
+        <https://w3id.org/caselinker/resource/case/de_ag_2025_001/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/de_ag_2025_001/legal-step/pleaded-guilty> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/delaware-state-police-de>,
         <https://w3id.org/caselinker/resource/agency/doj> ;
@@ -48,6 +50,22 @@
         cacontology-multi:FederalAgency ;
     rdfs:label "U.S. Department of Justice" ;
     uco-core:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/case/de_ag_2025_001/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Rape Third Degree" ;
+    dcterms:subject cacontology-usa-federal:AggravatedSexualAbuse .
+
+<https://w3id.org/caselinker/resource/case/de_ag_2025_001/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Continuous Sexual Abuse of a Child in the Superior" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
+
+<https://w3id.org/caselinker/resource/case/de_ag_2025_001/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/de_ag_2025_001/charge/1>,
+        <https://w3id.org/caselinker/resource/case/de_ag_2025_001/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/de_ag_2025_001/legal-step/pleaded-guilty> a cac-core:Event,
         cac-core:LegalEvent,

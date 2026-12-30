@@ -2,6 +2,7 @@
 @prefix cacontology: <https://cacontology.projectvic.org#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -13,10 +14,10 @@
 <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case tbi_icac_2020_009" ;
-    dcterms:created "2026-12-26T14:41:34.483483"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:16:37.851188"^^xsd:dateTime ;
     dcterms:date "2020-09-23"^^xsd:date ;
     dcterms:identifier "tbi_icac_2020_009" ;
-    dcterms:modified "2026-12-26T14:41:34.483483"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:16:37.851188"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/provenance> ;
     dcterms:publisher "TBI ICAC" ;
     dcterms:source <https://tbinewsroom.com/2020/09/23/lawrence-county-couple-son-indicted-on-charges-stemming-from-child-abuse-investigation/> ;
@@ -50,11 +51,27 @@
     dcterms:identifier "ori:TNTBI0000" ;
     uco-core:name "Tennessee Bureau of Investigation" .
 
+<https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Continuous Sexual Abuse of a Child" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
+
+<https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Statutory Rape by" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
+
+<https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/charge/3> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Sexual Battery" ;
+    dcterms:subject cacontology-usa-federal:AbusiveContactWithMinor .
+
 <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    rdfs:comment "Pretrial detention facility (not a sentence): booked into the Lawrence County Jail" .
+    rdfs:comment "Pretrial detention facility (not a sentence): booked into the Lawrence County Jail" ;
+    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/charge/1>,
+        <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/charge/2>,
+        <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/charge/3> .
 
 <https://w3id.org/caselinker/resource/case/tbi_icac_2020_009/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;

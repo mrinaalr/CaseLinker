@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-hotlines: <https://cacontology.projectvic.org/hotlines#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -27,13 +26,6 @@
     uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/offender/1> ;
     uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/victim/1/has-role> a uco-core:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    uco-core:isDirectional true ;
-    uco-core:kindOfRelationship "Has_Role" ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/victim/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/victim/1> .
-
 <https://w3id.org/caselinker/resource/agency/fbi> a cac-core:OrganizationLikeEntity,
         cacontology-multi:FederalAgency ;
     rdfs:label "Federal Bureau of Investigation" ;
@@ -43,10 +35,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_146> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2024_146" ;
-    dcterms:created "2026-12-26T13:14:01.903398"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:01.849081"^^xsd:dateTime ;
     dcterms:date "2024"^^xsd:gYear ;
     dcterms:identifier "ncmec_2024_146" ;
-    dcterms:modified "2026-12-26T13:14:01.903398"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:01.849081"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_146/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.pnj.com/story/news/crime/2024/04/15/pensacola-attorney-allegedly-caught-with-child-porn-by-ecso-deputies/73331781007/> ;
@@ -56,7 +48,6 @@
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_146/phase/arrested> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_146/event/csam>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_146/event/hands-on>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_146/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_146/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_146/operation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_146/step/search-warrant> ;
@@ -66,8 +57,7 @@
         <https://w3id.org/caselinker/resource/case/ncmec_2024_146/agency/department-of-children-and-families>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_146/agency/escambia-county-sheriffs-office> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2024_146/cybertip>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/offender/1>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/victim/1> .
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_146/agency/charlotte-county-sheriffs-office> a cac-core:OrganizationLikeEntity,
         cacontology-multi:LocalAgency ;
@@ -105,12 +95,6 @@
         cac-core:Event ;
     rdfs:label "Child Sexual Abuse Event · event/hands-on" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_146/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2024_146/relationship/father> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2024_146/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
@@ -123,15 +107,8 @@
         cacontology-taskforce:ReactiveOperation ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_146/relationship/father> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/father" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_146/step/search-warrant> a cac-core:Event,
         cac-core:InvestigativeAction ;
@@ -160,16 +137,7 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_146/person/victim/1> a uco-identity:Person ;
-    rdfs:label "Person · person/victim/1" .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2024_146/phase/arrested> a cacontology:InitialPhase,
         cac-core:Phase ;
     rdfs:label "Initial Phase · phase/arrested" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_146/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" .
 

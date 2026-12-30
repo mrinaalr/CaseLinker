@@ -8,7 +8,6 @@
 @prefix cacontology-undercover: <https://cacontology.projectvic.org/undercover#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
 @prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
@@ -17,14 +16,15 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2025_385> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2025_385" ;
-    dcterms:created "2026-12-26T13:14:27.040763"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:19.192921"^^xsd:dateTime ;
     dcterms:date "2025-03-12"^^xsd:date ;
     dcterms:identifier "ncmec_2025_385" ;
-    dcterms:modified "2026-12-26T13:14:27.040763"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:19.192921"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_385/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wlwt.com/article/pendleton-county-ksp-charges-sharing-child-exploitation/64160692> ;
-    dcterms:spatial <https://w3id.org/caselinker/resource/location/kentucky-ky> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/kentucky-ky>,
+        <https://w3id.org/caselinker/resource/location/pendleton-county-ky> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_385/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_385/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_385/event/distribution>,
@@ -76,10 +76,17 @@
     rdfs:label "KSP Police Department" ;
     uco-core:name "KSP Police Department" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
-    rdfs:label "sexual exploitation" .
+<https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/1> a cacontology-legal-outcomes:CSAM_Distribution,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "distribution of matter portraying a minor in a" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "promoting a minor in a sexual performance" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/3> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "sexual exploitation" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/4> a cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child exploitation" ;
     dcterms:subject cacontology:ChildSexualAbuseEvent .
 
@@ -100,9 +107,11 @@
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): booked in the Pendleton County Detention Center" ;
-    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:chargeCount "24"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/1>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/2> .
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/2>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/3>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_385/charge/4> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_385/operation> a cac-core:Event,
         cacontology-undercover:UndercoverOperation ;
@@ -119,8 +128,13 @@
         uco-location:Location ;
     rdfs:label "Kentucky" ;
     dcterms:identifier "fips:21" ;
-    skos:altLabel "Ky." ;
     uco-core:name "Kentucky" .
+
+<https://w3id.org/caselinker/resource/location/pendleton-county-ky> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Pendleton County" ;
+    dcterms:identifier "fips:21191" ;
+    uco-core:name "Pendleton County" .
 
 <https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
     rdfs:label "online" ;

@@ -9,6 +9,7 @@
 @prefix cacontology-production: <https://cacontology.projectvic.org/production#> .
 @prefix cacontology-registry: <https://cacontology.projectvic.org/sex-offender-registry#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -99,11 +100,18 @@
     rdfs:label "Duplin County Sheriff's Office" ;
     uco-core:name "Duplin County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/usss_2026_001/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/usss_2026_001/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "second-degree sexual offense" .
+
+<https://w3id.org/caselinker/resource/case/usss_2026_001/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "second-degree rape for the sexual assaults against three adult women" ;
+    dcterms:subject cacontology-usa-federal:AggravatedSexualAbuse .
+
+<https://w3id.org/caselinker/resource/case/usss_2026_001/charge/3> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
-<https://w3id.org/caselinker/resource/case/usss_2026_001/charge/2> a cacontology-legal-outcomes:CSAM_Production,
+<https://w3id.org/caselinker/resource/case/usss_2026_001/charge/4> a cacontology-legal-outcomes:CSAM_Production,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "production of CSAM" ;
     skos:altLabel "production of child pornography" .
@@ -129,9 +137,11 @@
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-north-carolina> ;
-    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:chargeCount "7"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/usss_2026_001/charge/1>,
-        <https://w3id.org/caselinker/resource/case/usss_2026_001/charge/2> ;
+        <https://w3id.org/caselinker/resource/case/usss_2026_001/charge/2>,
+        <https://w3id.org/caselinker/resource/case/usss_2026_001/charge/3>,
+        <https://w3id.org/caselinker/resource/case/usss_2026_001/charge/4> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/usss_2026_001/sentence/1> .
 
 <https://w3id.org/caselinker/resource/case/usss_2026_001/legal-step/sentenced> a cac-core:Event,
@@ -179,14 +189,14 @@
         uco-location:Location ;
     rdfs:label "North Carolina" ;
     dcterms:identifier "fips:37" ;
-    skos:altLabel "N.c." ;
     uco-core:name "North Carolina" .
 
-<https://w3id.org/caselinker/resource/location/north-carolina-nc-37> a cac-core:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/wilmington-city-nc> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
-    rdfs:label "North Carolina" ;
-    dcterms:identifier "fips:37" ;
-    uco-core:name "North Carolina" .
+    rdfs:label "Wilmington city" ;
+    dcterms:identifier "fips:3774440" ;
+    skos:altLabel "Wilmington" ;
+    uco-core:name "Wilmington city" .
 
 <https://w3id.org/caselinker/resource/platform/chat> a cac-core:DigitalSystemEntity ;
     rdfs:label "chat" ;
@@ -196,16 +206,16 @@
 <https://w3id.org/caselinker/resource/case/usss_2026_001> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case usss_2026_001" ;
-    dcterms:created "2026-12-26T14:41:38.588950"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:16:52.396048"^^xsd:dateTime ;
     dcterms:date "2026-03-10"^^xsd:date ;
     dcterms:identifier "usss_2026_001" ;
-    dcterms:modified "2026-12-26T14:41:38.588950"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:16:52.396048"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/usss_2026_001/provenance> ;
     dcterms:publisher "USSS" ;
     dcterms:source <https://www.secretservice.gov/newsroom/releases/2026/03/registered-sex-offender-convicted-rapist-sentenced-producing-video-child> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/duplin-county-nc>,
         <https://w3id.org/caselinker/resource/location/north-carolina-nc>,
-        <https://w3id.org/caselinker/resource/location/north-carolina-nc-37> ;
+        <https://w3id.org/caselinker/resource/location/wilmington-city-nc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/usss_2026_001/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/usss_2026_001/phase/sentenced> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/usss_2026_001/event/distribution>,

@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
@@ -15,10 +14,10 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2018_054" ;
-    dcterms:created "2026-12-26T14:14:56.388528"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:00:08.911407"^^xsd:dateTime ;
     dcterms:date "2018-04-12"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2018_054" ;
-    dcterms:modified "2026-12-26T14:14:56.388528"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:00:08.911407"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-ndoh/pr/ashland-county-man-indicted-sexually-exploiting-five-children> ;
@@ -27,7 +26,6 @@
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/phase/indicted> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/possession>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/legal-proceeding> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
@@ -75,44 +73,36 @@
         cacontology-legal-outcomes:StateCharge ;
     rdfs:label "sexual exploitation of children" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/2> a cacontology-legal-outcomes:CSAM_Distribution,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "receipt and distribution of CSAM" ;
+    skos:altLabel "receipt and distribution of child pornography" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/3> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "possession of CSAM" ;
     skos:altLabel "possession of child pornography" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/3> a cacontology-legal-outcomes:CSAM_Distribution,
-        cacontology-legal-outcomes:CriminalCharge ;
-    rdfs:label "distribution of CSAM" ;
-    skos:altLabel "distribution of child pornography" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/distribution> a cac-core:Event,
         cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:chargeCount "7"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/charge/3> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/possession> .
 
 <https://w3id.org/caselinker/resource/location/district-of-columbia-dc> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
@@ -126,19 +116,12 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/possession> a cacontology:CSAMIncident,
         cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" .
+    rdfs:label "CSAMIncident · event/possession" ;
+    cacontology:severityLevel 2 .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/possession> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2018_054/event/possession> .
 

@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
@@ -16,10 +15,10 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2022_723" ;
-    dcterms:created "2026-12-26T14:15:50.833288"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:05:45.666046"^^xsd:dateTime ;
     dcterms:date "2022-11-18"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2022_723" ;
-    dcterms:modified "2026-12-26T14:15:50.833288"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:05:45.666046"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-edca/pr/modesto-man-indicted-sexual-exploitation-numerous-children-using-snapchat> ;
@@ -32,7 +31,6 @@
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/phase/indicted> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/csam>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/project-safe-childhood>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/step/search-warrant> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
@@ -111,9 +109,12 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/1> a cacontology-legal-outcomes:CriminalCharge,
         cacontology-legal-outcomes:StateCharge ;
-    rdfs:label "sexual exploitation of a minor" .
+    rdfs:label "sexual exploitation of a child" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "receipt of child" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/3> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "CSAM" ;
     skos:altLabel "child pornography" .
@@ -122,30 +123,19 @@
         cacontology-multi:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:chargeCount "10"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/1>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/2> ;
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/2>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/charge/3> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/sentence/1> .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/csam> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/sentence/1> a cacontology-legal-outcomes:CriminalSentence,
         cacontology-legal-outcomes:MonetaryPenalty ;
@@ -199,6 +189,10 @@
         cac-core:Phase ;
     rdfs:label "Legal Process Phase · phase/indicted" .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/csam> .
+
 <https://w3id.org/caselinker/resource/platform/snapchat> a cac-core:DigitalSystemEntity,
         cacontology-platforms:MessagingService ;
     rdfs:label "Snapchat" ;
@@ -215,12 +209,4 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/csam> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2022_723/event/csam> .
 

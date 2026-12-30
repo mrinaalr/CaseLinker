@@ -3,6 +3,7 @@
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -14,14 +15,15 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_808> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2024_808" ;
-    dcterms:created "2026-12-26T13:14:12.705157"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:09.381682"^^xsd:dateTime ;
     dcterms:date "2024-01-26"^^xsd:date ;
     dcterms:identifier "ncmec_2024_808" ;
-    dcterms:modified "2026-12-26T13:14:12.705157"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:09.381682"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_808/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wect.com/2024/01/26/leland-man-charged-with-multiple-sex-crimes/> ;
-    dcterms:spatial <https://w3id.org/caselinker/resource/location/north-carolina-nc> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/leland-town-nc>,
+        <https://w3id.org/caselinker/resource/location/north-carolina-nc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_808/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_808/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_808/event/hands-on>,
@@ -52,22 +54,37 @@
         cacontology-legal-outcomes:StateCharge ;
     rdfs:label "second degree sexual exploitation of a minor" .
 
+<https://w3id.org/caselinker/resource/case/ncmec_2024_808/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "statutory rape" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_808/charge/3> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possession of heroin" .
+
 <https://w3id.org/caselinker/resource/case/ncmec_2024_808/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "10"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_808/charge/1> .
+    cacontology-legal-outcomes:chargeCount "15"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_808/charge/1>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_808/charge/2>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_808/charge/3> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_808/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
     cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_808/event/hands-on> .
 
+<https://w3id.org/caselinker/resource/location/leland-town-nc> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Leland town" ;
+    dcterms:identifier "fips:3737680" ;
+    skos:altLabel "Leland" ;
+    uco-core:name "Leland town" .
+
 <https://w3id.org/caselinker/resource/location/north-carolina-nc> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
     rdfs:label "North Carolina" ;
     dcterms:identifier "fips:37" ;
-    skos:altLabel "N.c." ;
     uco-core:name "North Carolina" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_808/event/hands-on> a cacontology:ChildSexualAbuseEvent,

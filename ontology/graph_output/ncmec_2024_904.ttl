@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
@@ -13,19 +12,17 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_904> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2024_904" ;
-    dcterms:created "2026-12-26T13:14:14.305496"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:10.149135"^^xsd:dateTime ;
     dcterms:date "2024-03-29"^^xsd:date ;
     dcterms:identifier "ncmec_2024_904" ;
-    dcterms:modified "2026-12-26T13:14:14.305496"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:10.149135"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_904/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.heraldstandard.com/news/local_news/2024/mar/29/smithfield-man-charged-for-sexual-assault-of-juvenile/> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_904/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_904/phase/charged> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/trust-violation> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2024_904/person/offender/1>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_904/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/facebook>,
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
@@ -43,36 +40,21 @@
     uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_904/person/offender/1> ;
     uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/victim/1/has-role> a uco-core:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    uco-core:isDirectional true ;
-    uco-core:kindOfRelationship "Has_Role" ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_904/person/victim/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/victim/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2024_904/relationship/mother> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on> .
 
 <https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
     rdfs:label "online" ;
     cacontology-platforms:platformType "generic-tag" ;
     uco-core:name "online" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/person/victim/1> a uco-identity:Person ;
-    rdfs:label "Person · person/victim/1" .
+<https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on> a cacontology:ChildSexualAbuseEvent,
+        cac-core:Event ;
+    rdfs:label "Child Sexual Abuse Event · event/hands-on" ;
+    cacontology:severityLevel 3 ;
+    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/facebook>,
+        <https://w3id.org/caselinker/resource/platform/snapchat> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_904/phase/charged> a cacontology:LegalProcessPhase,
         cac-core:Phase ;
@@ -89,21 +71,6 @@
     cacontology-platforms:encryptionLevel "end-to-end" ;
     uco-core:name "Snapchat" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on> a cacontology:ChildSexualAbuseEvent,
-        cac-core:Event ;
-    rdfs:label "Child Sexual Abuse Event · event/hands-on" ;
-    cacontology:severityLevel 3 ;
-    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/facebook>,
-        <https://w3id.org/caselinker/resource/platform/snapchat> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2024_904/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_904/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_904/event/hands-on> .
 

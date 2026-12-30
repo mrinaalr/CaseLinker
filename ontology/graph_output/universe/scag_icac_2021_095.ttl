@@ -7,6 +7,7 @@
 @prefix cacontology-taskforce: <https://cacontology.projectvic.org/taskforce#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix cacontology-us-ncmec: <https://cacontology.projectvic.org/us/ncmec#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -18,17 +19,16 @@
 <https://w3id.org/caselinker/resource/case/scag_icac_2021_095> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case scag_icac_2021_095" ;
-    dcterms:created "2026-12-26T14:37:25.360528"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:14:45.993209"^^xsd:dateTime ;
     dcterms:date "2021-11-18"^^xsd:date ;
     dcterms:identifier "scag_icac_2021_095" ;
-    dcterms:modified "2026-12-26T14:37:25.360528"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:14:45.993209"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/provenance> ;
     dcterms:publisher "SCAG ICAC" ;
     dcterms:source <https://www.scag.gov/about-the-office/news/multiple-men-arrested-on-child-sexual-abuse-material-charges-1/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/columbia-city-sc>,
         <https://w3id.org/caselinker/resource/location/honea-path-town-sc>,
         <https://w3id.org/caselinker/resource/location/south-carolina-sc>,
-        <https://w3id.org/caselinker/resource/location/south-carolina-sc-45>,
         <https://w3id.org/caselinker/resource/location/taylors-cdp-sc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/phase/charged> ;
@@ -97,7 +97,11 @@
         cacontology-legal-outcomes:StateCharge ;
     rdfs:label "sexual exploitation of a minor" .
 
-<https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "criminal sexual conduct with a minor (§16-3-655)" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
+
+<https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/3> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
@@ -110,9 +114,10 @@
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:chargeCount "10"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/1>,
-        <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/2> .
+        <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/2>,
+        <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/charge/3> .
 
 <https://w3id.org/caselinker/resource/case/scag_icac_2021_095/operation> a cac-core:Event,
         cacontology-taskforce:ReactiveOperation ;
@@ -141,13 +146,6 @@
     uco-core:name "Honea Path town" .
 
 <https://w3id.org/caselinker/resource/location/south-carolina-sc> a cac-core:PlaceLikeEntity,
-        uco-location:Location ;
-    rdfs:label "South Carolina" ;
-    dcterms:identifier "fips:45" ;
-    skos:altLabel "S.c." ;
-    uco-core:name "South Carolina" .
-
-<https://w3id.org/caselinker/resource/location/south-carolina-sc-45> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
     rdfs:label "South Carolina" ;
     dcterms:identifier "fips:45" ;

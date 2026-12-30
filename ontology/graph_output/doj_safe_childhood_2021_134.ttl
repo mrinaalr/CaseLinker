@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -18,10 +17,10 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2021_134" ;
-    dcterms:created "2026-12-26T14:14:53.341246"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:59:57.216001"^^xsd:dateTime ;
     dcterms:date "2021-01-14"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2021_134" ;
-    dcterms:modified "2026-12-26T14:14:53.341246"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:59:57.216001"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-edar/pr/little-rock-man-sentenced-25-years-prison-extortion-and-production-child-pornography> ;
@@ -32,7 +31,6 @@
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/event/csam>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/event/online-only>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/event/production>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/legal-step/sentenced> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
@@ -84,8 +82,11 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/charge/1> a cacontology-legal-outcomes:CSAM_Production,
         cacontology-legal-outcomes:CriminalCharge ;
-    rdfs:label "production of CSAM" ;
-    skos:altLabel "production of child pornography" .
+    rdfs:label "attempted production of CSAM" ;
+    skos:altLabel "attempted production of child pornography" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "extortion" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/event/csam> a cacontology:CSAMIncident,
         cac-core:Event ;
@@ -99,19 +100,14 @@
         cacontology-production:ProductionOffense ;
     rdfs:label "Production Offense · event/production" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/eastern-district-of-arkansas> ;
-    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/charge/1> ;
+    cacontology-legal-outcomes:chargeCount "6"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/charge/1>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/charge/2> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/sentence/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/sentence/2>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/supervised-release/1>,
@@ -123,15 +119,8 @@
         cacontology-legal-outcomes:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/sentence/1> a cacontology-legal-outcomes:CriminalSentence,
         cacontology-legal-outcomes:PrisonSentence ;
@@ -198,9 +187,6 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2021_134/role/offender/1> a cacontology:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" .

@@ -15,21 +15,23 @@
 <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case doj_ceos_2011_011" ;
-    dcterms:created "2026-12-26T13:26:45.629029"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:52:03.835577"^^xsd:dateTime ;
     dcterms:date "2011-01-14"^^xsd:date ;
     dcterms:identifier "doj_ceos_2011_011" ;
-    dcterms:modified "2026-12-26T13:26:45.629029"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:52:03.835577"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/provenance> ;
     dcterms:publisher "DOJ CEOS" ;
     dcterms:source <https://www.justice.gov/archives/opa/pr/president-florida-corporation-sentenced-33-months-prison-money-laundering-related-child> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/alabama-al>,
         <https://w3id.org/caselinker/resource/location/birmingham-city-al>,
+        <https://w3id.org/caselinker/resource/location/district-of-columbia-dc>,
         <https://w3id.org/caselinker/resource/location/florida-fl>,
         <https://w3id.org/caselinker/resource/location/florida-fl-12>,
-        <https://w3id.org/caselinker/resource/location/washington-wa> ;
+        <https://w3id.org/caselinker/resource/location/fort-lauderdale-city-fl> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/event/csam>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/event/conspiracy>,
+        <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/event/csam>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/legal-step/sentenced> ;
@@ -183,10 +185,17 @@
     skos:altLabel "FBI" ;
     uco-core:name "Federal Bureau of Investigation" .
 
-<https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "money laundering" .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
-    rdfs:label "transporting CSAM and was sentenced on Dec" ;
-    skos:altLabel "transporting child pornography and was sentenced on Dec" .
+    rdfs:label "conspiracy to produce CSAM" ;
+    skos:altLabel "conspiracy to produce child pornography" .
+
+<https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/event/conspiracy> a cacontology:ConspiracyToCommitCSA,
+        cac-core:Event ;
+    rdfs:label "conspiracy" .
 
 <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/event/distribution> a cac-core:Event,
         cacontology-legal-outcomes:CSAM_Distribution ;
@@ -197,8 +206,9 @@
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-alabama> ;
-    cacontology-legal-outcomes:chargeCount "16"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/charge/1> ;
+    cacontology-legal-outcomes:chargeCount "18"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/charge/1>,
+        <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/charge/2> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/sentence/1>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/sentence/2>,
         <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/sentence/3>,
@@ -323,6 +333,13 @@
     skos:altLabel "Birmingham" ;
     uco-core:name "Birmingham city" .
 
+<https://w3id.org/caselinker/resource/location/district-of-columbia-dc> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "District of Columbia" ;
+    dcterms:identifier "fips:11" ;
+    skos:altLabel "Washington" ;
+    uco-core:name "District of Columbia" .
+
 <https://w3id.org/caselinker/resource/location/florida-fl> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
     rdfs:label "Florida" ;
@@ -336,11 +353,12 @@
     dcterms:identifier "fips:12" ;
     uco-core:name "Florida" .
 
-<https://w3id.org/caselinker/resource/location/washington-wa> a cac-core:PlaceLikeEntity,
+<https://w3id.org/caselinker/resource/location/fort-lauderdale-city-fl> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
-    rdfs:label "Washington" ;
-    dcterms:identifier "fips:53" ;
-    uco-core:name "Washington" .
+    rdfs:label "Fort Lauderdale city" ;
+    dcterms:identifier "fips:1224000" ;
+    skos:altLabel "Fort Lauderdale" ;
+    uco-core:name "Fort Lauderdale city" .
 
 <https://w3id.org/caselinker/resource/case/doj_ceos_2011_011/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .

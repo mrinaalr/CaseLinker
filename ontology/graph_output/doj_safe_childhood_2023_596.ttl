@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
@@ -16,10 +15,10 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2023_596" ;
-    dcterms:created "2026-12-26T14:14:44.211813"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:59:02.634500"^^xsd:dateTime ;
     dcterms:date "2023-03-28"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2023_596" ;
-    dcterms:modified "2026-12-26T14:14:44.211813"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:59:02.634500"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-cdca/pr/former-south-bay-resident-sentenced-27-years-prison-enticing-vulnerable-girls-engage> ;
@@ -35,7 +34,6 @@
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/phase/sentenced> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/event/online-only>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/legal-step/sentenced>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/step/search-warrant> ;
@@ -101,7 +99,10 @@
     rdfs:label "New York City Police Department" ;
     uco-core:name "New York City Police Department" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/charge/1> a cacontology-legal-outcomes:CriminalCharge,
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "sexual exploitation and attempted sexual exploitation of a" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/charge/2> a cacontology-legal-outcomes:CriminalCharge,
         cacontology-legal-outcomes:StateCharge ;
     rdfs:label "sexual exploitation of a child" .
 
@@ -109,18 +110,13 @@
         cacontology-multi:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/relationship/parent> .
-
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/charge/1> ;
+    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/charge/1>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/charge/2> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/sentence/1>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/sentence/2> .
 
@@ -130,15 +126,9 @@
         cacontology-legal-outcomes:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/relationship/parent> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/parent" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/event/online-only> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/sentence/1> a cacontology-legal-outcomes:CriminalSentence,
         cacontology-legal-outcomes:PrisonSentence ;
@@ -228,10 +218,6 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/event/online-only> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2023_596/role/offender/1> a cacontology:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" ;

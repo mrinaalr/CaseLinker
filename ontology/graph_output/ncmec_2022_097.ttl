@@ -8,7 +8,6 @@
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
 @prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
@@ -17,14 +16,15 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2022_097> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2022_097" ;
-    dcterms:created "2026-12-26T13:13:40.577931"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:47:47.042860"^^xsd:dateTime ;
     dcterms:date "2022-10-10"^^xsd:date ;
     dcterms:identifier "ncmec_2022_097" ;
-    dcterms:modified "2026-12-26T13:13:40.577931"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:47:47.042860"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_097/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://myfox8.com/news/north-carolina/piedmont-triad/man-accused-of-sexually-assaulting-children-in-high-point-walmart-faces-new-charges-by-randolph-county-sheriffs-office/> ;
-    dcterms:spatial <https://w3id.org/caselinker/resource/location/north-carolina-nc> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/north-carolina-nc>,
+        <https://w3id.org/caselinker/resource/location/randolph-county-nc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_097/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_097/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_097/event/online-only>,
@@ -65,7 +65,10 @@
     rdfs:label "Randolph County Sheriff's Office" ;
     uco-core:name "Randolph County Sheriff's Office" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_097/charge/1> a cacontology-legal-outcomes:CriminalCharge,
+<https://w3id.org/caselinker/resource/case/ncmec_2022_097/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "felony failing to inform the sheriff of" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_097/charge/2> a cacontology-legal-outcomes:CriminalCharge,
         cacontology-legal-outcomes:StateCharge ;
     rdfs:label "sexual exploitation of a minor" .
 
@@ -73,8 +76,9 @@
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_097/charge/1> .
+    cacontology-legal-outcomes:chargeCount "6"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_097/charge/1>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_097/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_097/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
@@ -92,8 +96,13 @@
         uco-location:Location ;
     rdfs:label "North Carolina" ;
     dcterms:identifier "fips:37" ;
-    skos:altLabel "N.c." ;
     uco-core:name "North Carolina" .
+
+<https://w3id.org/caselinker/resource/location/randolph-county-nc> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Randolph County" ;
+    dcterms:identifier "fips:37151" ;
+    uco-core:name "Randolph County" .
 
 <https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
     rdfs:label "online" ;
@@ -102,7 +111,8 @@
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_097/event/online-only> a cacontology:ChildSexualAbuseEvent,
         cac-core:Event ;
-    rdfs:label "Child Sexual Abuse Event · event/online-only" .
+    rdfs:label "Child Sexual Abuse Event · event/online-only" ;
+    cacontology:severityLevel 2 .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2022_097/phase/charged> a cacontology:LegalProcessPhase,
         cac-core:Phase ;

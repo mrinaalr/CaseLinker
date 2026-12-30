@@ -18,10 +18,10 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case doj_safe_childhood_2025_430" ;
-    dcterms:created "2026-12-26T14:14:38.546389"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:58:30.342285"^^xsd:dateTime ;
     dcterms:date "2025-09-25"^^xsd:date ;
     dcterms:identifier "doj_safe_childhood_2025_430" ;
-    dcterms:modified "2026-12-26T14:14:38.546389"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:58:30.342285"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/provenance> ;
     dcterms:publisher "DOJ SAFE CHILDHOOD" ;
     dcterms:source <https://www.justice.gov/usao-mdtn/pr/nashville-man-pleads-guilty-child-exploitation-offenses> ;
@@ -32,7 +32,6 @@
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/online-only>,
-        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/legal-step/sentenced>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/step/search-warrant> ;
@@ -151,7 +150,11 @@
     rdfs:label "Metropolitan Nashville Police Department" ;
     uco-core:name "Metropolitan Nashville Police Department" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/charge/1> a cacontology-legal-outcomes:CriminalCharge,
+        cacontology-legal-outcomes:OnlineEnticement ;
+    rdfs:label "coercion and enticement of a minor to travel in interstate to engage in unlawful sexual activity" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child exploitation" ;
     dcterms:subject cacontology:ChildSexualAbuseEvent .
 
@@ -163,19 +166,14 @@
         cacontology-multi:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/middle-district-of-tennessee> ;
-    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/charge/1> .
+    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/charge/1>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/legal-step/sentenced> a cac-core:Event,
         cac-core:LegalEvent,
@@ -183,15 +181,13 @@
         cacontology-legal-outcomes:SentencingHearing ;
     rdfs:label "Sentencing Hearing · legal-step/sentenced" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/offender/1> a cacontology:OffenderRole ;
+    rdfs:label "Offender Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/online-only> .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/online-only> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/step/search-warrant> a cac-core:Event,
         cac-core:InvestigativeAction ;
@@ -287,12 +283,4 @@
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/online-only> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/role/offender/1> a cacontology:OffenderRole ;
-    rdfs:label "Offender Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_430/event/online-only> .
 

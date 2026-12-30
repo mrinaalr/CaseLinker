@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -13,10 +12,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2025_118> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2025_118" ;
-    dcterms:created "2026-12-26T13:14:22.408879"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:15.899936"^^xsd:dateTime ;
     dcterms:date "2025-05-07"^^xsd:date ;
     dcterms:identifier "ncmec_2025_118" ;
-    dcterms:modified "2026-12-26T13:14:22.408879"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:15.899936"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_118/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.kget.com/news/crime-watch/hearing-postponed-for-ex-shafter-teacher-charged-with-child-porn-possession/> ;
@@ -24,10 +23,8 @@
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_118/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_118/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_118/legal-proceeding> ;
-    uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/offender/1>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/victim/1> .
+    uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/offender/1> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1/has-role> a uco-core:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -36,23 +33,10 @@
     uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/offender/1> ;
     uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/victim/1/has-role> a uco-core:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    uco-core:isDirectional true ;
-    uco-core:kindOfRelationship "Has_Role" ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/victim/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/victim/1> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2025_118/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "possession of CSAM" ;
     skos:altLabel "possession of child pornography" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/trust-violation> a cacontology-custodial:AuthorityAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Authority Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2025_118/relationship/teacher> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_118/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
@@ -61,15 +45,9 @@
     cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2025_118/charge/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/relationship/teacher> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:Teacher ;
-    rdfs:label "Custodial Relationship · relationship/teacher" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1> ;
-    cacontology-custodial:relationshipType "teacher" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/possession> .
 
 <https://w3id.org/caselinker/resource/location/california-ca> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
@@ -78,25 +56,14 @@
     skos:altLabel "Calif." ;
     uco-core:name "California" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/offender/1> a uco-identity:Person ;
-    rdfs:label "Person · person/offender/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/victim/1> a uco-identity:Person ;
-    rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/phase/charged> a cacontology:LegalProcessPhase,
-        cac-core:Phase ;
-    rdfs:label "Legal Process Phase · phase/charged" .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/possession> a cacontology:CSAMIncident,
         cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/possession> .
+<https://w3id.org/caselinker/resource/case/ncmec_2025_118/person/offender/1> a uco-identity:Person ;
+    rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_118/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_118/event/possession> .
+<https://w3id.org/caselinker/resource/case/ncmec_2025_118/phase/charged> a cacontology:LegalProcessPhase,
+        cac-core:Phase ;
+    rdfs:label "Legal Process Phase · phase/charged" .
 

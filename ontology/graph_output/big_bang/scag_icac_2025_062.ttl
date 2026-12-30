@@ -4,6 +4,7 @@
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-taskforce: <https://cacontology.projectvic.org/taskforce#> .
 @prefix cacontology-undercover: <https://cacontology.projectvic.org/undercover#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -49,17 +50,16 @@
 <https://w3id.org/caselinker/resource/case/scag_icac_2025_062> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case scag_icac_2025_062" ;
-    dcterms:created "2026-12-26T14:37:18.671922"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:14:08.059545"^^xsd:dateTime ;
     dcterms:date "2023-08-18"^^xsd:date ;
     dcterms:identifier "scag_icac_2025_062" ;
-    dcterms:modified "2026-12-26T14:37:18.671922"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:14:08.059545"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/provenance> ;
     dcterms:publisher "SCAG ICAC" ;
     dcterms:source <https://www.scag.gov/about-the-office/news/attorney-general-alan-wilson-announces-anderson-co-man-sentenced-for-sexually-assaulting-minor/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/anderson-county-sc>,
         <https://w3id.org/caselinker/resource/location/columbia-city-sc>,
-        <https://w3id.org/caselinker/resource/location/south-carolina-sc>,
-        <https://w3id.org/caselinker/resource/location/south-carolina-sc-45> ;
+        <https://w3id.org/caselinker/resource/location/south-carolina-sc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/phase/sentenced> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/event/distribution>,
@@ -76,11 +76,15 @@
     uco-core:object <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/admission/1>,
         <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/1> a cacontology-legal-outcomes:CriminalCharge,
-        cacontology-legal-outcomes:StateCharge ;
-    rdfs:label "sexual exploitation of a minor" .
+<https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Criminal Sexual Conduct with a Minor" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
 
-<https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/2> a cacontology-legal-outcomes:CriminalCharge,
+        cacontology-legal-outcomes:StateCharge ;
+    rdfs:label "Sexual Exploitation of a Minor" .
+
+<https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/3> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
@@ -100,9 +104,10 @@
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:chargeCount "3"^^xsd:nonNegativeInteger ;
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/1>,
-        <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/2> ;
+        <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/2>,
+        <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/charge/3> ;
     cacontology-legal-outcomes:resultsSentence <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/sentence/1>,
         <https://w3id.org/caselinker/resource/case/scag_icac_2025_062/sentence/2> .
 
@@ -148,13 +153,6 @@
     uco-core:name "Columbia city" .
 
 <https://w3id.org/caselinker/resource/location/south-carolina-sc> a cac-core:PlaceLikeEntity,
-        uco-location:Location ;
-    rdfs:label "South Carolina" ;
-    dcterms:identifier "fips:45" ;
-    skos:altLabel "S.c." ;
-    uco-core:name "South Carolina" .
-
-<https://w3id.org/caselinker/resource/location/south-carolina-sc-45> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
     rdfs:label "South Carolina" ;
     dcterms:identifier "fips:45" ;

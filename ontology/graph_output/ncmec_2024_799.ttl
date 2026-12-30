@@ -1,12 +1,10 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
 @prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
 @prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
@@ -15,19 +13,19 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2024_799> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2024_799" ;
-    dcterms:created "2026-12-26T13:14:12.520999"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:09.037552"^^xsd:dateTime ;
     dcterms:date "2024-01-13"^^xsd:date ;
     dcterms:identifier "ncmec_2024_799" ;
-    dcterms:modified "2026-12-26T13:14:12.520999"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:09.037552"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_799/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wyff4.com/article/north-carolina-man-arrested-sent-money-to-south-carolina-teen/46368815> ;
-    dcterms:spatial <https://w3id.org/caselinker/resource/location/north-carolina-nc>,
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/anderson-county-sc>,
+        <https://w3id.org/caselinker/resource/location/north-carolina-nc>,
         <https://w3id.org/caselinker/resource/location/south-carolina-sc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_799/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_799/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_799/event/distribution>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2024_799/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_799/legal-proceeding> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/case/ncmec_2024_799/agency/anderson-county-sheriffs-office> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2024_799/person/offender/1>,
@@ -76,12 +74,6 @@
         cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_799/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2024_799/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2024_799/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
@@ -90,15 +82,17 @@
     cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_799/charge/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_799/charge/2> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_799/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" .
+
+<https://w3id.org/caselinker/resource/location/anderson-county-sc> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Anderson County" ;
+    dcterms:identifier "fips:45007" ;
+    uco-core:name "Anderson County" .
 
 <https://w3id.org/caselinker/resource/location/north-carolina-nc> a cac-core:PlaceLikeEntity,
         uco-location:Location ;
@@ -110,7 +104,6 @@
         uco-location:Location ;
     rdfs:label "South Carolina" ;
     dcterms:identifier "fips:45" ;
-    skos:altLabel "S.c." ;
     uco-core:name "South Carolina" .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_799/phase/charged> a cacontology:LegalProcessPhase,
@@ -122,10 +115,4 @@
 
 <https://w3id.org/caselinker/resource/case/ncmec_2024_799/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2024_799/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" .
 

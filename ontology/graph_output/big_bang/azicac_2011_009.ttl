@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-hotlines: <https://cacontology.projectvic.org/hotlines#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -19,16 +18,15 @@
 <https://w3id.org/caselinker/resource/case/azicac_2011_009> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case azicac_2011_009" ;
-    dcterms:created "2026-12-26T13:13:38.699932"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:47:45.763899"^^xsd:dateTime ;
     dcterms:date "2011-08-02"^^xsd:date ;
     dcterms:identifier "azicac_2011_009" ;
-    dcterms:modified "2026-12-26T13:13:38.699932"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:47:45.763899"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/azicac_2011_009/provenance> ;
     dcterms:publisher "AZICAC" ;
     dcterms:source <https://www.azicac.org/cases-and-arrests/> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/phoenix-city-az> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/azicac_2011_009/event/hands-on>,
-        <https://w3id.org/caselinker/resource/case/azicac_2011_009/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/azicac_2011_009/operation>,
         <https://w3id.org/caselinker/resource/case/azicac_2011_009/step/search-warrant> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/azicac-az-unverified>,
@@ -37,7 +35,6 @@
         <https://w3id.org/caselinker/resource/agency/phoenix-police-department-az> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/azicac_2011_009/cybertip>,
         <https://w3id.org/caselinker/resource/case/azicac_2011_009/person/offender/1>,
-        <https://w3id.org/caselinker/resource/case/azicac_2011_009/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/aol-instant-messenger> .
 
 <https://w3id.org/caselinker/resource/case/azicac_2011_009/cybertip/reporter/aol/has-role> a uco-core:Relationship ;
@@ -59,13 +56,6 @@
     uco-core:kindOfRelationship "Has_Role" ;
     uco-core:source <https://w3id.org/caselinker/resource/case/azicac_2011_009/person/offender/1> ;
     uco-core:target <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/role/victim/1/has-role> a uco-core:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    uco-core:isDirectional true ;
-    uco-core:kindOfRelationship "Has_Role" ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/azicac_2011_009/person/victim/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/victim/1> .
 
 <https://w3id.org/caselinker/resource/agency/azicac-az-unverified> a cac-core:OrganizationLikeEntity,
         cacontology-taskforce:StateICACtaskForce ;
@@ -91,25 +81,13 @@
     cacontology-hotlines:reportedBy <https://w3id.org/caselinker/resource/case/azicac_2011_009/cybertip/reporter/aol> ;
     uco-core:name "observe" .
 
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/azicac_2011_009/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/azicac_2011_009/operation> a cac-core:Event,
         cacontology-taskforce:ReactiveOperation ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/azicac_2011_009/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/azicac_2011_009/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/azicac_2011_009/event/hands-on> .
 
 <https://w3id.org/caselinker/resource/case/azicac_2011_009/step/search-warrant> a cac-core:Event,
         cac-core:InvestigativeAction ;
@@ -137,8 +115,11 @@
     rdfs:label "Reporter Role · cybertip/reporter/aol" ;
     cacontology-hotlines:isAnonymous false .
 
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/person/victim/1> a uco-identity:Person ;
-    rdfs:label "Person · person/victim/1" .
+<https://w3id.org/caselinker/resource/case/azicac_2011_009/event/hands-on> a cacontology:ChildSexualAbuseEvent,
+        cac-core:Event ;
+    rdfs:label "Child Sexual Abuse Event · event/hands-on" ;
+    cacontology:severityLevel 3 ;
+    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/aol-instant-messenger> .
 
 <https://w3id.org/caselinker/resource/platform/aol-instant-messenger> a cac-core:DigitalSystemEntity,
         cacontology-platforms:MessagingService ;
@@ -146,20 +127,6 @@
     cacontology-platforms:platformType "legacy" ;
     uco-core:name "AOL Instant Messenger" .
 
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/event/hands-on> a cacontology:ChildSexualAbuseEvent,
-        cac-core:Event ;
-    rdfs:label "Child Sexual Abuse Event · event/hands-on" ;
-    cacontology:severityLevel 3 ;
-    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/aol-instant-messenger> .
-
 <https://w3id.org/caselinker/resource/case/azicac_2011_009/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
-
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/azicac_2011_009/event/hands-on> .
-
-<https://w3id.org/caselinker/resource/case/azicac_2011_009/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/azicac_2011_009/event/hands-on> .
 

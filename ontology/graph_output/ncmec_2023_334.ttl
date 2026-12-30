@@ -3,6 +3,7 @@
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -14,10 +15,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2023_334> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2023_334" ;
-    dcterms:created "2026-12-26T13:13:54.173514"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:47:56.765594"^^xsd:dateTime ;
     dcterms:date "2023-08-29"^^xsd:date ;
     dcterms:identifier "ncmec_2023_334" ;
-    dcterms:modified "2026-12-26T13:13:54.173514"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:47:56.765594"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2023_334/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.iredellsheriff.com/CivicAlerts.aspx?AID=1437#:~:text=Multiple%20Felony%20Charges%20Following%20SVU%20Investigation&text=Based%20on%20information%20gathered%20during,Sex%20Offense%20against%20a%20Child> ;
@@ -25,7 +26,8 @@
         <https://w3id.org/caselinker/resource/location/north-carolina-nc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_334/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2023_334/phase/charged> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_334/event/hands-on> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2023_334/event/hands-on>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_334/legal-proceeding> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/case/ncmec_2023_334/agency/iredell-county-sheriffs-office> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2023_334/person/offender/1> .
 
@@ -46,6 +48,22 @@
         cacontology-multi:LocalAgency ;
     rdfs:label "Iredell County Sheriff's Office" ;
     uco-core:name "Iredell County Sheriff's Office" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_334/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Felony Indecent Liberties with a Child" ;
+    dcterms:subject cacontology-usa-federal:AbusiveContactWithMinor .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_334/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "Felony Statutory Sex Offense with a Child" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2023_334/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    cacontology-legal-outcomes:chargeCount "7"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2023_334/charge/1>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2023_334/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2023_334/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;

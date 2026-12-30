@@ -70,10 +70,10 @@
 <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case south_florida_icac_2025_034" ;
-    dcterms:created "2026-12-26T14:41:31.934327"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:16:01.403096"^^xsd:dateTime ;
     dcterms:date "2025-09-23"^^xsd:date ;
     dcterms:identifier "south_florida_icac_2025_034" ;
-    dcterms:modified "2026-12-26T14:41:31.934327"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:16:01.403096"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/provenance> ;
     dcterms:publisher "SOUTH FLORIDA ICAC" ;
     dcterms:source <https://www.nbcmiami.com/news/local/miami-man-arrested-for-alleged-sex-battery-on-minor-facing-new-child-porn-charges-cops/3695660/> ;
@@ -81,7 +81,6 @@
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/possession>,
-        <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/operation>,
         <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/step/search-warrant> ;
@@ -91,7 +90,10 @@
         <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possessing images showing a person engaged in sexual conduct with animals" .
+
+<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "child sexual abuse material" .
 
@@ -99,33 +101,26 @@
     rdfs:label "CyberTipline report" ;
     uco-core:name "observe" .
 
-<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/trust-violation> a cacontology-custodial:CustodialAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Custodial Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/relationship/mother> .
-
 <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
     rdfs:comment "Pretrial detention facility (not a sentence): held without bond" ;
-    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
-    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/charge/1> .
+    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/charge/1>,
+        <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/operation> a cac-core:Event,
         cacontology-taskforce:ReactiveOperation ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/relationship/mother> a cacontology-custodial:CustodialRelationship,
-        cacontology-custodial:FamilialRelationship ;
-    rdfs:label "Custodial Relationship · relationship/mother" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/offender/1> ;
-    cacontology-custodial:relationshipType "parent" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/victim/1> a cacontology:VictimRole ;
+    rdfs:label "Victim Role · role/victim/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/possession> .
 
 <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/step/search-warrant> a cac-core:Event,
         cac-core:InvestigativeAction ;
@@ -157,12 +152,4 @@
 
 <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/person/victim/1> a uco-identity:Person ;
     rdfs:label "Person · person/victim/1" .
-
-<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/possession> .
-
-<https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/south_florida_icac_2025_034/event/possession> .
 

@@ -3,6 +3,7 @@
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
@@ -13,10 +14,10 @@
 <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ohio_ag_2020_005" ;
-    dcterms:created "2026-12-26T14:31:56.433162"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T01:13:18.822937"^^xsd:dateTime ;
     dcterms:date "2020-05"^^xsd:gYearMonth ;
     dcterms:identifier "ohio_ag_2020_005" ;
-    dcterms:modified "2026-12-26T14:31:56.433162"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T01:13:18.822937"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/provenance> ;
     dcterms:publisher "OHIO AG" ;
     dcterms:source <https://www.ohioattorneygeneral.gov/Media/News-Releases/May-2020/Charges-Filed-in-Preble-County-Attempted-Rape-Case> ;
@@ -24,7 +25,8 @@
         <https://w3id.org/caselinker/resource/location/preble-county-oh> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/phase/indicted> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/phase/indicted> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/event/hands-on> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/event/hands-on>,
+        <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/legal-proceeding> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/bureau-of-criminal-investigation-oh-unverified> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/person/offender/1> .
 
@@ -45,6 +47,30 @@
         cacontology-multi:LocalAgency ;
     rdfs:label "Bureau of Criminal Investigation" ;
     uco-core:name "Bureau of Criminal Investigation" .
+
+<https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "attempted rape of a" ;
+    dcterms:subject cacontology-usa-federal:AggravatedSexualAbuse .
+
+<https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/2> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "attempted gross" .
+
+<https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/3> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possession of criminal tools" .
+
+<https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/4> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "violation of a protection order (F-5) One count of obstruction (M2) One count of" .
+
+<https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    cacontology-legal-outcomes:chargeCount "5"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/1>,
+        <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/2>,
+        <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/3>,
+        <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/charge/4> .
 
 <https://w3id.org/caselinker/resource/case/ohio_ag_2020_005/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;

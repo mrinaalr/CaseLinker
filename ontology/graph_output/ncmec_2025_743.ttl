@@ -1,6 +1,5 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
-@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-hotlines: <https://cacontology.projectvic.org/hotlines#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -19,10 +18,10 @@
 <https://w3id.org/caselinker/resource/case/ncmec_2025_743> a cacontology:CACInvestigation,
         cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2025_743" ;
-    dcterms:created "2026-12-26T13:14:32.696770"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:23.573921"^^xsd:dateTime ;
     dcterms:date "2025-04-11"^^xsd:date ;
     dcterms:identifier "ncmec_2025_743" ;
-    dcterms:modified "2026-12-26T13:14:32.696770"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:23.573921"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2025_743/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.news9.com/story/67f93a4dc8ce4a559d2b20c3/former-yukon-private-school-principal-faces-felony-charges-for-child-pornography-and-peeping-tom-offenses> ;
@@ -30,16 +29,15 @@
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2025_743/phase/charged> ;
     cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/possession>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/trust-violation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_743/legal-proceeding>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_743/operation> ;
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_743/operation>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2025_743/step/search-warrant> ;
     cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
         <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_743/agency/canadian-county-sheriffs-office> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2025_743/admission/1>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_743/cybertip>,
         <https://w3id.org/caselinker/resource/case/ncmec_2025_743/person/offender/1>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2025_743/person/victim/1>,
         <https://w3id.org/caselinker/resource/platform/google-drive>,
         <https://w3id.org/caselinker/resource/platform/snapchat> .
 
@@ -61,13 +59,6 @@
     uco-core:kindOfRelationship "Has_Role" ;
     uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2025_743/person/offender/1> ;
     uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/victim/1/has-role> a uco-core:Relationship ;
-    rdfs:label "Relationship · role/victim/1/has-role" ;
-    uco-core:isDirectional true ;
-    uco-core:kindOfRelationship "Has_Role" ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2025_743/person/victim/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/victim/1> .
 
 <https://w3id.org/caselinker/resource/agency/icac> a cac-core:OrganizationLikeEntity,
         cacontology-multi:FederalAgency ;
@@ -93,12 +84,6 @@
         cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/trust-violation> a cacontology-custodial:AuthorityAbuse,
-        cacontology-custodial:TrustViolation ;
-    rdfs:label "Authority Abuse · event/trust-violation" ;
-    cacontology-custodial:perpetratedBy <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/offender/1> ;
-    cacontology-custodial:violatesRelationship <https://w3id.org/caselinker/resource/case/ncmec_2025_743/relationship/coach> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2025_743/legal-proceeding> a cac-core:Event,
         cac-core:LegalEvent,
         cacontology-legal-outcomes:LegalProceeding ;
@@ -111,15 +96,13 @@
         cacontology-taskforce:ReactiveOperation ;
     rdfs:label "Reactive Operation · operation" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/relationship/coach> a cacontology-custodial:Coach,
-        cacontology-custodial:CustodialRelationship ;
-    rdfs:label "Coach · relationship/coach" ;
-    cacontology-custodial:involvesChild <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/victim/1> ;
-    cacontology-custodial:involvesCustodian <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/offender/1> ;
-    cacontology-custodial:relationshipType "coach" ;
-    uco-core:isDirectional true ;
-    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/offender/1> ;
-    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/victim/1> .
+<https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2025_743/step/search-warrant> a cac-core:Event,
+        cac-core:InvestigativeAction ;
+    rdfs:label "search warrant" .
 
 <https://w3id.org/caselinker/resource/agency/ncmec> a cac-core:OrganizationLikeEntity,
         cacontology-hotlines:HotlineOrganization,
@@ -134,8 +117,12 @@
     uco-core:description "sharing some of the photos through Snapchat" ;
     uco-core:tag "tech_use" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/person/victim/1> a uco-identity:Person ;
-    rdfs:label "Person · person/victim/1" .
+<https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" ;
+    cacontology:severityLevel 3 ;
+    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/google-drive>,
+        <https://w3id.org/caselinker/resource/platform/snapchat> .
 
 <https://w3id.org/caselinker/resource/case/ncmec_2025_743/phase/charged> a cacontology:LegalProcessPhase,
         cac-core:Phase ;
@@ -152,21 +139,6 @@
     cacontology-platforms:encryptionLevel "end-to-end" ;
     uco-core:name "Snapchat" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/possession> a cacontology:CSAMIncident,
-        cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    cacontology:severityLevel 3 ;
-    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/google-drive>,
-        <https://w3id.org/caselinker/resource/platform/snapchat> .
-
 <https://w3id.org/caselinker/resource/case/ncmec_2025_743/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/victim/1> a cacontology:VictimRole ;
-    rdfs:label "Victim Role · role/victim/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/possession> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2025_743/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2025_743/event/possession> .
 
