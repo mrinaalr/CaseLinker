@@ -17,13 +17,11 @@ AI_CSAM_TOPIC_RE = re.compile(
     | \bai\s*[-\s]?created\b
     | \bartificially[- ]generated\b
     | \bartificially\s+generated\b
-    | \bcomputer[- ]generated\b.*\b(?:child|minor|pornograph|sexual|csam|exploit)\b
-    | \b(?:child|minor|pornograph|sexual|csam|exploit).*\bcomputer[- ]generated\b
-    | \bdigitally[- ]generated\b.*\b(?:child|minor|pornograph|sexual|csam|exploit)\b
     | \bsynthetic\s+(?:csam|child\s+porn|child\s+sexual|image|media|material|porn|imagery|exploitative)\b
     | \bdeepfake
-    | \bobscene\s+visual\s+represent
     | \bai\s+csam\b
+    | \b(?:using|used|use|utiliz\w+)\s+(?:ai|artificial\s+intelligence(?:\s*\(ai\))?)\s+to\s+(?:morph|manipulat|merge|turn|transform|alter)\w*
+    | \b(?:artificial\s+intelligence\s*\(ai\)|ai)[-\s]+morphed\b
     | \bartificial\s+intelligence\b(?:(?!\beasier\b)[^.]){0,60}\bto\s+(?:creat|generat|produc|manufactur)\w*
     | \bartificial\s+intelligence\b[^.]{0,60}\b(?:created|generated|produced|manufactured)\b
     | \b(?:created|generated|produced|manufactured)\b[^.]{0,100}\b(?:using|with|by|via|through)\s+(?:generative\s+)?artificial\s+intelligence\b
@@ -39,7 +37,6 @@ AI_CSAM_TOPIC_RE = re.compile(
     | \bmachine\s+learning\s+models?\b[^.]{0,60}\b(?:child|minor|csam|sexual|pornograph)\b
     | \bartificial\s+intelligence[- ]generated\s+child\s+sexual\s+abuse\s+material\b
     | \bchild\s+erotic\s+material\s+generated\s+using\b
-    | \bcomputer[- ]generated\s+or\s+animated\s+content\s+showing\s+children\b
     | \bai\s+child\s+pornograph
     | \bchild\s+pornograph\w*\s+using\s+(?:a[-\s]?i|artificial\s+intelligence)\b
     | \bgenerated\s+(?:using|by)\s+an?\s+(?:ai\s+computer\s+program|artificial\s+intelligence)\b
