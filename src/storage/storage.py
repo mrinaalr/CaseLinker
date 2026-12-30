@@ -293,7 +293,12 @@ class CaseStorage:
                 document_version_id,
                 extraction_run_id,
             ))
-            
+
+            # Clear prior satellite rows in the same transaction so removed fields do not linger.
+            cursor.execute('DELETE FROM victim_demographics WHERE case_id = ?', (case_id,))
+            cursor.execute('DELETE FROM perpetrator_demographics WHERE case_id = ?', (case_id,))
+            cursor.execute('DELETE FROM prosecution_outcomes WHERE case_id = ?', (case_id,))
+
             case_demo = case.get('case_demographics') or case.get('victim_demographics')  # Support both for backward compatibility
             if case_demo and isinstance(case_demo, dict):
                 # Store age_range as JSON string (can be dict with min/max or list)
@@ -383,9 +388,19 @@ class CaseStorage:
             return True
 
         except CaseIdCollision:
+            if own and conn is not None:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
             raise
         except Exception as e:
             print(f"Error storing case: {e}")
+            if own and conn is not None:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
             return False
         finally:
             if own and conn is not None:
