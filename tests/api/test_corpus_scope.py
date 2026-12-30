@@ -209,12 +209,22 @@ def test_the_command_line_follows_the_scope(mcp, scope, expected, capsys):
 
 
 def test_the_precompute_script_stores_a_row_the_api_finds_for_press_and_for_both(client, monkeypatch):
+    from types import SimpleNamespace
+
     import caselinker_court_views_app as main
     from caselinker.storage import storage_postgres
 
     rows = {}
+    warmed = {}
+
+    def _cache_key(endpoint, **kwargs):
+        params = "_".join(f"{k}:{v}" for k, v in sorted(kwargs.items()))
+        return f"caselinker:{endpoint}:{params}" if params else f"caselinker:{endpoint}"
 
     class Recorder:
+        def get_cases_last_updated(self):
+            return main.storage.get_cases_last_updated()
+
         def store_automated_analysis_slim(self, analysis, row):
             rows[row] = analysis["summary"]["total_cases"]
             return True
@@ -226,6 +236,14 @@ def test_the_precompute_script_stores_a_row_the_api_finds_for_press_and_for_both
             return []
 
     monkeypatch.setattr(storage_postgres, "CaseStorage", Recorder)
+    monkeypatch.setitem(
+        sys.modules,
+        "redis_cache",
+        SimpleNamespace(
+            get_cache_key=_cache_key,
+            set_cached=lambda key, value, ttl=0: warmed.update({key: value}) or True,
+        ),
+    )
     monkeypatch.setenv("DATABASE_URL", "postgresql://nowhere.invalid/none")
     monkeypatch.chdir(ROOT)
     monkeypatch.setattr(sys, "path", list(sys.path))
@@ -233,9 +251,30 @@ def test_the_precompute_script_stores_a_row_the_api_finds_for_press_and_for_both
     spec = importlib.util.spec_from_file_location("precompute_clusters_scopes", ROOT / "scripts" / "run" / "precompute_clusters.py")
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
+    assert main.storage.get_cases_last_updated()
     assert script.main() == 0
-    asked = {scope: main.scoped_corpus(scope)[0] for scope in ("press", "all")}
-    assert rows == {asked["press"]: 2, asked["all"]: 2} and asked["press"] == 2
+    asked = {scope: main.scoped_corpus(scope)[:2] for scope in ("press", "all")}
+    assert rows == {asked["press"][0]: 2, asked["all"][0]: 2} and asked["press"][0] == 2
+    assert set(warmed) == {
+        _cache_key(endpoint, version=asked[scope][1])
+        for scope in ("press", "all")
+        for endpoint in ("automated-analysis", "cluster-groups")
+    }
+
+    # Advancing updated_at changes the cache version (fp) written by precompute_clusters.py to match the API.
+    warmed.clear()
+    monkeypatch.setattr(main.storage, "get_cases_last_updated", lambda: "2099-01-01T00:00:00")
+    monkeypatch.setattr(main, "_case_updated_cache", None)
+    monkeypatch.setattr(main, "_case_updated_cache_time", 0.0)
+    monkeypatch.setattr(main, "_CASE_COUNT_TTL", 0)
+    assert script.main() == 0
+    asked_after = {scope: main.scoped_corpus(scope)[:2] for scope in ("press", "all")}
+    assert asked_after["press"][1] != asked["press"][1] and asked_after["all"][1] != asked["all"][1]
+    assert set(warmed) == {
+        _cache_key(endpoint, version=asked_after[scope][1])
+        for scope in ("press", "all")
+        for endpoint in ("automated-analysis", "cluster-groups")
+    }
 
 
 def test_an_analysis_of_both_leaves_the_kept_court_cases_as_they_are():
