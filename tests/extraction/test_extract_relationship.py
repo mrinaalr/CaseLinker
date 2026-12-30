@@ -52,3 +52,36 @@ def test_extract_relationship_ignores_ungrounded_mentions(text: str):
 )
 def test_extract_relationship_captures_accused_grounded_mentions(text: str, expected: str):
     assert extract_relationship({"case_text": text}) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("John Doe photographed his child victims.", "unknown"),
+        ("The mother of a 13-year-old girl reported that John Doe had sent explicit messages to her daughter.", "unknown"),
+        ("A father told police that John Doe had sexually assaulted his daughter.", "unknown"),
+        ("A woman told police that John Doe had sexually assaulted her child.", "unknown"),
+        ("John Doe paid a woman to record explicit videos of her daughter.", "unknown"),
+        ("Parents entrusted their children to John Doe, who filmed them.", "unknown"),
+        ("Anyone who believes John Doe had inappropriate contact with their child should call police.", "unknown"),
+        ("John Doe sent a letter to the victim's mother threatening to have her arrested.", "unknown"),
+        ("John Doe coerced a girl into taking explicit photos of her younger sister.", "unknown"),
+        ("John Doe was charged with exploitation of a minor, and his brother was arrested for hiding evidence.", "unknown"),
+        ("John Doe sent another user explicit images of his own daughter.", "father"),
+        ("John Doe filmed himself abusing his stepdaughter.", "father"),
+        ("A mother was arrested for producing explicit images of her daughter.", "mother"),
+        ("Middle school teacher sentenced to 30 years in federal prison.", "teacher"),
+        ("John Doe was working as an elementary school teacher when he was arrested.", "teacher"),
+        ("John Doe is a tennis coach for children.", "coach"),
+        # Additional corpus edge cases
+        ("We urge parents to talk to their children about online safety.", "unknown"),
+        ("John Doe took explicit photos of his daughter's friend.", "unknown"),
+        ("John Doe sent a letter to Mary Smith, the victim's mother, threatening to have her arrested.", "unknown"),
+        ("The victim's father, John Doe, 42, was sentenced to 25 years in prison.", "father"),
+        ("Texas high school coach pleaded guilty to child exploitation.", "coach"),
+        ("John Doe used his 9-year-old daughter to produce child pornography.", "father"),
+    ],
+)
+def test_extract_relationship_patterns_from_releases(text: str, expected: str):
+    assert extract_relationship({"case_text": text}) == expected
+

@@ -1581,25 +1581,101 @@ _REL_REPORTER_ACTION_RE = re.compile(
     re.IGNORECASE,
 )
 
-_REL_ACCUSED_VERB_RE = re.compile(
-    r'\b(?:was\s+|were\s+|has\s+been\s+|had\s+been\s+|is\s+)?'
-    r'(?:arrested|charged|indicted|sentenced|convicted|plead(?:ed)?\s+guilty|'
+# Case-sensitive optional short appositive between subject and accused verb,
+# e.g. ", 42," or ", John Doe, 38," or " from Austin, Texas,".
+_REL_OPTIONAL_SUBJECT_APPOSITIVE_RE = re.compile(
+    r'^(?:'
+    r',\s*(?:age\s+)?\d{1,3}\s*,'
+    r'|,\s*(?:of|from)\s+[A-Z][A-Za-z.\'-]+(?:\s+[A-Z][A-Za-z.\'-]+){0,2}(?:,\s*[A-Z][A-Za-z.]+)?\s*,'
+    r'|\s+(?:of|from)\s+[A-Z][A-Za-z.\'-]+(?:\s+[A-Z][A-Za-z.\'-]+){0,2}(?:,\s*[A-Z][A-Za-z.]+)?\s*,?'
+    r'|,\s*[A-Z][A-Za-z.\'-]+(?:\s+[A-Z][A-Za-z.\'-]+){0,3}(?:,\s*(?:age\s+)?\d{1,3})?\s*,'
+    r')'
+)
+
+_REL_START_ACCUSED_VERB_RE = re.compile(
+    r'^\s*(?:who\s+)?'
+    r'(?:(?:also|allegedly|repeatedly|sexually|previously|subsequently|later|eventually|'
+    r'recently|today|yesterday|has\s+been|had\s+been|was|were|is|has|had)\s+){0,3}'
+    r'(?:arrested|charged|indicted|sentenced|convicted|plead(?:ed|s)?\s+guilty|'
     r'pled\s+guilty|admitted|accused|prosecuted|jailed|imprisoned|found\s+guilty|'
-    r'detained|apprehended|booked|arraigned|faces\s+charges|abused|molested|'
-    r'assaulted|exploited|raped|filmed|photographed|recorded|produced|'
-    r'victimized|trafficked|enticed|groomed|coerced|solicited|sexually\s+abused|'
-    r'sexually\s+exploited|sexually\s+assaulted)\b',
+    r'detained|apprehended|booked|arraigned|faces\s+(?:up\s+to|charges|a\s+maximum|life|mandatory)|'
+    r'abused|molested|assaulted|exploited|raped|filmed|photographed|recorded|'
+    r'produced|victimized|trafficked|enticed|groomed|coerced|solicited)\b',
     re.IGNORECASE,
 )
 
 _REL_OFFENSE_CONTEXT_RE = re.compile(
     r'\b(?:abus(?:ed|ing)|molest(?:ed|ing)|assault(?:ed|ing)|exploit(?:ed|ing)|'
     r'rap(?:ed|ing)|film(?:ed|ing)|photograph(?:ed|ing)|record(?:ed|ing)|'
-    r'produc(?:ed|ing)|victimiz(?:ed|ing)|traffick(?:ed|ing)|entic(?:ed|ing)|'
-    r'groom(?:ed|ing)|coerc(?:ed|ing)|solicit(?:ed|ing)|sexually|pornography|'
-    r'csam|indecent|lewd|inappropriate|explicit|nude|naked|touch(?:ed|ing)|'
+    r'videotap(?:ed|ing)|produc(?:ed|ing)|victimiz(?:ed|ing)|traffick(?:ed|ing)|'
+    r'entic(?:ed|ing)|groom(?:ed|ing)|coerc(?:ed|ing)|solicit(?:ed|ing)|sexually|'
+    r'pornography|csam|indecent|lewd|inappropriate|explicit|nude|naked|touch(?:ed|ing)|'
     r'fondl(?:ed|ing)|penetrat(?:ed|ing)|sodomy|incest|abuse\s+of|'
     r'exploitation\s+of|assault\s+of|molestation\s+of)\b',
+    re.IGNORECASE,
+)
+
+# Direct offense verb or offense-noun + preposition immediately before possessive
+# "his/her/their <kin>", e.g. "abusing his stepdaughter", "explicit images of her son".
+_REL_DIRECT_OFFENSE_PREFIX_RE = re.compile(
+    r'(?:'
+    r'(?:(?:sexually|repeatedly|secretly|illegally|unlawfully|forcibly)\s+)*'
+    r'(?:abus(?:ed|ing)|molest(?:ed|ing)|assault(?:ed|ing)|exploit(?:ed|ing)|'
+    r'rap(?:ed|ing)|film(?:ed|ing)|photograph(?:ed|ing)|record(?:ed|ing)|'
+    r'videotap(?:ed|ing)|captur(?:ed|ing)|produc(?:ed|ing)|victimiz(?:ed|ing)|'
+    r'traffick(?:ed|ing)|entic(?:ed|ing)|groom(?:ed|ing)|coerc(?:ed|ing)|'
+    r'solicit(?:ed|ing)|touch(?:ed|ing)|fondl(?:ed|ing)|penetrat(?:ed|ing)|'
+    r'sodomi[sz](?:ed|ing)|violat(?:ed|ing)|harass(?:ed|ing)|'
+    r'forc(?:ed|ing)|us(?:ed|ing)|direct(?:ed|ing)|instruct(?:ed|ing)|'
+    r'induc(?:ed|ing)|persuad(?:ed|ing)|lur(?:ed|ing)|drugg(?:ed|ing)|'
+    r'expos(?:ed|ing)\s+(?:himself|herself|themselves)\s+to)'
+    r'|'
+    r'(?:(?:sexual|sex|oral\s+sex|inappropriate(?:\s+sexual)?|lewd|indecent|child)\s+)?'
+    r'(?:abuse|molestation|assault|exploitation|rape|incest|trafficking|victimization|'
+    r'pornography|csam|liberties)\s+(?:of|involving|depicting|showing|with|against|on|upon|to)'
+    r'|'
+    r'(?:sex(?:ual)?|oral\s+sex|inappropriate(?:\s+sexual)?|lewd|indecent)\s+'
+    r'(?:acts?|conduct|contact|intercourse|offenses?|crimes?)\s+'
+    r'(?:with|against|on|upon|to|involving)'
+    r'|'
+    r'(?:sexually\s+explicit|explicit|nude|naked|lewd|indecent|inappropriate|'
+    r'pornographic|illicit|sexual|sex|covert|hidden[- ]camera|lascivious)\s+'
+    r'(?:[a-z-]+\s+){0,1}'
+    r'(?:images?|photos?|photographs?|pictures?|videos?|recordings?|files?|'
+    r'material|content|messages?|chats?)\s+'
+    r'(?:of|involving|depicting|showing|with|to)'
+    r')\s+(?:both\s+|one\s+of\s+|two\s+of\s+)?$',
+    re.IGNORECASE,
+)
+
+# Public appeals / advisory sentences where "their child" refers to the public's children.
+_REL_ADVISORY_RE = re.compile(
+    r'\b(?:anyone\s+who|if\s+you\s+(?:believe|suspect|think|know|have)|'
+    r'we\s+(?:urge|encourage|ask|remind)|'
+    r'(?:urged?|encourag(?:ed?|ing)|remind(?:ed|ing)?)\s+(?:all\s+|every\s+)?'
+    r'(?:parents?|families|guardians?|teachers?|the\s+public)|'
+    r'should\s+(?:call|contact|notify|report|speak|talk)|'
+    r'talk\s+(?:with|to)\s+(?:their|your)\s+children)\b',
+    re.IGNORECASE,
+)
+
+_REL_EARLIER_PERSON_RE = re.compile(
+    r'\b(?:mother|father|parents?|woman|girl)\b',
+    re.IGNORECASE,
+)
+
+_REL_LEGAL_ACCUSED_AFTER_RE = re.compile(
+    r'^(?:,\s*(?:age\s+)?\d{1,3}\s*,|\s+of\s+(?:two|three|four|five|\d+|(?:a|an|the)\s+[\w\s-]{1,20}))?\s*'
+    r'(?:was\s+|were\s+|has\s+been\s+|had\s+been\s+|is\s+)?'
+    r'(?:arrested|charged|indicted|sentenced|convicted|plead(?:ed|s)?\s+guilty|'
+    r'pled\s+guilty|admitted|accused|prosecuted|jailed|imprisoned|found\s+guilty|'
+    r'detained|apprehended|booked|arraigned|faces\s+charges)\b',
+    re.IGNORECASE,
+)
+
+_REL_NON_SUBJECT_PREFIX_RE = re.compile(
+    r'\b(?:paid|coerced|forced|convinced|persuaded|asked|told|induced|directed|'
+    r'instructed|enticed|lured|to|of|from|with|by|against)\s+(?:(?:a|an|the)\s+)?$',
     re.IGNORECASE,
 )
 
@@ -1617,12 +1693,18 @@ _KIN_TERMS = (
 _KIN_ALT = '|'.join(_KIN_TERMS)
 
 _ROLE_MODIFIERS = (
-    r'(?:(?:former|local|youth|school|high\s+school|middle\s+school|elementary(?:\s+school)?|'
-    r'preschool|daycare|substitute|special\s+education|music|band|choir|art|math|science|'
-    r'english|history|gym|pe|physical\s+education|sunday\s+school|bible|church|'
+    r'(?:(?:former|local|retired|ex-|volunteer|part-time|full-time|longtime|veteran|'
+    r'youth|school|high\s+school|middle\s+school|elementary(?:\s+school)?|junior\s+high|'
+    r'grade\s+school|public\s+school|private\s+school|christian\s+school|catholic\s+school|'
+    r'charter\s+school|preschool|kindergarten|daycare|substitute|special\s+education|'
+    r'\d+(?:st|nd|rd|th)[- ]grade|(?:first|second|third|fourth|fifth|sixth|seventh|eighth)[- ]grade|'
+    r'music|band|choir|piano|guitar|voice|vocal|drama|theater|theatre|art|math|science|'
+    r'english|history|gym|pe|physical\s+education|sunday\s+school|bible|church|sports|athletic|'
     r'soccer|football|basketball|baseball|softball|swim(?:ming)?|track|volleyball|'
-    r'tennis|wrestling|hockey|lacrosse|gymnastics|cheer(?:leading)?|dance|karate|'
-    r'martial\s+arts|little\s+league|travel|club|varsity|assistant|head|private|'
+    r'tennis|wrestling|hockey|ice\s+hockey|field\s+hockey|lacrosse|gymnastics|'
+    r'cheer(?:leading)?|dance|karate|martial\s+arts|taekwondo|boxing|golf|rugby|'
+    r'diving|skating|ski|cross[- ]country|water\s+polo|little\s+league|pee\s+wee|aau|'
+    r'travel|club|varsity|assistant|head|private|'
     r'biological|adoptive|foster|step|older|younger|elder|half)\s+){0,4}'
 )
 
@@ -1641,19 +1723,63 @@ _REL_OF_VICTIM_RE = re.compile(
     re.IGNORECASE,
 )
 
+_REL_COPULA_VERB_RE = (
+    r'(?:(?:also|formerly|previously)\s+)?'
+    r'(?:(?:is|was)(?:\s+(?:also|formerly|previously))?'
+    r'(?:\s+(?:working|serving|employed)\s+as)?'
+    r'|(?:has|had)\s+been(?:\s+(?:working|serving|employed)\s+as)?'
+    r'|had\s+(?:worked|served|acted)\s+as'
+    r'|(?:served|worked|acted)\s+as)'
+)
+
 _REL_COPULA_RE = re.compile(
     rf'\b(?:the\s+)?(?:defendant|accused|suspect|perpetrator|offender|man|woman|he|she)\s+'
-    rf'(?:is|was|served\s+as|worked\s+as|acted\s+as)\s+(?:the\s+|a\s+|an\s+)?'
+    rf'{_REL_COPULA_VERB_RE}\s+(?:the\s+|a\s+|an\s+)?'
     rf'(?:{_VICTIM_NOUN_RE}(?:\'s|’s)\s+)?{_ROLE_MODIFIERS}(?P<rel>{_KIN_ALT})\b',
     re.IGNORECASE,
 )
 
+# Proper-name copula for teacher/coach:
+# "John Doe was working as an elementary school teacher when he was arrested."
+# "John Doe is a tennis coach for children."
+_REL_PROPER_NAME_ROLE_COPULA_RE = re.compile(
+    rf'(?<![\'’]s\s)\b(?P<subj>[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z\'-]+){{0,2}})'
+    rf'(?:,\s*(?:age\s+)?\d{{1,3}}\s*,)?\s+'
+    rf'(?i:{_REL_COPULA_VERB_RE})\s+(?i:the\s+|a\s+|an\s+)'
+    rf'(?i:{_ROLE_MODIFIERS})(?P<rel>(?i:teacher|coach))\b'
+)
+
+_REL_NON_NAME_SUBJECTS = frozenset({
+    'the', 'a', 'an', 'this', 'that', 'these', 'those', 'who', 'whom', 'which', 'what',
+    'someone', 'anyone', 'everyone', 'nobody', 'police', 'authorities', 'investigators',
+    'prosecutors', 'officials', 'victim', 'victims', 'witness', 'witnesses', 'mother',
+    'father', 'parent', 'parents', 'wife', 'husband', 'sister', 'brother', 'daughter',
+    'son', 'child', 'children', 'girl', 'boy', 'minor', 'student', 'teacher', 'coach',
+    'officer', 'detective', 'agent', 'deputy', 'trooper', 'sergeant', 'captain',
+    'lieutenant', 'judge', 'attorney', 'chief', 'sheriff', 'inspector', 'special',
+    'undercover', 'federal', 'state', 'local', 'former', 'when', 'while', 'after',
+    'before', 'because', 'although', 'however', 'during', 'according', 'there', 'here',
+})
+
+_REL_NON_ACCUSED_TITLE_PREFIX_RE = re.compile(
+    r'(?:\b(?:officer|detective|det\.|sgt\.|lt\.|capt\.|agent|deputy|trooper|judge|'
+    r'prosecutor|attorney|victim|witness|mother|father|parent|wife|husband|sister|'
+    r'brother|aunt|uncle|grandmother|grandfather),?\s*|[\'’]s\s+)$',
+    re.IGNORECASE,
+)
+
 # 2. Noun-role phrasing for teacher/coach (avoids verb "would coach her"):
+#    "Middle school teacher sentenced to 30 years in federal prison."
 #    "a youth soccer coach was arrested", "John Doe, a high school teacher, was sentenced",
 #    "his position as a teacher/coach".
 _REL_ROLE_SUBJECT_RE = re.compile(
-    rf'\b(?:a|an|the|former|local)\s+{_ROLE_MODIFIERS}(?P<rel>teacher|coach)\b',
+    rf'(?:^|\b(?:a|an|the|former|local)\s+){_ROLE_MODIFIERS}(?P<rel>teacher|coach)\b',
     re.IGNORECASE,
+)
+
+_REL_HEADLINE_LOC_ROLE_RE = re.compile(
+    rf'^(?P<loc>[A-Z][A-Za-z.-]+(?:\s+[A-Z][A-Za-z.-]+)?)\s+'
+    rf'(?i:{_ROLE_MODIFIERS})(?P<rel>(?i:teacher|coach))\b'
 )
 
 _REL_POSITION_AS_RE = re.compile(
@@ -1670,8 +1796,10 @@ _REL_POSSESSIVE_VICTIM_RE = re.compile(
     r'\b(?P<pron>his|her|their)\s+'
     r'(?:own\s+|biological\s+|adoptive\s+|foster\s+|young(?:er)?\s+|minor\s+|'
     r'juvenile\s+|teenage\s+|infant\s+|toddler\s+|\d+-year-old\s+){0,3}'
-    r'(?P<target>daughter|son|child|children|stepdaughter|stepson|stepchild|'
-    r'sister|brother|sibling|niece|nephew|cousin)\b',
+    r'(?P<target>daughters?|sons?|child(?:ren)?|stepdaughters?|stepsons?|stepchild(?:ren)?|'
+    r'sisters?|brothers?|siblings?|nieces?|nephews?|cousins?)\b'
+    r'(?![\s-]+(?:porn|sex|abuse|exploit|victim|erotica))'
+    r'(?![\'’]s\b)',
     re.IGNORECASE,
 )
 
@@ -1686,25 +1814,28 @@ _REL_STRANGER_RE = re.compile(
 def _map_possessive_target(pronoun: str, target: str) -> str:
     p = pronoun.lower()
     t = target.lower()
-    if t in ('daughter', 'son', 'child', 'children', 'stepdaughter', 'stepson', 'stepchild'):
+    if t in (
+        'daughter', 'daughters', 'son', 'sons', 'child', 'children',
+        'stepdaughter', 'stepdaughters', 'stepson', 'stepsons', 'stepchild', 'stepchildren',
+    ):
         if p == 'his':
             return 'father'
         if p == 'her':
             return 'mother'
         return 'parent'
-    if t in ('sister', 'brother', 'sibling'):
+    if t in ('sister', 'sisters', 'brother', 'brothers', 'sibling', 'siblings'):
         if p == 'his':
             return 'brother'
         if p == 'her':
             return 'sister'
         return 'sibling'
-    if t in ('niece', 'nephew'):
+    if t in ('niece', 'nieces', 'nephew', 'nephews'):
         if p == 'his':
             return 'uncle'
         if p == 'her':
             return 'aunt'
         return 'unknown'
-    if t == 'cousin':
+    if t in ('cousin', 'cousins'):
         return 'cousin'
     return 'unknown'
 
@@ -1721,13 +1852,47 @@ def _clause_around(sentence: str, start: int, end: int) -> tuple[str, str]:
     return before, after
 
 
+def _after_has_immediate_accused_verb(after: str) -> bool:
+    """True when an accused/offense verb immediately follows a subject/appositive."""
+    rest = _REL_OPTIONAL_SUBJECT_APPOSITIVE_RE.sub('', after, count=1)
+    return bool(_REL_START_ACCUSED_VERB_RE.match(rest))
+
+
+def _has_unaccused_earlier_person(before: str) -> bool:
+    """True when an earlier mother/father/parent/woman/girl is not the person arrested/charged."""
+    for pm in _REL_EARLIER_PERSON_RE.finditer(before):
+        prefix = before[:pm.start()]
+        suffix = before[pm.end():]
+        if _REL_NON_SUBJECT_PREFIX_RE.search(prefix):
+            return True
+        if not _REL_LEGAL_ACCUSED_AFTER_RE.match(suffix):
+            return True
+    return False
+
+
 def _match_grounded_in_sentence(sentence: str) -> Optional[str]:
     # Check copula patterns: "the defendant was the victim's father / a youth coach"
     for m in _REL_COPULA_RE.finditer(sentence):
         before = sentence[:m.start()]
-        if _REL_UNDERCOVER_RE.search(before):
+        after = sentence[m.end():]
+        if _REL_UNDERCOVER_RE.search(before) or _REL_REPORTER_ACTION_RE.match(after):
             continue
         return m.group('rel').lower()
+
+    # Check proper-name copula for teacher/coach:
+    # "John Doe was working as an elementary school teacher..." / "John Doe is a tennis coach..."
+    if not _REL_ADVISORY_RE.search(sentence):
+        for m in _REL_PROPER_NAME_ROLE_COPULA_RE.finditer(sentence):
+            subj_first = m.group('subj').split()[0].lower()
+            if subj_first in _REL_NON_NAME_SUBJECTS:
+                continue
+            before = sentence[:m.start()]
+            after = sentence[m.end():]
+            if _REL_UNDERCOVER_RE.search(before) or _REL_REPORTER_ACTION_RE.match(after):
+                continue
+            if _REL_NON_ACCUSED_TITLE_PREFIX_RE.search(before):
+                continue
+            return m.group('rel').lower()
 
     # Check "position/role/trust as a teacher/coach/..."
     for m in _REL_POSITION_AS_RE.finditer(sentence):
@@ -1736,28 +1901,20 @@ def _match_grounded_in_sentence(sentence: str) -> Optional[str]:
             continue
         return m.group('rel').lower()
 
-    # Check "the victim's <rel>" and "<rel> of the victim"
+    # Check "the victim's <rel>" and "<rel> of the victim" with immediate accused verb
     for pattern in (_REL_VICTIM_POSSESSIVE_RE, _REL_OF_VICTIM_RE):
         for m in pattern.finditer(sentence):
             before, after = _clause_around(sentence, m.start(), m.end())
             if _REL_UNDERCOVER_RE.search(sentence[:m.start()]):
                 continue
-            # Exclude relatives who reported/discovered/testified rather than being the accused.
             if _REL_REPORTER_ACTION_RE.match(after):
                 continue
-            # Require the match to be tied to an accused/legal/offense action in the same
-            # clause (subject of accused verb, or appositive ", the victim's father, was ...").
             is_appositive = bool(re.search(r',\s*$', before)) and bool(re.match(r'\s*,', after))
             after_for_verb = after.lstrip(' ,') if is_appositive else after
-            if _REL_ACCUSED_VERB_RE.search(after_for_verb) or (
-                is_appositive and _REL_ACCUSED_VERB_RE.search(sentence)
-            ):
-                # Make sure no subordinate boundary ("after the girl's mother ...") separates
-                # the match from an earlier accused verb when the relative itself has no accused verb.
-                if not re.search(r'\b(?:after|when|because|once)\s+$', sentence[:m.start()], re.IGNORECASE) or _REL_ACCUSED_VERB_RE.match(after_for_verb.lstrip()):
-                    return m.group('rel').lower()
+            if _after_has_immediate_accused_verb(after_for_verb):
+                return m.group('rel').lower()
 
-    # Check noun-role teacher/coach directly tied to an accused verb or appositive
+    # Check noun-role teacher/coach directly tied to an immediate accused verb
     for m in _REL_ROLE_SUBJECT_RE.finditer(sentence):
         before, after = _clause_around(sentence, m.start(), m.end())
         if _REL_UNDERCOVER_RE.search(sentence[:m.start()]):
@@ -1766,14 +1923,35 @@ def _match_grounded_in_sentence(sentence: str) -> Optional[str]:
             continue
         is_appositive = bool(re.search(r',\s*$', before)) and bool(re.match(r'\s*,', after))
         after_for_verb = after.lstrip(' ,') if is_appositive else after
-        if _REL_ACCUSED_VERB_RE.search(after_for_verb) or (
-            is_appositive and _REL_ACCUSED_VERB_RE.search(sentence)
+        if _after_has_immediate_accused_verb(after_for_verb):
+            return m.group('rel').lower()
+
+    # Check location-prefixed headline teacher/coach: "Texas middle school teacher sentenced..."
+    m = _REL_HEADLINE_LOC_ROLE_RE.match(sentence)
+    if m:
+        loc_first = m.group('loc').split()[0].lower()
+        after = sentence[m.end():]
+        if (
+            loc_first not in _REL_NON_NAME_SUBJECTS
+            and not _REL_UNDERCOVER_RE.search(sentence[:m.start()])
+            and not _REL_REPORTER_ACTION_RE.match(after)
+            and _after_has_immediate_accused_verb(after)
         ):
             return m.group('rel').lower()
 
-    # Check possessive victim kinship in an offense context: "abused his 10-year-old daughter"
-    if _REL_OFFENSE_CONTEXT_RE.search(sentence) and not _REL_UNDERCOVER_RE.search(sentence):
+    # Check possessive victim kinship directly preceded by an offense phrase:
+    # "abused his 10-year-old daughter", "explicit images of her daughter"
+    if (
+        _REL_OFFENSE_CONTEXT_RE.search(sentence)
+        and not _REL_UNDERCOVER_RE.search(sentence)
+        and not _REL_ADVISORY_RE.search(sentence)
+    ):
         for m in _REL_POSSESSIVE_VICTIM_RE.finditer(sentence):
+            before = sentence[:m.start()]
+            if not _REL_DIRECT_OFFENSE_PREFIX_RE.search(before):
+                continue
+            if _has_unaccused_earlier_person(before):
+                continue
             mapped = _map_possessive_target(m.group('pron'), m.group('target'))
             if mapped != 'unknown':
                 return mapped
