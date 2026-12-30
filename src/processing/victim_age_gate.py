@@ -11,7 +11,7 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 _PROCESSING_LAYER = Path(__file__).resolve().parent
 _PATTERN_LAYER = _PROCESSING_LAYER / "pattern"
@@ -440,56 +440,3 @@ def evaluate_age_slot_v2(text: str, age: int) -> Dict[str, Any]:
         "reject": all_rej,
         "spans": span_details,
     }
-
-
-def apply_victim_age_gate(
-    case_id: str,
-    case_text: str,
-    candidate_ages: Iterable[int],
-    overrides: Optional[Dict[Tuple[str, int], str]] = None,
-) -> Tuple[List[int], Dict[str, Any]]:
-    """
-    Filter victim age slots through gate v2 + optional human overrides.
-
-    Overrides map (case_id, age) -> "keep" | "drop". Override drop beats keep.
-    Without override: keep→pass, reject/review→drop.
-    """
-    if overrides is None:
-        from caselinker.processing.victim_age_overrides import load_victim_age_overrides
-
-        overrides = load_victim_age_overrides()
-
-    text = (case_text or "").strip()
-    kept: List[int] = []
-    log: Dict[str, Any] = {"kept": [], "dropped": [], "review_excluded": []}
-
-    for age in sorted(set(int(a) for a in candidate_ages if 1 <= int(a) <= 17)):
-        key = (case_id or "", age)
-        ovr = overrides.get(key)
-
-        if ovr == "drop":
-            log["dropped"].append({"age": age, "decision": "override_drop"})
-            continue
-        if ovr == "keep":
-            kept.append(age)
-            log["kept"].append({"age": age, "decision": "override_keep"})
-            continue
-
-        if not text:
-            log["dropped"].append({"age": age, "decision": "reject", "reason": "no_case_text"})
-            continue
-
-        ev = evaluate_age_slot_v2(text, age)
-        decision = ev["decision"]
-        entry = {"age": age, "decision": decision, "reason": ev.get("reason")}
-
-        if decision == "keep":
-            kept.append(age)
-            log["kept"].append(entry)
-        elif decision == "review":
-            log["review_excluded"].append(entry)
-        else:
-            log["dropped"].append(entry)
-
-    kept.sort()
-    return kept, log

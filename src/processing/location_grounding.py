@@ -377,14 +377,6 @@ def gazetteer_dir(gaz_dir: Path | None = None) -> Path:
     return Path(env) if env else GAZ_DIR
 
 
-def gazetteer_available(gaz_dir: Path | None = None) -> bool:
-    try:
-        require_gazetteer(gaz_dir)
-        return True
-    except GazetteerError:
-        return False
-
-
 def require_gazetteer(gaz_dir: Path | None = None) -> dict:
     """Load and verify the pinned gazetteer MANIFEST + file checksums.
 

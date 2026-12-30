@@ -1076,62 +1076,6 @@ _GRAND_JURY_ROSTER_RE = re.compile(
     re.IGNORECASE,
 )
 
-# --- multi_defendant_operation (explicit signals; not digest) -----------------
-
-_JOINT_PROSECUTION_RE = re.compile(
-    r"\b(?:"
-    r"co-?defendants?|"
-    r"conspiracy\s+to\s+(?:distribute|possess|produce)|"
-    r"indicted\s+together|"
-    r"members\s+of\s+a\s+(?:chat\s+room|group)|"
-    r"(?:five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\s+defendants?\s+indicted|"
-    r"defendants?\s+indicted\s+in\s+a\s+conspiracy|"
-    r"grand\s+jury\s+(?:in|has)\s+charged\s+(?:five|six|seven|eight|nine|ten|\d{1,2})\s+"
-    r"(?:men|people|individuals|defendants?)|"
-    r"charges\s+against\s+(?:five|six|seven|eight|nine|ten|\d{1,2})\s+individuals"
-    r")\b",
-    re.IGNORECASE,
-)
-_N_SUSPECTS_SINGLE_OP_RE = re.compile(
-    r"\b(?:"
-    r"\d{1,2}\s+suspects?\s+were\s+arrested\s+(?:in|on|during|over)\s+"
-    r"(?:an\s+)?(?:operation|sweep|sting|initiative)\b|"
-    r"arrested\s+(?:a\s+)?(?:total\s+of\s+)?\d{1,2}\s+(?:people|suspects?|men|individuals)\s+"
-    r"(?:in|on|during)\s+(?:an\s+)?(?:operation|sweep|sting)\s+known\s+as\b|"
-    r"operation\s+known\s+as\s+[\"']?[A-Z]"
-    r")\b",
-    re.IGNORECASE,
-)
-_SINGLE_SWEEP_NARRATIVE_RE = re.compile(
-    r"\b(?:"
-    r"(?:police|sheriff|authorities)\s+(?:on\s+)?(?:tuesday|wednesday|thursday|friday|"
-    r"saturday|sunday|monday|\w+\s+\d{1,2})\s+announced\s+the\s+arrest\s+of\s+"
-    r"(?:a\s+)?(?:dozen|twelve|eleven|ten|nine|eight|seven|six|five|\d{1,2})\s+"
-    r"(?:individuals?|people|suspects?|men)\b|"
-    r"announced\s+arrests?\s+of\s+\d{1,2}\s+child\s+predators?\b|"
-    r"\d{1,2}\s+(?:search\s+warrants|arrests?)\s+(?:were\s+)?(?:executed|made)\s+"
-    r"(?:in|across|today|as\s+a\s+result)"
-    r")\b",
-    re.IGNORECASE,
-)
-_GBI_COORDINATED_OP_RE = re.compile(
-    r"search\s+warrants\s+were\s+executed[\s\S]{0,800}arrests?\s+have\s+been\s+made",
-    re.IGNORECASE,
-)
-_SJPD_TABLE_OP_RE = re.compile(
-    r"Arrests\s+\d{1,2}\s+Suspects?\s+in\s+.{0,40}?\bOperation\b",
-    re.IGNORECASE,
-)
-_STING_OPERATION_ARRESTS_RE = re.compile(
-    r"\b\d{1,2}\s+(?:individuals|people|suspects?|men|defendants)\s+"
-    r"(?:were\s+)?arrested\b[\s\S]{0,400}?\bOperation\s+[A-Z]",
-    re.IGNORECASE,
-)
-_ENTERPRISE_PROSECUTION_RE = re.compile(
-    r"\binternational\s+child\s+exploitation\s+enterprise\b",
-    re.IGNORECASE,
-)
-
 _COMMA_AGE_SENTENCING_KEYWORDS = (
     "sentenced",
     "sentence",
@@ -1316,25 +1260,6 @@ def _press_digest_pollution_signals(case_text: str, source: str = "") -> Tuple[b
     if _GRAND_JURY_ROSTER_RE.search(text) and bullet_indict >= 3:
         triggered.append(f"grand_jury_roster>={bullet_indict}")
 
-    return bool(triggered), triggered
-
-
-def _multi_defendant_operation_signals(case_text: str) -> Tuple[bool, List[str]]:
-    """Explicit single-operation / joint-prosecution markers (Type 1)."""
-    text = case_text or ""
-    triggered: List[str] = []
-    checks = (
-        (_JOINT_PROSECUTION_RE, "joint_prosecution"),
-        (_N_SUSPECTS_SINGLE_OP_RE, "n_suspects_single_op"),
-        (_SINGLE_SWEEP_NARRATIVE_RE, "single_sweep_narrative"),
-        (_GBI_COORDINATED_OP_RE, "gbi_search_warrants_arrests"),
-        (_SJPD_TABLE_OP_RE, "sjpd_table_operation"),
-        (_STING_OPERATION_ARRESTS_RE, "sting_operation_arrests"),
-        (_ENTERPRISE_PROSECUTION_RE, "enterprise_prosecution"),
-    )
-    for pattern, label in checks:
-        if pattern.search(text):
-            triggered.append(label)
     return bool(triggered), triggered
 
 

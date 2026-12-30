@@ -183,13 +183,12 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 **Batching** ([`src/processing/batching.py`](src/processing/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/processing/source_url_continuations.py).
 
-**Identity.** The readable id stays `{org}_{year}_{NNN}`. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Three gates keep an article from being stored twice:
+**Identity.** The readable id stays `{org}_{year}_{NNN}`. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Two gates keep an article from being stored twice:
 
 | Gate | Where | Rule |
 |---|---|---|
 | Fingerprint | `case_batching` → `case_fingerprints` | Same normalized text already has an id → skip, report `duplicate_of` |
 | Canonical URL | [`source_url_gate.py`](src/processing/source_url_gate.py) | Same canonical URL already stored under another source → skip |
-| Novelty | [`src/main.py`](src/main.py) | DOJ compilations and NCMEC 2022–2024 near-duplicates by normalized text and similarity |
 
 **Provenance capture** ([`src/storage/provenance.py`](src/storage/provenance.py)) records `source_documents`, `source_document_versions` (sha256 of content, parser name and version) and one `extraction_runs` row per ingest, carrying the code revision, NER backend, LLM digest and rule set. Each case row links to both.
 

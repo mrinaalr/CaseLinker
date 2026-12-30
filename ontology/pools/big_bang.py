@@ -265,11 +265,6 @@ def spine_node_counts(case: Dict[str, Any]) -> Tuple[int, int, int]:
     return n_events, n_roles, n_bridges
 
 
-def passes_quality_gate(case: Dict[str, Any]) -> bool:
-    n_events, n_roles, n_bridges = spine_node_counts(case)
-    return n_events >= 1 and n_roles >= 1 and n_bridges >= 1
-
-
 def spine_richness_score(case: Dict[str, Any]) -> int:
     e, r, b = spine_node_counts(case)
     return e + r + min(b, 5) + score_richness(case)
@@ -539,17 +534,6 @@ def run_boom_selection(
             "n_noisy_skipped": noisy_skip,
         },
     )
-
-
-def scale_opts_to_target(opts: Dict[str, int], target_n: int) -> Dict[str, int]:
-    """Scale bucket quotas proportionally (1000-case demo baseline)."""
-    scale = target_n / TARGET_TOTAL
-    out = dict(opts)
-    out["target"] = target_n
-    for key in ("bridge", "reinforce", "platform_max", "rich", "severe", "distinct"):
-        out[key] = max(1, round(opts[key] * scale))
-    out["max_per_source"] = max(20, round(opts["max_per_source"] * scale))
-    return out
 
 
 def parse_args(argv: List[str]) -> Tuple[Dict[str, int], bool, Optional[str]]:

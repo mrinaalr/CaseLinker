@@ -6,7 +6,6 @@ import json
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 PENDING_CAP = 50
 EXPIRY_DAYS = 14
@@ -117,23 +116,6 @@ def list_pending() -> list[dict]:
             item["expires_at"] = row["expires_at"]
             out.append(item)
         return out
-    finally:
-        conn.close()
-
-
-def get_proposal(proposal_id: int) -> Optional[dict]:
-    path = db_path()
-    if not path:
-        return None
-    conn = _connect(path)
-    try:
-        row = conn.execute("SELECT id, payload, status FROM proposals WHERE id = ?", (proposal_id,)).fetchone()
-        if row is None:
-            return None
-        item = json.loads(row["payload"])
-        item["id"] = row["id"]
-        item["status"] = row["status"]
-        return item
     finally:
         conn.close()
 

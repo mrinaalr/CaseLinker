@@ -615,33 +615,6 @@ def calculate_case_similarity(case1: Dict[str, Any], case2: Dict[str, Any]) -> f
     return _feat_similarity(_feat_from_case(case1), _feat_from_case(case2))
 
 
-class _UnionFind:
-    __slots__ = ("parent", "rank")
-
-    def __init__(self, n: int):
-        self.parent = list(range(n))
-        self.rank = [0] * n
-
-    def find(self, x: int) -> int:
-        p = self.parent
-        while p[x] != x:
-            p[x] = p[p[x]]
-            x = p[x]
-        return x
-
-    def union(self, a: int, b: int) -> None:
-        ra, rb = self.find(a), self.find(b)
-        if ra == rb:
-            return
-        if self.rank[ra] < self.rank[rb]:
-            self.parent[ra] = rb
-        elif self.rank[ra] > self.rank[rb]:
-            self.parent[rb] = ra
-        else:
-            self.parent[rb] = ra
-            self.rank[ra] += 1
-
-
 def _sample_pair_indices(n: int, cap: int = _METRIC_PAIR_CAP) -> List[Tuple[int, int]]:
     """Deterministic pair sample: diagonal stripes, then stride fill. O(cap)."""
     if n < 2:
@@ -842,52 +815,6 @@ def analyze_group_characteristics(group_cases: List[Dict[str, Any]]) -> Dict[str
             'top_severity': dict(severity_counts.most_common(5)),
         }
     }
-
-
-def find_physical_abuse_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """
-    Find cases that fit the Physical Abuse Cluster.
-    
-    Criteria: Cases must have BOTH:
-    - physical_abuse in severity_indicators
-    - hands_on in case_topics
-    
-    Args:
-        all_cases: List of all case dictionaries
-        
-    Returns:
-        List of cases matching Physical Abuse Cluster criteria
-    """
-    matching_cases = []
-    
-    for case in all_cases:
-        # Parse JSON strings
-        severity = case.get('severity_indicators', [])
-        if isinstance(severity, str):
-            try:
-                severity = json.loads(severity)
-            except:
-                severity = []
-        if not isinstance(severity, list):
-            severity = []
-        
-        topics = case.get('case_topics', [])
-        if isinstance(topics, str):
-            try:
-                topics = json.loads(topics)
-            except:
-                topics = []
-        if not isinstance(topics, list):
-            topics = []
-        
-        # Must have BOTH physical_abuse AND hands_on
-        has_physical_abuse = 'physical_abuse' in severity
-        has_hands_on = 'hands_on' in topics
-        
-        if has_physical_abuse and has_hands_on:
-            matching_cases.append(case)
-    
-    return matching_cases
 
 
 def find_online_only_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

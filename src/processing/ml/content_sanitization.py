@@ -328,29 +328,6 @@ class ContentSanitizer:
             }
         }
     
-    def enhance_case_with_clean_data(
-        self,
-        case: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """
-        Enhance case dictionary with clean case data.
-        
-        Args:
-            case: Case dictionary
-            
-        Returns:
-            Enhanced case with clean_case field
-        """
-        enhanced_case = case.copy()
-        
-        # Generate clean case
-        clean_case = self.sanitize_case(case)
-        
-        # Add to case
-        enhanced_case['clean_case'] = clean_case
-        
-        return enhanced_case
-    
     def is_available(self) -> bool:
         """Check if content sanitization is available."""
         # Works with or without ML model (has fallback)

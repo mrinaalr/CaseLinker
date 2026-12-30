@@ -8,7 +8,6 @@ Does not write sqlite, Postgres, or PDF files. Page removal lives in
 
 from __future__ import annotations
 
-import json
 import re
 import sqlite3
 from collections import defaultdict
@@ -143,18 +142,6 @@ def pairwise_jaccard(texts: list[str]) -> tuple[float, float]:
         for j in range(i + 1, len(texts))
     ]
     return min(scores), max(scores)
-
-
-def body_compact(text: str) -> str:
-    """Page text with standalone page numbers removed, for exact-copy grouping."""
-    kept: list[str] = []
-    for line in (text or "").splitlines():
-        stripped = line.strip()
-        if re.fullmatch(r"\d{1,4}", stripped):
-            continue
-        if stripped:
-            kept.append(stripped)
-    return compact(" ".join(kept))
 
 
 def judge_locations(
@@ -690,62 +677,3 @@ def _verdict_counts(groups: list[dict[str, Any]]) -> dict[str, int]:
     for group in groups:
         counts[str(group.get("verdict") or "unknown")] += 1
     return dict(counts)
-
-
-def scan_identical_pdf_pages(
-    pdf_names: list[str] | None = None,
-    *,
-    repo_root: str | None = None,
-    min_chars: int = 80,
-) -> dict[str, Any]:
-    """Group pages whose body text matches exactly inside each PDF. Read-only.
-
-    Standalone page numbers are stripped first, so a repeated folio does not
-    hide a repeated article. Default scope is the NCMEC yearbook PDFs.
-    """
-    repo = Path(repo_root) if repo_root else _REPO
-    if pdf_names:
-        paths = [p for name in pdf_names if (p := _pdf_path(repo, name))]
-    else:
-        paths = ncmec_yearbook_paths(repo)
-
-    reports: list[dict[str, Any]] = []
-    for path in paths:
-        pages = load_pdf_pages(path)
-        buckets: dict[str, list[int]] = defaultdict(list)
-        for index, text in enumerate(pages):
-            key = body_compact(text)
-            if len(key) < min_chars:
-                continue
-            buckets[key].append(index + 1)
-        duplicate_sets = [pages_i for pages_i in buckets.values() if len(pages_i) > 1]
-        reports.append({
-            "pdf": path.name,
-            "page_count": len(pages),
-            "identical_body_groups": len(duplicate_sets),
-            "pages_in_those_groups": sum(len(g) for g in duplicate_sets),
-            "groups": [
-                {
-                    "pages": group,
-                    "drop_pages": group[1:],
-                    "keep_page": group[0],
-                    "preview": re.sub(r"\s+", " ", pages[group[0] - 1])[:180],
-                }
-                for group in duplicate_sets
-            ],
-        })
-    return {
-        "write": False,
-        "tool_kind": "READ",
-        "mutated": False,
-        "pdfs": reports,
-        "identical_body_groups": sum(item["identical_body_groups"] for item in reports),
-    }
-
-
-def clear_page_cache() -> None:
-    _PAGE_CACHE.clear()
-
-
-def audit_to_jsonable(payload: dict[str, Any]) -> str:
-    return json.dumps(payload, indent=2, ensure_ascii=False)

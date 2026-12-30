@@ -11,7 +11,7 @@ at extract time. No doc-wide gender field.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
+from typing import FrozenSet, Iterable, List, Optional, Set, Tuple
 
 # Reuse decoy detection aligned with victim_age_gate
 _DECOY_CTX_RE = re.compile(
@@ -353,51 +353,3 @@ def extract_perpetrator_gender(
                     break
 
     return _majority(votes)
-
-
-def apply_role_gender_to_case(
-    case: Dict[str, Any],
-    *,
-    kept_victim_ages: Optional[Iterable[int]] = None,
-) -> Dict[str, Any]:
-    """
-    Populate case_demographics.victim_gender and perpetrator_gender on a case dict.
-    Removes legacy case_demographics.gender if present.
-    """
-    text = case.get("case_text") or ""
-    demo = case.get("case_demographics") or {}
-    if not isinstance(demo, dict):
-        demo = {}
-    demo = dict(demo)
-    demo.pop("gender", None)
-
-    ages = kept_victim_ages
-    if ages is None:
-        ages = demo.get("ages") or []
-
-    vg = extract_victim_gender(text, ages or [])
-    if vg:
-        demo["victim_gender"] = vg
-    else:
-        demo.pop("victim_gender", None)
-
-    pa = case.get("perpetrator_age")
-    if isinstance(pa, int):
-        pa = [pa]
-    elif not isinstance(pa, list):
-        pa = []
-
-    pg = extract_perpetrator_gender(text, pa)
-    if pg:
-        case["perpetrator_gender"] = pg
-    else:
-        case.pop("perpetrator_gender", None)
-
-    if demo.get("ages") or demo.get("age_range") or demo.get("victim_gender"):
-        case["case_demographics"] = demo
-    elif demo:
-        case["case_demographics"] = demo
-    else:
-        case.pop("case_demographics", None)
-
-    return case
