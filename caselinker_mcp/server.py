@@ -2240,6 +2240,12 @@ if _LOCAL_DISK_TOOLS:
         district and office-prefixed docket, the same state within 36 months, or
         the same source within 36 months when no state was stored. Does not fit
         weights, does not scan the corpus pair space, and does not compare names.
+        Each result has ``shared_number_without_office``: true when the pair is in
+        one district and both releases print the same docket number with no
+        office (``22-cr-61``, ``CR-22-61``, ``22cr61``). That is a possible_link
+        listed right after same_proceeding, never same_proceeding, because two
+        offices can reuse a number. It is false for a same_proceeding pair and for
+        numbers printed with an office.
         Precision is not measured. A case with no resolved district cannot reach
         possible_link; an empty list then does not mean there are no related
         records. Every response also counts candidates that themselves have no
