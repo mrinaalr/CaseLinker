@@ -2280,9 +2280,35 @@ _PROSECUTION_STATUS_PRECEDENCE: Tuple[Tuple[int, str, str], ...] = (
     ),
 )
 
+_CHARGE_COUNT_WORDS: dict[str, int] = {
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
+    'eleven': 11,
+    'twelve': 12,
+    'thirteen': 13,
+    'fourteen': 14,
+    'fifteen': 15,
+    'sixteen': 16,
+    'seventeen': 17,
+    'eighteen': 18,
+    'nineteen': 19,
+    'twenty': 20,
+}
+
+_CHARGE_COUNT_WORD_RE = '|'.join(_CHARGE_COUNT_WORDS)
+
 # "N count(s) [of] CHARGE" — stop at newline (not comma-only) to avoid swallowing bylines.
+# Word numbers ("two" through "twenty") use a negative hyphen lookbehind so compound
+# numbers such as "twenty-five" are not truncated to their trailing word.
 _CHARGE_COUNT_RE = re.compile(
-    r'(\d+)\s+counts?\s+(?:of\s+)?([^\n,;]+?)(?=\s*(?:,|\.|;|\n|$))',
+    rf'(?<![\w-])(\d+|{_CHARGE_COUNT_WORD_RE})(?:\s*\(\d+\))?\s+counts?\s+(?:of\s+)?([^\n,;]+?)(?=\s*(?:,|\.|;|\n|$))',
     re.IGNORECASE,
 )
 
@@ -2517,6 +2543,13 @@ def _extract_prosecution_status(case_text: str) -> Optional[str]:
     return best_status
 
 
+def _parse_charge_count(raw: str) -> int:
+    key = raw.strip().lower()
+    if key in _CHARGE_COUNT_WORDS:
+        return _CHARGE_COUNT_WORDS[key]
+    return int(key)
+
+
 def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
     charges: List[Dict[str, Any]] = []
     seen: set = set()
@@ -2533,21 +2566,32 @@ def _extract_prosecution_charges(case_text: str) -> List[Dict[str, Any]]:
 
     for match in _CHARGE_COUNT_RE.finditer(case_text):
         try:
-            _add(int(match.group(1)), match.group(2))
+            _add(_parse_charge_count(match.group(1)), match.group(2))
         except (ValueError, IndexError):
             continue
 
+    counted_charges = {c['charge'].lower() for c in charges}
     bare_text = _text_without_program_boilerplate(case_text)
     for pattern, label in _BARE_CHARGE_PHRASES:
+        if label.lower() in counted_charges:
+            continue
         if pattern.search(bare_text):
             _add(1, label)
 
     # A shorter phrase inside a longer one is the same charge, not a second count.
+    # Also drop a count=1 duplicate when the same charge already has a higher count.
     return [
         c for c in charges
         if not any(
-            c["charge"].lower() != other["charge"].lower()
-            and c["charge"].lower() in other["charge"].lower()
+            (
+                c["charge"].lower() != other["charge"].lower()
+                and c["charge"].lower() in other["charge"].lower()
+            )
+            or (
+                c["count"] == 1
+                and c["charge"].lower() == other["charge"].lower()
+                and other["count"] > 1
+            )
             for other in charges
         )
     ]
