@@ -930,7 +930,7 @@ def find_severe_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     - infant in severity_indicators
     - very_young in severity_indicators
     - sexual_abuse in severity_indicators
-    - under_10 in severity_indicators
+    - under_12 in severity_indicators
     
     Args:
         all_cases: List of case dictionaries
@@ -951,7 +951,7 @@ def find_severe_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             severity = []
         
         # Check for severe indicators
-        severe_indicators = ['infant', 'very_young', 'sexual_abuse', 'under_10', 'under_5', 'under_7', 'under_9']
+        severe_indicators = ['infant', 'very_young', 'sexual_abuse', 'under_12']
         has_severe = any(indicator in severity for indicator in severe_indicators)
         
         if has_severe:
@@ -1434,10 +1434,7 @@ def triage_cases(all_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             'sexual_abuse': 18.0,  # Very high weight - sexual abuse is extremely severe
             'multiple_perpetrators': 15.0,  # High weight - multiple perpetrators indicates higher complexity, coordination, and severity
             'very_young': 10.0,  # Increased - very young is also critical
-            'under_10': 7.0,  # Increased
-            'under_5': 8.0,  # Keep for backward compatibility
-            'under_9': 6.0,  # Keep for backward compatibility
-            'under_7': 6.0,  # Keep for backward compatibility
+            'under_12': 7.0,
         }
         
         # Calculate base severity score
@@ -1641,7 +1638,7 @@ def generate_automated_insights(all_cases: List[Dict[str, Any]]) -> Dict[str, An
     # Insight 2: Severity distribution
     all_severity = []
     high_severity_cases = []
-    high_severity_indicators = ['infant', 'very_young', 'under_5']
+    high_severity_indicators = ['infant', 'very_young', 'under_12']
     for case in all_cases:
         severity = case.get('severity_indicators') or []
         if isinstance(severity, list):
