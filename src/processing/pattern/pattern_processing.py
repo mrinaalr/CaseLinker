@@ -2777,12 +2777,17 @@ def extract_severity(case: Dict[str, Any]) -> List[str]:
         except (ValueError, IndexError):
             continue
     
-    # Extract "X year old" patterns - check if age < 12
-    age_pattern = r'(\d+)\s+year\s+old'
+    # Extract "X year old" / "X-year-old" / "X years old" patterns (digits or words) - check if age < 12
+    word_ages = {
+        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+        "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    }
+    age_pattern = r'\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven)[\s-]+years?[\s-]+old\b'
     age_matches = re.finditer(age_pattern, case_text, re.IGNORECASE)
     for match in age_matches:
         try:
-            age = int(match.group(1))
+            raw = match.group(1).lower()
+            age = word_ages[raw] if raw in word_ages else int(raw)
             if age < 12:
                 has_under_12 = True
         except (ValueError, IndexError):
