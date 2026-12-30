@@ -1,18 +1,21 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576> a ns2:CACInvestigation,
-        <https://cacontology.projectvic.org/core#EnduringEntity> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2024_576" ;
-    dcterms:created "2026-12-26T13:14:08.880671"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:48:06.907184"^^xsd:dateTime ;
     dcterms:date "2024-01-10"^^xsd:date ;
     dcterms:identifier "ncmec_2024_576" ;
-    dcterms:modified "2026-12-26T13:14:08.880671"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:48:06.907184"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2024_576/provenance> ;
     dcterms:publisher "NCMEC" ;
     dcterms:source <https://www.wtva.com/news/local/parents-arrested-in-calhoun-county-after-children-found-living-in-deplorable-conditions/article_cea43396-aff5-11ee-acb9-b32301604c4b.html> ;
@@ -21,76 +24,81 @@
         <https://w3id.org/caselinker/resource/location/mississippi-ms>,
         <https://w3id.org/caselinker/resource/location/pittsboro-village-ms>,
         <https://w3id.org/caselinker/resource/location/tupelo-city-ms> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_576/phase/charged> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_576/phase/charged> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_576/event/possession>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_576/phase/charged> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2024_576/phase/charged> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2024_576/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2024_576/legal-proceeding> ;
-    ns1:object <https://w3id.org/caselinker/resource/case/ncmec_2024_576/person/offender/1> .
+    uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2024_576/person/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/role/offender/1/has-role> a ns1:Relationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/role/offender/1/has-role> a uco-core:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns1:isDirectional true ;
-    ns1:kindOfRelationship "Has_Role" ;
-    ns1:source <https://w3id.org/caselinker/resource/case/ncmec_2024_576/person/offender/1> ;
-    ns1:target <https://w3id.org/caselinker/resource/case/ncmec_2024_576/role/offender/1> .
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2024_576/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2024_576/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
-    rdfs:label "possession of child pornography" .
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "child neglect" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possession of CSAM" ;
+    skos:altLabel "possession of child pornography" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns3:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_576/charge/1> .
+    cacontology-legal-outcomes:chargeCount "4"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2024_576/charge/1>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2024_576/charge/2> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/role/offender/1> a ns3:DefendantRole ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
     rdfs:label "Defendant Role · role/offender/1" ;
-    ns2:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_576/event/possession> .
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2024_576/event/possession> .
 
-<https://w3id.org/caselinker/resource/location/calhoun-county-ms> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/calhoun-county-ms> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Calhoun County" ;
     dcterms:identifier "fips:28013" ;
-    ns1:name "Calhoun County" .
+    uco-core:name "Calhoun County" .
 
-<https://w3id.org/caselinker/resource/location/columbus-city-ms> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/columbus-city-ms> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Columbus city" ;
     dcterms:identifier "fips:2815380" ;
     skos:altLabel "Columbus" ;
-    ns1:name "Columbus city" .
+    uco-core:name "Columbus city" .
 
-<https://w3id.org/caselinker/resource/location/mississippi-ms> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/mississippi-ms> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Mississippi" ;
     dcterms:identifier "fips:28" ;
     skos:altLabel "Miss." ;
-    ns1:name "Mississippi" .
+    uco-core:name "Mississippi" .
 
-<https://w3id.org/caselinker/resource/location/pittsboro-village-ms> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/pittsboro-village-ms> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Pittsboro village" ;
     dcterms:identifier "fips:2858360" ;
     skos:altLabel "Pittsboro" ;
-    ns1:name "Pittsboro village" .
+    uco-core:name "Pittsboro village" .
 
-<https://w3id.org/caselinker/resource/location/tupelo-city-ms> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/tupelo-city-ms> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Tupelo city" ;
     dcterms:identifier "fips:2874840" ;
     skos:altLabel "Tupelo" ;
-    ns1:name "Tupelo city" .
+    uco-core:name "Tupelo city" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/event/possession> a ns2:CSAMIncident,
-        <https://cacontology.projectvic.org/core#Event> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2024_576/phase/charged> a ns2:LegalProcessPhase,
-        <https://cacontology.projectvic.org/core#Phase> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2024_576/phase/charged> a cacontology:LegalProcessPhase,
+        cac-core:Phase ;
     rdfs:label "Legal Process Phase · phase/charged" .
 

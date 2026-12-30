@@ -1,71 +1,189 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-physical: <https://cacontology.projectvic.org/physical#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
+@prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-undercover: <https://cacontology.projectvic.org/undercover#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org#> .
-@prefix ns2: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns3: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns4: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns5: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns6: <https://cacontology.projectvic.org/legal-harmonization#> .
-@prefix ns7: <https://cacontology.projectvic.org/platforms#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/evidence-volume> a ns2:Annotation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/evidence-volume> a uco-core:Annotation ;
     rdfs:label "evidence volume" ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2022_486> ;
-    ns2:statement "images=1000" ;
-    ns2:tag "evidence_volume" .
+    uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2022_486> ;
+    uco-core:statement "images=1000" ;
+    uco-core:tag "evidence_volume" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1/age> a ns5:AgeAtTimeSituation ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns5:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1> ;
-    ns5:concernsAgeQuality ns5:Age ;
-    ns5:hasAgeInYears 33.0 .
+    cacontology-temporal:ageSubject <https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1> ;
+    cacontology-temporal:concernsAgeQuality cacontology-temporal:Age ;
+    cacontology-temporal:hasAgeInYears 33.0 .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/role/offender/1/has-role> a ns2:Relationship ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/role/offender/1/has-role> a uco-core:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns2:isDirectional true ;
-    ns2:kindOfRelationship "Has_Role" ;
-    ns2:source <https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1> ;
-    ns2:target <https://w3id.org/caselinker/resource/case/ncmec_2022_486/role/offender/1> .
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2022_486/role/offender/1> .
 
-<https://w3id.org/caselinker/resource/agency/fbi> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:FederalAgency ;
+<https://w3id.org/caselinker/resource/case/pacer_ncmec_2022_486/press/ncmec_2022_486> a uco-core:Relationship ;
+    rdfs:label "same defendant and place" ;
+    uco-core:isDirectional false ;
+    uco-core:kindOfRelationship "Related_To" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/pacer_ncmec_2022_486> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/ncmec_2022_486> .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
     rdfs:label "Federal Bureau of Investigation" ;
     skos:altLabel "FBI",
         "FBI Portland's Child Exploitation Task Force" ;
-    ns2:name "Federal Bureau of Investigation" .
+    uco-core:name "Federal Bureau of Investigation" .
 
-<https://w3id.org/caselinker/resource/agency/ncmec> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:FederalAgency ;
+<https://w3id.org/caselinker/resource/agency/ncmec> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
     rdfs:label "National Center for Missing and Exploited Children" ;
     skos:altLabel "NCMEC" ;
-    ns2:name "National Center for Missing and Exploited Children" .
+    uco-core:name "National Center for Missing and Exploited Children" .
 
-<https://w3id.org/caselinker/resource/agency/usao-district-of-oregon> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:FederalAgency ;
+<https://w3id.org/caselinker/resource/agency/usao-district-of-oregon> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
     rdfs:label "U.S. Attorney's Office, District of Oregon" ;
     skos:altLabel "U.S. Attorney's Office" ;
-    ns4:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/district-of-oregon> ;
-    ns2:name "U.S. Attorney's Office, District of Oregon" .
+    cacontology-multi:operatesInJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/district-of-oregon> ;
+    uco-core:name "U.S. Attorney's Office, District of Oregon" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486> a ns1:CACInvestigation,
-        <https://cacontology.projectvic.org/core#EnduringEntity> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/agency/portland-police-department> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:LocalAgency ;
+    rdfs:label "Portland Police Department" ;
+    uco-core:name "Portland Police Department" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "first-degree sexual abuse" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "child sexual abuse material" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/3> a cacontology-legal-outcomes:CSAM_Distribution,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "distribution of CSAM" ;
+    skos:altLabel "distribution of child pornography" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/4> a cacontology-legal-outcomes:CriminalCharge,
+        cacontology-legal-outcomes:SexTrafficking ;
+    rdfs:label "sex trafficking" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/5> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "sexual exploitation" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/6> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "child exploitation" ;
+    dcterms:subject cacontology:ChildSexualAbuseEvent .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/distribution> a cac-core:Event,
+        cacontology-legal-outcomes:CSAM_Distribution ;
+    rdfs:label "CSAM Distribution · event/distribution" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/project-safe-childhood> a cac-core:Event,
+        cacontology-multi:ProjectSafeChildhoodOperation ;
+    rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/trafficking> a cac-core:Event,
+        cacontology-legal-outcomes:SexTrafficking ;
+    rdfs:label "Sex Trafficking · event/trafficking" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/district-of-oregon> ;
+    cacontology-legal-outcomes:chargeCount "10"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/1>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/2>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/3>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/4>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/5>,
+        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/6> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/operation> a cac-core:Event,
+        cacontology-undercover:UndercoverOperation ;
+    rdfs:label "Undercover Operation · operation" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/step/device-seizure/phones> a cac-core:Event,
+        cac-core:InvestigativeAction,
+        cacontology-physical:EvidenceSeizure ;
+    rdfs:label "phones" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/step/search-warrant> a cac-core:Event,
+        cac-core:InvestigativeAction ;
+    rdfs:label "search warrant" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/united-states> a cacontology-multi:FederalJurisdiction ;
+    rdfs:label "United States" ;
+    uco-core:name "United States" .
+
+<https://w3id.org/caselinker/resource/location/clackamas-county-or> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Clackamas County" ;
+    dcterms:identifier "fips:41005" ;
+    uco-core:name "Clackamas County" .
+
+<https://w3id.org/caselinker/resource/location/oregon-or> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Oregon" ;
+    dcterms:identifier "fips:41" ;
+    skos:altLabel "Ore." ;
+    uco-core:name "Oregon" .
+
+<https://w3id.org/caselinker/resource/location/oregon-or-41> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Oregon" ;
+    dcterms:identifier "fips:41" ;
+    uco-core:name "Oregon" .
+
+<https://w3id.org/caselinker/resource/location/portland-city-or> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Portland city" ;
+    dcterms:identifier "fips:4159000" ;
+    skos:altLabel "Portland" ;
+    uco-core:name "Portland city" .
+
+<https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
+    rdfs:label "online" ;
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "online" .
+
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case ncmec_2022_486" ;
-    dcterms:created "2026-12-26T13:13:46.477069"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:47:51.675474"^^xsd:dateTime ;
     dcterms:date "2022-05-31"^^xsd:date ;
     dcterms:identifier "ncmec_2022_486" ;
-    dcterms:modified "2026-12-26T13:13:46.477069"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:47:51.675474"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/ncmec_2022_486/provenance> ;
     dcterms:publisher "NCMEC" ;
+    dcterms:relation <https://w3id.org/caselinker/resource/case/pacer_ncmec_2022_486> ;
     dcterms:source <https://www.justice.gov/usao-or/pr/portland-man-pretrial-release-child-sex-abuse-case-indicted-possessing-and-distributing> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/clackamas-county-or>,
         <https://w3id.org/caselinker/resource/location/oregon-or>,
         <https://w3id.org/caselinker/resource/location/oregon-or-41>,
         <https://w3id.org/caselinker/resource/location/portland-city-or> ;
-    ns1:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_486/phase/indicted> ;
-    ns1:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_486/phase/indicted> ;
-    ns1:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/distribution>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_486/phase/indicted> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/ncmec_2022_486/phase/indicted> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/distribution>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/possession>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/trafficking>,
@@ -73,134 +191,38 @@
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/operation>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/step/device-seizure/phones>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/step/search-warrant> ;
-    ns4:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/ncmec>,
         <https://w3id.org/caselinker/resource/agency/usao-district-of-oregon>,
         <https://w3id.org/caselinker/resource/case/ncmec_2022_486/agency/portland-police-department> ;
-    ns2:object <https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1>,
+    uco-core:object <https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/discord>,
         <https://w3id.org/caselinker/resource/platform/online> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/agency/portland-police-department> a <https://cacontology.projectvic.org/core#OrganizationLikeEntity>,
-        ns4:LocalAgency ;
-    rdfs:label "Portland Police Department" ;
-    ns2:name "Portland Police Department" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/1> a ns3:CSAM_Possession,
-        ns3:CriminalCharge ;
-    rdfs:label "child sexual abuse material" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/2> a ns3:CSAM_Distribution,
-        ns3:CriminalCharge ;
-    rdfs:label "distribution of child pornography" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/3> a ns3:CriminalCharge,
-        ns3:SexTrafficking ;
-    rdfs:label "sex trafficking" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/4> a ns3:CriminalCharge ;
-    rdfs:label "sexual exploitation" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/5> a ns3:CriminalCharge ;
-    rdfs:label "child exploitation" ;
-    dcterms:subject ns1:ChildSexualAbuseEvent .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/distribution> a <https://cacontology.projectvic.org/core#Event>,
-        ns3:CSAM_Distribution ;
-    rdfs:label "CSAM Distribution · event/distribution" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/project-safe-childhood> a <https://cacontology.projectvic.org/core#Event>,
-        ns4:ProjectSafeChildhoodOperation ;
-    rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/trafficking> a <https://cacontology.projectvic.org/core#Event>,
-        ns3:SexTrafficking ;
-    rdfs:label "Sex Trafficking · event/trafficking" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/legal-proceeding> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#LegalEvent>,
-        ns3:LegalProceeding ;
-    rdfs:label "Event · legal-proceeding" ;
-    dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/district-of-oregon> ;
-    ns3:chargeCount "5"^^xsd:nonNegativeInteger ;
-    ns3:hasCharge <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/1>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/2>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/3>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/4>,
-        <https://w3id.org/caselinker/resource/case/ncmec_2022_486/charge/5> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/operation> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/undercover#UndercoverOperation> ;
-    rdfs:label "Undercover Operation · operation" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/role/offender/1> a ns3:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    ns1:participatesInEvent <https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/possession> .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/step/device-seizure/phones> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#InvestigativeAction>,
-        <https://cacontology.projectvic.org/physical#EvidenceSeizure> ;
-    rdfs:label "phones" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/step/search-warrant> a <https://cacontology.projectvic.org/core#Event>,
-        <https://cacontology.projectvic.org/core#InvestigativeAction> ;
-    rdfs:label "search warrant" .
-
-<https://w3id.org/caselinker/resource/jurisdiction/united-states> a ns4:FederalJurisdiction ;
-    rdfs:label "United States" ;
-    ns2:name "United States" .
-
-<https://w3id.org/caselinker/resource/location/clackamas-county-or> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "Clackamas County" ;
-    dcterms:identifier "fips:41005" ;
-    ns2:name "Clackamas County" .
-
-<https://w3id.org/caselinker/resource/location/oregon-or> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "Oregon" ;
-    dcterms:identifier "fips:41" ;
-    skos:altLabel "Ore." ;
-    ns2:name "Oregon" .
-
-<https://w3id.org/caselinker/resource/location/oregon-or-41> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "Oregon" ;
-    dcterms:identifier "fips:41" ;
-    ns2:name "Oregon" .
-
-<https://w3id.org/caselinker/resource/location/portland-city-or> a <https://cacontology.projectvic.org/core#PlaceLikeEntity>,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
-    rdfs:label "Portland city" ;
-    dcterms:identifier "fips:4159000" ;
-    skos:altLabel "Portland" ;
-    ns2:name "Portland city" .
-
-<https://w3id.org/caselinker/resource/platform/online> a <https://cacontology.projectvic.org/core#DigitalSystemEntity> ;
-    rdfs:label "online" ;
-    ns7:platformType "generic-tag" ;
-    ns2:name "online" .
-
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/possession> a ns1:CSAMIncident,
-        <https://cacontology.projectvic.org/core#Event> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/possession" ;
-    ns1:severityLevel 3 ;
-    ns1:usesChannel <https://w3id.org/caselinker/resource/platform/discord> .
+    cacontology:severityLevel 3 ;
+    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/discord> .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/phase/indicted> a ns1:LegalProcessPhase,
-        <https://cacontology.projectvic.org/core#Phase> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/phase/indicted> a cacontology:LegalProcessPhase,
+        cac-core:Phase ;
     rdfs:label "Legal Process Phase · phase/indicted" .
 
-<https://w3id.org/caselinker/resource/jurisdiction/district-of-oregon> a ns4:FederalJurisdiction ;
+<https://w3id.org/caselinker/resource/case/pacer_ncmec_2022_486> a cac-core:EnduringEntity ;
+    rdfs:label "Case pacer_ncmec_2022_486" ;
+    dcterms:identifier "pacer_ncmec_2022_486" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/district-of-oregon> a cacontology-multi:FederalJurisdiction ;
     rdfs:label "District of Oregon" ;
-    ns6:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    ns2:name "District of Oregon" .
+    cacontology-legal:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
+    uco-core:name "District of Oregon" .
 
-<https://w3id.org/caselinker/resource/platform/discord> a <https://cacontology.projectvic.org/core#DigitalSystemEntity>,
-        ns7:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/discord> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:MessagingService ;
     rdfs:label "Discord" ;
-    ns2:name "Discord" .
+    uco-core:name "Discord" .
 
-<https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/ncmec_2022_486/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 

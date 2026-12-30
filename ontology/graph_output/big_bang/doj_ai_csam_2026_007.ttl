@@ -1,162 +1,185 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
+@prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
+@prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
+@prefix cacontology-usa-federal: <https://cacontology.projectvic.org/usa-federal-law#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ns1: <https://cacontology.projectvic.org/legal-outcomes#> .
-@prefix ns2: <https://cacontology.projectvic.org#> .
-@prefix ns3: <https://cacontology.projectvic.org/temporal#> .
-@prefix ns4: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix ns5: <https://cacontology.projectvic.org/platforms#> .
-@prefix ns6: <https://cacontology.projectvic.org/multi-jurisdiction#> .
-@prefix ns7: <https://cacontology.projectvic.org/core#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007> a ns2:CACInvestigation,
-        ns7:EnduringEntity ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/assessment/semantic/exploitive-positions> a cac-core:AssessmentResult ;
+    rdfs:label "semantic similarity · exploitive_positions" ;
+    dcterms:subject cacontology-custodial:PositionOfTrust ;
+    cac-core:assesses <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/narrative> ;
+    cac-core:hasConfidence 0.5071 ;
+    cac-core:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
+    rdfs:label "Age At Time Situation · person/offender/1/age" ;
+    cacontology-temporal:ageSubject <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1> ;
+    cacontology-temporal:concernsAgeQuality cacontology-temporal:Age ;
+    cacontology-temporal:hasAgeInYears 43.0 .
+
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/role/offender/1/has-role> a uco-core:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/pacer_doj_ai_csam_2026_007/press/doj_ai_csam_2026_007> a uco-core:Relationship ;
+    rdfs:label "same defendant and place" ;
+    uco-core:isDirectional false ;
+    uco-core:kindOfRelationship "Related_To" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/pacer_doj_ai_csam_2026_007> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007> .
+
+<https://w3id.org/caselinker/resource/agency/ceos> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "CEOS" ;
+    uco-core:name "CEOS" .
+
+<https://w3id.org/caselinker/resource/agency/doj> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    uco-core:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/fbi> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "Federal Bureau of Investigation" ;
+    skos:altLabel "FBI" ;
+    uco-core:name "Federal Bureau of Investigation" .
+
+<https://w3id.org/caselinker/resource/agency/usao> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Attorney's Office" ;
+    uco-core:name "U.S. Attorney's Office" .
+
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
     rdfs:label "Case doj_ai_csam_2026_007" ;
-    dcterms:created "2026-12-26T13:26:31.004551"^^xsd:dateTime ;
+    dcterms:created "2026-12-30T00:51:52.694088"^^xsd:dateTime ;
     dcterms:date "2026-08-06"^^xsd:date ;
     dcterms:identifier "doj_ai_csam_2026_007" ;
-    dcterms:modified "2026-12-26T13:26:31.004551"^^xsd:dateTime ;
+    dcterms:modified "2026-12-30T00:51:52.694088"^^xsd:dateTime ;
     dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/provenance> ;
     dcterms:publisher "DOJ AI CSAM" ;
+    dcterms:relation <https://w3id.org/caselinker/resource/case/pacer_doj_ai_csam_2026_007> ;
     dcterms:source <https://www.justice.gov/usao-ks/pr/kansas-man-pleads-guilty-distributing-ai-generated-child-pornography> ;
     dcterms:spatial <https://w3id.org/caselinker/resource/location/kansas-ks>,
         <https://w3id.org/caselinker/resource/location/topeka-city-ks> ;
-    ns2:currentPhase <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/phase/pleaded-guilty> ;
-    ns2:hasPhase <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/phase/pleaded-guilty> ;
-    ns2:hasStep <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/ai-csam>,
+    cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/phase/pleaded-guilty> ;
+    cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/phase/pleaded-guilty> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/ai-csam>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/csam>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/legal-proceeding>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/legal-step/pleaded-guilty> ;
-    ns6:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/ceos>,
         <https://w3id.org/caselinker/resource/agency/doj>,
         <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
-    ns4:object <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1>,
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/gen-ai>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/online>,
         <https://w3id.org/caselinker/resource/platform/wickr> .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/assessment/semantic/exploitive-positions> a ns7:AssessmentResult ;
-    rdfs:label "semantic similarity · exploitive_positions" ;
-    dcterms:subject <https://cacontology.projectvic.org/custodial#PositionOfTrust> ;
-    ns7:assesses <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/narrative> ;
-    ns7:hasConfidence 0.5071 ;
-    ns7:usesMethod <https://w3id.org/caselinker/resource/extractor/semantic-embedding> .
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/charge/1> a cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "distribution of obscene visual representation of the sexual abuse of children" ;
+    dcterms:subject cacontology-usa-federal:SexualAbuseOfMinor .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1/age> a ns3:AgeAtTimeSituation ;
-    rdfs:label "Age At Time Situation · person/offender/1/age" ;
-    ns3:ageSubject <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1> ;
-    ns3:concernsAgeQuality ns3:Age ;
-    ns3:hasAgeInYears 43.0 .
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/charge/2> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "CSAM" ;
+    skos:altLabel "child pornography" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/role/offender/1/has-role> a ns4:Relationship ;
-    rdfs:label "Relationship · role/offender/1/has-role" ;
-    ns4:isDirectional true ;
-    ns4:kindOfRelationship "Has_Role" ;
-    ns4:source <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1> ;
-    ns4:target <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/role/offender/1> .
-
-<https://w3id.org/caselinker/resource/agency/ceos> a ns7:OrganizationLikeEntity,
-        ns6:FederalAgency ;
-    rdfs:label "CEOS" ;
-    ns4:name "CEOS" .
-
-<https://w3id.org/caselinker/resource/agency/doj> a ns7:OrganizationLikeEntity,
-        ns6:FederalAgency ;
-    rdfs:label "U.S. Department of Justice" ;
-    ns4:name "U.S. Department of Justice" .
-
-<https://w3id.org/caselinker/resource/agency/fbi> a ns7:OrganizationLikeEntity,
-        ns6:FederalAgency ;
-    rdfs:label "Federal Bureau of Investigation" ;
-    skos:altLabel "FBI" ;
-    ns4:name "Federal Bureau of Investigation" .
-
-<https://w3id.org/caselinker/resource/agency/usao> a ns7:OrganizationLikeEntity,
-        ns6:FederalAgency ;
-    rdfs:label "U.S. Attorney's Office" ;
-    ns4:name "U.S. Attorney's Office" .
-
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/charge/1> a ns1:CSAM_Possession,
-        ns1:CriminalCharge ;
-    rdfs:label "child pornography" .
-
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/ai-csam> a ns2:DigitallyGeneratedCSAMIncident,
-        <https://cacontology.projectvic.org/ai-csam#AIGeneratedCSAM>,
-        ns7:Event ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
     rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/csam> a ns2:CSAMIncident,
-        ns7:Event ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/csam> a cacontology:CSAMIncident,
+        cac-core:Event ;
     rdfs:label "CSAMIncident · event/csam" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/distribution> a ns7:Event,
-        ns1:CSAM_Distribution ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/distribution> a cac-core:Event,
+        cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/project-safe-childhood> a ns7:Event,
-        ns6:ProjectSafeChildhoodOperation ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/event/project-safe-childhood> a cac-core:Event,
+        cacontology-multi:ProjectSafeChildhoodOperation ;
     rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/legal-proceeding> a ns7:Event,
-        ns7:LegalEvent,
-        ns1:LegalProceeding ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
     rdfs:label "Event · legal-proceeding" ;
-    ns1:chargeCount "1"^^xsd:nonNegativeInteger ;
-    ns1:hasCharge <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/charge/1> .
+    cacontology-legal-outcomes:chargeCount "2"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/charge/1>,
+        <https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/charge/2> .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/legal-step/pleaded-guilty> a ns7:Event,
-        ns7:LegalEvent,
-        ns1:LegalProceeding,
-        ns1:PleaBargaining ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/legal-step/pleaded-guilty> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding,
+        cacontology-legal-outcomes:PleaBargaining ;
     rdfs:label "Plea Bargaining · legal-step/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/role/offender/1> a ns2:OffenderRole ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/role/offender/1> a cacontology:OffenderRole ;
     rdfs:label "Offender Role · role/offender/1" .
 
-<https://w3id.org/caselinker/resource/location/kansas-ks> a ns7:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/kansas-ks> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Kansas" ;
     dcterms:identifier "fips:20" ;
-    ns4:name "Kansas" .
+    uco-core:name "Kansas" .
 
-<https://w3id.org/caselinker/resource/location/topeka-city-ks> a ns7:PlaceLikeEntity,
-        <https://ontology.unifiedcyberontology.org/uco/location/Location> ;
+<https://w3id.org/caselinker/resource/location/topeka-city-ks> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
     rdfs:label "Topeka city" ;
     dcterms:identifier "fips:2071000" ;
     skos:altLabel "Topeka" ;
-    ns4:name "Topeka city" .
+    uco-core:name "Topeka city" .
 
-<https://w3id.org/caselinker/resource/platform/gen-ai> a ns7:DigitalSystemEntity,
-        ns5:FileHostingService ;
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
     rdfs:label "Gen AI" ;
-    ns5:platformType "generative-ai" ;
-    ns4:name "Gen AI" .
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a ns7:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;
-    ns5:platformType "generic-tag" ;
-    ns4:name "internet" .
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "internet" .
 
-<https://w3id.org/caselinker/resource/platform/online> a ns7:DigitalSystemEntity ;
+<https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
     rdfs:label "online" ;
-    ns5:platformType "generic-tag" ;
-    ns4:name "online" .
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "online" .
 
-<https://w3id.org/caselinker/resource/platform/wickr> a ns7:DigitalSystemEntity,
-        ns5:MessagingService ;
+<https://w3id.org/caselinker/resource/platform/wickr> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:MessagingService ;
     rdfs:label "Wickr" ;
-    ns5:encryptionLevel "end-to-end" ;
-    ns4:name "Wickr" .
+    cacontology-platforms:encryptionLevel "end-to-end" ;
+    uco-core:name "Wickr" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/phase/pleaded-guilty> a ns7:Phase,
-        ns1:PreTrialPhase ;
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/phase/pleaded-guilty> a cac-core:Phase,
+        cacontology-legal-outcomes:PreTrialPhase ;
     rdfs:label "Pre Trial Phase · phase/pleaded-guilty" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1> a <https://ontology.unifiedcyberontology.org/uco/identity/Person> ;
+<https://w3id.org/caselinker/resource/case/pacer_doj_ai_csam_2026_007> a cac-core:EnduringEntity ;
+    rdfs:label "Case pacer_doj_ai_csam_2026_007" ;
+    dcterms:identifier "pacer_doj_ai_csam_2026_007" .
+
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2026_007/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
