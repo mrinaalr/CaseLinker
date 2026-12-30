@@ -181,6 +181,8 @@ _PLATFORM_LIKE = {
     "freenet",
     "liveme",
     "viber",
+    "gigatribe",
+    "google hangouts",
     "chat",
     "internet",
     "social media",
