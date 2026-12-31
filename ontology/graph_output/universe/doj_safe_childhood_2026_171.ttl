@@ -1,5 +1,6 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -24,7 +25,8 @@
     dcterms:source <https://www.justice.gov/usao-edmo/pr/webster-groves-man-sentenced-150-months-prison-child-pornography-charge> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/distribution>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/legal-proceeding>,
@@ -33,6 +35,7 @@
         <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/gen-ai>,
         <https://w3id.org/caselinker/resource/platform/internet>,
         <https://w3id.org/caselinker/resource/platform/kik>,
         <https://w3id.org/caselinker/resource/platform/online> .
@@ -89,9 +92,18 @@
     rdfs:label "child exploitation" ;
     dcterms:subject cacontology:ChildSexualAbuseEvent .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/distribution> a cac-core:Event,
         cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/project-safe-childhood> a cac-core:Event,
         cacontology-multi:ProjectSafeChildhoodOperation ;
@@ -123,35 +135,34 @@
     rdfs:label "life" ;
     cac-core:assesses <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/role/offender/1> .
 
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
+    rdfs:label "Gen AI" ;
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
+
 <https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;
     cacontology-platforms:platformType "generic-tag" ;
     uco-core:name "internet" .
-
-<https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
-    rdfs:label "online" ;
-    cacontology-platforms:platformType "generic-tag" ;
-    uco-core:name "online" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/possession> a cacontology:CSAMIncident,
-        cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    cacontology:severityLevel 3 ;
-    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/kik> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/phase/sentenced> a cac-core:Phase,
-        cacontology-legal-outcomes:SentencingPhase ;
-    rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/platform/kik> a cac-core:DigitalSystemEntity,
         cacontology-platforms:MessagingService ;
     rdfs:label "Kik" ;
     uco-core:name "Kik" .
 
+<https://w3id.org/caselinker/resource/platform/online> a cac-core:DigitalSystemEntity ;
+    rdfs:label "online" ;
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "online" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/phase/sentenced> a cac-core:Phase,
+        cacontology-legal-outcomes:SentencingPhase ;
+    rdfs:label "Sentencing Phase · phase/sentenced" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/role/offender/1> a cacontology:OffenderRole ;
-    rdfs:label "Offender Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_171/event/possession> .
+    rdfs:label "Offender Role · role/offender/1" .
 

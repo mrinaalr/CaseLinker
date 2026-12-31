@@ -1,7 +1,9 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -26,7 +28,8 @@
         <https://w3id.org/caselinker/resource/location/texas-tx> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/multi-jurisdiction>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/legal-proceeding>,
@@ -36,7 +39,8 @@
         <https://w3id.org/caselinker/resource/agency/fbi>,
         <https://w3id.org/caselinker/resource/agency/usao>,
         <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/agency/north-port-police-department> ;
-    uco-core:object <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/person/offender/1> .
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/gen-ai> .
 
 <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/role/offender/1/has-role> a uco-core:Relationship ;
     rdfs:label "Relationship · role/offender/1/has-role" ;
@@ -71,9 +75,18 @@
     rdfs:label "North Port Police Department" ;
     uco-core:name "North Port Police Department" .
 
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
+
 <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/multi-jurisdiction> a cac-core:Event,
         cacontology-multi:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
+
+<https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/project-safe-childhood> a cac-core:Event,
         cacontology-multi:ProjectSafeChildhoodOperation ;
@@ -128,10 +141,11 @@
     dcterms:identifier "fips:48" ;
     uco-core:name "Texas" .
 
-<https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/possession> a cacontology:CSAMIncident,
-        cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    cacontology:severityLevel 3 .
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
+    rdfs:label "Gen AI" ;
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
 
 <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .
@@ -141,6 +155,5 @@
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/role/offender/1> a cacontology:OffenderRole ;
-    rdfs:label "Offender Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_ai_csam_2025_001/event/possession> .
+    rdfs:label "Offender Role · role/offender/1" .
 

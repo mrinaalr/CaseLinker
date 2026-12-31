@@ -1,0 +1,107 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
+    rdfs:label "Case doj_archives_2010_039" ;
+    dcterms:created "2026-12-30T23:59:40.302641"^^xsd:dateTime ;
+    dcterms:date "2010-01-19"^^xsd:date ;
+    dcterms:identifier "doj_archives_2010_039" ;
+    dcterms:modified "2026-12-30T23:59:40.302641"^^xsd:dateTime ;
+    dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/provenance> ;
+    dcterms:publisher "DOJ ARCHIVES" ;
+    dcterms:source <https://www.justice.gov/archive/usao/wvn/news/2010/January/greenleaf.html> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/pennsylvania-pa>,
+        <https://w3id.org/caselinker/resource/location/virginia-va>,
+        <https://w3id.org/caselinker/resource/location/west-virginia-wv>,
+        <https://w3id.org/caselinker/resource/location/wheeling-city-wv> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/event/multi-jurisdiction>,
+        <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/legal-proceeding> ;
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/icac>,
+        <https://w3id.org/caselinker/resource/agency/west-virginia-state-police-wv> ;
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/person/offender/1> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039/role/offender/1/has-role> a uco-core:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/icac> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "ICAC Task Force" ;
+    skos:altLabel "ICAC" ;
+    uco-core:name "ICAC Task Force" .
+
+<https://w3id.org/caselinker/resource/agency/west-virginia-state-police-wv> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:StateAgency ;
+    rdfs:label "West Virginia State Police" ;
+    uco-core:name "West Virginia State Police" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "transmitting obscene material to a minor via a computer from Pennsylvania to the" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039/event/multi-jurisdiction> a cac-core:Event,
+        cacontology-multi:MultiJurisdictionalInvestigation ;
+    rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    dcterms:coverage <https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-west-virginia> ;
+    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_archives_2010_039/charge/1> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/northern-district-of-west-virginia> a cacontology-multi:FederalJurisdiction ;
+    rdfs:label "Northern District of West Virginia" ;
+    cacontology-legal:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
+    uco-core:name "Northern District of West Virginia" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/united-states> a cacontology-multi:FederalJurisdiction ;
+    rdfs:label "United States" ;
+    uco-core:name "United States" .
+
+<https://w3id.org/caselinker/resource/location/pennsylvania-pa> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Pennsylvania" ;
+    dcterms:identifier "fips:42" ;
+    uco-core:name "Pennsylvania" .
+
+<https://w3id.org/caselinker/resource/location/virginia-va> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Virginia" ;
+    dcterms:identifier "fips:51" ;
+    uco-core:name "Virginia" .
+
+<https://w3id.org/caselinker/resource/location/west-virginia-wv> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "West Virginia" ;
+    dcterms:identifier "fips:54" ;
+    uco-core:name "West Virginia" .
+
+<https://w3id.org/caselinker/resource/location/wheeling-city-wv> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Wheeling city" ;
+    dcterms:identifier "fips:5486452" ;
+    skos:altLabel "Wheeling" ;
+    uco-core:name "Wheeling city" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2010_039/person/offender/1> a uco-identity:Person ;
+    rdfs:label "Person · person/offender/1" .
+

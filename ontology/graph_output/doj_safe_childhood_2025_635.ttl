@@ -1,5 +1,6 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -102,7 +103,8 @@
         <https://w3id.org/caselinker/resource/location/north-carolina-nc> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/distribution>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/legal-proceeding>,
@@ -141,9 +143,18 @@
     rdfs:label "possession of CSAM" ;
     skos:altLabel "possession of child pornography" .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/distribution> a cac-core:Event,
         cacontology-legal-outcomes:CSAM_Distribution ;
     rdfs:label "CSAM Distribution · event/distribution" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/project-safe-childhood> a cac-core:Event,
         cacontology-multi:ProjectSafeChildhoodOperation ;
@@ -207,39 +218,6 @@
     dcterms:identifier "fips:37" ;
     uco-core:name "North Carolina" .
 
-<https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
-    rdfs:label "internet" ;
-    cacontology-platforms:platformType "generic-tag" ;
-    uco-core:name "internet" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/admission/1> a cacontology-undercover:IncriminatingStatement ;
-    rdfs:label "law enforcement officers that he had been downloading and collecting CSAM for five to six years and that..." ;
-    dcterms:source <https://www.justice.gov/usao-wdnc/pr/pastor-sentenced-10-years-possession-and-receipt-child-sexual-abuse-material> ;
-    uco-core:description "law enforcement officers that he had been downloading and collecting child pornography for five to six years and that he viewed CSAM at the church while multi-tasking and completing church business" ;
-    uco-core:tag "harm_conduct",
-        "tech_use" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/possession> a cacontology:CSAMIncident,
-        cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    cacontology:severityLevel 3 ;
-    cacontology:usesChannel <https://w3id.org/caselinker/resource/platform/dropbox>,
-        <https://w3id.org/caselinker/resource/platform/gen-ai>,
-        <https://w3id.org/caselinker/resource/platform/telegram> .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/phase/sentenced> a cac-core:Phase,
-        cacontology-legal-outcomes:SentencingPhase ;
-    rdfs:label "Sentencing Phase · phase/sentenced" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/role/offender/1> a cacontology:OffenderRole ;
-    rdfs:label "Offender Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/event/possession> .
-
-<https://w3id.org/caselinker/resource/jurisdiction/western-district-of-north-carolina> a cacontology-multi:FederalJurisdiction ;
-    rdfs:label "Western District of North Carolina" ;
-    cacontology-legal:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
-    uco-core:name "Western District of North Carolina" .
-
 <https://w3id.org/caselinker/resource/platform/dropbox> a cac-core:DigitalSystemEntity,
         cacontology-platforms:FileHostingService ;
     rdfs:label "Dropbox" ;
@@ -251,10 +229,34 @@
     cacontology-platforms:platformType "generative-ai" ;
     uco-core:name "Gen AI" .
 
+<https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
+    rdfs:label "internet" ;
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "internet" .
+
 <https://w3id.org/caselinker/resource/platform/telegram> a cac-core:DigitalSystemEntity,
         cacontology-platforms:MessagingService ;
     rdfs:label "Telegram" ;
     uco-core:name "Telegram" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/admission/1> a cacontology-undercover:IncriminatingStatement ;
+    rdfs:label "law enforcement officers that he had been downloading and collecting CSAM for five to six years and that..." ;
+    dcterms:source <https://www.justice.gov/usao-wdnc/pr/pastor-sentenced-10-years-possession-and-receipt-child-sexual-abuse-material> ;
+    uco-core:description "law enforcement officers that he had been downloading and collecting child pornography for five to six years and that he viewed CSAM at the church while multi-tasking and completing church business" ;
+    uco-core:tag "harm_conduct",
+        "tech_use" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/phase/sentenced> a cac-core:Phase,
+        cacontology-legal-outcomes:SentencingPhase ;
+    rdfs:label "Sentencing Phase · phase/sentenced" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/role/offender/1> a cacontology:OffenderRole ;
+    rdfs:label "Offender Role · role/offender/1" .
+
+<https://w3id.org/caselinker/resource/jurisdiction/western-district-of-north-carolina> a cacontology-multi:FederalJurisdiction ;
+    rdfs:label "Western District of North Carolina" ;
+    cacontology-legal:parentJurisdiction <https://w3id.org/caselinker/resource/jurisdiction/united-states> ;
+    uco-core:name "Western District of North Carolina" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_635/person/offender/1> a uco-identity:Person ;
     rdfs:label "Person · person/offender/1" .

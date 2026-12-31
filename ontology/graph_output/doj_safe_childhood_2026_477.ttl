@@ -1,5 +1,6 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-custodial: <https://cacontology.projectvic.org/custodial#> .
 @prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
@@ -28,7 +29,8 @@
         <https://w3id.org/caselinker/resource/location/utah-ut> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/multi-jurisdiction>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/legal-proceeding>,
@@ -40,6 +42,7 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/agency/santa-clara-ivins-police-department>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/agency/santa-claraivins-police-department> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/gen-ai>,
         <https://w3id.org/caselinker/resource/platform/internet> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/assessment/semantic/exploitive-positions> a cac-core:AssessmentResult ;
@@ -101,9 +104,18 @@
     rdfs:label "possession of CSAM" ;
     skos:altLabel "possession of child pornography" .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/multi-jurisdiction> a cac-core:Event,
         cacontology-multi:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/project-safe-childhood> a cac-core:Event,
         cacontology-multi:ProjectSafeChildhoodOperation ;
@@ -150,23 +162,23 @@
     dcterms:identifier "fips:49" ;
     uco-core:name "Utah" .
 
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
+    rdfs:label "Gen AI" ;
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
+
 <https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;
     cacontology-platforms:platformType "generic-tag" ;
     uco-core:name "internet" .
-
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/possession> a cacontology:CSAMIncident,
-        cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    cacontology:severityLevel 3 .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/phase/sentenced> a cac-core:Phase,
         cacontology-legal-outcomes:SentencingPhase ;
     rdfs:label "Sentencing Phase · phase/sentenced" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/role/offender/1> a cacontology:OffenderRole ;
-    rdfs:label "Offender Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_477/event/possession> .
+    rdfs:label "Offender Role · role/offender/1" .
 
 <https://w3id.org/caselinker/resource/jurisdiction/district-of-utah> a cacontology-multi:FederalJurisdiction ;
     rdfs:label "District of Utah" ;
