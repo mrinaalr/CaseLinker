@@ -410,6 +410,7 @@ def main() -> None:
                 "byline": pub_date.strftime("%B %d, %Y") if pub_date else "",
                 "pub_date": pub_date.isoformat() if pub_date else None,
                 "body": body,
+                "files": resolve_press_urls.attached_files(rec),
                 "agency": agency,
                 "district": district,
                 "uuid": uid,
