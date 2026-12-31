@@ -147,7 +147,9 @@ async def _app_lifespan(application: FastAPI):
         await cm.__aexit__(None, None, None)
 
 
-app = FastAPI(title="CaseLinker API", lifespan=_app_lifespan)
+from caselinker import get_version as _caselinker_version  # noqa: E402
+
+app = FastAPI(title="CaseLinker API", version=_caselinker_version(), lifespan=_app_lifespan)
 
 
 class _RecordConnectionPeer:
@@ -4071,7 +4073,7 @@ async def automated_analysis_endpoint(request: Request, scope: CorpusScope = Que
 @app.get("/api")
 def api_root():
     """API root endpoint"""
-    return {"message": "CaseLinker API", "version": "1.0"}
+    return {"message": "CaseLinker API", "version": _caselinker_version()}
 
 
 @app.get("/healthz")

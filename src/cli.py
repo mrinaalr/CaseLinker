@@ -5,15 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from importlib.metadata import PackageNotFoundError, version
+from caselinker import get_version as _version
 from pathlib import Path
 
-
-def _version() -> str:
-    try:
-        return version("caselinker")
-    except PackageNotFoundError:
-        return "(not installed)"
 
 
 def build_parser() -> argparse.ArgumentParser:
