@@ -54,7 +54,7 @@ Live: [Search](https://caselinker.up.railway.app/search) · [Analysis](https://c
 
 ### Partition order (default)
 
-Implemented in `src/Storage Layer/facet_tree.py` as `DEFAULT_FACET_ORDER` (Topic → Severity → Platform → Inv. type → Source → Agency → Prosecution outcome → Location → Severity phrase → Perp admission → Date range / era, …). Counts use **any-tag** semantics: a case with multiple topics can appear under each matching branch for membership/count.
+Implemented in `src/storage/facet_tree.py` as `DEFAULT_FACET_ORDER` (Topic → Severity → Platform → Inv. type → Source → Agency → Prosecution outcome → Location → Severity phrase → Perp admission → Date range / era, …). Counts use **any-tag** semantics: a case with multiple topics can appear under each matching branch for membership/count.
 
 ### HTTP APIs
 
