@@ -68,6 +68,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--workers", type=int, default=default_workers(),
                         help="processes that read the graphs (default here: %(default)s, from the cores and memory)")
     parser.add_argument("--chunk-lines", type=int, default=500_000, help="quads per bulk POST")
+    parser.add_argument("--pause", type=float, default=8.0,
+                        help="seconds to wait after each POST, so the store can merge its files before the next (default: %(default)s)")
     return parser.parse_args(argv)
 
 
@@ -142,7 +144,7 @@ def main(argv=None) -> int:
         return 0
     paths = [args.output, *args.extra_nq, *([pacer_nq] if pacer_nq else [])]
     print(f"Bulk-loading {', '.join(p.name for p in paths)} → {args.oxigraph_url.rstrip('/')}/store", flush=True)
-    loaded = graph_load(args.oxigraph_url, paths, chunk_lines=args.chunk_lines)
+    loaded = graph_load(args.oxigraph_url, paths, chunk_lines=args.chunk_lines, pause_s=args.pause)
     print(f"Oxigraph store loaded: {loaded['store_quads']} quads.", flush=True)
     if args.verify:
         if manifest is None:
