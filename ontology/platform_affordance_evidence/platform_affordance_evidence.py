@@ -91,6 +91,16 @@ PLATFORM_TYPE: Dict[str, str] = {
     "PlayStation Network": "GamePlatform",
     "Craigslist": "ClassifiedsMarketplace",
     "Gen AI": "AIService",
+    # Named by the corpus since AfH 2.0
+    "Google Hangouts": "MessagingService",
+    "Viber": "MessagingService",
+    "Musical.ly": "SocialMediaPlatform",
+    "Google Photos": "FileHostingService",
+    "Freenet": "P2PService",
+    "Gigatribe": "P2PService",
+    "Chatstep": "AnonymousChatPlatform",
+    "LiveMe": "VideoStreamingPlatform",
+    "Backpage": "ClassifiedsMarketplace",
     "social media": "SocialMediaPlatform",
     "gaming": "GamePlatform",
     "email": "MessagingService",
@@ -99,6 +109,13 @@ PLATFORM_TYPE: Dict[str, str] = {
     "chat": "MessagingService",
     "other": "Unknown",
 }
+
+# Named platforms the corpus gained after AfH 2.0. The registry in afh_manifest/ stays as released,
+# so they are listed here and count as named on the current map only.
+NAMED_SINCE_AFH_2_0: frozenset = frozenset({
+    "Backpage", "Chatstep", "Freenet", "Gigatribe", "Google Hangouts",
+    "Google Photos", "LiveMe", "MeetMe", "Musical.ly", "Viber",
+})
 
 # Canonical label → substrings to search in case_text (lowercase).
 ALIASES: Dict[str, Tuple[str, ...]] = {
