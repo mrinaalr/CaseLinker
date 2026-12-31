@@ -2,15 +2,14 @@
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "caselinker.db"
 sys.path.insert(0, str(ROOT / "ontology" / "pipeline"))
 
 
-@pytest.mark.skipif(not DB.is_file(), reason="caselinker.db is local-only")
 def test_graph_dates_follow_the_year_corrections(tmp_path, monkeypatch):
+    from tests.corpus import skip_unless_cases
+    skip_unless_cases(DB, "ncmec_2022_506", "ncmec_2023_597")
     import caselinker.graphs.graph_generate as gg
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(gg, "_load_dotenv", lambda: None)
