@@ -201,6 +201,25 @@ def clean_doj_api_body(html_body: str) -> str:
     return "\n\n".join(blocks)
 
 
+_JUSTICE_FILE_RE = re.compile(r"""href=["'](?:https?://(?:www\.)?justice\.gov)?(/(?:[\w-]+/)*(?:media|file)/(\d+)/)""", re.I)
+
+
+def attached_files(record: dict) -> list[str]:
+    """Addresses of the files a release carries: its attachments, then justice.gov files linked in its text.
+
+    These are often the complaint, affidavit or indictment. Pictures are left out.
+    """
+    found: dict[str, str] = {}
+    attachments = record.get("attachment")
+    for item in attachments if isinstance(attachments, list) else []:
+        file = item.get("file") if isinstance(item, dict) else None
+        if isinstance(file, dict) and file.get("id") and "alt" not in item:
+            found[str(file["id"])] = f"https://www.justice.gov/media/{file['id']}/dl"
+    for path, file_id in _JUSTICE_FILE_RE.findall(record.get("body") or ""):
+        found.setdefault(file_id, f"https://www.justice.gov{path}dl")
+    return list(found.values())
+
+
 def _epoch_to_date(raw: str | int | None) -> date | None:
     if raw is None or raw == "":
         return None
@@ -232,6 +251,7 @@ def resolve_justice_gov_url(url: str) -> dict:
         "byline": pub_date.strftime("%B %d, %Y") if pub_date else "",
         "pub_date": pub_date.isoformat() if pub_date else None,
         "body": body,
+        "files": attached_files(rec),
         "agency": agency,
         "uuid": rec.get("uuid", ""),
     }

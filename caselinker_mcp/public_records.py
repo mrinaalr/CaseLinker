@@ -12,6 +12,7 @@ from typing import Any
 import httpx
 
 from caselinker.collector.pacer.recap_limits import limiter_for
+from caselinker.collector.resolve_press_urls import attached_files
 
 DOJ_API_URL = "https://www.justice.gov/api/v1/press_releases.json"
 COURTLISTENER_SEARCH = "https://www.courtlistener.com/api/rest/v4/search/"
@@ -104,6 +105,8 @@ async def search_doj_press_releases(
         "parameters[title]": title_term,
         "pagesize": pagesize,
         "page": page,
+        "sort": "date",
+        "direction": "DESC",
     }
     async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as client:
         resp = await client.get(DOJ_API_URL, params=params, headers=_doj_headers())
@@ -146,6 +149,7 @@ async def search_doj_press_releases(
                 "agency": item.get("component") or item.get("organization") or item.get("teaser"),
                 "body_preview": body[:800],
                 "body_chars": len(body),
+                "files": attached_files(item),
                 "mode": "resolved",
             }
         )
@@ -156,7 +160,7 @@ async def search_doj_press_releases(
         "title_term": title_term,
         "page": page,
         "pagesize": pagesize,
-        "api_result_count": payload.get("count") or payload.get("pager", {}).get("total_items"),
+        "api_result_count": int(((payload.get("metadata") or {}).get("resultset") or {}).get("count") or 0),
         "returned": len(records),
         "results": records,
         "note": (

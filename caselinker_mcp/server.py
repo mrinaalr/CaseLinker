@@ -1889,7 +1889,9 @@ async def search_doj_press_releases(
     """Search the public DOJ News API by title substring (free, no key).
 
     Use for press releases. Does not fetch justice.gov HTML (Akamai).
-    Returns API body text. Optional require_regex filters title+body.
+    Newest releases first; api_result_count is the total for the title term.
+    Returns API body text and, in `files`, the addresses of attached files, often
+    the complaint or indictment. Optional require_regex filters title+body.
     """
     try:
         from caselinker_mcp.public_records import search_doj_press_releases as _search
