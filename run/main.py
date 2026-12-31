@@ -31,6 +31,9 @@ from pathlib import Path
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+from html import escape as html_escape
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.exception_handlers import http_exception_handler as _default_http_exception_handler
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _RUN_DIR = Path(__file__).resolve().parent
@@ -174,6 +177,44 @@ app.add_middleware(_RecordConnectionPeer)
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# A mistyped page URL in a browser should show the menu and a way back, not raw JSON.
+# /api/* and any client that does not ask for HTML keep the existing JSON 404.
+_404_MENU = (
+    ("Home", "/"), ("Analysis", "/analysis"), ("Graph", "/patterns"),
+    ("Explore", "/explore"), ("State machines", "/lifecycle"),
+    ("Platform affordances", "/visualization"), ("Search", "/search"),
+    ("Audit", "/audit"), ("Sources", "/sources"), ("Under the hood", "/under-the-hood"),
+)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _http_exception_handler(request: Request, exc: StarletteHTTPException):
+    accept = request.headers.get("accept", "").lower()
+    if (
+        exc.status_code == 404
+        and "text/html" in accept
+        and not request.url.path.startswith("/api/")
+    ):
+        path_text = html_escape(request.url.path, quote=True)
+        links = "\n".join(
+            f'<li><a href="{html_escape(href, quote=True)}">{html_escape(label)}</a></li>'
+            for label, href in _404_MENU
+        )
+        body = (
+            "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            "<title>Page not found - CaseLinker</title>"
+            "<link rel=\"stylesheet\" href=\"/viz-assets/v4.css?v=4.1\">"
+            "</head><body><main class=\"home\">"
+            "<h1>Page not found</h1>"
+            f"<p>There is no page at <code>{path_text}</code>. Try Search to find your way back.</p>"
+            f"<nav><ul>{links}</ul></nav>"
+            "<p><a href=\"/search\">Go to Search</a></p>"
+            "</main></body></html>"
+        )
+        return HTMLResponse(content=body, status_code=404)
+    return await _default_http_exception_handler(request, exc)
 
 # CORS
 app.add_middleware(
