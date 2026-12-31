@@ -173,3 +173,10 @@ def test_each_label_with_cases_is_counted_by_one_card():
 def test_the_source_count_folds_two_doj_labels():
     assert count_family() == {"DOJ AI CSAM": "DOJ SAFE CHILDHOOD", "DOJ ARCHIVES": "DOJ CEOS"}
     assert len(page_cards()) == len(STORED) - 2 == 88
+
+
+def test_card_texts_are_neutral():
+    """The Sources page says "child exploitation". Only a link's address may hold an agency's own search words."""
+    for card in page_cards():
+        shown = [card["title"], card["about"], *(link["label"] for link in card["links"])]
+        assert not [text for text in shown if "sexual" in text.lower()]
