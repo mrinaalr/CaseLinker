@@ -133,8 +133,9 @@ def test_the_pdf_name_gives_the_source(label, pdf, prefix):
     assert find_source(label).id_prefix == prefix
 
 
-@pytest.mark.parametrize("label, pdf, prefix", [row for row in STORED if find_source(row[0]).split == "news"])
+@pytest.mark.parametrize("label, pdf, prefix", STORED)
 def test_two_releases_become_two_cases(label, pdf, prefix):
+    """Also for NCMEC, GBI, Texas AG, AZICAC and Idaho ICAC, whose first PDFs have layouts of their own."""
     cases = case_batching(TWO_RELEASES, org_name=label.lower(), source=label, source_file=pdf)
     ids = [f"{prefix}_2025_001", f"{prefix}_2026_001"]
     if label == "DOJ ARCHIVES":  # these ids take the year from the address, or 2008

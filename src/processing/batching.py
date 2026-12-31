@@ -133,6 +133,7 @@ def _dispatch_case_batching(text: str, org_name: str = "case", source: str = Non
     Split a PDF into cases with the splitter that ``data/sources.toml`` names for its source.
 
     Most sources are merged press releases and use ``news``: one case per ``Source: https://`` line.
+    A PDF from ``collector/build_press_pdf.py`` has that layout for every source.
     ``Other`` is split on "Case 1 : ... Case 2 : ..." markers, and so is a text without a known source
     that has them. Anything else is split by month like AZICAC.
 
@@ -157,7 +158,7 @@ def _dispatch_case_batching(text: str, org_name: str = "case", source: str = Non
         "texas": _batch_texas_ag_cases,
     }
     row = find_source(source)
-    if row is not None and row.split == "news":
+    if row is not None and (row.split == "news" or _COLLECTOR_HEADER_RE.search(text or "")):
         return _batch_merged_icac_news_cases(text, org_name, source_file, row.label.upper())
     if row is not None and row.split in splitters:
         return splitters[row.split](text, org_name, source_file)
@@ -170,6 +171,9 @@ def _dispatch_case_batching(text: str, org_name: str = "case", source: str = Non
         return _batch_external_cases(text, "other", source_file)
     return _batch_azicac_cases(text, org_name)
 
+
+# The two lines collector/build_press_pdf.py writes above every release.
+_COLLECTOR_HEADER_RE = re.compile(r"(?m)^\s*Publication date:\s*\d{4}-\d{2}-\d{2}\s*\n+\s*Source:\s*https?://")
 
 # "Case 1 : ... Case 2 : ..." delimited wire format (external/news/LinkedIn scrapes, etc.)
 _EXTERNAL_CASE_HEADER_RE = re.compile(
