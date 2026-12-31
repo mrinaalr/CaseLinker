@@ -329,7 +329,19 @@
   }
 
   /* ---------- verified query templates ---------- */
+  // A city named after a state is not that state, and no template searches by city.
+  var STATE_CITY = /\b(?:kansas|new york|oklahoma|iowa)\s+city\b/i;
+  function cityNote(q) {
+    var m = STATE_CITY.exec(q);
+    return m ? 'Read as ' + m[0].replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + '. This page can search states only.' : '';
+  }
   function build(q) {
+    var note = cityNote(q);
+    var t = template(q.replace(/\bwashington,?\s+d\.?\s?c\b\.?/gi, 'district of columbia').replace(new RegExp(STATE_CITY.source, 'gi'), ' '));
+    if (t && note) t.how += '. ' + note;
+    return t;
+  }
+  function template(q) {
     var lower = q.toLowerCase();
     var id = findCase(q), states = findStates(q), plats = findPlatforms(q);
     var district = findDistrict(lower);
@@ -337,7 +349,7 @@
     var state = (!district && states.length === 1) ? states[0] : null;
     var tip = /cyber\s?tip|tipline|ncmec report/.test(lower);
     var tipNeg = tip && clauseNegated(lower, /cyber\s?tips?|tipline|ncmec report/);
-    var stateNeg = state && clauseNegated(lower, new RegExp(state.name.replace(/ /g, '\\s+'), 'i'));
+    var stateNeg = state && clauseNegated(lower, new RegExp('\\b' + state.name.replace(/ /g, '\\s+') + '\\b', 'i'));
     var AG = { 'fbi': 'fbi', 'federal bureau of investigation': 'fbi', 'hsi': 'hsi', 'homeland security investigations': 'hsi', 'ncmec': 'ncmec', 'icac': 'icac', 'usao': 'usao', 'u.s. attorney': 'usao', 'marshals': 'usms', 'cbp': 'cbp', 'secret service': 'usss' };
     var ags = Object.keys(AG).filter(function (k) { return new RegExp('(^|[^a-z])' + k.replace(/\./g, '\\.') + '($|[^a-z])').test(lower); }).map(function (k) { return AG[k]; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     var count = /how many|count|number of/.test(lower);
@@ -539,7 +551,7 @@
       $('sparql').value = t.sparql; lastEvidenceCase = t.evidenceCase || null; lastKind = t.kind || null; lastField = t.field || null; lastCasesSparql = t.casesSparql || null; lastTemplate = t;
       return run();
     }
-    $('query-how').innerHTML = 'No template matched; asking the language model to write SPARQL. <span class="pill-src">Groq</span>';
+    $('query-how').innerHTML = 'No template matched; asking the language model to write SPARQL. ' + CL.esc(cityNote(q)) + ' <span class="pill-src">Groq</span>';
     $('sparql').value = ''; lastEvidenceCase = findCase(q); lastKind = 'llm'; lastCasesSparql = null; lastTemplate = null;
     status($('query-status'), '<span class="cl-spinner"></span> translating…');
     CL.fetch('/api/sparql/from-nl', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q + SCHEMA_HINT + scopeHint() }) })
