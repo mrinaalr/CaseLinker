@@ -28,12 +28,25 @@ function el() {
     addEventListener() {},
     classList: { add() {}, remove() {} },
     setAttribute() {},
+    querySelectorAll: () => [],
   };
 }
+const domReady = [];
 global.document = {
   getElementById: () => el(),
   createElement: () => el(),
-  addEventListener() {},
+  addEventListener(type, fn) {
+    if (type === "DOMContentLoaded") domReady.push(fn);
+  },
+};
+let facetResponse = () => Promise.reject(new Error("offline"));
+global.CL = {
+  qs: () => "",
+  fmt: (n) => String(n),
+  json(url) {
+    if (url === "/api/facet-distinct") return facetResponse();
+    return Promise.resolve(null);
+  },
 };
 
 eval(script);
@@ -144,4 +157,52 @@ if (!/generic tag only/.test(social) || !/SocialMediaPlatform/.test(social)) {
   throw new Error("social media no longer splits tag from named apps:\n" + social);
 }
 
-console.log("ask templates ok");
+(async () => {
+  // When /api/facet-distinct fails, existing platforms still work and unknown ones do not match.
+  for (const fn of domReady) fn();
+  await new Promise((r) => setImmediate(r));
+  const fallbackInternet = sparql("How many cases involve the internet");
+  if (!/platform\/internet/.test(fallbackInternet)) {
+    throw new Error("fallback lost hand-typed 'the internet':\n" + fallbackInternet);
+  }
+  const beforeApi = build("How many cases involve MeetMe?");
+  if (beforeApi) {
+    throw new Error("expected MeetMe not to match before API load");
+  }
+
+  // When /api/facet-distinct returns new platforms, they are understood without clobbering existing entries.
+  facetResponse = () =>
+    Promise.resolve({
+      facets: {
+        platforms_used: {
+          values: ["Google Photos", "Cash App", "MeetMe", "X"],
+        },
+      },
+    });
+  for (const fn of domReady) fn();
+  await new Promise((r) => setImmediate(r));
+
+  const meetme = sparql("How many cases involve MeetMe?");
+  if (!/platform\/meetme/.test(meetme)) {
+    throw new Error("API platform MeetMe did not match platform/meetme:\n" + meetme);
+  }
+  const gphotos = sparql("How many cases involve Google Photos?");
+  if (!/platform\/google-photos/.test(gphotos)) {
+    throw new Error("API platform Google Photos did not match platform/google-photos:\n" + gphotos);
+  }
+  const cashapp = sparql("How many cases involve Cash App?");
+  if (!/platform\/cash-app/.test(cashapp)) {
+    throw new Error("API platform Cash App did not match platform/cash-app:\n" + cashapp);
+  }
+  if (build("How many cases involve X?")) {
+    throw new Error("API response overwrote existing null mapping for X");
+  }
+  if (!/platform\/internet/.test(sparql("How many cases involve the internet"))) {
+    throw new Error("API response lost hand-typed 'the internet'");
+  }
+
+  console.log("ask templates ok");
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
