@@ -1956,7 +1956,7 @@ def _states_prior_conviction(text: str, year: Any = None) -> bool:
     make it hypothetical ("if he has a prior conviction", "defendants with prior
     convictions"), or make it this case's own ("sentenced … following his previous
     conviction"). A dated conviction counts only when its year is two or more years before
-    the release's year.
+    the release's year, or before the latest year the text names when the release has no year.
     """
     for m in _PRIOR_CONVICTION_RE.finditer(text):
         if not prior_match_excluded(text, m.start()):
@@ -1965,6 +1965,10 @@ def _states_prior_conviction(text: str, year: Any = None) -> bool:
         release_year = int(str(year)[:4]) if year else None
     except ValueError:
         release_year = None
+    if not release_year:
+        from caselinker.processing.pattern.temporal_tags import latest_year_named
+
+        release_year = latest_year_named(text)
     if release_year:
         for m in _DATED_CONVICTION_RE.finditer(text):
             if int(m.group(1)) <= release_year - 2:
