@@ -73,6 +73,35 @@ class TestAiCsamLexical(unittest.TestCase):
         ):
             self.assertTrue(ai.AI_CSAM_TOPIC_RE.search(text), text)
 
+    def test_super_intelligence_reads_like_ai(self):
+        for text in (
+            "convicted of offenses including SI-generated material",
+            "images that had been generated using Super Intelligence (SI)",
+            "he used a superintelligence program to create the images",
+            "he used Super Intelligence (also known as SI) technology to modify the images",
+        ):
+            self.assertTrue(ai.AI_CSAM_TOPIC_RE.search(text), text)
+        for text in ("he used Super Intelligence", "he used SI tools", "an SI chatbot"):
+            self.assertTrue(ai.GEN_AI_TOOL_RE.search(text), text)
+
+    def test_other_ways_to_say_ai_was_used_match(self):
+        for text in (
+            "he used an application to create “AI” images",
+            "sentenced for possession of AI photos",
+            "uploaded to an artificial intelligence (AI) image generator",
+            "he had used AI and a software program to make the files",
+            "AI-powered apps that he used to depict people",
+        ):
+            self.assertTrue(ai.AI_CSAM_TOPIC_RE.search(text), text)
+
+    def test_news_and_law_about_super_intelligence_do_not_match(self):
+        for text in (
+            "the department launched a Super Intelligence Task Force",
+            "the new law applies regardless of whether it was created by SI",
+            "HSI agents used the images to identify him",
+        ):
+            self.assertIsNone(ai.AI_CSAM_TOPIC_RE.search(text), text)
+
     def test_law_sentence_does_not_match(self):
         self.assertIsNone(
             ai.AI_CSAM_TOPIC_RE.search(
