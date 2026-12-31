@@ -2146,6 +2146,29 @@ _AGENCY_SOCIAL_FOOTER_RES: List[re.Pattern] = [
     # USMS: "You can also follow the latest news and updates about the U.S. Marshals Service
     # on Facebook and X (formerly Twitter); @USMarshalsHQ".
     re.compile(rf"\bfollow\s+the\s+latest\s+news\b{_SENT}{{0,250}}?@\w+", re.IGNORECASE),
+    # "... is available online at Twitter: @OFFICE" (doj_safe_childhood_2022_619, _2021_135).
+    re.compile(
+        rf"\b(?:is|are)\s+available\s+online\s+at\s+{_FOOTER_BRANDS}\b\s*:?\s*@\w+{_SENT}{{0,200}}",
+        re.IGNORECASE,
+    ),
+    # "available on the Attorney General's Twitter page" (ohio_ag_2020_003).
+    # Keep the office phrase capitalized so "available on the defendant's Twitter page" survives.
+    re.compile(
+        rf"\b(?i:available\s+on\s+the)\s+(?:(?:U\.S\.\s+)?[A-Z][A-Za-z.'\u2019-]*\s+){{1,6}}"
+        rf"(?i:{_FOOTER_BRANDS})\s+(?i:page|account|feed|channel|profile)\b"
+    ),
+    # "1. Download video 2. Watch on YouTube" (qps_2024_001).
+    re.compile(
+        r"\b\d+\.\s*Download\s+video[\s.,;:|/-]+\d+\.\s*Watch\s+on\s+YouTube\b",
+        re.IGNORECASE,
+    ),
+    # "Follow the Director ... on Twitter at OFFICE" with no "@" (cbp_2026_052).
+    # Requires capitalized lead-in and capitalized handle token so offender requests survive.
+    re.compile(
+        rf"\bFollow\s+(?:the\s+)?(?=[A-Z]){_SENT_LINE}{{0,120}}?\bon\s+{_FOOTER_BRANDS}\s+at\s+"
+        rf"(?=[A-Z0-9_@])[A-Za-z0-9_@.]+"
+        rf"(?:[ \t]*,[ \t]*(?:and\s+)?on\s+{_FOOTER_BRANDS}\s+at\s+[A-Za-z0-9_@.]+)*"
+    ),
 ]
 
 
