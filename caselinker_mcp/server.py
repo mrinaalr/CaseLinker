@@ -584,7 +584,8 @@ async def get_sentencing_stats(case_ids: list[str], by_jurisdiction: bool = True
     has no sentencing context, or is a plea term, recommendation, what the law provides, an
     earlier sentence, restitution or a payment), multi_defendant_suspected,
     split_or_suspended_term, multiple_terms_ambiguous (several imposed terms that differ
-    twofold or more), indeterminate_term, statutory_max (exposure or statutory fine
+    twofold or more), indeterminate_term (no one fixed length, as in "10 to 20 years" or
+    "25 years to life"; left out of the averages), statutory_max (exposure or statutory fine
     only), pending (pre-sentence booking_status, heuristic) or no_sentence. Returns n_used, n_dropped, the
     count per drop reason, custodial_months {n, median, mean, min, max}, per-case results
     and interpretation_kind "imposed_sentence_summary". With by_jurisdiction (default) each

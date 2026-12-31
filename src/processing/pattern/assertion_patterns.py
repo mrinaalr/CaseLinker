@@ -560,9 +560,21 @@ def sentence_assertions(text: str) -> List[Dict]:
     surf = sg.normalize_surface(text)
     out: List[Dict] = []
     covered: List[Tuple[int, int]] = []
-    candidates = [(m.start(), m.end(), "duration") for m in sg.DURATION_RE.finditer(surf)]
+    # "10-to-life" names no unit, so it counts only where the clause says what it is.
+    open_ended = [
+        m.span() for m in sg.OPEN_LIFE_RE.finditer(surf) if m.group("unit") or sg.sentence_kind(text, *m.span()) != "unknown"
+    ]
+    candidates = [(s, e, "open_life") for s, e in open_ended]
+    candidates += [
+        (m.start(), m.end(), "duration") for m in sg.DURATION_RE.finditer(surf)
+        if not any(m.start() < e and m.end() > s for s, e in open_ended)
+    ]
     candidates += [(m.start(), m.end(), "amount") for m in sg.MONEY_RE.finditer(surf)]
-    candidates += [(m.start(), m.end(), "life") for m in sg.LIFE_RE.finditer(surf)]
+    # "sentenced to 25 years to life" is also a life match, and it starts earlier. The term with its number wins.
+    candidates += [
+        (m.start(), m.end(), "life") for m in sg.LIFE_RE.finditer(surf)
+        if not any(m.start() < e and m.end() > s for s, e in open_ended)
+    ]
     for s, e, kind in sorted(candidates):
         if any(s < ce and e > cs for cs, ce in covered):
             continue

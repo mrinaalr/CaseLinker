@@ -53,6 +53,7 @@ CASES = {
     "list_form": ("He was sentenced to 360 and 24 months.", "sentenced", _res(imposed=["360 and 24 months"]), ["360 and 24 months"]),
     "life": ("He was sentenced to life in prison.", "sentenced", _res(imposed=["sentenced to life"]), ["sentenced to life"]),
     "to_life": ("He was sentenced to three years to life.", "sentenced", _res(imposed=["three years to life"]), ["three years to life"]),
+    "ten_to_life": ("The judge imposed a 10-to-life sentence.", "sentenced", _res(imposed=["10-to-life"]), ["10-to-life"]),
     "probation": ("He was sentenced to five years of probation.", "sentenced", _res(probation=["five years"]),
                   [("probation", "five years")]),
     "exposure": ("He faces up to 30 years in prison.", "charged", _res(exposure=["30 years"]), []),
@@ -148,6 +149,7 @@ def test_each_case_gets_one_outcome_or_drop_reason(db):
         "list_form": "custodial",
         "life": "life",
         "to_life": "indeterminate_term",
+        "ten_to_life": "indeterminate_term",
         "probation": "non_custodial",
         "exposure": "statutory_max",
         "pending": "pending",
@@ -181,9 +183,9 @@ def test_each_case_gets_one_outcome_or_drop_reason(db):
         "convicted_in_year": "doubtful_imposed_context",
         "missing_id": "not_found",
     }
-    assert out["n_requested"] == 37
+    assert out["n_requested"] == 38
     assert out["n_used"] == 12
-    assert out["n_dropped"] == 25
+    assert out["n_dropped"] == 26
     assert out["dropped"]["kind_unknown"] == 3
     assert out["kind_unknown_detail"] == {"unlabelled_span": 1, "review_status": 1, "no_current_resolution": 1}
     assert out["dropped"]["statutory_max"] == 2 and out["dropped"]["pending"] == 1
@@ -193,6 +195,7 @@ def test_each_case_gets_one_outcome_or_drop_reason(db):
     assert out["dropped"]["split_or_suspended_term"] == 2 and out["dropped"]["multiple_terms_ambiguous"] == 1
     assert out["interpretation_kind"] == "imposed_sentence_summary"
     assert "not a validated disparity" in out["interpretation_note"]
+    assert "25 years to life" in out["interpretation_note"]
 
 
 def test_aggregation_is_longest_single_term_and_lists_are_not_ranges(db):

@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from caselinker.linkage.districts import resolve_district
+from caselinker.processing.field_assertions.span_gate import OPEN_LIFE_RE
 
 WINDOW_DAYS = 36 * 30
 SPLIT_VERSION = "sha256-even-train-v1"
@@ -158,12 +159,14 @@ def charge_families(texts: Iterable[str]) -> frozenset:
 
 
 def sentence_months(texts: Iterable[str]) -> frozenset:
+    texts = list(texts)
     blob = " ".join(texts)
     if not blob.strip():
         return frozenset()
     found = {int(m.group(1)) for m in _MONTHS.finditer(blob)}
     found.update(int(m.group(1)) * 12 for m in _YEARS.finditer(blob))
-    if _LIFE.search(blob):
+    # "25 years to life" is compared by its 25 years. Each text by itself: "20 years" and "to life" are two terms.
+    if any(_LIFE.search(OPEN_LIFE_RE.sub(" ", text)) for text in texts):
         found.add(_LIFE_MONTHS)
     return frozenset(found)
 

@@ -682,7 +682,7 @@ def _shaped_spans(amod: Any, text: str, field: str) -> List[Tuple[int, int]]:
     if field == "age":
         return [(s, e) for s, e, _age, _shape in amod.patterns.age_mentions(text)]
     if field == "sentence":
-        return [m.span() for m in amod.sg.DURATION_RE.finditer(text)]
+        return amod.sg.term_spans(text)
     if field == "investigation_type":
         return [m.span() for m in amod.patterns._TIP_TOKEN_RE.finditer(text)]
     return []

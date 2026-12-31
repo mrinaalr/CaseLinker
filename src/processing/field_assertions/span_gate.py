@@ -494,6 +494,14 @@ LIFE_RE = re.compile(
     r"|\bup\s+to\s+life\b|\byears\s+to\s+life\b|\bsentenced\s+(?:\w+\s+){0,3}?to\s+life\b",
     re.IGNORECASE,
 )
+# "25 years to life", "25-years-to-life", "10-to-life", "20½ years to life": a minimum in years or months, and life as the
+# end. One term, so the number alone ("25 years") is not it. Without a unit it needs its hyphens: "sentenced the two to life".
+OPEN_LIFE_RE = re.compile(
+    rf"(?<![\d.,/$])\b(?P<n>{NUMBER_RE})(?P<half>\s?½|[\s-]+and[\s-]+(?:a[\s-]+)?half)?"
+    rf"(?:[\s-]*(?P<unit>years?|yrs?|months?)\b(?:,?\s+(?:and\s+)?(?P<n2>{NUMBER_RE})\s*-?\s*months?\b)?"
+    r"[\s-]*\bto[\s-]+life|\s?-\s?to\s?-\s?life)\b",
+    re.IGNORECASE,
+)
 MONEY_RE = re.compile(
     r"\$\s?\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?(?:-thousand(?:-dollars)?)?",
     re.IGNORECASE,
@@ -503,11 +511,14 @@ _UNIT_MONTHS = {"year": 12, "yr": 12, "month": 1, "week": 0, "day": 0}
 
 
 def duration_months(match: re.Match) -> Optional[float]:
-    """Months for a DURATION_RE match (upper bound of ranges); weeks/days → fractional months."""
+    """Months for a DURATION_RE match (upper bound of ranges); weeks/days → fractional months.
+
+    For an OPEN_LIFE_RE match, the minimum. "10-to-life" names no unit and means years.
+    """
     n = parse_number(match.group("n"))
     if n is None:
         return None
-    unit = match.group("unit").lower().rstrip("s")
+    unit = (match.group("unit") or "years").lower().rstrip("s")
     if unit in ("week", "day"):
         return round(n / (4.345 if unit == "week" else 30.44), 2)
     months = n * _UNIT_MONTHS[unit]
@@ -516,6 +527,13 @@ def duration_months(match: re.Match) -> Optional[float]:
     if match.group("n2") and unit in ("year", "yr"):
         months += parse_number(match.group("n2")) or 0
     return months
+
+
+def term_spans(text: str) -> List[Tuple[int, int]]:
+    """Every duration in normalized text, with "25 years to life" as one span."""
+    open_ended = [m.span() for m in OPEN_LIFE_RE.finditer(text)]
+    closed = [m.span() for m in DURATION_RE.finditer(text)]
+    return sorted(open_ended + [(s, e) for s, e in closed if not any(s < oe and e > os for os, oe in open_ended)])
 
 
 def money_value(token: str) -> Optional[float]:
@@ -720,6 +738,9 @@ def sentence_support(text: str, start: Optional[int], end: Optional[int]) -> Tup
             return False, "unparseable_duration", {}
         info = {"months": months, "approx": bool(m.group("approx")), "range_low": m.group("low") is not None}
         return True, "duration", info
+    m = OPEN_LIFE_RE.fullmatch(span.strip())
+    if m:
+        return True, "open_life", {"months": duration_months(m), "to_life": True}
     if LIFE_RE.fullmatch(span.strip()) or span.strip().lower() in ("life", "lifetime"):
         return True, "life", {"months": None, "life": True}
     if MONEY_RE.fullmatch(span.strip()):
@@ -734,7 +755,7 @@ def canonical_sentence_span(text: str, start: int, end: int) -> Optional[Tuple[i
     """Narrow an asserted span to its single duration / amount / life token."""
     chunk = text[start:end]
     norm = normalize_surface(chunk)
-    hits = [(m.start(), m.end()) for m in DURATION_RE.finditer(norm)]
+    hits = term_spans(norm)
     hits += [(m.start(), m.end()) for m in MONEY_RE.finditer(norm)]
     if not hits:
         hits = [(m.start(), m.end()) for m in LIFE_RE.finditer(norm)]
