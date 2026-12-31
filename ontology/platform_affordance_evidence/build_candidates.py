@@ -71,6 +71,16 @@ PLATFORM_TYPE = {
     "PlayStation Network": "GamePlatform",
     "Craigslist": "ClassifiedsMarketplace",
     "Gen AI": "AIService",
+    # Named by the corpus since AfH 2.0
+    "Google Hangouts": "MessagingService",
+    "Viber": "MessagingService",
+    "Musical.ly": "SocialMediaPlatform",
+    "Google Photos": "FileHostingService",
+    "Freenet": "P2PService",
+    "Gigatribe": "P2PService",
+    "Chatstep": "AnonymousChatPlatform",
+    "LiveMe": "VideoStreamingPlatform",
+    "Backpage": "ClassifiedsMarketplace",
     # Broad labels — keep but flag as generic
     "social media": "SocialMediaPlatform",
     "gaming": "GamePlatform",

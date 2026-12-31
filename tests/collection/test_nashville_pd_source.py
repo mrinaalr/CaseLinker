@@ -14,6 +14,7 @@ for sub in ("src/ingestion", "src/processing"):
 from caselinker.processing.batching import case_batching  # noqa: E402
 from caselinker.ingestion.ingestion import detect_source_from_content  # noqa: E402
 from caselinker.processing.location_grounding import SOURCE_TO_STATE  # noqa: E402
+from caselinker.sources import page_cards  # noqa: E402
 
 GROK = "https://www.nashville.gov/departments/police/news/man-charged-using-grok-ai-generate-child-sex-abuse-images"
 DISCORD = (
@@ -64,5 +65,5 @@ def test_nashville_cases_ground_to_tennessee():
 
 
 def test_sources_page_lists_the_agency():
-    html = (ROOT / "visualization" / "sources.html").read_text(encoding="utf-8")
-    assert "['Metropolitan Nashville Police Department', ['NASHVILLE PD']]" in html
+    card = next(card for card in page_cards() if "NASHVILLE PD" in card["labels"])
+    assert card["title"].startswith("Metropolitan Nashville Police Department")

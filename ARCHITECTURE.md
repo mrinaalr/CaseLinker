@@ -4,10 +4,10 @@
 
 | At a glance | |
 |---|---|
-| Corpus | **14,564** case reports from **76** public sources, 2002–2026: ICAC task forces, state attorneys general, state police, NCMEC, DOJ, federal and international agencies |
-| Court cases | **446** federal prosecutions read from 1,053 PACER and RECAP filings, **372** of them linked to the press release about the same case ([5. Court filings](#court-filings)) |
-| Extracted | **352,389** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
-| Graphs | 14,564 press and 446 court case graphs, a provenance graph for each, 82 PACER graphs for the 30 AfH cases, and the pacer-v2 release graph: **30,102** named graphs, about **9.8 million** quads |
+| Corpus | **18,354** case reports from **89** public sources, 2002–2026: ICAC task forces, state attorneys general, state police, NCMEC, DOJ, federal and international agencies |
+| Court cases | **1243** federal prosecutions read from 2,233 PACER and RECAP filings, **543** of them linked to the press release about the same case ([5. Court filings](#court-filings)) |
+| Extracted | **460,142** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
+| Graphs | 18,354 press and 1243 court case graphs, a provenance graph for each, 82 PACER graphs for the 30 AfH cases, and the pacer-v2 release graph: **39,276** named graphs, about **13.2 million** quads |
 | Lifecycles | Federal court records coded as evidence, read as documented trajectories; a separate theory layer implements the AfH transition-system model they can be checked against |
 | Analysis | Platform harm (Q1 affordance → misuse → harm evidence), similarity clusters and automated insights, rule and model triage, 11-dimension facet cohorts |
 | Agents | 65 MCP tools locally, 49 hosted, over stdio, SSE and Streamable HTTP |
@@ -178,7 +178,7 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 - Kind: [`document_kinds`](src/processing/document_kinds/__init__.py) asks the file name, then the first page. A court filing takes the [court route](#court-filings); every other file is a press release and is read as before.
 - Text: PyMuPDF first; pdfplumber when PyMuPDF returns under 50 characters.
-- Source: `detect_source_from_content` from filename and content cues (AZICAC, NCMEC, state AG, DOJ, international feeds).
+- Source: `detect_source_from_content` from filename and content cues, with one entry per source in `data/sources.toml` (AZICAC, NCMEC, state AG, DOJ, international feeds).
 - International feeds: [`international_text.py`](src/ingestion/international_text.py) translates Portuguese locally with a CTranslate2 model under `models/`; English feeds pass through. No translation API is ever called.
 
 **Batching** ([`src/processing/batching.py`](src/processing/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/processing/source_url_continuations.py).

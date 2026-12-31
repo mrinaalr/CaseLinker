@@ -1,5 +1,6 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-hotlines: <https://cacontology.projectvic.org/hotlines#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -94,7 +95,8 @@
         <https://w3id.org/caselinker/resource/location/tulsa-city-ok> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/phase/sentenced> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/phase/sentenced> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/distribution>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/distribution>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/hands-on>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/project-safe-childhood>,
@@ -114,6 +116,7 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/admission/3>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/cybertip>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/gen-ai>,
         <https://w3id.org/caselinker/resource/platform/internet> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/agency/mannford-police-department> a cac-core:OrganizationLikeEntity,
@@ -130,6 +133,11 @@
     rdfs:label "CyberTipline report" ;
     cacontology-hotlines:receivedBy <https://w3id.org/caselinker/resource/agency/ncmec> ;
     uco-core:name "observe" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2025_218/event/distribution> a cac-core:Event,
         cacontology-legal-outcomes:CSAM_Distribution ;
@@ -194,6 +202,12 @@
     dcterms:identifier "fips:4075000" ;
     skos:altLabel "Tulsa" ;
     uco-core:name "Tulsa city" .
+
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
+    rdfs:label "Gen AI" ;
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
 
 <https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;

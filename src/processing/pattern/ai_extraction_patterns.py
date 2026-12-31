@@ -8,44 +8,50 @@ from __future__ import annotations
 
 import re
 
+# Since Executive Order 14434 (September 29, 2026) federal releases write "Super Intelligence"
+# or "SI" for "Artificial Intelligence" or "AI". `[as]i` below reads both short forms.
+
 # AI-CSAM offense product (case_topics: ai_csam)
 # Lexical only — do not promote from embedding scores alone (see merge_processing).
 AI_CSAM_TOPIC_RE = re.compile(
     r"""
-    \bai[- ]generated\b
-    | \bai\s+created\b
-    | \bai\s*[-\s]?created\b
+    \b[as]i[- ]generated\b
+    | \b[as]i\s+created\b
+    | \b[as]i\s*[-\s]?created\b
     | \bartificially[- ]generated\b
     | \bartificially\s+generated\b
     | \bsynthetic\s+(?:csam|child\s+porn|child\s+sexual|image|media|material|porn|imagery|exploitative)\b
     | \bdeepfake
-    | \bai\s+csam\b
-    | \b(?:using|used|use|utiliz\w+)\s+(?:ai|artificial\s+intelligence(?:\s*\(ai\))?)\s+to\s+(?:morph|manipulat|merge|turn|transform|alter)\w*
-    | \b(?:artificial\s+intelligence(?:\s*\(ai\))?|ai)[-\s]+morph(?:ed|ing)\b
-    | \bartificial\s+intelligence\b(?:(?!\beasier\b)[^.]){0,60}\bto\s+(?:creat|generat|produc|manufactur)\w*
-    | \bartificial\s+intelligence\b[^.]{0,60}\b(?:created|generated|produced|manufactured)\b
-    | \b(?:created|generated|produced|manufactured)\b[^.]{0,100}\b(?:using|with|by|via|through)\s+(?:generative\s+)?artificial\s+intelligence\b
-    | \b(?:creat|generat|manufactur)\w*[^.]{0,100}\bartificial\s+intelligence\b
-    | \bimages?\s+(?:and\s+videos?\s+)?(?:were\s+|was\s+)?(?:created|generated|produced|made)\s+(?:using|through|with)\s+artificial\s+intelligence\b
-    | \bartificial\s+intelligence\s*[\(\s,]*\s*ai\s*[\)\s,]*(?:(?!\beasier\b)[^.]){0,40}\bto\s+(?:creat|generat|produc|manufactur)\w*
-    | \b(?:possess|possession|possessed|distribut|receiv|trading|collect|manufactur|produc|creat|generat)\w*[^.]{0,80}\bai[- ]generated\b
+    | \b[as]i\s+csam\b
+    | \b(?:using|used|use|utiliz\w+)\s+(?:[as]i|(?:artificial|super)[-\s]*intelligence(?:\s*\([as]i\))?)\s+to\s+(?:morph|manipulat|merge|turn|transform|alter)\w*
+    | \b(?:(?:artificial|super)[-\s]*intelligence(?:\s*\([as]i\))?|[as]i)[-\s]+morph(?:ed|ing)\b
+    | \b(?:artificial|super)[-\s]*intelligence\b(?:(?!\beasier\b)[^.]){0,60}\bto\s+(?:creat|generat|produc|manufactur)\w*
+    | \b(?:artificial|super)[-\s]*intelligence\b[^.]{0,60}\b(?:created|generated|produced|manufactured)\b
+    | \b(?:created|generated|produced|manufactured)\b[^.]{0,100}\b(?:using|with|by|via|through)\s+(?:generative\s+)?(?:artificial|super)[-\s]*intelligence\b
+    | \b(?:creat|generat|manufactur)\w*[^.]{0,100}\b(?:artificial|super)[-\s]*intelligence\b
+    | \bimages?\s+(?:and\s+videos?\s+)?(?:were\s+|was\s+)?(?:created|generated|produced|made)\s+(?:using|through|with)\s+(?:artificial|super)[-\s]*intelligence\b
+    | \b(?:artificial|super)[-\s]*intelligence\s*[\(\s,]*\s*[as]i\s*[\)\s,]*(?:(?!\beasier\b)[^.]){0,40}\bto\s+(?:creat|generat|produc|manufactur)\w*
+    | \b(?:possess|possession|possessed|distribut|receiv|trading|collect|manufactur|produc|creat|generat)\w*[^.]{0,80}\b[as]i[- ]generated\b
     | \b(?:possess|possession|possessed|distribut|receiv|trading|collect)\w*[^.]{0,80}\bartificially[- ]generated\b
-    | \bai[- ]generated\b[^.]{0,80}\b(?:possess|possession|possessed|distribut|child|minor|csam|pornograph|sexual|exploit|depict)\w*
+    | \b[as]i[- ]generated\b[^.]{0,80}\b(?:possess|possession|possessed|distribut|child|minor|csam|pornograph|sexual|exploit|depict)\w*
     | \bartificially[- ]generated\b[^.]{0,80}\b(?:possess|possession|possessed|distribut|child|minor|csam|pornograph|sexual|exploit|file|material|image)\w*
-    | \bexploitative\s+images?\b[^.]{0,40}\bai[- ]generated\b
-    | \bai[- ]generated\b[^.]{0,40}\bexploitative\s+images?\b
+    | \bexploitative\s+images?\b[^.]{0,40}\b[as]i[- ]generated\b
+    | \b[as]i[- ]generated\b[^.]{0,40}\bexploitative\s+images?\b
     | \bmachine\s+learning\s+models?\b[^.]{0,60}\b(?:child|minor|csam|sexual|pornograph)\b
-    | \bartificial\s+intelligence[- ]generated\s+child\s+sexual\s+abuse\s+material\b
+    | \b(?:artificial|super)[-\s]*intelligence[- ]generated\s+child\s+sexual\s+abuse\s+material\b
     | \bchild\s+erotic\s+material\s+generated\s+using\b
-    | \bai\s+child\s+pornograph
-    | \bchild\s+pornograph\w*\s+using\s+(?:a[-\s]?i|artificial\s+intelligence)\b
-    | \bgenerated\s+(?:using|by)\s+an?\s+(?:ai\s+computer\s+program|artificial\s+intelligence)\b
-    | \bbe(?:en)?\s+generated\s+by\s+artificial\s+intelligence\b
-    | \bgenerated\s+artificial\s+intelligence\s+child\b
-    | \bai\s+technology\s+applications?\s+to\s+produc
+    | \b[as]i\s+child\s+pornograph
+    | \bchild\s+pornograph\w*\s+using\s+(?:a[-\s]?i|(?:artificial|super)[-\s]*intelligence)\b
+    | \bgenerated\s+(?:using|by)\s+an?\s+(?:[as]i\s+computer\s+program|(?:artificial|super)[-\s]*intelligence)\b
+    | \bbe(?:en)?\s+generated\s+by\s+(?:artificial|super)[-\s]*intelligence\b
+    | \bgenerated\s+(?:artificial|super)[-\s]*intelligence\s+child\b
+    | \b[as]i\s+technology\s+applications?\s+to\s+produc
     | \bdeep\s+fakes?\b
-    | \breported\s+to\s+be\s+artificial\s+intelligence\b
-    | \b(?:images?|material|content)\s+manipulation\s+technologies\b.*\bartificial\s+intelligence\b
+    | \b[as]i["”'’)]*\s+(?:images?|photos?|pictures?|videos?)\b
+    | \b(?:using|used|use|utiliz\w+)\s+(?:[as]i|(?:artificial|super)[-\s]*intelligence)\b[^.]{0,70}\bto\s+(?:creat|generat|produc|manufactur|mak|modif)\w*
+    | \b[as]i[- ]powered\s+(?:app|application|tool|program|software)s?\b[^.]{0,60}\b(?:creat|generat|produc|depict|alter|undress)\w*
+    | \breported\s+to\s+be\s+(?:artificial|super)[-\s]*intelligence\b
+    | \b(?:images?|material|content)\s+manipulation\s+technologies\b.*\b(?:artificial|super)[-\s]*intelligence\b
     """,
     re.IGNORECASE | re.VERBOSE,
 )
@@ -54,28 +60,28 @@ AI_CSAM_TOPIC_RE = re.compile(
 GEN_AI_TOOL_RE = re.compile(
     r"""
     \bgenerative\s+(?:artificial\s+)?intelligence\b
-    | \bgen\s*ai\b
-    | \bai\s+chatbots?\b
-    | \bartificial\s+intelligence\s+chatbots?\b
-    | \bai\s+tools?\b
-    | \b(?:used|using|utiliz\w+|employ\w+)\s+(?:generative\s+)?(?:artificial\s+intelligence|ai)\b
-    | \b(?:artificial\s+intelligence|ai)\s+to\s+(?:creat|generat|produc|manufactur|mak)\w*\b
-    | \b(?:creat|generat|produc|manufactur)\w*\s+(?:using|with|via|through)\s+(?:generative\s+)?(?:artificial\s+intelligence|ai)\b
-    | \bimages?\s+(?:and\s+videos?\s+)?(?:were\s+|was\s+)?(?:created|generated|produced|made)\s+(?:using|through|with)\s+(?:generative\s+)?(?:artificial\s+intelligence|ai)\b
+    | \bgen\s*[as]i\b
+    | \b[as]i\s+chatbots?\b
+    | \b(?:artificial|super)[-\s]*intelligence\s+chatbots?\b
+    | \b[as]i\s+tools?\b
+    | \b(?:used|using|utiliz\w+|employ\w+)\s+(?:generative\s+)?(?:(?:artificial|super)[-\s]*intelligence|[as]i)\b
+    | \b(?:(?:artificial|super)[-\s]*intelligence|[as]i)\s+to\s+(?:creat|generat|produc|manufactur|mak)\w*\b
+    | \b(?:creat|generat|produc|manufactur)\w*\s+(?:using|with|via|through)\s+(?:generative\s+)?(?:(?:artificial|super)[-\s]*intelligence|[as]i)\b
+    | \bimages?\s+(?:and\s+videos?\s+)?(?:were\s+|was\s+)?(?:created|generated|produced|made)\s+(?:using|through|with)\s+(?:generative\s+)?(?:(?:artificial|super)[-\s]*intelligence|[as]i)\b
     """,
     re.IGNORECASE | re.VERBOSE,
 )
 
 AI_CSAM_IMPLIES_TOOL_RE = re.compile(
     r"""
-    \b(?:artificial\s+intelligence|\bai\b)\b
+    \b(?:(?:artificial|super)[-\s]*intelligence|\b[as]i\b)\b
     | \bgenerative\s+(?:artificial\s+)?intelligence\b
-    | \bgen\s*ai\b
+    | \bgen\s*[as]i\b
     | \bchatgpt\b
     | \bstable\s+diffusion\b
     | \bmidjourney\b
     | \bdall[\s-]?e\b
-    | \bai\s+chatbot
+    | \b[as]i\s+chatbot
     | \bmachine\s+learning\b
     | \bartificially[- ]generated\b
     """,

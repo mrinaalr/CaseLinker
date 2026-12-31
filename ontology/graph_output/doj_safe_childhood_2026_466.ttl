@@ -1,5 +1,6 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
@@ -28,7 +29,8 @@
         <https://w3id.org/caselinker/resource/location/golden-city-co> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/phase/convicted> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/phase/convicted> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/possession>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/production>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/legal-proceeding>,
@@ -37,6 +39,7 @@
         <https://w3id.org/caselinker/resource/agency/fbi> ;
     uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/person/offender/1>,
         <https://w3id.org/caselinker/resource/platform/dark-web>,
+        <https://w3id.org/caselinker/resource/platform/gen-ai>,
         <https://w3id.org/caselinker/resource/platform/internet> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
@@ -73,6 +76,11 @@
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/charge/3> a cacontology-legal-outcomes:CSAM_Production,
         cacontology-legal-outcomes:CriminalCharge ;
     rdfs:label "production of obscene visual depictions of a minor engaging in" .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_466/event/possession> a cacontology:CSAMIncident,
         cac-core:Event ;
@@ -131,6 +139,12 @@
         cacontology-platforms:DarkWebService ;
     rdfs:label "dark web" ;
     uco-core:name "dark web" .
+
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
+    rdfs:label "Gen AI" ;
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
 
 <https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
     rdfs:label "internet" ;

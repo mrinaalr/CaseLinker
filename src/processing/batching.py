@@ -18,6 +18,7 @@ from caselinker.processing.source_url_continuations import (
     consume_same_line_slug_after_url,
     try_append_source_url_continuation,
 )
+from caselinker.sources import find_source
 
 
 def clean_artifacts_from_text(text: str, remove_urls: bool = True) -> str:
@@ -129,20 +130,15 @@ def case_batching(
 
 def _dispatch_case_batching(text: str, org_name: str = "case", source: str = None, source_file: str = None) -> List[Dict[str, Any]]:
     """
-    Router function that splits text corpus into individual cases.
-    Routes to appropriate batch function based on source format.
-    
-    Supported formats:
-    - NCMEC: Split by state headers (ALABAMA, ARIZONA, etc.) or URL patterns
-    - AZICAC: Split by month patterns ("In [Month]" or "[Month] [Year],")
-    - GBI: Georgia Bureau of Investigation press releases split on "# # # # #" then by release date lines
-    - Texas AG: Texas Attorney General CEU releases split by date-line starts and "Back to Top"
-    - SVICAC / TBI ICAC / SCAG ICAC / NEWYORK SP / ILLINOIS AG / NJ AG / PA AG / VT AG / OHIO AG / DE AG / UT AG / WA AG / OREGON DOJ / MS AG / MT DOJ / NM AG / NC SBI / LA AG / HI AG / CCSAO / IA DCI / WY DCI / SD AG / RI AG / FL AG / KY SP / NE SP / ARMY CID / USSS / ICE / LVMPD / SJPD / ARKANSAS DPS / ALEA / DOJ CEOS / DOJ ARCHIVES / DOJ SAFE CHILDHOOD / WCSO / FRESNO SO / OSCEOLA SO / SEDGWICK SO / ANCHORAGE PD / NASHVILLE PD / LA SP / OCPO / KY AG / MCAO / SACRAMENTO SO / LAPD / CSPD / SPD / SDPD / SOUTH FLORIDA ICAC / MICHIGAN ICAC / same-layout merged scrapes: split on ``Source: https://`` per article
-    - Other / External: Delimited narratives: "Case 1 : ... Case 2 : ..." (news scrapes, LinkedIn, international, misc.)
-    - Default: If text matches ``Case N :`` markers, falls back to external batching; otherwise AZICAC month-splitting
-    
-    To add new formats, create a _batch_[org]_cases() function and add detection logic here.
-    
+    Split a PDF into cases with the splitter that ``data/sources.toml`` names for its source.
+
+    Most sources are merged press releases and use ``news``: one case per ``Source: https://`` line.
+    A PDF from ``collector/build_press_pdf.py`` has that layout for every source.
+    ``Other`` is split on "Case 1 : ... Case 2 : ..." markers, and so is a text without a known source
+    that has them. Anything else is split by month like AZICAC.
+
+    To add a layout, write a ``_batch_[org]_cases()`` function and name it in ``splitters``.
+
     Args:
         text: Large text block from PDF ingestion
         org_name: Organization name prefix for case IDs (e.g., "azicac", "ncmec")
@@ -155,428 +151,29 @@ def _dispatch_case_batching(text: str, org_name: str = "case", source: str = Non
     # Normalize org name (lowercase, remove spaces/special chars)
     org_name = org_name.lower().replace(" ", "_").replace("-", "_")
     
-    # Detect format: check source parameter first, then auto-detect from content
-    is_ncmec = False
-    is_idaho_icac = False
-    is_michigan_icac = False
-    is_gbi = False
-    is_texas_ag = False
-    is_svicac = False
-    is_tbi_icac = False
-    is_scag_icac = False
-    is_newyork_sp = False
-    is_illinois_ag = False
-    is_wcso = False
-    is_fresno_so = False
-    is_osceola_so = False
-    is_sedgwick_so = False
-    is_anchorage_pd = False
-    is_nashville_pd = False
-    is_la_sp = False
-    is_ocpo = False
-    is_ky_ag = False
-    is_mcao = False
-    is_sacramento_so = False
-    is_lapd = False
-    is_cspd = False
-    is_spd = False
-    is_sdpd = False
-    is_south_florida_icac = False
-    is_nj_ag = False
-    is_pa_ag = False
-    is_vt_ag = False
-    is_ohio_ag = False
-    is_de_ag = False
-    is_ut_ag = False
-    is_wa_ag = False
-    is_oregon_doj = False
-    is_ms_ag = False
-    is_mt_doj = False
-    is_nm_ag = False
-    is_nc_sbi = False
-    is_la_ag = False
-    is_hi_ag = False
-    is_ccsao = False
-    is_ia_dci = False
-    is_wy_dci = False
-    is_sd_ag = False
-    is_ri_ag = False
-    is_fl_ag = False
-    is_ky_sp = False
-    is_ne_sp = False
-    is_army_cid = False
-    is_usss = False
-    is_ice = False
-    is_af_osi = False
-    is_ncis = False
-    is_cbp = False
-    is_us_marshals = False
-    is_lvmpd = False
-    is_sjpd = False
-    is_arkansas_dps = False
-    is_alea = False
-    is_afp = False
-    is_qps = False
-    is_brazil_pf = False
-    is_europol = False
-    is_nca = False
-    is_alert_ice = False
-    is_mdsp = False
-    is_scotland_police = False
-    is_va_ag = False
-    is_nova_icac = False
-    is_spf = False
-    is_co_cbi = False
-    is_mn_bca = False
-    is_nbi = False
-    is_garda = False
-    is_wi_doj = False
-    is_nz_dia = False
-    is_doj_ceos = False
-    is_doj_ai_csam = False
-    is_doj_archives = False
-    is_doj_safe_childhood = False
-    is_other_external = False
-    
-    if source:
-        source_upper = source.upper().replace("_", " ")
-        if source_upper == 'NCMEC':
-            is_ncmec = True
-        elif source_upper == 'IDAHO ICAC':
-            is_idaho_icac = True
-        elif source_upper == 'MICHIGAN ICAC':
-            is_michigan_icac = True
-        elif source_upper == 'GBI':
-            is_gbi = True
-        elif source_upper == 'TEXAS AG':
-            is_texas_ag = True
-        elif source_upper == 'SVICAC':
-            is_svicac = True
-        elif source_upper == 'TBI ICAC':
-            is_tbi_icac = True
-        elif source_upper == 'SCAG ICAC':
-            is_scag_icac = True
-        elif source_upper in ('NEWYORK SP', 'NEW YORK SP'):
-            is_newyork_sp = True
-        elif source_upper == 'ILLINOIS AG':
-            is_illinois_ag = True
-        elif source_upper == 'WCSO':
-            is_wcso = True
-        elif source_upper == 'FRESNO SO':
-            is_fresno_so = True
-        elif source_upper == 'OSCEOLA SO':
-            is_osceola_so = True
-        elif source_upper == 'SEDGWICK SO':
-            is_sedgwick_so = True
-        elif source_upper == 'ANCHORAGE PD':
-            is_anchorage_pd = True
-        elif source_upper == 'NASHVILLE PD':
-            is_nashville_pd = True
-        elif source_upper == 'LA SP':
-            is_la_sp = True
-        elif source_upper == 'OCPO':
-            is_ocpo = True
-        elif source_upper == 'KY AG':
-            is_ky_ag = True
-        elif source_upper == 'MCAO':
-            is_mcao = True
-        elif source_upper == 'SACRAMENTO SO':
-            is_sacramento_so = True
-        elif source_upper == 'LAPD':
-            is_lapd = True
-        elif source_upper == 'CSPD':
-            is_cspd = True
-        elif source_upper == 'SPD':
-            is_spd = True
-        elif source_upper == 'SDPD':
-            is_sdpd = True
-        elif source_upper == 'SOUTH FLORIDA ICAC':
-            is_south_florida_icac = True
-        elif source_upper == 'NJ AG':
-            is_nj_ag = True
-        elif source_upper == 'PA AG':
-            is_pa_ag = True
-        elif source_upper == 'VT AG':
-            is_vt_ag = True
-        elif source_upper == 'OHIO AG':
-            is_ohio_ag = True
-        elif source_upper == 'DE AG':
-            is_de_ag = True
-        elif source_upper == 'UT AG':
-            is_ut_ag = True
-        elif source_upper == 'WA AG':
-            is_wa_ag = True
-        elif source_upper == 'OREGON DOJ':
-            is_oregon_doj = True
-        elif source_upper == 'MS AG':
-            is_ms_ag = True
-        elif source_upper == 'MT DOJ':
-            is_mt_doj = True
-        elif source_upper == 'NM AG':
-            is_nm_ag = True
-        elif source_upper == 'NC SBI':
-            is_nc_sbi = True
-        elif source_upper == 'LA AG':
-            is_la_ag = True
-        elif source_upper == 'HI AG':
-            is_hi_ag = True
-        elif source_upper == 'CCSAO':
-            is_ccsao = True
-        elif source_upper == 'IA DCI':
-            is_ia_dci = True
-        elif source_upper == 'WY DCI':
-            is_wy_dci = True
-        elif source_upper == 'SD AG':
-            is_sd_ag = True
-        elif source_upper == 'RI AG':
-            is_ri_ag = True
-        elif source_upper == 'FL AG':
-            is_fl_ag = True
-        elif source_upper == 'KY SP':
-            is_ky_sp = True
-        elif source_upper == 'NE SP':
-            is_ne_sp = True
-        elif source_upper == 'ARMY CID':
-            is_army_cid = True
-        elif source_upper == 'USSS':
-            is_usss = True
-        elif source_upper == 'ICE':
-            is_ice = True
-        elif source_upper in ('AF OSI', 'AIR FORCE OSI'):
-            is_af_osi = True
-        elif source_upper == 'NCIS':
-            is_ncis = True
-        elif source_upper == 'CBP':
-            is_cbp = True
-        elif source_upper in ('US MARSHALS', 'USMS', 'U.S. MARSHALS'):
-            is_us_marshals = True
-        elif source_upper == 'LVMPD':
-            is_lvmpd = True
-        elif source_upper == 'SJPD':
-            is_sjpd = True
-        elif source_upper == 'ARKANSAS DPS':
-            is_arkansas_dps = True
-        elif source_upper == 'ALEA':
-            is_alea = True
-        elif source_upper == 'AFP':
-            is_afp = True
-        elif source_upper == 'QPS':
-            is_qps = True
-        elif source_upper == 'BRAZIL PF':
-            is_brazil_pf = True
-        elif source_upper == 'EUROPOL':
-            is_europol = True
-        elif source_upper == 'NCA':
-            is_nca = True
-        elif source_upper == 'ALERT ICE':
-            is_alert_ice = True
-        elif source_upper == 'MDSP':
-            is_mdsp = True
-        elif source_upper == 'SCOTLAND POLICE':
-            is_scotland_police = True
-        elif source_upper == 'VA AG':
-            is_va_ag = True
-        elif source_upper == 'NOVA ICAC':
-            is_nova_icac = True
-        elif source_upper == 'SPF':
-            is_spf = True
-        elif source_upper == 'CO CBI':
-            is_co_cbi = True
-        elif source_upper == 'MN BCA':
-            is_mn_bca = True
-        elif source_upper == 'NBI':
-            is_nbi = True
-        elif source_upper == 'GARDA':
-            is_garda = True
-        elif source_upper == 'WI DOJ':
-            is_wi_doj = True
-        elif source_upper == 'NZ DIA':
-            is_nz_dia = True
-        elif source_upper == 'DOJ CEOS':
-            is_doj_ceos = True
-        elif source_upper == 'DOJ AI CSAM':
-            is_doj_ai_csam = True
-        elif source_upper == 'DOJ ARCHIVES':
-            is_doj_archives = True
-        elif source_upper == 'DOJ SAFE CHILDHOOD':
-            is_doj_safe_childhood = True
-        elif source_upper in ('OTHER'):
-            is_other_external = True
-    
-    # Route to appropriate batch function
-    # Rebuilt NCMEC yearbooks may be Source:-layout (exact-dup cleanup); use merged splitter.
-    if is_ncmec:
-        source_line_hits = len(re.findall(r'(?m)^\s*Source:\s*https?://', text or ''))
-        if source_line_hits >= 5:
-            return _batch_merged_icac_news_cases(text, org_name, source_file, "NCMEC")
-        return _batch_ncmec_cases(text, org_name, source_file)
-    elif is_idaho_icac:
-        return _batch_idaho_icac_cases(text, org_name, source_file)
-    elif is_michigan_icac:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "MICHIGAN ICAC")
-    elif is_gbi:
-        return _batch_gbi_cases(text, org_name, source_file)
-    elif is_texas_ag:
-        return _batch_texas_ag_cases(text, org_name, source_file)
-    elif is_svicac:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SVICAC")
-    elif is_tbi_icac:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "TBI ICAC")
-    elif is_scag_icac:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SCAG ICAC")
-    elif is_newyork_sp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NEWYORK SP")
-    elif is_illinois_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ILLINOIS AG")
-    elif is_wcso:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "WCSO")
-    elif is_fresno_so:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "FRESNO SO")
-    elif is_osceola_so:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "OSCEOLA SO")
-    elif is_sedgwick_so:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SEDGWICK SO")
-    elif is_anchorage_pd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ANCHORAGE PD")
-    elif is_nashville_pd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NASHVILLE PD")
-    elif is_la_sp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "LA SP")
-    elif is_ocpo:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "OCPO")
-    elif is_ky_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "KY AG")
-    elif is_mcao:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "MCAO")
-    elif is_sacramento_so:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SACRAMENTO SO")
-    elif is_lapd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "LAPD")
-    elif is_cspd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "CSPD")
-    elif is_spd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SPD")
-    elif is_sdpd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SDPD")
-    elif is_south_florida_icac:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SOUTH FLORIDA ICAC")
-    elif is_nj_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NJ AG")
-    elif is_pa_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "PA AG")
-    elif is_vt_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "VT AG")
-    elif is_ohio_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "OHIO AG")
-    elif is_de_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "DE AG")
-    elif is_ut_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "UT AG")
-    elif is_wa_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "WA AG")
-    elif is_oregon_doj:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "OREGON DOJ")
-    elif is_ms_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "MS AG")
-    elif is_mt_doj:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "MT DOJ")
-    elif is_nm_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NM AG")
-    elif is_nc_sbi:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NC SBI")
-    elif is_la_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "LA AG")
-    elif is_hi_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "HI AG")
-    elif is_ccsao:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "CCSAO")
-    elif is_ia_dci:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "IA DCI")
-    elif is_wy_dci:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "WY DCI")
-    elif is_sd_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SD AG")
-    elif is_ri_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "RI AG")
-    elif is_fl_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "FL AG")
-    elif is_ky_sp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "KY SP")
-    elif is_ne_sp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NE SP")
-    elif is_army_cid:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ARMY CID")
-    elif is_usss:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "USSS")
-    elif is_ice:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ICE")
-    elif is_af_osi:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "AF OSI")
-    elif is_ncis:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NCIS")
-    elif is_cbp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "CBP")
-    elif is_us_marshals:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "US MARSHALS")
-    elif is_lvmpd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "LVMPD")
-    elif is_sjpd:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SJPD")
-    elif is_arkansas_dps:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ARKANSAS DPS")
-    elif is_alea:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ALEA")
-    elif is_afp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "AFP")
-    elif is_qps:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "QPS")
-    elif is_brazil_pf:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "BRAZIL PF")
-    elif is_europol:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "EUROPOL")
-    elif is_nca:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NCA")
-    elif is_alert_ice:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "ALERT ICE")
-    elif is_mdsp:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "MDSP")
-    elif is_scotland_police:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SCOTLAND POLICE")
-    elif is_va_ag:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "VA AG")
-    elif is_nova_icac:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NOVA ICAC")
-    elif is_spf:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "SPF")
-    elif is_co_cbi:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "CO CBI")
-    elif is_mn_bca:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "MN BCA")
-    elif is_nbi:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NBI")
-    elif is_garda:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "GARDA")
-    elif is_wi_doj:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "WI DOJ")
-    elif is_nz_dia:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "NZ DIA")
-    elif is_doj_archives:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "DOJ ARCHIVES")
-    elif is_doj_ceos:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "DOJ CEOS")
-    elif is_doj_ai_csam:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "DOJ AI CSAM")
-    elif is_doj_safe_childhood:
-        return _batch_merged_icac_news_cases(text, org_name, source_file, "DOJ SAFE CHILDHOOD")
-    elif is_other_external:
+    splitters = {
+        "ncmec": _batch_ncmec_or_merged_cases,
+        "gbi": _batch_gbi_cases,
+        "idaho": _batch_idaho_icac_cases,
+        "texas": _batch_texas_ag_cases,
+    }
+    row = find_source(source)
+    if row is not None and (row.split == "news" or _COLLECTOR_HEADER_RE.search(text or "")):
+        return _batch_merged_icac_news_cases(text, org_name, source_file, row.label.upper())
+    if row is not None and row.split in splitters:
+        return splitters[row.split](text, org_name, source_file)
+    if source and source.upper() == "OTHER":
         return _batch_external_cases(text, org_name, source_file)
-    else:
-        # Fallback before AZICAC: delimited "Case N :" wire format (e.g. external.pdf)
-        sample = text[:12000] if text else ""
-        if _EXTERNAL_CASE_HEADER_RE.search(sample):
-            return _batch_external_cases(text, "other", source_file)
-        return _batch_azicac_cases(text, org_name)
 
+    # Fallback before AZICAC: delimited "Case N :" wire format (e.g. external.pdf)
+    sample = text[:12000] if text else ""
+    if _EXTERNAL_CASE_HEADER_RE.search(sample):
+        return _batch_external_cases(text, "other", source_file)
+    return _batch_azicac_cases(text, org_name)
+
+
+# The two lines collector/build_press_pdf.py writes above every release.
+_COLLECTOR_HEADER_RE = re.compile(r"(?m)^\s*Publication date:\s*\d{4}-\d{2}-\d{2}\s*\n+\s*Source:\s*https?://")
 
 # "Case 1 : ... Case 2 : ..." delimited wire format (external/news/LinkedIn scrapes, etc.)
 _EXTERNAL_CASE_HEADER_RE = re.compile(
@@ -831,6 +428,13 @@ def _batch_azicac_cases(text: str, org_name: str) -> List[Dict[str, Any]]:
         })
     
     return cases
+
+
+def _batch_ncmec_or_merged_cases(text: str, org_name: str, source_file: str = None) -> List[Dict[str, Any]]:
+    """Rebuilt NCMEC yearbooks may be Source:-layout (exact-dup cleanup); those use the merged splitter."""
+    if len(re.findall(r"(?m)^\s*Source:\s*https?://", text or "")) >= 5:
+        return _batch_merged_icac_news_cases(text, org_name, source_file, "NCMEC")
+    return _batch_ncmec_cases(text, org_name, source_file)
 
 
 def _batch_ncmec_cases(text: str, org_name: str, source_file: str = None) -> List[Dict[str, Any]]:
@@ -1417,170 +1021,14 @@ def _batch_gbi_cases(text: str, org_name: str, source_file: str = None) -> List[
 
 # Merged ReportLab (or same-layout) news PDFs: one entry per ``Source: https://…`` line.
 # Add a key + repo-relative paths for each new scrape; route ``source`` in ``case_batching``.
-_MERGED_ICAC_NEWS_PDF_CANDIDATES: Dict[str, List[str]] = {
-    "SVICAC": ["SVICAC_All.pdf", "svicac_output/SVICAC_All.pdf"],
-    "TBI ICAC": ["TBI_ICAC_All.pdf", "TBI_ICAC_ALL.pdf"],
-    "SCAG ICAC": ["SCAG_ICAC_All.pdf", "SCAG_ICAC_ALL.pdf"],
-    "NEWYORK SP": ["NYSP_ICAC_All.pdf", "NEWYORK_SP_All.pdf", "newyork_sp/NEWYORK_SP_All.pdf"],
-    "ILLINOIS AG": ["ILLNOISAG_ICAC_All.pdf", "ILLINOIS_AG_All.pdf", "illinois_ag/ILLINOIS_AG_All.pdf"],
-    "WCSO": ["Washoe_ICAC_All.pdf", "wcso/Washoe_ICAC_All.pdf", "washoe/Washoe_ICAC_All.pdf"],
-    "FRESNO SO": [
-        "FRESNOSO_ICAC_All.pdf",
-        "FRESNO_SO_ICAC_All.pdf",
-        "fresno_so/FRESNOSO_ICAC_All.pdf",
-    ],
-    "OSCEOLA SO": [
-        "OSCEOLASO_ICAC_All.pdf",
-        "OSCEOLA_SO_ICAC_All.pdf",
-        "osceola_so/OSCEOLASO_ICAC_All.pdf",
-    ],
-    "SEDGWICK SO": ["SEDGWICKSO_ICAC_All.pdf", "sedgwick_so/SEDGWICKSO_ICAC_All.pdf"],
-    "ANCHORAGE PD": [
-        "ANCHORAGEPD_ICAC_All.pdf",
-        "anchorage_pd/ANCHORAGEPD_ICAC_All.pdf",
-    ],
-    "NASHVILLE PD": ["NASHVILLEPD_ICAC_All.pdf", "nashville_pd/NASHVILLEPD_ICAC_All.pdf"],
-    "LA SP": ["LASP_ICAC_All.pdf", "la_sp/LASP_ICAC_All.pdf"],
-    "OCPO": ["OCPO_ICAC_All.pdf", "ocpo/OCPO_ICAC_All.pdf"],
-    "KY AG": ["KYAG_ICAC_All.pdf", "ky_ag/KYAG_ICAC_All.pdf"],
-    "MCAO": ["MCAO_ICAC_All.pdf", "mcao/MCAO_ICAC_All.pdf"],
-    "SACRAMENTO SO": ["SACSO_ICAC_All.pdf", "sacramento_so/SACSO_ICAC_All.pdf"],
-    "LAPD": ["LAPD_ICAC_ALL.pdf", "LAPD_ICAC_All.pdf", "lapd/LAPD_ICAC_All.pdf"],
-    "CSPD": [
-        "CSPD_ICAC_All.pdf",
-        "COLORADO_SPRINGS_ICAC_All.pdf",
-        "cspd/CSPD_ICAC_All.pdf",
-    ],
-    "SPD": [
-        "SPD_Blotter_ICAC_All.pdf",
-        "data/ingestion/spd_blotter/SPD_Blotter_ICAC_All.pdf",
-    ],
-    "SDPD": [
-        "SDPD_ICAC_All.pdf",
-        "data/ingestion/sdpd/SDPD_ICAC_All.pdf",
-    ],
-    "SOUTH FLORIDA ICAC": ["SouthFlorida_ICAC_All.pdf"],
-    "NJ AG": ["NJAG_ICAC_All.pdf", "NJOAG_ICAC_All.pdf", "nj_ag/NJAG_ICAC_All.pdf"],
-    "PA AG": ["PAAG_ICAC_All.pdf", "PA_AG_ICAC_All.pdf", "PAOAG_ICAC_All.pdf", "pa_ag/PAAG_ICAC_All.pdf"],
-    "VT AG": ["VTAG_ICAC_All.pdf", "VTOAG_ICAC_All.pdf", "Vermont_ICAC_All.pdf", "vt_ag/VTAG_ICAC_All.pdf"],
-    "OHIO AG": ["OHIOAG_ICAC_All.pdf", "Ohio_ICAC_All.pdf", "ohio_ag/OHIOAG_ICAC_All.pdf"],
-    "DE AG": ["DEAG_ICAC_All.pdf", "Delaware_ICAC_All.pdf", "de_ag/DEAG_ICAC_All.pdf"],
-    "UT AG": ["UTAG_ICAC_All.pdf", "UTOAG_ICAC_All.pdf", "Utah_ICAC_All.pdf", "ut_ag/UTAG_ICAC_All.pdf"],
-    "WA AG": ["WAAG_ICAC_All.pdf", "Washington_AG_ICAC_All.pdf", "wa_ag/WAAG_ICAC_All.pdf"],
-    "OREGON DOJ": [
-        "OREGON_DOJ_ICAC_All.pdf",
-        "OREGONDOJ_ICAC_All.pdf",
-        "oregon_doj/OREGON_DOJ_ICAC_All.pdf",
-    ],
-    "MS AG": ["MSAG_ICAC_All.pdf", "Mississippi_ICAC_All.pdf", "ms_ag/MSAG_ICAC_All.pdf"],
-    "MT DOJ": ["MTDOJ_ICAC_All.pdf", "data/ingestion/mt_doj/MTDOJ_ICAC_All.pdf"],
-    "NM AG": ["NMAG_ICAC_All.pdf", "data/ingestion/nm_ag/NMAG_ICAC_All.pdf"],
-    "NC SBI": ["NCSBI_ICAC_All.pdf", "NC_SBI_ICAC_All.pdf", "nc_sbi/NCSBI_ICAC_All.pdf"],
-    "LA AG": ["LAAG_ICAC_All.pdf", "Louisiana_ICAC_All.pdf", "la_ag/LAAG_ICAC_All.pdf"],
-    "HI AG": ["HIAG_ICAC_All.pdf", "Hawaii_ICAC_All.pdf", "hi_ag/HIAG_ICAC_All.pdf"],
-    "CCSAO": ["CCSAO_ICAC_All.pdf", "Cook_County_SA_ICAC_All.pdf", "ccsao/CCSAO_ICAC_All.pdf"],
-    "IA DCI": [
-        "IADCI_ICAC_All.pdf",
-        "IA_DCI_ICAC_All.pdf",
-        "ia_dci/IADCI_ICAC_All.pdf",
-    ],
-    "WY DCI": ["WYDCI_ICAC_All.pdf", "WY_DCI_ICAC_All.pdf", "wy_dci/WYDCI_ICAC_All.pdf"],
-    "SD AG": ["SDAG_ICAC_All.pdf", "South_Dakota_ICAC_All.pdf", "sd_ag/SDAG_ICAC_All.pdf"],
-    "RI AG": [
-        "RIAG_ICAC_All.pdf",
-        "RI_AG_ICAC_All.pdf",
-        "ri_ag/RIAG_ICAC_All.pdf",
-    ],
-    "FL AG": [
-        "FLAG_ICAC_All.pdf",
-        "FL_AG_ICAC_All.pdf",
-        "fl_ag/FLAG_ICAC_All.pdf",
-    ],
-    "KY SP": ["KYSP_ICAC_All.pdf", "KSP_ICAC_All.pdf", "ky_sp/KYSP_ICAC_All.pdf"],
-    "NE SP": [
-        "NESP_ICAC_All.pdf",
-        "NE_SP_ICAC_All.pdf",
-        "ne_sp/NESP_ICAC_All.pdf",
-    ],
-    "ARMY CID": [
-        "ARMYCID_ICAC_All.pdf",
-        "ARMY_CID_ICAC_All.pdf",
-        "army_cid/ARMYCID_ICAC_All.pdf",
-    ],
-    "USSS": [
-        "USSS_ICAC_ALL.pdf",
-        "USSS_ICAC_All.pdf",
-        "USSS_ICAC_CSAM_All.pdf",
-    ],
-    "ICE": [
-        "ICE_CHILD_ALL.pdf",
-        "ICE_CHILD_All.pdf",
-    ],
-    "AF OSI": [
-        "AF_OSI_CHILD_ALL.pdf",
-        "AF_OSI_CHILD_All.pdf",
-    ],
-    "NCIS": [
-        "NCIS_CHILD_ALL.pdf",
-        "NCIS_CHILD_All.pdf",
-    ],
-    "CBP": [
-        "CBP_CHILD_ALL.pdf",
-        "CBP_CHILD_All.pdf",
-    ],
-    "US MARSHALS": [
-        "USMS_CHILD_ALL.pdf",
-        "USMS_CHILD_All.pdf",
-    ],
-    "LVMPD": [
-        "LVMPD_ICAC_All.pdf",
-        "lvmpd/LVMPD_ICAC_All.pdf",
-    ],
-    "SJPD": [
-        "SJPD_ICAC_All.pdf",
-        "sjpd/SJPD_ICAC_All.pdf",
-    ],
-    "ARKANSAS DPS": ["ARKDPS_ICAC_All.pdf", "arkansas_dps_output/ARKDPS_ICAC_All.pdf"],
-    "ALEA": ["alea_icac_news.pdf", "data/ingestion/alea/alea_icac_news.pdf"],
-    "AFP": ["AFP_CSEA_All.pdf"],
-    "QPS": ["QPS_CSEA_All.pdf"],
-    "BRAZIL PF": ["BRAZIL_PF_CSEA_All.pdf"],
-    "MICHIGAN ICAC": ["Michigan ICAC.pdf"],
-    "EUROPOL": ["EUROPOL_CSEA_All.pdf"],
-    "NCA": ["NCA_CSEA_All.pdf"],
-    "ALERT ICE": ["ALERT_ICE_CSEA_All.pdf"],
-    "MDSP": ["MDSP_CSEA_All.pdf"],
-    "SCOTLAND POLICE": ["SCOTLAND_POLICE_CSEA_All.pdf"],
-    "VA AG": ["VAAG_ICAC_All.pdf"],
-    "NOVA ICAC": ["NOVA_ICAC_All.pdf"],
-    "SPF": ["SPF_CSEA_All.pdf"],
-    "CO CBI": ["COCBI_CSEA_All.pdf"],
-    "MN BCA": ["MNBCA_CSEA_All.pdf"],
-    "NBI": ["NBI_CSEA_All.pdf"],
-    "GARDA": ["GARDA_CSEA_All.pdf"],
-    "WI DOJ": ["WIDOJ_ICAC_All.pdf"],
-    "NZ DIA": ["NZDIA_CSEA_All.pdf"],
-    "DOJ CEOS": [
-        "DOJ_CEOS_All.pdf",
-        "DOJ_BULK.pdf",
-        "doj_ceos_output/DOJ_CEOS_All.pdf",
-    ],
-    "DOJ AI CSAM": ["DOJ_AI_CSAM_All.pdf", "collector/state/ai_csam_backfill/AI_CSAM_DOJ_batch.pdf"],
-    "DOJ ARCHIVES": ["DOJ_ARCHIVES_All.pdf", "doj_archives_output/DOJ_ARCHIVES_All.pdf"],
-    "DOJ SAFE CHILDHOOD": [
-        "DOJ_SAFE_CHILDHOOD.pdf",
-        "DOJ_SAFE_CHILDHOOD_All.pdf",
-    ],
-}
-
-
 def _merged_icac_news_pdf_search_paths(source_key: str, source_file: Optional[str]) -> List[Path]:
     """
     Repo-relative PDF paths to try for merged ``Source: https://`` scrapes (SVICAC, TBI ICAC, …).
     Order: primary corpus name, optional ingest filename basename, then alternates.
     """
     root = Path(__file__).resolve().parent.parent.parent
-    rels = _MERGED_ICAC_NEWS_PDF_CANDIDATES.get(source_key, [])
+    row = find_source(source_key)
+    rels = row.pdfs if row else ()
     out: List[Path] = []
     if rels:
         out.append(root / rels[0])
@@ -2101,7 +1549,7 @@ def _batch_merged_icac_news_cases(
     Split merged ICAC news PDFs built like the SVICAC scrape: each article is
     headline (1–4 lines) → ``Source: https://…`` → body (any length).
 
-    ``source_key`` selects which repo PDF filenames to try (see ``_MERGED_ICAC_NEWS_PDF_CANDIDATES``).
+    ``source_key`` selects which repo PDF filenames to try (``pdfs`` in ``data/sources.toml``).
     """
     from datetime import datetime
 

@@ -12,6 +12,7 @@ from typing import Any
 import httpx
 
 from caselinker.collector.pacer.recap_limits import limiter_for
+from caselinker.collector.resolve_press_urls import attached_files, clean_doj_api_body
 
 DOJ_API_URL = "https://www.justice.gov/api/v1/press_releases.json"
 COURTLISTENER_SEARCH = "https://www.courtlistener.com/api/rest/v4/search/"
@@ -54,39 +55,6 @@ def _doj_headers() -> dict[str, str]:
     return {"Accept": "application/json", "User-Agent": USER_AGENT}
 
 
-def _html_to_text(html: str) -> str:
-    """Minimal body cleanup for DOJ API HTML (paragraphs + table rows)."""
-    if not html:
-        return ""
-    try:
-        from bs4 import BeautifulSoup
-    except ImportError:
-        # Fallback: crude strip
-        import re
-
-        text = re.sub(r"(?is)<(script|style).*?>.*?</\1>", " ", html)
-        text = re.sub(r"(?is)<br\s*/?>", "\n", text)
-        text = re.sub(r"(?is)</p>", "\n", text)
-        text = re.sub(r"(?is)</tr>", "\n", text)
-        text = re.sub(r"(?is)<[^>]+>", " ", text)
-        text = re.sub(r"&nbsp;", " ", text)
-        text = re.sub(r"[ \t]+\n", "\n", text)
-        return re.sub(r"\n{3,}", "\n\n", text).strip()
-
-    soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style"]):
-        tag.decompose()
-    lines: list[str] = []
-    for el in soup.find_all(["p", "tr"]):
-        t = " ".join(el.stripped_strings)
-        if t:
-            lines.append(t)
-    if not lines:
-        t = soup.get_text("\n", strip=True)
-        return t
-    return "\n\n".join(lines)
-
-
 async def search_doj_press_releases(
     title_term: str,
     *,
@@ -104,6 +72,8 @@ async def search_doj_press_releases(
         "parameters[title]": title_term,
         "pagesize": pagesize,
         "page": page,
+        "sort": "date",
+        "direction": "DESC",
     }
     async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT) as client:
         resp = await client.get(DOJ_API_URL, params=params, headers=_doj_headers())
@@ -123,7 +93,7 @@ async def search_doj_press_releases(
             continue
         title = (item.get("title") or "").strip()
         body_html = item.get("body") or ""
-        body = _html_to_text(body_html)
+        body = clean_doj_api_body(body_html)
         if require_re and not (require_re.search(title) or require_re.search(body)):
             continue
         url = (
@@ -146,6 +116,7 @@ async def search_doj_press_releases(
                 "agency": item.get("component") or item.get("organization") or item.get("teaser"),
                 "body_preview": body[:800],
                 "body_chars": len(body),
+                "files": attached_files(item),
                 "mode": "resolved",
             }
         )
@@ -156,7 +127,7 @@ async def search_doj_press_releases(
         "title_term": title_term,
         "page": page,
         "pagesize": pagesize,
-        "api_result_count": payload.get("count") or payload.get("pager", {}).get("total_items"),
+        "api_result_count": int(((payload.get("metadata") or {}).get("resultset") or {}).get("count") or 0),
         "returned": len(records),
         "results": records,
         "note": (

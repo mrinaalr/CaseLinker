@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 
-// The Sources page: court cases have a card of their own and never enter the totals, and the number of sources is the API's.
+// The Sources page: court filings are one source with a card of their own, court cases never enter the case total,
+// and the number of sources is the API's.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -43,7 +44,7 @@ async function draw({ query = "", court = 347, count = 76, ok = true } = {}) {
     assert.deepStrictEqual([without.cards, without.totals], [["Many", "Few"], totals]);
   }
   const found = await draw({ query: "recap" });
-  assert.deepStrictEqual([found.cards, found.totals, found.status], [[name], totals, "Court filings"]);
-  assert.strictEqual((await draw({ count: null })).totals[0], "2"); // an older cached answer has no count
+  assert.deepStrictEqual([found.cards, found.totals, found.status], [[name], totals, "1 of 76 sources"]);
+  assert.strictEqual((await draw({ count: null })).status, "3 sources, sorted by case count"); // an older cached answer has no count
   console.log("sources page: ok");
 })();

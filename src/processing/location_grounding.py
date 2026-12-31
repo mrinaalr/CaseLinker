@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from caselinker.resources import packaged_dir
+from caselinker.sources import federal_labels, international_labels, states
 
 ROOT = Path(__file__).resolve().parents[2]
 GAZ_DIR = Path(
@@ -176,99 +177,13 @@ ABBREV_TO_USPS = {
 }
 
 # Explicit CaseLinker ``source`` → USPS (state AG / ICAC / state police / DPS).
-SOURCE_TO_STATE: dict[str, str] = {
-    "NJ AG": "NJ",
-    "PA AG": "PA",
-    "DE AG": "DE",
-    "VT AG": "VT",
-    "WA AG": "WA",
-    "UT AG": "UT",
-    "FL AG": "FL",
-    "HI AG": "HI",
-    "LA AG": "LA",
-    "MS AG": "MS",
-    "NM AG": "NM",
-    "RI AG": "RI",
-    "SD AG": "SD",
-    "Texas AG": "TX",
-    "ILLINOIS AG": "IL",
-    "OHIO AG": "OH",
-    "SCAG ICAC": "SC",
-    "Idaho ICAC": "ID",
-    "Michigan ICAC": "MI",
-    "SOUTH FLORIDA ICAC": "FL",
-    "NOVA ICAC": "VA",
-    "SVICAC": "CA",  # Silicon Valley ICAC (San Jose)
-    "AZICAC": "AZ",
-    "TBI ICAC": "TN",
-    "KY SP": "KY",
-    "NEWYORK SP": "NY",
-    "NE SP": "NE",
-    "MDSP": "MD",
-    "IA DCI": "IA",
-    "WY DCI": "WY",
-    "WI DOJ": "WI",
-    "MT DOJ": "MT",
-    "OREGON DOJ": "OR",
-    "ARKANSAS DPS": "AR",
-    "NC SBI": "NC",
-    "MN BCA": "MN",
-    "GBI": "GA",
-    "ALEA": "AL",
-    "ANCHORAGE PD": "AK",
-    "NASHVILLE PD": "TN",
-    "LA SP": "LA",
-    "OCPO": "NJ",
-    "KY AG": "KY",
-    "MCAO": "AZ",
-    "SACRAMENTO SO": "CA",
-    "FRESNO SO": "CA",
-    "LAPD": "CA",
-    "SJPD": "CA",
-    "SPD": "WA",
-    "SDPD": "CA",  # San Diego PD (corpus usage)
-    "CSPD": "CO",
-    "LVMPD": "NV",
-    "OSCEOLA SO": "FL",
-    "SEDGWICK SO": "KS",
-    "WCSO": "OR",  # Washington County SO (OR corpus cluster)
-    "CCSAO": "IL",  # Cook County SAO
-}
+SOURCE_TO_STATE: dict[str, str] = states()
 
 # Non-US press sources — locations counted as ``international``, not failures.
-INTERNATIONAL_SOURCES = frozenset(
-    {
-        "NZ DIA",
-        "BRAZIL PF",
-        "SCOTLAND POLICE",
-        "EUROPOL",
-        "NBI",
-        "AFP",
-        "QPS",
-        "GARDA",
-        "NCA",
-        # Alberta Law Enforcement Response Teams. Not U.S. ICE.
-        "ALERT ICE",
-    }
-)
+INTERNATIONAL_SOURCES = international_labels()
 
 # Federal / multi-state US sources — no default USPS; sentence / string / USAO only.
-FEDERAL_SOURCES = frozenset(
-    {
-        "NCMEC",
-        "DOJ SAFE CHILDHOOD",
-        "DOJ CEOS",
-        "DOJ ARCHIVES",
-        "DOJ AI CSAM",
-        "US MARSHALS",
-        "USSS",
-        "ICE",
-        "CBP",
-        "AF OSI",
-        "ARMY CID",
-        "NCIS",
-    }
-)
+FEDERAL_SOURCES = federal_labels()
 
 _PLACE_SUFFIXES = (
     " city",

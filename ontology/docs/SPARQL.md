@@ -170,7 +170,7 @@ The hosted store is `oxigraph serve` from `ghcr.io/oxigraph/oxigraph:0.5.13` on 
 3. Wipe the volume (Railway dashboard → `oxigraph-volume-S6Fs` → Settings → Wipe volume). The bulk loader refuses a store that is not empty.
 4. In the web service: `python3 scripts/oxigraph/rebuild_oxigraph.py --skip-build --output /tmp/caselinker.nq.gz --pacer-release <release> --verify --min-case-graphs 10000`.
 
-`bulk_load_nquads` posts 500,000-line slices to `POST /store?no_transaction`, Oxigraph's bulk loader, which writes sorted data files and no write-ahead log. It holds the rebuild lock, so `/sparql` answers 503 while the store is partial, and fails unless the store's quad count equals the lines sent. A failed load keeps the lock, so a partial store is never served; rerun the load after another wipe, or remove `/tmp/caselinker-sparql-rebuild.lock` in the web service to serve what is there. Between the wipe and the start of the load the store is empty and `/sparql` answers with no rows. A full load (9,656,491 quads, 2026-12-18) nearly fills the 5 GB volume: one slice failed with a disk-full error and succeeded on retry. Grow the volume before the store gets larger.
+`bulk_load_nquads` posts 500,000-line slices to `POST /store?no_transaction`, Oxigraph's bulk loader, which writes sorted data files and no write-ahead log. After each slice it waits 8 seconds (`--pause`), because the store keeps the old files until it has merged them with the new ones. It holds the rebuild lock, so `/sparql` answers 503 while the store is partial, and fails unless the store's quad count equals the lines sent. A failed load keeps the lock, so a partial store is never served; rerun the load after another wipe, or remove `/tmp/caselinker-sparql-rebuild.lock` in the web service to serve what is there. Between the wipe and the start of the load the store is empty and `/sparql` answers with no rows. A full load (9,656,491 quads, 2026-12-18) nearly fills the 5 GB volume: one slice failed with a disk-full error and succeeded on retry. Grow the volume before the store gets larger.
 
 The transactional path (plain `PUT` or `POST /store`, or `CLEAR ALL` before a load) logs every quad before writing it. On this volume that log reached 3.87 GB and filled the disk before a full load finished.
 
@@ -214,13 +214,13 @@ LIMIT 50
 
 | Fact | How to read it |
 |---|---|
-| Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (**14,564**; `press`, `pacer` and `linked` count each kind) |
-| Extracted features / agencies | `GET /api/stats` → `unique_features` **352,389** (press **348,320**, court **4,069**), `unique_organizations` **5,161** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
-| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (**15,010**: 14,564 press + 446 court) |
-| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (**15,010**: 14,564 press + 446 court) |
-| Named graphs (press release) | one per case + one provenance graph; **14,564** cases |
-| Quads in named graphs | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }` (about **9.8 million**. A triple in two named graphs counts twice.) |
-| Named graphs | **30,102**: 15,010 case + 15,009 provenance + 82 PACER (30 evidence, 25 trajectory, 27 observation) + `urn:caselinker:pacer-release:pacer-v2` |
+| Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (**18,354**; `press`, `pacer` and `linked` count each kind) |
+| Extracted features / agencies | `GET /api/stats` → `unique_features` **460,142** (press **449,979**, court **10,163**), `unique_organizations` **5,868** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
+| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (**19,597**: 18,354 press + 1243 court) |
+| Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (**19,597**: 18,354 press + 1243 court) |
+| Named graphs (press release) | one per case + one provenance graph; **18,354** cases |
+| Quads in named graphs | `SELECT (COUNT(*) AS ?n) WHERE { GRAPH ?g { ?s ?p ?o } }` (about **13.2 million**. A triple in two named graphs counts twice.) |
+| Named graphs | **39,276**: 19,597 case + 19,596 provenance + 82 PACER (30 evidence, 25 trajectory, 27 observation) + `urn:caselinker:pacer-release:pacer-v2` |
 | Graph generation time | `dcterms:created` / `dcterms:modified` on the investigation (remap time, not offense date) |
 | Public source | `dcterms:source` (press-release URL); `dcterms:publisher` (source label) |
 | Reload | bulk load into an empty store, `python3 scripts/oxigraph/rebuild_oxigraph.py` ([Reloading the store](#reloading-the-store)) |

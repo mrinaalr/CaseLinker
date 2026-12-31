@@ -426,10 +426,10 @@ def rehearse_extension(name: str, docs: Sequence[Dict[str, Any]], timeout: float
 _LAYERS = (
     ("collection", "collector", "ordinary",
      "a listing, URL file or harvest: the collector tools write PDFs, nothing is ingested"),
-    ("ingestion", "src/ingestion/ingestion.py", "ordinary",
-     "a new source is a branch in detect_source_from_content, a split rule in src/processing/batching.py, "
-     "a state in location_grounding.SOURCE_TO_STATE, a card in visualization/sources.html and a test "
-     "(tests/collection/test_new_agency_sources.py is the pattern); profile_new_source shows which of these a file still needs"),
+    ("ingestion", "data/sources.toml", "ordinary",
+     "a new source is one entry in the table and one line in tests/collection/test_source_table.py; "
+     "profile_new_source shows what a file still needs. A layout of its own also needs a splitter in "
+     "src/processing/batching.py"),
     ("extraction", "src/processing/field_assertions", "ordinary",
      "a compiled rule (one regex) or a detector registered for a document kind; both are proposed, "
      "measured by run_gate and admitted by a commit"),

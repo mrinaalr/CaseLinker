@@ -1,6 +1,7 @@
 """AfH 2.0 Q1 eligibility, capability levels and outputs. Synthetic text only."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -16,6 +17,12 @@ from afhq1 import snapshot  # noqa: E402
 REG = pl.platform_registry()
 CB = pl.Codebook.load()
 OUT = ROOT / "ontology" / "platform_affordance_evidence" / "afh_manifest" / "numbers" / "build"   # shipped AfH 2.0 build
+
+_spec = importlib.util.spec_from_file_location(
+    "current_platform_map", ROOT / "ontology" / "platform_affordance_evidence" / "platform_affordance_evidence.py")
+_current_map = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_current_map)
+NAMED_SINCE_AFH_2_0 = _current_map.NAMED_SINCE_AFH_2_0
 
 
 def run(text: str, platforms, year=2024, topics=()):
@@ -44,7 +51,8 @@ def test_unknown_label_is_not_silently_specific():
 
 def test_every_label_in_the_published_candidate_pool_is_registered():
     cand = json.loads((ROOT / "ontology/platform_affordance_evidence/candidates.json").read_text())
-    missing = [e["platform"] for e in cand["flat"] if pl.platform_info(e["platform"], REG).status == "unregistered"]
+    missing = [e["platform"] for e in cand["flat"] if pl.platform_info(e["platform"], REG).status == "unregistered"
+               and e["platform"] not in NAMED_SINCE_AFH_2_0]
     assert missing == []
 
 
@@ -375,14 +383,24 @@ def test_strict_sting_with_a_remaining_harm_stays_in_the_uncovered_base():
 
 
 def test_visualization_named_platform_list_matches_registry():
-    """The map's "named platforms" tile excludes exactly the registry's non-specific labels that occur in the evidence."""
+    """The map's "named platforms" tile excludes exactly the labels that neither the registry nor the current map names."""
     import re
     html = (ROOT / "visualization" / "visualization.html").read_text()
     js = set(re.findall(r'"([^"]+)"', re.search(r"NON_NAMED_LABELS = new Set\(\[(.*?)\]\)", html).group(1)))
     ev = json.loads((ROOT / "ontology/platform_affordance_evidence/platform_affordance_evidence.json").read_text())
     labels = {r["platform"] for r in ev["records"]}
-    non_named = {l for l in labels if pl.platform_info(l, REG).status != "specific"}
+    non_named = {l for l in labels if pl.platform_info(l, REG).status != "specific"} - NAMED_SINCE_AFH_2_0
     assert js == non_named
+
+
+def test_current_map_shows_62_named_platforms():
+    """The registry's 52 and the ten named since. Each of the ten has a type, so none lands under "Other"."""
+    ev = json.loads((ROOT / "ontology/platform_affordance_evidence/platform_affordance_evidence.json").read_text())
+    kind = {r["platform"]: r["platform_type"] for r in ev["records"]}
+    in_registry = {l for l in kind if pl.platform_info(l, REG).status == "specific"}
+    assert len(in_registry) == 52 and not in_registry & NAMED_SINCE_AFH_2_0
+    assert NAMED_SINCE_AFH_2_0 <= set(kind) and len(in_registry | NAMED_SINCE_AFH_2_0) == 62
+    assert not {l for l in NAMED_SINCE_AFH_2_0 if kind[l] == "Unknown"}
 
 
 # --- a harm the case gates removed is never counted as direct ---------------------------

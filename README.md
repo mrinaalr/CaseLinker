@@ -8,7 +8,7 @@
 
 **Try the latest version online:** [https://caselinker.up.railway.app/](https://caselinker.up.railway.app/)
 
-The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials and federal court filings. The processed corpus holds **14,564 case reports**, **446 court cases**, **352,389 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***62 online platforms*** across **76** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
+The live release includes all features and a processed case corpus from publicly available ICAC / NCMEC / DOJ / State Attorneys General press materials and federal court filings. The processed corpus holds **18,354 case reports**, **1243 court cases**, **460,142 extracted features**, **4,000+ distinct law-enforcement agencies**, and ***62 online platforms*** across **89** sources. Per-source coverage is on the in-app **Sources** page. These reports summarize investigations, arrests, and prosecutions, redacted for public release. All data was already in the public domain. CaseLinker received a Not Human Subjects Research determination from the University of Massachusetts Amherst Human Research Protection Office (HRPO Determination #7668); this research does not involve identifiable private information under federal regulations [45 CFR 46.102(e)(1), (4)].
 
 ## Technical Reports
 
@@ -347,7 +347,7 @@ A deterministic mapping layer translates each case's extracted features into CAC
 4. **SHACL validation** — only conformant press-release case graphs enter the merged corpus.
 5. **SPARQL-queryable corpus** — canonical per-case graphs are loaded into Oxigraph (named graph per case; union default graph) and served at `GET|POST /sparql`.
 
-The live store holds **14,564** press-release case graphs and **446** court case graphs (`…/resource/case/{case_id}`), a provenance graph for each, **82** PACER graphs for the 30 AfH cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **30,102** named graphs and about **9.8 million** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
+The live store holds **18,354** press-release case graphs and **1243** court case graphs (`…/resource/case/{case_id}`), a provenance graph for each, **82** PACER graphs for the 30 AfH cases (30 evidence, 25 trajectory, 27 observation; `urn:caselinker:pacer:<case_id>:…`), and the `pacer-v2` release graph. That is **39,276** named graphs and about **13.2 million** quads ([state_machines/graphs](https://github.com/mrinaalr/CaseLinker/blob/main/state_machines/graphs/README.md)). Agents can also build cohort graphs on demand via MCP (`case2cac` → `graph_summarize` → `export_case_graph_ttl`), or query the live store with CaseLinker’s `sparql_query` tool or the [CASE/UCO SDK](https://github.com/vulnmaster/CASE-UCO-SDK) `execute_sparql_query` tool.
 
 > **[Graph Interface](https://caselinker.up.railway.app/patterns)**: browse and compare case graphs, look up by CAC class / platform / agency, open PACER investigations, and explore CaseLinker data.
 
@@ -532,6 +532,7 @@ Corpus reads take `scope=all` (default; a release and its court case count once)
 - `POST /api/cases-summaries-by-ids` - Public batched summaries (max 500 ids per request, more is a 400) for cluster membership and similar flows; `not_found` lists ids that match no case
 - `GET /api/cases/{case_id}` - Single case. Public responses omit `raw_data` and `case_text` and serve the release as `case_text_redacted` with every person masked; localhost and trusted keys get the raw text
 - `GET /api/case-count` - Total case count (public, rate limited)
+- `GET /api/sources` - The cards of the Sources page from `data/sources.toml`: name, link and stored labels of each source (public)
 - `GET /api/sources-stats` - Per-source case counts, first and last year, and per-year counts for every stored source key, plus corpus totals and `source_count` (public, cached; drives the Sources page)
 - `GET /api/case-ids-by-filter` - Case IDs matching filter query params (public, rate limited)
 - `GET /api/tags` - Distinct tag values across the corpus (public, rate limited)

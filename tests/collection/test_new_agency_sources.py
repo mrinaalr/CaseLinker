@@ -17,6 +17,7 @@ for sub in ("src/ingestion", "src/processing"):
 from caselinker.processing.batching import case_batching  # noqa: E402
 from caselinker.ingestion.ingestion import detect_source_from_content  # noqa: E402
 from caselinker.processing.location_grounding import SOURCE_TO_STATE  # noqa: E402
+from caselinker.sources import page_cards  # noqa: E402
 
 SOURCES = [
     # label, pdf name, id prefix, state, release url stem
@@ -70,27 +71,6 @@ def test_cases_ground_to_the_agency_state(label, pdf, prefix, state, stem):
     assert SOURCE_TO_STATE[label] == state
 
 
-def _cards_and_rules():
-    import re
-
-    html = (ROOT / "visualization" / "sources.html").read_text(encoding="utf-8")
-    static = html[html.index("const staticSources = ["):html.index("const SOURCE_MATCH = [")]
-    cards = re.findall(r'^\s{20}name: "([^"]+)"', static, re.M)
-    block = html[html.index("const SOURCE_MATCH = ["):]
-    block = block[:block.index("];")]
-    rules = [
-        (part.replace("\\'", "'"), re.findall(r"'([^']+)'", keys))
-        for part, keys in re.findall(r"\[\s*'((?:[^'\\]|\\.)+)',\s*\[([^\]]*)\]", block)
-    ]
-    return cards, rules
-
-
 @pytest.mark.parametrize("label", [row[0] for row in SOURCES] + ["NASHVILLE PD"])
 def test_a_sources_card_counts_the_label(label):
-    """The page gives each card the first SOURCE_MATCH rule whose text is in the card name."""
-    cards, rules = _cards_and_rules()
-    counted = set()
-    for name in cards:
-        rule = next((keys for part, keys in rules if part in name), None)
-        counted.update(rule or [])
-    assert label in counted
+    assert label in {counted for card in page_cards() for counted in card["labels"]}

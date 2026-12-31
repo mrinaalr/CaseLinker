@@ -4,11 +4,543 @@
 
 ---
 
+## chat (MessagingService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (469 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| anchorage_pd_2024_002 | contact and communication with victim |  | individual to chat with him on Kik, an encrypted chat pla... |
+| arkansas_dps_2024_005 | distribution of CSAM | 50 counts of Possession of CSAM, one count of Comput... | During the chat, [PERSON] exchanged nude images of two mi... |
+| azicac_2011_007 | contact and communication with victim |  | proactively in Internet chat rooms posing as a 13 |
+| azicac_2011_008 | contact and communication with victim | aggravated luring a minor for sexual exploitation an... | chat rooms, posing as a 13 year old child when |
+| azicac_2011_010 | contact and communication with victim |  | was posing online in chat rooms as a 14 year old |
+| azicac_2012_005 | contact and communication with victim |  | was working proactively online in a chat room |
+| de_ag_2012_001 | contact and communication with victim |  | The undercover Delaware Child Predator Task Force detecti... |
+| de_ag_2012_015 | contact and communication with victim | four counts of sexual solicitation of a child under 18 | to meet with who he thought was a 13-year-old girl he had... |
+| de_ag_2013_018 | contact and communication with victim | dealing in child pornography and the arrest of two D... | online chat room. |
+| de_ag_2016_001 | distribution of CSAM |  | A public internet chat room reported that one of its user... |
+| doj_archives_2002_012 | contact and communication with victim |  | Court revealed that at the end of October 2001, [PERSON] ... |
+| doj_archives_2002_013 | contact and communication with victim | Travel With Intent to Engage in a Sexual Act With a ... | on a Yahoo chat site entitled "I Love Older Men3." The ag... |
+| doj_archives_2002_017 | contact and communication with victim |  | Attorney for the District of Hawaii, said [PERSON] admitt... |
+| doj_archives_2002_019 | contact and communication with victim |  | as a 14-year-old female, entered a chat room and received... |
+| doj_archives_2002_022 | contact and communication with victim |  | Evidence at trial established that between February 2001 ... |
+| doj_archives_2002_023 | contact and communication with victim | for Production of Child Pornography, a violation of ... | [PERSON] began a relationship in an Internet chat room wi... |
+| doj_archives_2003_014 | contact and communication with victim |  | documents reveal that the minor girl met [PERSON] through... |
+| doj_archives_2003_022 | contact and communication with victim |  | 14-year-old female, entered a chat room and received an i... |
+| doj_archives_2003_025 | contact and communication with victim |  | internet chat room as a minor female, was contacted by [P... |
+| doj_archives_2003_037 | contact and communication with victim | one count of interstate travel for the purpose of en... | [PERSON] met "[PERSON]" in an Internet chat room called "... |
+| doj_archives_2003_048 | contact and communication with victim | Kauai on June 21, 2002, and has been in custody at t... | undercover officer in New York accessed an Internet Relay... |
+| doj_archives_2003_051 | distribution of CSAM | receiving child pornography as charged in the federa... | [PERSON] obtained the images over the Internet, where he ... |
+| doj_archives_2003_065 | contact and communication with victim |  | [PERSON] in a chat room and assumed the identity of a 13-... |
+| doj_archives_2003_070 | distribution of CSAM |  | Task Force while they were monitoring online chat rooms f... |
+| doj_archives_2003_077 | distribution of CSAM | RECEIVING CHILD Publication date: 2003-12-03 U | trade images with an undercover FBI agent in a chat room ... |
+| doj_archives_2004_026 | contact and communication with victim | ENTICING A MINOR OVER THE Publication date: 2004-01-... | while in an Internet chat room, arranged a sexual encount... |
+| doj_archives_2004_050 | contact and communication with victim |  | internet chat room entitled "vy", which in the parlance o... |
+| doj_archives_2004_051 | contact and communication with victim | the charge on April 30, 2004 | means "very young." At this time, an FBI Special Agent wa... |
+| doj_archives_2004_101 | contact and communication with victim |  | She said she had met ISHAQ on an internet chat room calle... |
+| doj_archives_2004_105 | contact and communication with victim |  | prohibitions upon [PERSON]'s use of computers, the Intern... |
+| doj_archives_2004_107 | contact and communication with victim |  | computers, the Internet and chat rooms and required [PERS... |
+| doj_archives_2005_056 | contact and communication with victim | a charge of traveling across state lines for the pur... | religious-based “chat room” and subsequently communicated... |
+| doj_archives_2005_083 | contact and communication with victim |  | a teen internet chat room in late 2003. |
+| doj_archives_2005_105 | contact and communication with victim |  | sexual activity involving his two step children to intern... |
+| doj_archives_2005_108 | contact and communication with victim |  | undercover capacity in an internet chat room when he rece... |
+| doj_archives_2005_130 | contact and communication with victim |  | capacity in an online chat room as a 14- year-old girl. |
+| doj_archives_2005_164 | contact and communication with victim | using an interstate facility to attempt to persuade,... | capacity in an online chat room as a 14- year-old girl. |
+| doj_archives_2006_021 | contact and communication with victim |  | Internet user, developed a relationship with [PERSON], a ... |
+| doj_archives_2006_022 | contact and communication with victim |  | internet chat room. |
+| doj_archives_2006_028 | contact and communication with victim | Child Pornography Publication date: 2006-01-06 DES M... | December 2005, [PERSON] communicated with other individua... |
+| doj_archives_2006_035 | contact and communication with victim |  | chat rooms. |
+| doj_archives_2006_040 | contact and communication with victim |  | defendant was online in an internet chat room. |
+| doj_archives_2006_061 | contact and communication with victim | March 11, 2006 | chat room also featured the broadcast of live, streaming ... |
+| doj_archives_2006_065 | contact and communication with victim |  | child pornography, which he transmitted live, via the Int... |
+| doj_archives_2006_066 | distribution of CSAM | one count of Conspiracy (to possess and distribute c... | network/internet chat room was being used to facilitate t... |
+| doj_archives_2006_067 | contact and communication with victim |  | children with others in an international chat room PHOENI... |
+| doj_archives_2006_084 | contact and communication with victim |  | minor female in an online “chat room” devoted to Christia... |
+| doj_archives_2006_129 | contact and communication with victim |  | During the course of the chat, which lasted over 2 hours,... |
+| doj_archives_2006_140 | contact and communication with victim |  | 2005 during an undercover online investigation of several... |
+| doj_archives_2006_148 | contact and communication with victim |  | The two met in a “Christian Chat Room.” After initially d... |
+| doj_archives_2006_160 | contact and communication with victim |  | websites containing pornographic images of children; part... |
+| doj_archives_2006_168 | contact and communication with victim |  | defendant contacted the detective, who was posing as the ... |
+| doj_archives_2006_172 | contact and communication with victim |  | In addition government prosecutors obtained chat room tra... |
+| doj_archives_2006_198 | distribution of CSAM |  | network/internet chat room was being used to facilitate t... |
+| doj_archives_2006_263 | contact and communication with victim |  | The girl met [PERSON] in an internet chat room. |
+| doj_archives_2006_283 | contact and communication with victim |  | “Christian Chat Room.” After initially discussing the mov... |
+| doj_archives_2006_289 | contact and communication with victim |  | member-created internet chat room that discussed sex with... |
+| doj_archives_2006_292 | contact and communication with victim | Possession of Child Publication date: 2006-11-09 A f... | enforcement agents that he visited AOL chat rooms and req... |
+| doj_archives_2006_302 | contact and communication with victim |  | contacted by SALOY in an AOL chat room. |
+| doj_archives_2006_331 | contact and communication with victim | these charges on August 9, 2006 | through an internet chat room. |
+| doj_archives_2006_334 | contact and communication with victim | the charges on July 20, 2006 | early as February 27, 2006, [PERSON] initiated contact in... |
+| doj_archives_2006_346 | contact and communication with victim | Child Pornography Charges Publication date: 2006-12-... | in Dubai, UAE, he frequently communicated with people onl... |
+| doj_archives_2007_020 | contact and communication with victim |  | chat rooms. |
+| doj_archives_2007_082 | contact and communication with victim |  | The girl met [PERSON] in an internet chat room. |
+| doj_archives_2007_087 | contact and communication with victim |  | undercover capacity, agents from the Federal Bureau of In... |
+| doj_archives_2007_116 | contact and communication with victim | February 8, 2007, in Norfolk, Virginia, where he is ... | 2007, the defendant was in an online chat room, chatting ... |
+| doj_archives_2007_121 | contact and communication with victim |  | was chatting in a Kentucky chat room and contacted a pers... |
+| doj_archives_2007_127 | contact and communication with victim |  | was contacted in a chat room by [PERSON] using the screen... |
+| doj_archives_2007_141 | contact and communication with victim |  | [PERSON] chatted in an Internet chat room frequented by p... |
+| doj_archives_2007_155 | contact and communication with victim |  | Chat room conversations were set forth in an affidavit fo... |
+| doj_archives_2007_172 | grooming / soliciting minor |  | [PERSON] stated that [PERSON], age 38, admitted to using ... |
+| doj_archives_2007_177 | distribution of CSAM |  | exchanges, or chat rooms. |
+| doj_archives_2007_232 | contact and communication with victim | Enticement of Minor for Sex over Internet Publicatio... | [PERSON] entered a Yahoo chat room and had a series of ch... |
+| doj_archives_2007_287 | contact and communication with victim |  | [PERSON] was chatting in a Kentucky chat room and contact... |
+| doj_archives_2007_303 | contact and communication with victim | one count of attempting to produce a visual depictio... | chat room called "Teens Wanting to Run Away." During the ... |
+| doj_archives_2007_366 | contact and communication with victim |  | screen name, entered an AOL internet chat room and began ... |
+| doj_archives_2007_379 | contact and communication with victim | transporting and receiving sexually explicit materia... | images were successfully sent by [User]* During the chat ... |
+| doj_archives_2007_392 | contact and communication with victim | transporting and receiving sexually explicit materia... | successfully sent by [The Individual]* *2 images were suc... |
+| doj_archives_2007_404 | contact and communication with victim |  | agent was contacted in a Yahoo chat room by someone with ... |
+| doj_archives_2007_484 | contact and communication with victim |  | [PERSON] was chatting in a Kentucky chat room and, using |
+| doj_archives_2007_495 | distribution of CSAM |  | [PERSON] admitted to chatting on-line with people in ince... |
+| doj_archives_2007_501 | contact and communication with victim | RECEIVING, POSSESSING, AND DISTRIBUTING CHILD PORNOG... | chat rooms earlier this year. |
+| doj_archives_2008_047 | contact and communication with victim | one count of conspiracy to produce child pornography | ring between 2005 and 2007 to use instant messaging, vide... |
+| doj_archives_2008_062 | contact and communication with victim | one count of conspiracy to produce child pornography... | 2005 and 2007 to use instant messaging, video messaging, ... |
+| doj_archives_2008_084 | contact and communication with victim | a criminal complaint filed in United States District... | chat rooms earlier this year. |
+| doj_archives_2008_128 | contact and communication with victim |  | undercover capacity, entered chat rooms on the internet r... |
+| doj_archives_2008_154 | contact and communication with victim |  | On June 14, 2004, the defendant, through his online scree... |
+| doj_archives_2008_189 | contact and communication with victim |  | prohibitions upon [PERSON]'s use of computers, the Intern... |
+| doj_archives_2008_207 | distribution of CSAM |  | picture trading chat room where the undercover agent had ... |
+| doj_archives_2008_209 | distribution of CSAM |  | [PERSON] admitted to receiving and distributing child por... |
+| doj_archives_2008_237 | grooming / soliciting minor |  | enforcement officer whom [PERSON] solicited in a chat room. |
+| doj_archives_2008_276 | contact and communication with victim | November 17, 2006, following a joint investigation c... | SALOY in an AOL chat room. |
+| doj_archives_2008_306 | contact and communication with victim |  | online game or chat room parents see as an entertaining d... |
+| doj_archives_2008_318 | grooming / soliciting minor |  | “Within minutes after [PERSON] ‘met’ a child in an intern... |
+| doj_archives_2008_326 | grooming / soliciting minor |  | minutes after [PERSON] ‘met’ a child in an internet chat ... |
+| doj_archives_2008_338 | contact and communication with victim | the charge on March 14, 2008 | chat room with an undercover officer posing as a mother o... |
+| doj_archives_2008_372 | contact and communication with victim | attempting to use a facility or means of interstate ... | He reviewed the chat transcripts |
+| doj_archives_2008_384 | distribution of CSAM |  | Internet “chat room” the defendant, using the nickname “T... |
+| doj_archives_2008_412 | contact and communication with victim |  | While in a chat room known to law enforcement as a fetish... |
+| doj_archives_2008_422 | contact and communication with victim |  | pornography to AOL users that he met in AOL chat rooms fr... |
+| doj_archives_2008_423 | contact and communication with victim |  | of child pornography to AOL users that he met in AOL chat... |
+| doj_archives_2008_448 | contact and communication with victim |  | "dj1959." An evaluation of the chat logs retrieved from h... |
+| doj_archives_2008_473 | contact and communication with victim |  | AT the conclusion of the chat, on October |
+| doj_archives_2008_584 | contact and communication with victim |  | Their primary mode of investigation is posing as children... |
+| doj_archives_2008_615 | contact and communication with victim |  | Relay Chat room, where she observed an internet post made... |
+| doj_archives_2008_622 | contact and communication with victim | attempting to use a facility or means of interstate ... | He reviewed the chat transcripts |
+| doj_archives_2008_634 | contact and communication with victim |  | posed as a minor child in a chat room and had contact of ... |
+| doj_archives_2009_005 | contact and communication with victim | the charge on October 10, 2008 | young “girl.” Shortly after meeting the “ girl” in a teen... |
+| doj_archives_2009_008 | contact and communication with victim | these charges on August 14, 2008, when he pleaded gu... | Within minutes of beginning the chat, ANDERSON |
+| doj_archives_2009_030 | contact and communication with victim |  | on-line chat room and through cellular telephone calls. |
+| doj_archives_2009_095 | contact and communication with victim |  | relationship with a 14-year-old female from Virginia whom... |
+| doj_archives_2009_099 | contact and communication with victim |  | [PERSON] contacted the investigator through an online cha... |
+| doj_archives_2009_107 | contact and communication with victim |  | an online chat room devoted to the topic of sex with chil... |
+| doj_archives_2009_136 | contact and communication with victim |  | would have called 911 to tell them about the chat and tak... |
+| doj_archives_2009_156 | contact and communication with victim | PRODUCTION AND POSSESSION OF CHILD PORNOGRAPHY CRIME... | She said she met [PERSON] on “Kaneva,” an online chat sit... |
+| doj_archives_2009_160 | contact and communication with victim | violating federal child exploitation laws, Acting Un... | He reviewed the chat transcripts of the communications be... |
+| doj_archives_2009_190 | contact and communication with victim | possession of child pornography on November 4, 2008 | representation that she was simply acting to please her b... |
+| doj_archives_2009_228 | grooming / soliciting minor | state charges relating to this incident and is sched... | female between the ages of 12 and 16, sought out minor fe... |
+| doj_archives_2009_236 | distribution of CSAM |  | investigation into an on-line chat room involved in the t... |
+| doj_archives_2009_251 | contact and communication with victim |  | at the other end of the chat was a Special Agent with U.S. |
+| doj_archives_2009_255 | contact and communication with victim |  | pedophile, entered a pedophile fetish chat room. |
+| doj_archives_2009_261 | distribution of CSAM |  | The chat log reflected an exchange during which one of th... |
+| doj_archives_2009_267 | contact and communication with victim |  | Task Force, who was operating undercover and posing as a ... |
+| doj_archives_2009_280 | contact and communication with victim |  | Task Force, who was operating undercover and posing as a ... |
+| doj_archives_2009_283 | contact and communication with victim |  | He reviewed the chat |
+| doj_archives_2009_316 | distribution of CSAM |  | The chat logs on [PERSON]’s computer revealed that he had... |
+| doj_archives_2009_323 | contact and communication with victim |  | statements made during [PERSON]’s sentencing: In early 20... |
+| doj_archives_2009_324 | contact and communication with victim |  | Task Force, who was operating undercover and posing as a ... |
+| doj_archives_2009_359 | contact and communication with victim |  | [PERSON] had met the victim on an online chat service and... |
+| doj_archives_2009_363 | distribution of CSAM |  | program to trade child pornography using the screen name ... |
+| doj_archives_2009_383 | distribution of CSAM |  | room called "Cuties." While in the "Cuties" chat room, [P... |
+| doj_archives_2009_411 | contact and communication with victim |  | Metropolitan Police Department Detective [PERSON], who wa... |
+| doj_archives_2009_461 | contact and communication with victim |  | Over the course of the chat, the defendant sent multiple ... |
+| doj_archives_2009_481 | contact and communication with victim |  | During the course of the chat, the defendant sent multipl... |
+| doj_archives_2009_513 | contact and communication with victim |  | government could prove that [PERSON] sent child pornograp... |
+| doj_archives_2009_530 | contact and communication with victim |  | the chat, the defendant sent multiple still images to the... |
+| doj_archives_2009_548 | distribution of CSAM |  | [PERSON] had traded child pornography with the New York s... |
+| doj_archives_2009_587 | contact and communication with victim |  | conversations in an Internet "chat room" with a person wh... |
+| doj_archives_2009_590 | contact and communication with victim | Transporting Child Pornography Publication date: 200... | ICE agent who was monitoring a chat room on the web site. |
+| doj_archives_2009_615 | contact and communication with victim | possession of child pornography on June 30, 2008 | During the chat, [PERSON] sent the undercover officer num... |
+| doj_archives_2009_627 | contact and communication with victim |  | [PERSON] admitted that he obtained the images through cha... |
+| doj_archives_2009_630 | contact and communication with victim |  | admitted that he had been posing as a modeling agent and ... |
+| doj_archives_2009_632 | contact and communication with victim |  | sexual activity and encouraged the “girl” to erase the ch... |
+| doj_archives_2010_023 | contact and communication with victim |  | frequented on-line chat rooms in which he engaged in fant... |
+| doj_archives_2010_1002 | contact and communication with victim |  | By pleading guilty today, [PERSON] admitted that he discu... |
+| doj_archives_2010_1018 | contact and communication with victim | October 1, 2009, when he attempted to meet “[PERSON]... | Children (ICAC) task force, who logged on to an “Iowa” ch... |
+| doj_archives_2010_1027 | contact and communication with victim |  | As the chat progressed, ROBINSON offered to send money to |
+| doj_archives_2010_132 | contact and communication with victim |  | years old, through a Christian online chat room. |
+| doj_archives_2010_159 | contact and communication with victim |  | He reviewed the chat transcripts of the communications be... |
+| doj_archives_2010_216 | contact and communication with victim |  | agent posing as an eleven-year-old girl in a pre-teen Int... |
+| doj_archives_2010_228 | contact and communication with victim | Distribution, Receipt and Possession of Child Pornog... | encountered in a chat room named “#baby&toddlerlove.” In ... |
+| doj_archives_2010_256 | contact and communication with victim |  | communicating with an undercover state police officer in ... |
+| doj_archives_2010_268 | contact and communication with victim | the charge in October 2009 | particular, [PERSON]’s conversations with other child por... |
+| doj_archives_2010_271 | contact and communication with victim |  | Louisiana chat room. |
+| doj_archives_2010_298 | contact and communication with victim |  | online communications with an undercover police officer i... |
+| doj_archives_2010_321 | contact and communication with victim |  | Idaho romance chat room, with a person who he believed to... |
+| doj_archives_2010_393 | contact and communication with victim |  | chat rooms. |
+| doj_archives_2010_413 | contact and communication with victim |  | a practicing nurse anesthetist, in a chat room frequented... |
+| doj_archives_2010_424 | contact and communication with victim |  | of undercover FBI agents, posing as 13 and 14-year-old gi... |
+| doj_archives_2010_454 | contact and communication with victim |  | chat rooms. |
+| doj_archives_2010_467 | contact and communication with victim | using a telephone and a computer connected to the In... | AOL (America Online) screen name “seniorloverman,” in an ... |
+| doj_archives_2010_482 | contact and communication with victim |  | frequented on-line chat rooms in which he engaged in fant... |
+| doj_archives_2010_501 | contact and communication with victim | one count of travel with intent to engage in illicit... | During the chat the |
+| doj_archives_2010_502 | contact and communication with victim | the charges and faces serious consequences for his c... | to an undercover law enforcement officer who he encounter... |
+| doj_archives_2010_514 | contact and communication with victim |  | undercover as an eleven-year-old girl in a pre-teen Inter... |
+| doj_archives_2010_526 | contact and communication with victim | PRODUCING CHILD Publication date: 2010-06-23 AREA MA... | access to the chat rooms where he met his victims, knowin... |
+| doj_archives_2010_527 | contact and communication with victim |  | brought based on the substance of the chat transcripts as... |
+| doj_archives_2010_572 | contact and communication with victim |  | July 28, 2009, [PERSON] met someone in an Internet chat r... |
+| doj_archives_2010_599 | contact and communication with victim | April 20, 2010 following the filing of a criminal co... | gain access to the juvenile chat rooms where he met his v... |
+| doj_archives_2010_618 | contact and communication with victim |  | chat room involving the defendant and several other users... |
+| doj_archives_2010_639 | distribution of CSAM | one count of distributing child pornography | site where users were posting and trading child pornograp... |
+| doj_archives_2010_648 | contact and communication with victim |  | [PERSON] via the chat room that the undercover officer wa... |
+| doj_archives_2010_677 | contact and communication with victim |  | in a yahoo chat room. |
+| doj_archives_2010_685 | contact and communication with victim |  | chat rooms. |
+| doj_archives_2010_764 | contact and communication with victim |  | Idaho romance chat room, with a person who he believed to... |
+| doj_archives_2010_776 | contact and communication with victim |  | an online chat room with an undercover agent with the Fed... |
+| doj_archives_2010_783 | contact and communication with victim |  | undercover law enforcement officer who he encountered in ... |
+| doj_archives_2010_813 | contact and communication with victim |  | online chat room in May 2006. |
+| doj_archives_2010_839 | distribution of CSAM | this charge on August 12, 2010 | [PERSON] admitted that he had been active in chat rooms a... |
+| doj_archives_2010_851 | contact and communication with victim |  | offense, met the mother of the eight year-old in an on-li... |
+| doj_archives_2010_863 | grooming / soliciting minor |  | predators lurking in chat rooms and on the Internet.” |
+| doj_archives_2010_904 | contact and communication with victim |  | detective from Kirksville, Missouri, who was posing as a ... |
+| doj_archives_2010_907 | distribution of CSAM | one count of distributing child pornography | site where users were posting and trading child pornograp... |
+| doj_archives_2010_929 | contact and communication with victim | October 17, 2010 after he met an undercover Delaware... | contacted an undercover Delaware State Police detective i... |
+| doj_ceos_2013_019 | contact and communication with victim |  | accounts, contacted the victims, and threatened that if t... |
+| doj_ceos_2013_023 | contact and communication with victim | December 20, 2012, by agents from Homeland Security ... | He also admitted to recording video chat sessions, includ... |
+| doj_ceos_2013_075 | contact and communication with victim |  | [PERSON] admitted that on some occasions he used video ch... |
+| doj_ceos_2013_112 | contact and communication with victim |  | [PERSON] admitted that on some occasions he used video ch... |
+| doj_ceos_2013_146 | contact and communication with victim | the criminal complaint on September 3, 2013 and rema... | the chat, [PERSON] allegedly sent seven images to the und... |
+| doj_ceos_2013_155 | contact and communication with victim |  | The defendant and the UCO discussed via chat that the UCO... |
+| doj_safe_childhood_2013_008 | contact and communication with victim |  | Over a period of more than two years, [PERSON] repeatedly... |
+| doj_safe_childhood_2013_021 | contact and communication with victim |  | activity with male adults through internet chat rooms and... |
+| doj_safe_childhood_2013_028 | contact and communication with victim |  | The Denver FBI special agent, working in an undercover ca... |
+| doj_safe_childhood_2013_033 | contact and communication with victim |  | While in the chat room the undercover |
+| doj_safe_childhood_2013_136 | contact and communication with victim |  | executed a search warrant at [PERSON]’s home; [PERSON] ad... |
+| doj_safe_childhood_2013_236 | contact and communication with victim | the charges in September 2011 | “luvsyourlittlegirl,” told the detective that he had seen... |
+| doj_safe_childhood_2014_027 | contact and communication with victim | possession of child pornography and was sentenced ye... | The chat window contained text |
+| doj_safe_childhood_2014_162 | contact and communication with victim |  | During the chat the agent observed that STRICKLAND’s dire... |
+| doj_safe_childhood_2014_237 | contact and communication with victim |  | He also admitted that he went online to teen chat rooms, ... |
+| doj_safe_childhood_2014_279 | grooming / soliciting minor | Child Exploitation Offenses And Admitted Molestation... | participated in sexually explicit conversations in Intern... |
+| doj_safe_childhood_2015_028 | contact and communication with victim |  | He also produced child pornography by accessing video cha... |
+| doj_safe_childhood_2015_037 | distribution of CSAM | the sexual assault of a child | [PERSON] obtained and distributed child pornography throu... |
+| doj_safe_childhood_2015_042 | contact and communication with victim | August 23, 2013 | incest chat sites and had engaged in sex acts with the fi... |
+| doj_safe_childhood_2015_078 | contact and communication with victim |  | chat room posing as an adult mother offering her four yea... |
+| doj_safe_childhood_2015_104 | contact and communication with victim |  | During the chat sessions, [PERSON] emailed approximately 10 |
+| doj_safe_childhood_2015_178 | contact and communication with victim |  | time it was learned that [PERSON] used approximately 50 e... |
+| doj_safe_childhood_2015_190 | contact and communication with victim |  | In that interview, [PERSON] admitted he met the woman in ... |
+| doj_safe_childhood_2015_195 | contact and communication with victim |  | October of 2012 with a minor female from New Jersey using... |
+| doj_safe_childhood_2015_244 | contact and communication with victim |  | others by way of an internet chat room. |
+| doj_safe_childhood_2016_041 | distribution of CSAM |  | Users of these chat rooms have the ability to upload cont... |
+| doj_safe_childhood_2016_084 | contact and communication with victim | the offense in This case was investigated by Homelan... | conversations with an underage minor female using Faceboo... |
+| doj_safe_childhood_2016_085 | contact and communication with victim |  | individual in the chat room that identified himself as “[... |
+| doj_safe_childhood_2016_104 | distribution of CSAM | one count of knowingly distributing child pornograph... | Internet messaging app, to moderate a chat room where sex... |
+| doj_safe_childhood_2016_174 | contact and communication with victim |  | minor using an online video chat service similar to Skype... |
+| doj_safe_childhood_2017_028 | contact and communication with victim |  | [PERSON] twice during the chat indicated that she didn’t ... |
+| doj_safe_childhood_2017_075 | contact and communication with victim |  | with minor females through an anonymous internet chat ser... |
+| doj_safe_childhood_2017_083 | grooming / soliciting minor | Engaging in Child Exploitation Enterprise Publicatio... | located in different states worked together to lure juven... |
+| doj_safe_childhood_2017_180 | contact and communication with victim | sexual exploitation of a minor, in violation of Titl... | [PERSON] to engage in sexually explicit conduct via live ... |
+| doj_safe_childhood_2017_264 | contact and communication with victim |  | offering videos of child pornography in an online chat room. |
+| doj_safe_childhood_2017_273 | contact and communication with victim |  | woman in Connecticut to produce a video of child pornogra... |
+| doj_safe_childhood_2017_287 | contact and communication with victim |  | password-protected, chat rooms to discuss their sexual in... |
+| doj_safe_childhood_2018_013 | contact and communication with victim | multiple child exploitation crimes in Santa Barbara ... | [PERSON], 43, of Carpinteria, met minors in online chat r... |
+| doj_safe_childhood_2018_143 | distribution of CSAM |  | chat service, known as "Chatstep," to distribute and rece... |
+| doj_safe_childhood_2018_150 | contact and communication with victim |  | [PERSON] also acknowledged utilizing Skype, a video chat ... |
+| doj_safe_childhood_2018_204 | contact and communication with victim |  | [PERSON] claimed during the chat that |
+| doj_safe_childhood_2018_250 | distribution of CSAM |  | posted hyperlinks to his online storage account in a chat... |
+| doj_safe_childhood_2018_284 | contact and communication with victim |  | with the minor and made screen captures of their video ch... |
+| doj_safe_childhood_2018_286 | distribution of CSAM | leaving the scene of an accident and driving under t... | administrator of the chat room, had created rules for acc... |
+| doj_safe_childhood_2018_287 | distribution of CSAM |  | [PERSON] as one of many individuals accessing an online c... |
+| doj_safe_childhood_2019_078 | contact and communication with victim |  | Chatstep is a website on the Internet that makes online c... |
+| doj_safe_childhood_2019_095 | distribution of CSAM | a series of child sex offenses in New York and New J... | uploaded to a web-based chat room. |
+| doj_safe_childhood_2019_102 | contact and communication with victim | Possession of Obscenity with Intent to Disseminate i... | During the chat with the OCE, which continued until |
+| doj_safe_childhood_2019_110 | contact and communication with victim |  | online chat site. |
+| doj_safe_childhood_2019_251 | contact and communication with victim | and pleaded guilty in Clark County District Court to... | pornography in chat rooms, as well as through Yahoo! |
+| doj_safe_childhood_2019_252 | distribution of CSAM |  | Lincoln, Nebraska was uploading child pornography in a ch... |
+| doj_safe_childhood_2020_001 | contact and communication with victim | the charge in June | determined that he was the administrator of an online cha... |
+| doj_safe_childhood_2020_054 | contact and communication with victim | this charge on June 11, 2019 | In December 2018, [PERSON] posted child pornography image... |
+| doj_safe_childhood_2020_074 | contact and communication with victim |  | minor female and later induced the victim to engage in se... |
+| doj_safe_childhood_2020_106 | distribution of CSAM | distributing child pornography, announced U | According to court documents, [PERSON] participated in an... |
+| doj_safe_childhood_2020_121 | contact and communication with victim |  | During the chat, [PERSON] sent several images that depict... |
+| doj_safe_childhood_2020_131 | distribution of CSAM |  | Using Discord, an online communications application that ... |
+| doj_safe_childhood_2020_139 | distribution of CSAM | distribution and attempted distribution of child por... | internet messaging app that allows users to video chat an... |
+| doj_safe_childhood_2020_144 | distribution of CSAM |  | that allows users to share files and communicate via chat... |
+| doj_safe_childhood_2021_066 | contact and communication with victim | one count of sexual exploitation of children and one... | video chat website to contact multiple prepubescent child... |
+| doj_safe_childhood_2021_067 | contact and communication with victim | one count of sexual exploitation of children and one... | anonymous video chat website to contact multiple prepubes... |
+| doj_safe_childhood_2021_079 | contact and communication with victim | one count of possession of child pornography | chat platform who befriended a 10-year-old minor in anoth... |
+| doj_safe_childhood_2021_099 | contact and communication with victim |  | subsequently posted a link to the chat group that contain... |
+| doj_safe_childhood_2021_103 | contact and communication with victim | Child Pornography Crimes Publication date: 2021-04-2... | Further investigation determined that the 14-year-old fem... |
+| doj_safe_childhood_2021_110 | contact and communication with victim |  | For those who complied, [PERSON] would demand the girl pe... |
+| doj_safe_childhood_2021_121 | contact and communication with victim | Aggravated Sexual Abuse of a Child Under Twelve, Att... | undercover officer was participating in an internet-based... |
+| doj_safe_childhood_2021_145 | contact and communication with victim | this charge on September 9, 2021 | pornography and discussed assaulting children in Kik chat... |
+| doj_safe_childhood_2021_222 | distribution of CSAM |  | The content of the chat rooms makes it clear that the use... |
+| doj_safe_childhood_2021_281 | distribution of CSAM | producing, distributing, and possessing sexual abuse... | 18-month-old child in his care and shared them in chat ro... |
+| doj_safe_childhood_2021_282 | contact and communication with victim |  | Agents arrested [PERSON] within 12 hours of learning of h... |
+| doj_safe_childhood_2022_004 | contact and communication with victim | the charge in January 2022 | That person had been talking on a video chat with [PERSON] |
+| doj_safe_childhood_2022_053 | contact and communication with victim |  | According to his guilty plea, in 2018 [PERSON] visited a ... |
+| doj_safe_childhood_2022_069 | contact and communication with victim | federal child pornography violations in the Eastern ... | in an online chat room dedicated to the sexual abuse of c... |
+| doj_safe_childhood_2022_084 | contact and communication with victim | the charge in November 2020 | In addition, in the chat room he operated, [PERSON] instr... |
+| doj_safe_childhood_2022_091 | contact and communication with victim |  | in addition to the chat with the UC, he possessed images ... |
+| doj_safe_childhood_2022_117 | contact and communication with victim |  | [PERSON] told deputies that he’d met someone in a chat room |
+| doj_safe_childhood_2022_185 | contact and communication with victim |  | agent working undercover in a chat room observed an indiv... |
+| doj_safe_childhood_2022_194 | distribution of CSAM | one count of production and attempted production of ... | joined online chat rooms and platforms to discuss and tra... |
+| doj_safe_childhood_2022_206 | distribution of CSAM |  | username, [PERSON] was observed in the chat room uploadin... |
+| doj_safe_childhood_2022_242 | contact and communication with victim |  | anonymous online chat service. |
+| doj_safe_childhood_2022_256 | contact and communication with victim | one count of receipt of child According to court rec... | contained screenshots of an apparent video chat with [PER... |
+| doj_safe_childhood_2022_260 | contact and communication with victim | one count of production of child pornography | During the chat he live streamed the sexual abuse of a ch... |
+| doj_safe_childhood_2022_290 | contact and communication with victim |  | (“undercover TFO”) was conducting an investigation within... |
+| doj_safe_childhood_2022_330 | contact and communication with victim |  | child pornography using online chat rooms. |
+| doj_safe_childhood_2022_431 | contact and communication with victim | one count of the sexual exploitation of minors and o... | [PERSON] email was identified among the registered users ... |
+| doj_safe_childhood_2022_459 | distribution of CSAM | using social media to produce and attempt to produce... | used online chat rooms and platforms to discuss and trade... |
+| doj_safe_childhood_2022_474 | distribution of CSAM |  | pornography material was being traded by the members of t... |
+| doj_safe_childhood_2022_496 | contact and communication with victim |  | he watched via livestream over the chat website Omegle. |
+| doj_safe_childhood_2022_523 | contact and communication with victim |  | FBI investigators later learned of the chat, and in April... |
+| doj_safe_childhood_2022_538 | contact and communication with victim |  | screenshots taken during a livestream video chat. |
+| doj_safe_childhood_2022_617 | contact and communication with victim |  | chat room by an undercover law enforcement officer workin... |
+| doj_safe_childhood_2022_666 | contact and communication with victim |  | material via Mega’s chat feature. |
+| doj_safe_childhood_2022_668 | contact and communication with victim |  | the “girl” was thirteen, the chat quickly turned sexual i... |
+| doj_safe_childhood_2022_679 | contact and communication with victim | count one of the indictment on June 23, 2022, which ... | his life with respect to the use of the internet and part... |
+| doj_safe_childhood_2022_703 | contact and communication with victim | child exploitation enterprise , sexual exploitation ... | The investigation into [PERSON], 32, and the chat group l... |
+| doj_safe_childhood_2022_734 | contact and communication with victim |  | Judge [PERSON] found that by administering these chat roo... |
+| doj_safe_childhood_2022_740 | grooming / soliciting minor |  | using Snapchat to contact minor children and soliciting t... |
+| doj_safe_childhood_2023_063 | contact and communication with victim | one count each of distribution of child pornography,... | In the chat, the two discussed plans for |
+| doj_safe_childhood_2023_067 | contact and communication with victim |  | pornography, meaning he moderated the chat and was able t... |
+| doj_safe_childhood_2023_107 | contact and communication with victim |  | [PERSON] communicated with undercover federal agents in c... |
+| doj_safe_childhood_2023_112 | contact and communication with victim | a child pornography offense provides for a sentence ... | conduct over video chat. |
+| doj_safe_childhood_2023_131 | contact and communication with victim | two counts of distributing child pornography and was... | in an online chat room dedicated to the sexual abuse of c... |
+| doj_safe_childhood_2023_189 | contact and communication with victim |  | In the chat, the two discussed plans for |
+| doj_safe_childhood_2023_219 | contact and communication with victim |  | of a female infant in a chat room on the messaging platfo... |
+| doj_safe_childhood_2023_250 | contact and communication with victim |  | [PERSON] also participated in chat rooms devoted to “bait... |
+| doj_safe_childhood_2023_434 | contact and communication with victim |  | I’ve done it.” Homeland Security officers traced the chat... |
+| doj_safe_childhood_2023_498 | contact and communication with victim |  | According to court documents, in January 2020, [PERSON] u... |
+| doj_safe_childhood_2023_516 | contact and communication with victim |  | image of child pornography to a 72-member Internet group ... |
+| doj_safe_childhood_2023_532 | distribution of CSAM |  | Man Apprehended After Trading Child Sex Abuse Material in... |
+| doj_safe_childhood_2023_577 | distribution of CSAM |  | for possession and distribution of images of child sexual... |
+| doj_safe_childhood_2023_632 | contact and communication with victim | receipt and distribution of child pornography | According to court documents, [PERSON] was identified ent... |
+| doj_safe_childhood_2023_650 | contact and communication with victim |  | In the chat session reported to the FBI and EPD by Skout,... |
+| doj_safe_childhood_2023_652 | grooming / soliciting minor | federal offenses, and ordered detained pending trial | [PERSON] was in the process of grooming a 13-year-old gir... |
+| doj_safe_childhood_2023_666 | contact and communication with victim | Child Exploitation Offenses Publication date: 2023-0... | As the chat continued, [PERSON] and the undercover agent ... |
+| doj_safe_childhood_2023_703 | contact and communication with victim |  | of child pornography in the chat. |
+| doj_safe_childhood_2023_710 | contact and communication with victim |  | After [PERSON] family discovered and reported the chat to... |
+| doj_safe_childhood_2023_712 | contact and communication with victim | one count of sexual exploitation of children, includ... | games on a video chat in Discord. |
+| doj_safe_childhood_2023_727 | contact and communication with victim | Sexual Exploitation of Children and Distribution, Re... | In 2013, [PERSON] allegedly recorded a video chat with a ... |
+| doj_safe_childhood_2023_732 | contact and communication with victim | first-degree statutory rape of a minor under 14 in G... | chat site with multiple individuals he believed to be und... |
+| doj_safe_childhood_2024_070 | contact and communication with victim |  | Using an internet chat platform for |
+| doj_safe_childhood_2024_078 | contact and communication with victim | Aiding and Abetting the Distribution of Child Pornog... | victim’s temporary guardian, repeatedly typed messages to... |
+| doj_safe_childhood_2024_202 | contact and communication with victim | one count of possession of child pornography and one... | young as six years old, were found within the chat platfo... |
+| doj_safe_childhood_2024_267 | contact and communication with victim |  | [PERSON] (29), met a child through the anonymous online c... |
+| doj_safe_childhood_2024_291 | distribution of CSAM |  | as “Anything Goes.” The chat was used exclusively to exch... |
+| doj_safe_childhood_2024_312 | distribution of CSAM | one count of possession of child pornography and one... | distribution of CSAM on an online chat platform. |
+| doj_safe_childhood_2024_319 | contact and communication with victim | violating, the U | pornography, including screenshots of a video chat betwee... |
+| doj_safe_childhood_2024_322 | contact and communication with victim |  | repeatedly asked her to video chat and to meet him in per... |
+| doj_safe_childhood_2024_346 | contact and communication with victim | the charge in January of this year | days later, [PERSON] asked the user if they had an accoun... |
+| doj_safe_childhood_2024_374 | contact and communication with victim | investigating and bringing federal charges against i... | During the chat, [PERSON] sent |
+| doj_safe_childhood_2024_401 | distribution of CSAM | receipt of child pornography | In April 2023, law enforcement was notified that [PERSON]... |
+| doj_safe_childhood_2024_429 | contact and communication with victim |  | According to court documents, in 2021, [PERSON] met a 13-... |
+| doj_safe_childhood_2024_468 | contact and communication with victim |  | Within minutes, the chat became sexual. |
+| doj_safe_childhood_2024_479 | contact and communication with victim |  | online chat site and the agent responded that they did ha... |
+| doj_safe_childhood_2024_487 | contact and communication with victim |  | drive full of child pornography and asked the agent to jo... |
+| doj_safe_childhood_2024_500 | contact and communication with victim |  | abuse of children in various chat rooms. |
+| doj_safe_childhood_2024_513 | contact and communication with victim | one count of producing child pornography and one cou... | [PERSON] entered chat rooms on Kik, which provided a foru... |
+| doj_safe_childhood_2024_557 | contact and communication with victim |  | [PERSON] pretended to be 18 years old, and he instructed ... |
+| doj_safe_childhood_2024_569 | contact and communication with victim | a criminal offense, which includes the production of... | According to court documents, an investigation from HSI P... |
+| doj_safe_childhood_2024_577 | distribution of CSAM |  | chat room conversations in which [PERSON] shared child po... |
+| doj_safe_childhood_2024_595 | contact and communication with victim |  | [PERSON] corresponded with an undercover law enforcement ... |
+| doj_safe_childhood_2024_598 | contact and communication with victim | possession of child pornography | Law enforcement learned that an individual with the usern... |
+| doj_safe_childhood_2024_632 | contact and communication with victim | Child Exploitation Offenses Publication date: 2024-0... | system that is configured to leave no digital footprint; ... |
+| doj_safe_childhood_2025_029 | distribution of CSAM | investigating and bringing federal charges against i... | months in prison for posting photographs and videos to a ... |
+| doj_safe_childhood_2025_048 | contact and communication with victim | September Assistant U | messages to a chat room in one such application in June 2... |
+| doj_safe_childhood_2025_061 | contact and communication with victim |  | “BeFree” (233733), or live chat at HumanTraffickingHotlin... |
+| doj_safe_childhood_2025_112 | contact and communication with victim |  | videos of child pornography via an encrypted chat messeng... |
+| doj_safe_childhood_2025_130 | contact and communication with victim |  | [PERSON] admitted to utilizing an app called Anonymous Ch... |
+| doj_safe_childhood_2025_194 | contact and communication with victim | one count of production of child pornography and one... | messages to a chat room in one such application in June 2... |
+| doj_safe_childhood_2025_202 | contact and communication with victim | three counts of distribution of child pornography | Their conversations moved from the chat forum to text mes... |
+| doj_safe_childhood_2025_215 | contact and communication with victim | Possessing Child Pornography | Between August and November of 2022, [PERSON] used a soci... |
+| doj_safe_childhood_2025_254 | contact and communication with victim |  | of a video chat between [PERSON] and a naked child. |
+| doj_safe_childhood_2025_255 | contact and communication with victim |  | online chat room. |
+| doj_safe_childhood_2025_275 | contact and communication with victim |  | During the chat, [PERSON] agreed to meet the undercover o... |
+| doj_safe_childhood_2025_279 | contact and communication with victim | a two-count superseding information charging him wit... | [PERSON] also engaged in a video chat with the child whil... |
+| doj_safe_childhood_2025_284 | grooming / soliciting minor |  | In or around June 2022, while communicating via an online... |
+| doj_safe_childhood_2025_308 | contact and communication with victim |  | agent who had joined the chat group received numerous ima... |
+| doj_safe_childhood_2025_358 | contact and communication with victim | the distribution of child pornography on May 29, 2024 | He created a chat room on Nov. |
+| doj_safe_childhood_2025_373 | distribution of CSAM | receipt of child pornography | In April 2023, law enforcement was notified that [PERSON]... |
+| doj_safe_childhood_2025_385 | distribution of CSAM | all three charges in October of last year | As presented in court filings, on September 1, 2020, a us... |
+| doj_safe_childhood_2025_388 | contact and communication with victim |  | Louis office learned of [PERSON]’s chat room |
+| doj_safe_childhood_2025_487 | contact and communication with victim |  | pseudonym and that his name was actually “Will.” Througho... |
+| doj_safe_childhood_2025_641 | contact and communication with victim | Receipt and Production of Child Sexual Abuse Materia... | “BeFree” (233733), or live chat at HumanTraffickingHotlin... |
+| doj_safe_childhood_2026_016 | contact and communication with victim |  | the chat continued, the individual explained that he had ... |
+| doj_safe_childhood_2026_123 | contact and communication with victim |  | depictions of sexually explicit conduct over Snapchat vid... |
+| doj_safe_childhood_2026_124 | contact and communication with victim |  | videos depicting sexual abuse of children through the cha... |
+| doj_safe_childhood_2026_168 | contact and communication with victim | one count of possession of child pornography and one... | While in the chat |
+| doj_safe_childhood_2026_207 | distribution of CSAM |  | He also distributed this content he morphed to others in ... |
+| doj_safe_childhood_2026_266 | contact and communication with victim | one count of distribution of child pornography | chat room dedicated to child sexual abuse on the Kik Mess... |
+| doj_safe_childhood_2026_346 | contact and communication with victim | one count of possession of child pornography and one... | While in the chat group [PERSON] posted at least 17 video... |
+| doj_safe_childhood_2026_360 | contact and communication with victim |  | several chat rooms discussing the sexual abuse of children. |
+| doj_safe_childhood_2026_428 | contact and communication with victim |  | the chat account he used to communicate with the undercov... |
+| doj_safe_childhood_2026_444 | grooming / soliciting minor | child sex crimes | In that case, [PERSON] enticed a minor on an online chat ... |
+| doj_safe_childhood_2026_473 | contact and communication with victim | possession of child pornography on February 13, 2025 | In the recorded video chat, [PERSON] proclaimed, “We want... |
+| doj_safe_childhood_2026_563 | contact and communication with victim |  | During the chat operation, undercover officers posed as a... |
+| doj_safe_childhood_2026_599 | contact and communication with victim | receipt of child pornography, which carries a mandat... | Roblox, a gaming and chat platform, with a 13-year-old mi... |
+| doj_safe_childhood_2026_621 | contact and communication with victim | Child Exploitation Offenses Publication date: 2026-0... | He used Telegram, an encrypted chat platform, and disappe... |
+| doj_safe_childhood_2026_659 | contact and communication with victim |  | accessing encrypted chat rooms. |
+| europol_2017_007 | contact and communication with victim |  | arrested under the suspicion of being the moderator of th... |
+| europol_2019_004 | contact and communication with victim |  | The work done by the Policia Nacional, infiltrating the c... |
+| fresno_so_2017_001 | contact and communication with victim |  | Teach children to be wary of the person on the other end ... |
+| gbi_2014_001 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
+| gbi_2015_001 | contact and communication with victim | Criminal Attempt to Commit Child Molestation, OCGA 1... | On-line child predators visit chat rooms and websites on ... |
+| gbi_2016_001 | contact and communication with victim | adult prostitution related charges | On-line child predators visit chat rooms and websites on ... |
+| gbi_2017_002 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
+| gbi_2017_003 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
+| gbi_2017_004 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
+| gbi_2019_002 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
+| gbi_2020_001 | contact and communication with victim | peeping tom charges | On-line child predators visit chat rooms and websites on ... |
+| ice_2017_008 | contact and communication with victim |  | undercover investigators who were posing as minors in int... |
+| idaho_icac_2024_033 | contact and communication with victim | enticing a child using the internet | offenders communicating with children via text, social me... |
+| idaho_icac_2025_024 | contact and communication with victim | February 27, 2025, as part of a coordinated two-nigh... | offenders communicating with children via text, social me... |
+| idaho_icac_2025_042 | contact and communication with victim | (1) count each of enticing a child through use of th... | offenders communicating with children via text, social me... |
+| idaho_icac_2026_004 | contact and communication with victim | crimes against children | admitted to knowingly seeking out images of children bein... |
+| illinois_ag_2007_001 | contact and communication with victim |  | child in an online chat room and then set up a face-to-fa... |
+| illinois_ag_2007_003 | contact and communication with victim | one count of Indecent Solicitation of a Child, a Cla... | [PERSON] met the child in an online chat room and then tr... |
+| illinois_ag_2026_013 | contact and communication with victim | one count of Indecent Solicitation of a Child, a cla... | [PERSON] met the child online in a chat room. |
+| nca_2026_013 | contact and communication with victim |  | Investigators were able to prove that the chat room user ... |
+| ncis_2023_001 | contact and communication with victim |  | conversation with an app username “d[PERSON]” who posted ... |
+| ncmec_2022_043 | contact and communication with victim | Trafficking Child Porn A 25-year-old Clifton man who... | child sexual abuse material using Internet chat platforms... |
+| ncmec_2022_102 | distribution of CSAM | possessing child pornography | that an image file was shared by a Discord user on its ch... |
+| ncmec_2022_129 | contact and communication with victim | sharing child sexual DENNISON TWP | into chat rooms and likely performed self-sex acts only l... |
+| ncmec_2022_338 | distribution of CSAM |  | Kik, a chat app, reported a user uploaded and shared seve... |
+| ncmec_2022_394 | distribution of CSAM | three counts each of possession of child pornography... | to share the content in a chat room to get the material h... |
+| ncmec_2022_502 | distribution of CSAM |  | [PERSON] stated, “Yummy,” and then shared the images with... |
+| ncmec_2022_536 | contact and communication with victim | child pornography Police sources tell CBS2's [PERSON... | I got it from Telegram in different chat rooms." |
+| ncmec_2023_016 | grooming / soliciting minor | possessing, disseminating Published: Mar | through chat rooms and soliciting original videos from ju... |
+| ncmec_2023_056 | contact and communication with victim | possession and receipt of child pornography | notified that [PERSON] allegedly participated in Zoom vid... |
+| ncmec_2023_112 | contact and communication with victim | a child pornography charge during Wednesday’s appear... | While in a private chat room, [PERSON] |
+| ncmec_2023_127 | contact and communication with victim | 20 counts of child pornography, met victims on Omegl... | connect strangers through video chat, observing them perf... |
+| ncmec_2023_137 | contact and communication with victim | trafficking persons for labor or 45-year-old [PERSON] A | Child predators visit online chat rooms and |
+| ncmec_2023_301 | contact and communication with victim | 16 counts of possession of certain materials prohibi... | the chat feature from December 9 to December 16, 2022. |
+| ncmec_2023_353 | contact and communication with victim | charges receiving/distributing child pornography, a ... | one of the members of the chat committing sexual acts wit... |
+| ncmec_2023_368 | contact and communication with victim | three counts of endangering the welfare of a child, ... | [PERSON] allegedly used an online chat platform to sexual... |
+| ncmec_2023_479 | contact and communication with victim | the charge on July 7, 2020 | also admitted to receiving child pornography from other u... |
+| ncmec_2023_516 | contact and communication with victim | [PERSON], 37, of Levittown, downloaded images of under | people in the chat room. |
+| ncmec_2024_029 | contact and communication with victim | ALLEGED SEXUAL EXPLOITATION THREATS AGAINST YUMA TEE... | and what kind of chat rooms they are in,” said [PERSON]. |
+| ncmec_2024_052 | distribution of CSAM | child pornography charges according to Prosecuting A... | several email addresses, was a part of multiple chat room... |
+| ncmec_2024_1089 | contact and communication with victim | the three reduced charges and admitted to “knowingly... | user on Kik.com, an online chat platform, admitted to sex... |
+| ncmec_2024_1109 | contact and communication with victim | CHILD PORNOGRAPHY CHARGES IN DANVILLE WDBJ 7 Your Ho... | During the chat, [PERSON] expressed a sexual interest in ... |
+| ncmec_2024_196 | contact and communication with victim | Wednesday for possessing and transmitting child porn... | in a chat room as a joke. |
+| ncmec_2024_621 | contact and communication with victim |  | During the chat, [PERSON] sent the undercover officer an ... |
+| ncmec_2024_626 | contact and communication with victim |  | Further investigation revealed that the suspect’s chat ac... |
+| ncmec_2024_677 | contact and communication with victim | SEXTORTION OF MINOR MET ON GAMING APP, COPS SAY http... | Officials said [PERSON] met an underage boy online in the... |
+| ncmec_2025_038 | contact and communication with victim | nine counts of sexual exploitation of a minor, with ... | In some of the chat logs, the accused "openly [requested] |
+| ncmec_2025_182 | distribution of CSAM | Seven Counts of Possession of Child Pornography, Add... | [PERSON] confirmed he uploaded the videos and images to v... |
+| ncmec_2025_309 | contact and communication with victim |  | that he used the chat feature to tell her he wanted to ha... |
+| ncmec_2025_346 | contact and communication with victim |  | [PERSON] later admitted to police he received the files o... |
+| ncmec_2025_405 | distribution of CSAM | three counts of pornography involving juveniles unde... | shared through an online chat platform, according to the ... |
+| ncmec_2025_567 | distribution of CSAM | multiple offenses related to child pornography | They say their work, "revealed that [PERSON] was sharing ... |
+| ncmec_2025_761 | contact and communication with victim | CHILD ABUSE OFFENSES https://fox56 | sending the video of child child pornography so he would ... |
+| ncmec_2025_789 | contact and communication with victim | 97 felony counts of possession of child sexual abuse... | seen child sexual abuse material through an online chat r... |
+| ncmec_2025_882 | distribution of CSAM | March 18 for a charge of possession of child pornogr... | The document says the 34 videos were uploaded to the chat... |
+| ncmec_2025_920 | contact and communication with victim |  | He then told investigators that he had a conversation wit... |
+| ncmec_2025_924 | grooming / soliciting minor | seven felony sex crimes involving children and obstr... | [PERSON] is accused of sexually enticing minors via a cha... |
+| ncmec_2025_951 | contact and communication with victim | SHARING CHILD SEXUAL ABUSE https://www | to others in the chat. |
+| ncmec_2025_974 | contact and communication with victim | distribution and possession of The charges follow an... | The documents state [PERSON] indicated in one of the chat... |
+| nj_ag_2015_008 | contact and communication with victim | Sending Child Porn to Undercover Agent Posing as Mot... | encountered a federal agent in that chat room and not a l... |
+| nj_ag_2015_010 | contact and communication with victim |  | would contact and befriend teenage girls on the Internet ... |
+| nj_ag_2016_010 | contact and communication with victim | Sexually Assaulting 14-Year-Old Male on Multiple Occ... | investigation by the New Jersey State Police, in which th... |
+| nj_ag_2016_015 | contact and communication with victim | a first-degree charge of manufacturing child pornogr... | sites or in chat rooms, usually presenting himself as a t... |
+| nj_ag_2016_016 | contact and communication with victim |  | sites or in chat rooms, usually presenting himself as a t... |
+| nj_ag_2016_017 | distribution of CSAM |  | these offenders to know that we’re on their file-sharing ... |
+| nj_ag_2016_018 | contact and communication with victim |  | for him online after he met them through the anonymous on... |
+| nj_ag_2016_025 | distribution of CSAM | second-degree distribution of child pornography, whi... | file-sharing networks and chat rooms, and we will trace t... |
+| nj_ag_2017_006 | contact and communication with victim | Charges He Possessed Child Pornography & Solicited a... | whom [PERSON] allegedly directed to engage in sexual acts... |
+| nj_ag_2017_007 | contact and communication with victim |  | similar methods with those victims, meeting them on chat ... |
+| nj_ag_2017_009 | contact and communication with victim | two counts of manufacturing child pornography (2nd d... | those victims, meeting them on chat sites and posing as a... |
+| nj_ag_2017_022 | contact and communication with victim |  | [PERSON] allegedly asked the “13-year-old” to communicate... |
+| nj_ag_2018_010 | contact and communication with victim |  | those victims, meeting them on chat sites and posing as a... |
+| nj_ag_2018_024 | contact and communication with victim | Sending Sexually Explicit Photos and Video of Himsel... | “The allegations against [PERSON] reveal a serial sexual ... |
+| nj_ag_2019_002 | contact and communication with victim |  | who might also be targeted by predators on chat apps and ... |
+| nj_ag_2020_006 | contact and communication with victim | sexual assault of a minor and impairing or debauchin... | sexual assault on a minor was sentenced to prison today f... |
+| nj_ag_2020_010 | grooming / soliciting minor | sexual assault of a minor and impairing or debauchin... | Soliciting Sexually Explicit Photos of Underage Girl via ... |
+| nj_ag_2021_005 | contact and communication with victim | Traveling To Atlantic City In An Alleged Attempt To ... | The defendant allegedly communicated using a chat app wit... |
+| nj_ag_2021_006 | contact and communication with victim |  | The defendant had communicated using a chat app with othe... |
+| nj_ag_2025_002 | contact and communication with victim | Sexual Crimes Against Child - New Jersey Office of A... | The chat moved to text messaging, using a phone number later |
+| nj_ag_2025_007 | contact and communication with victim | Sexual Crimes Against Children - New Jersey Office o... | In the chat logs, the suspect allegedly mentioned childre... |
+| nm_ag_2024_004 | contact and communication with victim |  | The chat concluded on Tuesday, April 22, 2024. |
+| nz_dia_2009_011 | contact and communication with victim |  | on an Internet chat room. |
+| nz_dia_2016_002 | contact and communication with victim |  | [PERSON]’s laptop and mobile phone in August 2014 after a... |
+| nz_dia_2017_004 | contact and communication with victim | one representative charge of possessing objectionabl... | An Internal Affairs inspector identified [PERSON] after a... |
+| pa_ag_2026_005 | contact and communication with victim | felony counts of unlawful contact with a minor (rape... | Office, for devoting resources to rooting out predators w... |
+| pa_ag_2026_015 | contact and communication with victim | 12 offenses (ten felonies), including criminal solic... | ”This defendant believed he had found a middle school-age... |
+| pa_ag_2026_016 | contact and communication with victim | four felonies, including multiple counts of unlawful... | An Office of Attorney General agent posed as an adult in ... |
+| pa_ag_2026_049 | grooming / soliciting minor | Indecent Assault, Possession of CSAM | [PERSON] used those photos to solicit money in online cha... |
+| scag_icac_2021_050 | contact and communication with victim |  | media site and obtained the chat threads between the mino... |
+| scag_icac_2025_104 | contact and communication with victim |  | sexual abuse videos of [PERSON] assaulting the girl, as w... |
+| scag_icac_2025_130 | distribution of CSAM | Dissemination of Obscene Material to a Person under ... | investigation revealed that the minor had met a man named... |
+| south_florida_icac_2024_017 | distribution of CSAM |  | Authorities said he used the chat app Kik to share the fi... |
+| south_florida_icac_2025_015 | distribution of CSAM |  | he was caught sharing child sexual abuse material through... |
+| south_florida_icac_2025_023 | contact and communication with victim |  | Investigators said a file on one of those devices include... |
+| svicac_2019_008 | contact and communication with victim |  | Reached at his accounting office in Larkspur, [PERSON] sa... |
+| svicac_2020_009 | contact and communication with victim |  | sucked into the netherworld of internet chat rooms. |
+| svicac_2022_009 | contact and communication with victim | conspiracy — an agreement that likely helped him rec... | [PERSON] admitted he and a co-defendant managed an online... |
+| tbi_icac_2022_003 | contact and communication with victim |  | Cookeville, took over the chat, posed as the girl, and ul... |
+| tbi_icac_2025_010 | distribution of CSAM | sexual exploitation of a minor | had distributed the CSAM on the chat messenger platform KIK. |
+| usss_2017_009 | contact and communication with victim |  | [PERSON] had utilized the chat function within the Marvel... |
+| usss_2021_001 | contact and communication with victim |  | sixteen years old, and convinced the minor to contact him... |
+| usss_2026_001 | distribution of CSAM | the offense | video chat to preserve it, and uploaded the video to his ... |
+| ut_ag_2020_001 | contact and communication with victim |  | to chatting with the victim for over a year, almost every... |
+| ut_ag_2026_004 | contact and communication with victim |  | offenders communicating with children via text, social me... |
+| ut_ag_2026_006 | grooming / soliciting minor |  | with minor children and soliciting them to perform sexual... |
+| ut_ag_2026_014 | contact and communication with victim | 10 counts of Sexual Exploitation of a Minor, however... | In an interview with investigators, [PERSON] admitted to ... |
+| wcso_2024_002 | contact and communication with victim |  | Further investigation revealed that the suspect’s chat ac... |
+| wy_dci_2024_004 | distribution of CSAM | 24 counts of possession, manufacturing and delivery ... | The agent had found [PERSON] in a chat room distributing ... |
+
+**Inferred evidence** (17 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_safe_childhood_2023_173 | contact and communication with victim |  | agency about an individual who was using an encrypte... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2023_341 | contact and communication with victim |  | located in Australia about their sexual interest in ... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2023_342 | contact and communication with victim |  | Ontario, used the online messaging chat sites Omegle... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2023_499 | contact and communication with victim |  | well as a video in which [PERSON] and [PERSON] are m... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2023_654 | contact and communication with victim |  | information from Omegle, a one-on-one random video c... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2024_065 | contact and communication with victim |  | that he used a video chat application and a screen-r... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2024_072 | contact and communication with victim |  | engaging in sex acts with a minor on the Kik messagi... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2024_197 | contact and communication with victim |  | were discussing engaging in sex acts with a minor on... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2025_615 | distribution of CSAM |  | received a tip from Kik, a messaging and chat app, t... | chat and offense language co-occur in the same sentence without instrumental ... |
+| doj_safe_childhood_2026_132 | contact and communication with victim |  | [PERSON] admitted he used several chat apps | chat and offense language co-occur in the same sentence without instrumental ... |
+| ncmec_2024_1170 | contact and communication with victim |  | apparent child pornography that were found on a chat... | chat and offense language co-occur in the same sentence without instrumental ... |
+| ncmec_2024_148 | contact and communication with victim |  | This time, authorities said the chat app Kik reporte... | chat and offense language co-occur in the same sentence without instrumental ... |
+| ncmec_2024_409 | contact and communication with victim | the following offenses: Child Exploitation-Poss... | activities on a Kik Messenger chat app account. | chat and offense language co-occur in the same sentence without instrumental ... |
+| ncmec_2024_433 | contact and communication with victim |  | [PERSON] reportedly said he would find links that wo... | chat and offense language co-occur in the same sentence without instrumental ... |
+| nj_ag_2020_005 | contact and communication with victim |  | like [PERSON] who use social media and chat apps to ... | chat and offense language co-occur in the same sentence without instrumental ... |
+| nj_ag_2022_001 | contact and communication with victim | first-degree aggravated sexual assault on Novem... | He also requested that the “girl” send him “sexy vid... | chat and offense language co-occur in the same sentence without instrumental ... |
+| south_florida_icac_2023_004 | contact and communication with victim |  | Authorities said video chat app [PERSON] tipped off ... | chat and offense language co-occur in the same sentence without instrumental ... |
+
+**Named only** (1166 cases): afp_2019_004, afp_2026_001, alert_ice_2017_001, alert_ice_2017_003, alert_ice_2017_004, alert_ice_2019_007, alert_ice_2020_002, alert_ice_2021_005, anchorage_pd_2022_003, arkansas_dps_2024_014, arkansas_dps_2026_006, azicac_2011_004, azicac_2013_007, azicac_2014_011, brazil_pf_2026_039, de_ag_2011_003, de_ag_2012_005, de_ag_2012_009, de_ag_2012_023, de_ag_2012_026, de_ag_2015_001, de_ag_2016_005, doj_archives_2002_004, doj_archives_2002_011, doj_archives_2002_020, doj_archives_2003_006, doj_archives_2003_029, doj_archives_2003_039, doj_archives_2003_076, doj_archives_2004_016, doj_archives_2004_021, doj_archives_2004_045, doj_archives_2004_046, doj_archives_2004_056, doj_archives_2004_061, doj_archives_2004_078, doj_archives_2004_088, doj_archives_2004_089, doj_archives_2004_090, doj_archives_2004_093, doj_archives_2004_120, doj_archives_2004_125, doj_archives_2004_132, doj_archives_2005_028, doj_archives_2005_029, doj_archives_2005_060, doj_archives_2005_074, doj_archives_2005_084, doj_archives_2005_131, doj_archives_2005_132, doj_archives_2005_146, doj_archives_2006_005, doj_archives_2006_029, doj_archives_2006_046, doj_archives_2006_048, doj_archives_2006_051, doj_archives_2006_062, doj_archives_2006_063, doj_archives_2006_077, doj_archives_2006_082, doj_archives_2006_086, doj_archives_2006_110, doj_archives_2006_120, doj_archives_2006_126, doj_archives_2006_133, doj_archives_2006_138, doj_archives_2006_150, doj_archives_2006_158, doj_archives_2006_162, doj_archives_2006_192, doj_archives_2006_193, doj_archives_2006_196, doj_archives_2006_210, doj_archives_2006_223, doj_archives_2006_224, doj_archives_2006_228, doj_archives_2006_235, doj_archives_2006_244, doj_archives_2006_294, doj_archives_2006_295, doj_archives_2006_296, doj_archives_2006_297, doj_archives_2006_320, doj_archives_2006_333, doj_archives_2006_336, doj_archives_2006_341, doj_archives_2007_021, doj_archives_2007_027, doj_archives_2007_055, doj_archives_2007_058, doj_archives_2007_094, doj_archives_2007_114, doj_archives_2007_120, doj_archives_2007_132, doj_archives_2007_138, doj_archives_2007_143, doj_archives_2007_147, doj_archives_2007_156, doj_archives_2007_161, doj_archives_2007_167, doj_archives_2007_178, doj_archives_2007_179, doj_archives_2007_187, doj_archives_2007_199, doj_archives_2007_209, doj_archives_2007_252, doj_archives_2007_257, doj_archives_2007_267, doj_archives_2007_272, doj_archives_2007_294, doj_archives_2007_308, doj_archives_2007_310, doj_archives_2007_315, doj_archives_2007_341, doj_archives_2007_358, doj_archives_2007_388, doj_archives_2007_417, doj_archives_2007_431, doj_archives_2007_452, doj_archives_2007_461, doj_archives_2007_489, doj_archives_2007_490, doj_archives_2007_510, doj_archives_2007_520, doj_archives_2007_521, doj_archives_2008_016, doj_archives_2008_017, doj_archives_2008_028, doj_archives_2008_037, doj_archives_2008_053, doj_archives_2008_080, doj_archives_2008_088, doj_archives_2008_089, doj_archives_2008_099, doj_archives_2008_114, doj_archives_2008_129, doj_archives_2008_148, doj_archives_2008_156, doj_archives_2008_158, doj_archives_2008_163, doj_archives_2008_164, doj_archives_2008_172, doj_archives_2008_173, doj_archives_2008_178, doj_archives_2008_190, doj_archives_2008_191, doj_archives_2008_198, doj_archives_2008_202, doj_archives_2008_211, doj_archives_2008_221, doj_archives_2008_222, doj_archives_2008_229, doj_archives_2008_233, doj_archives_2008_243, doj_archives_2008_270, doj_archives_2008_287, doj_archives_2008_297, doj_archives_2008_299, doj_archives_2008_334, doj_archives_2008_356, doj_archives_2008_366, doj_archives_2008_373, doj_archives_2008_394, doj_archives_2008_401, doj_archives_2008_402, doj_archives_2008_404, doj_archives_2008_406, doj_archives_2008_415, doj_archives_2008_417, doj_archives_2008_418, doj_archives_2008_419, doj_archives_2008_421, doj_archives_2008_436, doj_archives_2008_440, doj_archives_2008_463, doj_archives_2008_470, doj_archives_2008_500, doj_archives_2008_512, doj_archives_2008_514, doj_archives_2008_539, doj_archives_2008_540, doj_archives_2008_545, doj_archives_2008_547, doj_archives_2008_563, doj_archives_2008_589, doj_archives_2008_603, doj_archives_2008_644, doj_archives_2008_650, doj_archives_2008_662, doj_archives_2009_042, doj_archives_2009_081, doj_archives_2009_087, doj_archives_2009_106, doj_archives_2009_122, doj_archives_2009_123, doj_archives_2009_137, doj_archives_2009_140, doj_archives_2009_149, doj_archives_2009_155, doj_archives_2009_172, doj_archives_2009_179, doj_archives_2009_182, doj_archives_2009_189, doj_archives_2009_223, doj_archives_2009_239, doj_archives_2009_260, doj_archives_2009_294, doj_archives_2009_296, doj_archives_2009_297, doj_archives_2009_306, doj_archives_2009_311, doj_archives_2009_312, doj_archives_2009_321, doj_archives_2009_326, doj_archives_2009_329, doj_archives_2009_331, doj_archives_2009_333, doj_archives_2009_341, doj_archives_2009_351, doj_archives_2009_368, doj_archives_2009_377, doj_archives_2009_381, doj_archives_2009_386, doj_archives_2009_403, doj_archives_2009_405, doj_archives_2009_414, doj_archives_2009_416, doj_archives_2009_426, doj_archives_2009_433, doj_archives_2009_443, doj_archives_2009_445, doj_archives_2009_463, doj_archives_2009_490, doj_archives_2009_492, doj_archives_2009_515, doj_archives_2009_563, doj_archives_2009_595, doj_archives_2009_601, doj_archives_2009_618, doj_archives_2009_619, doj_archives_2009_645, doj_archives_2009_646, doj_archives_2009_653, doj_archives_2009_658, doj_archives_2010_015, doj_archives_2010_018, doj_archives_2010_069, doj_archives_2010_091, doj_archives_2010_1034, doj_archives_2010_1037, doj_archives_2010_1063, doj_archives_2010_122, doj_archives_2010_131, doj_archives_2010_136, doj_archives_2010_149, doj_archives_2010_163, doj_archives_2010_180, doj_archives_2010_195, doj_archives_2010_217, doj_archives_2010_234, doj_archives_2010_246, doj_archives_2010_301, doj_archives_2010_302, doj_archives_2010_327, doj_archives_2010_346, doj_archives_2010_349, doj_archives_2010_409, doj_archives_2010_411, doj_archives_2010_422, doj_archives_2010_423, doj_archives_2010_435, doj_archives_2010_436, doj_archives_2010_447, doj_archives_2010_472, doj_archives_2010_487, doj_archives_2010_518, doj_archives_2010_545, doj_archives_2010_568, doj_archives_2010_576, doj_archives_2010_585, doj_archives_2010_605, doj_archives_2010_613, doj_archives_2010_646, doj_archives_2010_653, doj_archives_2010_661, doj_archives_2010_683, doj_archives_2010_684, doj_archives_2010_728, doj_archives_2010_744, doj_archives_2010_755, doj_archives_2010_757, doj_archives_2010_758, doj_archives_2010_803, doj_archives_2010_808, doj_archives_2010_830, doj_archives_2010_855, doj_archives_2010_866, doj_archives_2010_891, doj_archives_2010_894, doj_archives_2010_906, doj_archives_2010_928, doj_archives_2010_935, doj_archives_2010_939, doj_archives_2010_977, doj_archives_2010_989, doj_ceos_2009_015, doj_ceos_2009_026, doj_ceos_2010_003, doj_ceos_2010_012, doj_ceos_2010_019, doj_ceos_2011_004, doj_ceos_2012_005, doj_ceos_2013_032, doj_ceos_2013_033, doj_ceos_2013_049, doj_ceos_2013_057, doj_ceos_2013_063, doj_ceos_2013_067, doj_ceos_2013_073, doj_ceos_2013_087, doj_ceos_2013_093, doj_ceos_2013_115, doj_ceos_2013_124, doj_ceos_2013_143, doj_ceos_2013_167, doj_ceos_2013_168, doj_ceos_2013_170, doj_ceos_2013_173, doj_ceos_2025_034, doj_ceos_2025_038, doj_ceos_2026_001, doj_safe_childhood_2012_002, doj_safe_childhood_2013_026, doj_safe_childhood_2013_063, doj_safe_childhood_2013_098, doj_safe_childhood_2013_104, doj_safe_childhood_2013_129, doj_safe_childhood_2013_154, doj_safe_childhood_2013_183, doj_safe_childhood_2013_187, doj_safe_childhood_2013_215, doj_safe_childhood_2013_220, doj_safe_childhood_2014_008, doj_safe_childhood_2014_024, doj_safe_childhood_2014_035, doj_safe_childhood_2014_041, doj_safe_childhood_2014_087, doj_safe_childhood_2014_097, doj_safe_childhood_2014_125, doj_safe_childhood_2014_126, doj_safe_childhood_2014_129, doj_safe_childhood_2014_187, doj_safe_childhood_2014_221, doj_safe_childhood_2014_230, doj_safe_childhood_2014_255, doj_safe_childhood_2014_256, doj_safe_childhood_2014_261, doj_safe_childhood_2014_271, doj_safe_childhood_2014_285, doj_safe_childhood_2015_002, doj_safe_childhood_2015_025, doj_safe_childhood_2015_031, doj_safe_childhood_2015_097, doj_safe_childhood_2015_105, doj_safe_childhood_2015_108, doj_safe_childhood_2015_115, doj_safe_childhood_2015_119, doj_safe_childhood_2015_160, doj_safe_childhood_2015_167, doj_safe_childhood_2015_185, doj_safe_childhood_2015_210, doj_safe_childhood_2015_211, doj_safe_childhood_2015_246, doj_safe_childhood_2015_255, doj_safe_childhood_2015_272, doj_safe_childhood_2015_290, doj_safe_childhood_2015_298, doj_safe_childhood_2015_322, doj_safe_childhood_2016_001, doj_safe_childhood_2016_030, doj_safe_childhood_2016_039, doj_safe_childhood_2016_044, doj_safe_childhood_2016_045, doj_safe_childhood_2016_048, doj_safe_childhood_2016_049, doj_safe_childhood_2016_072, doj_safe_childhood_2016_082, doj_safe_childhood_2016_117, doj_safe_childhood_2016_120, doj_safe_childhood_2016_127, doj_safe_childhood_2016_134, doj_safe_childhood_2016_135, doj_safe_childhood_2016_155, doj_safe_childhood_2016_161, doj_safe_childhood_2016_178, doj_safe_childhood_2016_181, doj_safe_childhood_2016_217, doj_safe_childhood_2016_242, doj_safe_childhood_2016_243, doj_safe_childhood_2016_244, doj_safe_childhood_2016_246, doj_safe_childhood_2016_256, doj_safe_childhood_2016_269, doj_safe_childhood_2017_038, doj_safe_childhood_2017_041, doj_safe_childhood_2017_071, doj_safe_childhood_2017_085, doj_safe_childhood_2017_089, doj_safe_childhood_2017_096, doj_safe_childhood_2017_116, doj_safe_childhood_2017_121, doj_safe_childhood_2017_160, doj_safe_childhood_2017_162, doj_safe_childhood_2017_163, doj_safe_childhood_2017_166, doj_safe_childhood_2017_175, doj_safe_childhood_2017_224, doj_safe_childhood_2017_239, doj_safe_childhood_2017_240, doj_safe_childhood_2017_242, doj_safe_childhood_2017_246, doj_safe_childhood_2017_265, doj_safe_childhood_2017_277, doj_safe_childhood_2017_294, doj_safe_childhood_2018_005, doj_safe_childhood_2018_023, doj_safe_childhood_2018_088, doj_safe_childhood_2018_100, doj_safe_childhood_2018_113, doj_safe_childhood_2018_127, doj_safe_childhood_2018_141, doj_safe_childhood_2018_153, doj_safe_childhood_2018_161, doj_safe_childhood_2018_169, doj_safe_childhood_2018_175, doj_safe_childhood_2018_197, doj_safe_childhood_2018_198, doj_safe_childhood_2018_230, doj_safe_childhood_2018_231, doj_safe_childhood_2018_239, doj_safe_childhood_2018_240, doj_safe_childhood_2018_261, doj_safe_childhood_2018_264, doj_safe_childhood_2018_265, doj_safe_childhood_2018_276, doj_safe_childhood_2018_280, doj_safe_childhood_2018_293, doj_safe_childhood_2018_305, doj_safe_childhood_2018_312, doj_safe_childhood_2018_322, doj_safe_childhood_2018_324, doj_safe_childhood_2019_004, doj_safe_childhood_2019_023, doj_safe_childhood_2019_029, doj_safe_childhood_2019_032, doj_safe_childhood_2019_092, doj_safe_childhood_2019_096, doj_safe_childhood_2019_099, doj_safe_childhood_2019_112, doj_safe_childhood_2019_114, doj_safe_childhood_2019_120, doj_safe_childhood_2019_123, doj_safe_childhood_2019_136, doj_safe_childhood_2019_177, doj_safe_childhood_2019_183, doj_safe_childhood_2019_185, doj_safe_childhood_2019_204, doj_safe_childhood_2019_211, doj_safe_childhood_2019_222, doj_safe_childhood_2019_223, doj_safe_childhood_2019_227, doj_safe_childhood_2019_238, doj_safe_childhood_2019_243, doj_safe_childhood_2020_010, doj_safe_childhood_2020_019, doj_safe_childhood_2020_025, doj_safe_childhood_2020_030, doj_safe_childhood_2020_031, doj_safe_childhood_2020_067, doj_safe_childhood_2020_076, doj_safe_childhood_2020_081, doj_safe_childhood_2020_082, doj_safe_childhood_2020_089, doj_safe_childhood_2020_113, doj_safe_childhood_2020_166, doj_safe_childhood_2020_182, doj_safe_childhood_2021_008, doj_safe_childhood_2021_033, doj_safe_childhood_2021_059, doj_safe_childhood_2021_064, doj_safe_childhood_2021_065, doj_safe_childhood_2021_077, doj_safe_childhood_2021_092, doj_safe_childhood_2021_108, doj_safe_childhood_2021_116, doj_safe_childhood_2021_117, doj_safe_childhood_2021_153, doj_safe_childhood_2021_171, doj_safe_childhood_2021_173, doj_safe_childhood_2021_185, doj_safe_childhood_2021_189, doj_safe_childhood_2021_190, doj_safe_childhood_2021_194, doj_safe_childhood_2021_205, doj_safe_childhood_2021_207, doj_safe_childhood_2021_215, doj_safe_childhood_2021_218, doj_safe_childhood_2021_224, doj_safe_childhood_2021_228, doj_safe_childhood_2021_237, doj_safe_childhood_2021_238, doj_safe_childhood_2021_250, doj_safe_childhood_2021_257, doj_safe_childhood_2021_272, doj_safe_childhood_2021_278, doj_safe_childhood_2021_333, doj_safe_childhood_2022_016, doj_safe_childhood_2022_018, doj_safe_childhood_2022_027, doj_safe_childhood_2022_030, doj_safe_childhood_2022_031, doj_safe_childhood_2022_035, doj_safe_childhood_2022_044, doj_safe_childhood_2022_051, doj_safe_childhood_2022_070, doj_safe_childhood_2022_093, doj_safe_childhood_2022_099, doj_safe_childhood_2022_108, doj_safe_childhood_2022_113, doj_safe_childhood_2022_130, doj_safe_childhood_2022_147, doj_safe_childhood_2022_154, doj_safe_childhood_2022_182, doj_safe_childhood_2022_186, doj_safe_childhood_2022_207, doj_safe_childhood_2022_243, doj_safe_childhood_2022_262, doj_safe_childhood_2022_281, doj_safe_childhood_2022_305, doj_safe_childhood_2022_317, doj_safe_childhood_2022_326, doj_safe_childhood_2022_329, doj_safe_childhood_2022_333, doj_safe_childhood_2022_351, doj_safe_childhood_2022_361, doj_safe_childhood_2022_362, doj_safe_childhood_2022_388, doj_safe_childhood_2022_392, doj_safe_childhood_2022_394, doj_safe_childhood_2022_395, doj_safe_childhood_2022_399, doj_safe_childhood_2022_401, doj_safe_childhood_2022_403, doj_safe_childhood_2022_413, doj_safe_childhood_2022_437, doj_safe_childhood_2022_441, doj_safe_childhood_2022_456, doj_safe_childhood_2022_458, doj_safe_childhood_2022_464, doj_safe_childhood_2022_465, doj_safe_childhood_2022_473, doj_safe_childhood_2022_478, doj_safe_childhood_2022_486, doj_safe_childhood_2022_495, doj_safe_childhood_2022_499, doj_safe_childhood_2022_509, doj_safe_childhood_2022_513, doj_safe_childhood_2022_514, doj_safe_childhood_2022_519, doj_safe_childhood_2022_542, doj_safe_childhood_2022_555, doj_safe_childhood_2022_565, doj_safe_childhood_2022_567, doj_safe_childhood_2022_574, doj_safe_childhood_2022_590, doj_safe_childhood_2022_612, doj_safe_childhood_2022_613, doj_safe_childhood_2022_654, doj_safe_childhood_2022_656, doj_safe_childhood_2022_659, doj_safe_childhood_2022_678, doj_safe_childhood_2022_686, doj_safe_childhood_2022_689, doj_safe_childhood_2022_716, doj_safe_childhood_2022_725, doj_safe_childhood_2022_738, doj_safe_childhood_2023_006, doj_safe_childhood_2023_008, doj_safe_childhood_2023_022, doj_safe_childhood_2023_031, doj_safe_childhood_2023_048, doj_safe_childhood_2023_050, doj_safe_childhood_2023_052, doj_safe_childhood_2023_068, doj_safe_childhood_2023_072, doj_safe_childhood_2023_078, doj_safe_childhood_2023_081, doj_safe_childhood_2023_113, doj_safe_childhood_2023_124, doj_safe_childhood_2023_135, doj_safe_childhood_2023_143, doj_safe_childhood_2023_159, doj_safe_childhood_2023_160, doj_safe_childhood_2023_177, doj_safe_childhood_2023_197, doj_safe_childhood_2023_215, doj_safe_childhood_2023_230, doj_safe_childhood_2023_256, doj_safe_childhood_2023_259, doj_safe_childhood_2023_281, doj_safe_childhood_2023_285, doj_safe_childhood_2023_290, doj_safe_childhood_2023_298, doj_safe_childhood_2023_305, doj_safe_childhood_2023_307, doj_safe_childhood_2023_312, doj_safe_childhood_2023_313, doj_safe_childhood_2023_325, doj_safe_childhood_2023_335, doj_safe_childhood_2023_344, doj_safe_childhood_2023_346, doj_safe_childhood_2023_350, doj_safe_childhood_2023_352, doj_safe_childhood_2023_356, doj_safe_childhood_2023_372, doj_safe_childhood_2023_407, doj_safe_childhood_2023_410, doj_safe_childhood_2023_413, doj_safe_childhood_2023_414, doj_safe_childhood_2023_444, doj_safe_childhood_2023_452, doj_safe_childhood_2023_453, doj_safe_childhood_2023_457, doj_safe_childhood_2023_463, doj_safe_childhood_2023_465, doj_safe_childhood_2023_470, doj_safe_childhood_2023_475, doj_safe_childhood_2023_511, doj_safe_childhood_2023_536, doj_safe_childhood_2023_547, doj_safe_childhood_2023_548, doj_safe_childhood_2023_565, doj_safe_childhood_2023_574, doj_safe_childhood_2023_603, doj_safe_childhood_2023_607, doj_safe_childhood_2023_611, doj_safe_childhood_2023_624, doj_safe_childhood_2023_630, doj_safe_childhood_2023_642, doj_safe_childhood_2023_644, doj_safe_childhood_2023_646, doj_safe_childhood_2023_651, doj_safe_childhood_2023_679, doj_safe_childhood_2023_687, doj_safe_childhood_2023_690, doj_safe_childhood_2023_696, doj_safe_childhood_2023_726, doj_safe_childhood_2024_005, doj_safe_childhood_2024_016, doj_safe_childhood_2024_025, doj_safe_childhood_2024_030, doj_safe_childhood_2024_045, doj_safe_childhood_2024_050, doj_safe_childhood_2024_051, doj_safe_childhood_2024_059, doj_safe_childhood_2024_066, doj_safe_childhood_2024_068, doj_safe_childhood_2024_103, doj_safe_childhood_2024_108, doj_safe_childhood_2024_115, doj_safe_childhood_2024_126, doj_safe_childhood_2024_131, doj_safe_childhood_2024_145, doj_safe_childhood_2024_147, doj_safe_childhood_2024_149, doj_safe_childhood_2024_162, doj_safe_childhood_2024_172, doj_safe_childhood_2024_182, doj_safe_childhood_2024_185, doj_safe_childhood_2024_190, doj_safe_childhood_2024_233, doj_safe_childhood_2024_241, doj_safe_childhood_2024_248, doj_safe_childhood_2024_264, doj_safe_childhood_2024_278, doj_safe_childhood_2024_280, doj_safe_childhood_2024_283, doj_safe_childhood_2024_294, doj_safe_childhood_2024_305, doj_safe_childhood_2024_315, doj_safe_childhood_2024_331, doj_safe_childhood_2024_344, doj_safe_childhood_2024_350, doj_safe_childhood_2024_361, doj_safe_childhood_2024_363, doj_safe_childhood_2024_366, doj_safe_childhood_2024_368, doj_safe_childhood_2024_369, doj_safe_childhood_2024_375, doj_safe_childhood_2024_376, doj_safe_childhood_2024_379, doj_safe_childhood_2024_381, doj_safe_childhood_2024_387, doj_safe_childhood_2024_388, doj_safe_childhood_2024_407, doj_safe_childhood_2024_408, doj_safe_childhood_2024_410, doj_safe_childhood_2024_411, doj_safe_childhood_2024_413, doj_safe_childhood_2024_421, doj_safe_childhood_2024_422, doj_safe_childhood_2024_434, doj_safe_childhood_2024_465, doj_safe_childhood_2024_471, doj_safe_childhood_2024_478, doj_safe_childhood_2024_493, doj_safe_childhood_2024_496, doj_safe_childhood_2024_556, doj_safe_childhood_2024_558, doj_safe_childhood_2024_574, doj_safe_childhood_2024_593, doj_safe_childhood_2024_600, doj_safe_childhood_2024_612, doj_safe_childhood_2024_649, doj_safe_childhood_2024_678, doj_safe_childhood_2024_681, doj_safe_childhood_2024_686, doj_safe_childhood_2024_699, doj_safe_childhood_2025_001, doj_safe_childhood_2025_006, doj_safe_childhood_2025_015, doj_safe_childhood_2025_019, doj_safe_childhood_2025_028, doj_safe_childhood_2025_032, doj_safe_childhood_2025_034, doj_safe_childhood_2025_038, doj_safe_childhood_2025_068, doj_safe_childhood_2025_086, doj_safe_childhood_2025_098, doj_safe_childhood_2025_106, doj_safe_childhood_2025_109, doj_safe_childhood_2025_125, doj_safe_childhood_2025_131, doj_safe_childhood_2025_141, doj_safe_childhood_2025_158, doj_safe_childhood_2025_167, doj_safe_childhood_2025_172, doj_safe_childhood_2025_180, doj_safe_childhood_2025_208, doj_safe_childhood_2025_219, doj_safe_childhood_2025_224, doj_safe_childhood_2025_236, doj_safe_childhood_2025_238, doj_safe_childhood_2025_256, doj_safe_childhood_2025_273, doj_safe_childhood_2025_293, doj_safe_childhood_2025_312, doj_safe_childhood_2025_344, doj_safe_childhood_2025_345, doj_safe_childhood_2025_346, doj_safe_childhood_2025_352, doj_safe_childhood_2025_370, doj_safe_childhood_2025_371, doj_safe_childhood_2025_377, doj_safe_childhood_2025_391, doj_safe_childhood_2025_394, doj_safe_childhood_2025_396, doj_safe_childhood_2025_401, doj_safe_childhood_2025_419, doj_safe_childhood_2025_438, doj_safe_childhood_2025_447, doj_safe_childhood_2025_460, doj_safe_childhood_2025_463, doj_safe_childhood_2025_470, doj_safe_childhood_2025_484, doj_safe_childhood_2025_511, doj_safe_childhood_2025_515, doj_safe_childhood_2025_518, doj_safe_childhood_2025_520, doj_safe_childhood_2025_547, doj_safe_childhood_2025_548, doj_safe_childhood_2025_559, doj_safe_childhood_2025_563, doj_safe_childhood_2025_572, doj_safe_childhood_2025_583, doj_safe_childhood_2025_588, doj_safe_childhood_2025_590, doj_safe_childhood_2025_593, doj_safe_childhood_2025_627, doj_safe_childhood_2025_632, doj_safe_childhood_2025_642, doj_safe_childhood_2025_659, doj_safe_childhood_2025_698, doj_safe_childhood_2026_019, doj_safe_childhood_2026_027, doj_safe_childhood_2026_035, doj_safe_childhood_2026_055, doj_safe_childhood_2026_064, doj_safe_childhood_2026_069, doj_safe_childhood_2026_087, doj_safe_childhood_2026_089, doj_safe_childhood_2026_094, doj_safe_childhood_2026_095, doj_safe_childhood_2026_129, doj_safe_childhood_2026_139, doj_safe_childhood_2026_142, doj_safe_childhood_2026_155, doj_safe_childhood_2026_166, doj_safe_childhood_2026_175, doj_safe_childhood_2026_176, doj_safe_childhood_2026_178, doj_safe_childhood_2026_180, doj_safe_childhood_2026_192, doj_safe_childhood_2026_195, doj_safe_childhood_2026_211, doj_safe_childhood_2026_228, doj_safe_childhood_2026_231, doj_safe_childhood_2026_259, doj_safe_childhood_2026_269, doj_safe_childhood_2026_273, doj_safe_childhood_2026_296, doj_safe_childhood_2026_299, doj_safe_childhood_2026_305, doj_safe_childhood_2026_322, doj_safe_childhood_2026_326, doj_safe_childhood_2026_337, doj_safe_childhood_2026_341, doj_safe_childhood_2026_342, doj_safe_childhood_2026_343, doj_safe_childhood_2026_372, doj_safe_childhood_2026_375, doj_safe_childhood_2026_390, doj_safe_childhood_2026_401, doj_safe_childhood_2026_410, doj_safe_childhood_2026_416, doj_safe_childhood_2026_427, doj_safe_childhood_2026_462, doj_safe_childhood_2026_486, doj_safe_childhood_2026_492, doj_safe_childhood_2026_502, doj_safe_childhood_2026_513, doj_safe_childhood_2026_515, doj_safe_childhood_2026_531, doj_safe_childhood_2026_533, doj_safe_childhood_2026_536, doj_safe_childhood_2026_539, doj_safe_childhood_2026_607, doj_safe_childhood_2026_608, doj_safe_childhood_2026_615, doj_safe_childhood_2026_620, doj_safe_childhood_2026_622, doj_safe_childhood_2026_634, doj_safe_childhood_2026_640, doj_safe_childhood_2026_655, doj_safe_childhood_2026_660, doj_safe_childhood_2026_667, doj_safe_childhood_2026_674, doj_safe_childhood_2026_698, doj_safe_childhood_2026_706, doj_safe_childhood_2026_712, doj_safe_childhood_2026_713, doj_safe_childhood_2026_716, doj_safe_childhood_2026_728, doj_safe_childhood_2026_730, doj_safe_childhood_2026_735, doj_safe_childhood_2026_741, doj_safe_childhood_2026_764, doj_safe_childhood_2026_795, doj_safe_childhood_2026_799, doj_safe_childhood_2026_808, doj_safe_childhood_2026_809, europol_2021_002, europol_2024_003, fl_ag_2026_004, fresno_so_2015_001, fresno_so_2015_002, fresno_so_2017_002, fresno_so_2017_003, fresno_so_2020_001, fresno_so_2020_002, fresno_so_2020_003, fresno_so_2020_004, fresno_so_2020_005, fresno_so_2020_008, fresno_so_2020_013, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_001, fresno_so_2025_002, fresno_so_2025_003, gbi_2022_001, gbi_2022_005, gbi_2023_003, gbi_2023_005, gbi_2024_004, gbi_2025_002, ice_2013_011, ice_2013_013, ice_2017_009, ice_2023_002, ice_2026_006, idaho_icac_2025_002, idaho_icac_2025_004, idaho_icac_2025_011, idaho_icac_2025_013, idaho_icac_2025_038, illinois_ag_2006_002, illinois_ag_2006_003, illinois_ag_2008_004, illinois_ag_2011_007, illinois_ag_2025_008, lapd_2007_001, lapd_2010_002, lapd_2013_003, lapd_2023_001, lapd_2024_001, mcao_2011_001, michigan_icac_2026_038, mn_bca_2022_001, nbi_2021_003, nbi_2025_002, nbi_2025_003, nbi_2025_013, nbi_2026_005, nca_2021_001, nca_2026_001, nca_2026_003, nca_2026_007, ncis_2022_002, ncis_2026_001, ncmec_2022_004, ncmec_2022_051, ncmec_2022_055, ncmec_2022_067, ncmec_2022_077, ncmec_2022_154, ncmec_2022_157, ncmec_2022_190, ncmec_2022_204, ncmec_2022_216, ncmec_2022_232, ncmec_2022_252, ncmec_2022_275, ncmec_2022_290, ncmec_2022_301, ncmec_2022_313, ncmec_2022_407, ncmec_2022_440, ncmec_2022_547, ncmec_2022_557, ncmec_2022_574, ncmec_2022_589, ncmec_2022_596, ncmec_2023_055, ncmec_2023_072, ncmec_2023_073, ncmec_2023_081, ncmec_2023_126, ncmec_2023_149, ncmec_2023_187, ncmec_2023_236, ncmec_2023_265, ncmec_2023_278, ncmec_2023_283, ncmec_2023_398, ncmec_2023_421, ncmec_2023_434, ncmec_2023_484, ncmec_2023_595, ncmec_2023_635, ncmec_2024_003, ncmec_2024_042, ncmec_2024_050, ncmec_2024_082, ncmec_2024_095, ncmec_2024_1015, ncmec_2024_1050, ncmec_2024_1086, ncmec_2024_1094, ncmec_2024_110, ncmec_2024_1113, ncmec_2024_1115, ncmec_2024_1125, ncmec_2024_150, ncmec_2024_168, ncmec_2024_187, ncmec_2024_219, ncmec_2024_230, ncmec_2024_239, ncmec_2024_250, ncmec_2024_288, ncmec_2024_298, ncmec_2024_360, ncmec_2024_389, ncmec_2024_398, ncmec_2024_567, ncmec_2024_593, ncmec_2024_598, ncmec_2024_608, ncmec_2024_627, ncmec_2024_648, ncmec_2024_686, ncmec_2024_718, ncmec_2024_735, ncmec_2024_785, ncmec_2024_807, ncmec_2024_812, ncmec_2024_837, ncmec_2024_883, ncmec_2024_912, ncmec_2024_976, ncmec_2024_977, ncmec_2025_032, ncmec_2025_084, ncmec_2025_1022, ncmec_2025_1023, ncmec_2025_1024, ncmec_2025_120, ncmec_2025_155, ncmec_2025_159, ncmec_2025_174, ncmec_2025_207, ncmec_2025_213, ncmec_2025_216, ncmec_2025_220, ncmec_2025_231, ncmec_2025_232, ncmec_2025_249, ncmec_2025_263, ncmec_2025_266, ncmec_2025_269, ncmec_2025_270, ncmec_2025_271, ncmec_2025_279, ncmec_2025_280, ncmec_2025_287, ncmec_2025_313, ncmec_2025_325, ncmec_2025_336, ncmec_2025_337, ncmec_2025_355, ncmec_2025_404, ncmec_2025_544, ncmec_2025_563, ncmec_2025_565, ncmec_2025_572, ncmec_2025_698, ncmec_2025_735, ncmec_2025_739, ncmec_2025_741, ncmec_2025_745, ncmec_2025_750, ncmec_2025_774, ncmec_2025_781, ncmec_2025_785, ncmec_2025_823, ncmec_2025_859, ncmec_2025_869, ncmec_2025_885, ncmec_2025_887, ncmec_2025_916, ncmec_2025_955, ncmec_2025_966, ncmec_2025_968, newyork_sp_2025_022, nj_ag_2014_009, nj_ag_2015_005, nj_ag_2015_006, nj_ag_2015_012, nj_ag_2016_014, nj_ag_2017_001, nj_ag_2017_008, nj_ag_2018_001, nj_ag_2018_008, nj_ag_2018_009, nj_ag_2018_013, nj_ag_2019_007, nj_ag_2020_001, nj_ag_2020_004, nj_ag_2020_008, nj_ag_2020_013, nj_ag_2020_015, nj_ag_2021_001, nj_ag_2021_002, nj_ag_2021_003, nj_ag_2021_004, nj_ag_2021_008, nj_ag_2021_009, nj_ag_2021_010, nj_ag_2025_001, nj_ag_2025_004, nm_ag_2024_001, nm_ag_2025_003, nm_ag_2025_004, nm_ag_2026_003, nm_ag_2026_004, nz_dia_2004_001, nz_dia_2008_003, nz_dia_2009_005, nz_dia_2022_005, nz_dia_2025_010, nz_dia_2026_005, nz_dia_2026_008, ocpo_2022_002, ocpo_2026_006, ohio_ag_2018_004, ohio_ag_2022_001, osceola_so_2025_002, pa_ag_2026_029, qps_2024_001, qps_2026_003, qps_2026_004, scag_icac_2025_102, sjpd_2024_002, sjpd_2025_004, sjpd_2026_002, sjpd_2026_005, south_florida_icac_2023_005, south_florida_icac_2024_002, south_florida_icac_2024_007, south_florida_icac_2024_012, south_florida_icac_2024_019, south_florida_icac_2025_009, south_florida_icac_2025_012, south_florida_icac_2025_017, south_florida_icac_2025_019, south_florida_icac_2025_032, south_florida_icac_2026_002, spd_2023_001, spd_2025_008, svicac_2019_005, svicac_2019_006, svicac_2019_012, svicac_2022_001, svicac_2022_010, svicac_2023_001, svicac_2026_006, svicac_2026_015, svicac_2026_017, tbi_icac_2014_011, tbi_icac_2018_003, tbi_icac_2020_004, tbi_icac_2022_001, tbi_icac_2023_001, tbi_icac_2023_002, tbi_icac_2023_012, tbi_icac_2024_013, tbi_icac_2026_004, texas_ag_2015_006, usss_2017_002, usss_2017_006, usss_2018_008, usss_2021_017, ut_ag_2026_002, ut_ag_2026_007, vt_ag_2020_011, wy_dci_2024_003, wy_dci_2025_003, wy_dci_2025_004, wy_dci_2026_001, wy_dci_2026_005
+
+**PSA exclusions** (6 cases):
+- `doj_archives_2010_417`: PSA-only — 'chat' appears only after PSA boundary. Sample: "Cetera: Chatting with Kids About Being O
+- `doj_archives_2010_538`: PSA-only — 'chat' appears only after PSA boundary. Sample: "which revealed that [PERSON] was posing 
+- `doj_archives_2010_804`: PSA-only — 'chat' appears only after PSA boundary. Sample: "Additionally, the FTC will be distributi
+- `doj_safe_childhood_2023_045`: PSA-only — 'chat' appears only after PSA boundary. Sample: "also take this as a reminder to talk to 
+- `lapd_2017_004`: PSA-only — 'chat' appears only after PSA boundary. Sample: "developed an online friendship with them
+- `ut_ag_2022_001`: PSA-only — 'chat' appears only after PSA boundary. Sample: "such as virtual reality platforms. Virtu
+
+**DB gaps flagged** (531 cases):
+- `anchorage_pd_2022_001`: `chat` — "pornography in his Snapchat account. In the spring of 2019 ["
+- `anchorage_pd_2022_004`: `chat` — "were saved on social media. [PERSON] possessed two videos of"
+- `anchorage_pd_2022_005`: `chat` — "Snapchat, Tagged and Whisper and would meet minor females th"
+- `anchorage_pd_2022_007`: `chat` — "According to federal court documents, [PERSON] used the Snap"
+- `anchorage_pd_2025_003`: `chat` — "social media platforms such as Snapchat. It is possible that"
+- `arkansas_dps_2024_011`: `chat` — "Children (NCMEC) from the online messaging applications Goog"
+- `arkansas_dps_2024_012`: `chat` — "through the online messaging applications Snapchat and Kik."
+- `cspd_2021_003`: `chat` — "reported sexual assault on a child in which the suspect was "
+- `de_ag_2013_012`: `chat` — "online chatrooms where he solicited unlawful images of a sex"
+- `doj_ai_csam_2026_010`: `chat` — "account on Discord, another on LiveChat and an unregistered "
+- `doj_archives_2002_002`: `chat` — "private Internet Relay Chat (IRC) channel. With the man’s co"
+- `doj_archives_2002_024`: `chat` — ""FSERVSinema" on an Internet Relay Chat (IRC) server. On Nov"
+- `doj_archives_2005_008`: `chat` — "chat (IRC) channels a willingness to receive or distribute f"
+- `doj_archives_2005_011`: `chat` — "public to upload files to that computer. He also advertised "
+- `doj_archives_2005_014`: `chat` — "that computer, and by advertising on specified Internet Rela"
+- `doj_archives_2005_017`: `chat` — "public to upload files to that computer, and by advertising "
+- `doj_archives_2005_025`: `chat` — "and by advertising on specified Internet Relay Chat (IRC) ch"
+- `doj_archives_2006_007`: `chat` — "configured and operated. [PERSON] distributed the images in "
+- `doj_archives_2006_014`: `chat` — "through a file server set up in an Internet Relay Chat chann"
+- `doj_archives_2006_027`: `chat` — "on specified Internet Relay Chat (IRC) channels a willingnes"
+
+---
+
 ## Kik (MessagingService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (458 cases):
+**Stated evidence** (462 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
 | anchorage_pd_2022_003 | contact and communication with victim |  | had been chatting online for a number of years including ... |
@@ -283,6 +815,8 @@
 | fresno_so_2014_002 | distribution of CSAM | POSSESSION OF CHILD PORNOGRAPHY AND “SEXTORTION”-REL... | After the exchange of information back and forth via Kik,... |
 | fresno_so_2015_001 | contact and communication with victim | Multiple Sex Abuse & Child Pornography Charges Publi... | [PERSON] contacted the boy through apps called “Whisper” ... |
 | ice_2026_006 | contact and communication with victim |  | uncovered Kik messenger chats with [PERSON] containing im... |
+| la_ag_2026_046 | contact and communication with victim |  | material through the online messaging platform Kik. |
+| nashville_pd_2024_001 | distribution of CSAM |  | owner of multiple Kik messaging app accounts that uploade... |
 | ncis_2022_001 | CSAM production | receiving and possessing thousands of images and vid... | obtain CSAM from a CSAM trafficker on Kik, who was later ... |
 | ncmec_2022_008 | distribution of CSAM |  | KIK Messenger App to share adult pornography with other K... |
 | ncmec_2022_017 | distribution of CSAM | child VALENTINE — A high school math teacher who had... | was doing so — [PERSON] admitted that it was him, and tha... |
@@ -443,6 +977,8 @@
 | ocpo_2022_003 | used in offense (specific role unspecified) | POSSESSION AND DISTRIBUTION OF CHILD PORNOGRAPHY Pub... | KIK for [PERSON] most recently utilized KIK subscriber ac... |
 | ocpo_2026_002 | used in offense (specific role unspecified) | Distribution of Child Sexual Abuse Material and Poss... | sending/receiving images of child pornography from the in... |
 | ocpo_2026_007 | contact and communication with victim |  | images of child pornography from the internet via a Kik m... |
+| ocpo_2026_010 | distribution of CSAM |  | sharing images of child sexual abuse material from the in... |
+| ocpo_2026_013 | used in offense (specific role unspecified) | DISTRIBUTION OF CHILD SEXUAL ABUSE MATERIAL AND POSS... | images of child pornography from the internet – utilizing... |
 | pa_ag_2025_017 | distribution of CSAM | multiple felony counts of sexual abuse of children a... | Wilkes-Barre Township and found an email address (linked ... |
 | pa_ag_2026_021 | distribution of CSAM |  | Investigators determined that [PERSON] was sharing the il... |
 | south_florida_icac_2023_008 | distribution of CSAM |  | Deputies said [PERSON] would use his “binhorny22″ Kik acc... |
@@ -549,7 +1085,7 @@
 | tbi_icac_2025_009 | contact and communication with victim |  | In 2023, agents received a tip concerning a subject ... | Kik and offense language co-occur in the same sentence without instrumental p... |
 | vt_ag_2020_011 | used in offense (specific role unspecified) | a crime are legally presumed innocent until the... | This matter stems from an undercover operation withi... | Kik and offense language co-occur in the same sentence without instrumental p... |
 
-**Named only** (199 cases): doj_safe_childhood_2015_142, doj_safe_childhood_2015_145, doj_safe_childhood_2016_011, doj_safe_childhood_2016_243, doj_safe_childhood_2017_070, doj_safe_childhood_2017_133, doj_safe_childhood_2017_144, doj_safe_childhood_2017_290, doj_safe_childhood_2018_052, doj_safe_childhood_2018_083, doj_safe_childhood_2018_113, doj_safe_childhood_2018_150, doj_safe_childhood_2018_161, doj_safe_childhood_2018_262, doj_safe_childhood_2019_006, doj_safe_childhood_2019_147, doj_safe_childhood_2019_199, doj_safe_childhood_2019_212, doj_safe_childhood_2019_217, doj_safe_childhood_2019_235, doj_safe_childhood_2020_053, doj_safe_childhood_2020_169, doj_safe_childhood_2020_199, doj_safe_childhood_2021_014, doj_safe_childhood_2021_026, doj_safe_childhood_2021_051, doj_safe_childhood_2021_112, doj_safe_childhood_2021_132, doj_safe_childhood_2021_173, doj_safe_childhood_2021_203, doj_safe_childhood_2021_222, doj_safe_childhood_2021_240, doj_safe_childhood_2021_250, doj_safe_childhood_2022_032, doj_safe_childhood_2022_106, doj_safe_childhood_2022_183, doj_safe_childhood_2022_215, doj_safe_childhood_2022_336, doj_safe_childhood_2022_481, doj_safe_childhood_2022_539, doj_safe_childhood_2022_577, doj_safe_childhood_2022_604, doj_safe_childhood_2022_628, doj_safe_childhood_2022_669, doj_safe_childhood_2022_725, doj_safe_childhood_2022_736, doj_safe_childhood_2023_070, doj_safe_childhood_2023_226, doj_safe_childhood_2023_327, doj_safe_childhood_2023_335, doj_safe_childhood_2023_355, doj_safe_childhood_2023_405, doj_safe_childhood_2023_432, doj_safe_childhood_2023_450, doj_safe_childhood_2023_461, doj_safe_childhood_2023_479, doj_safe_childhood_2023_484, doj_safe_childhood_2023_554, doj_safe_childhood_2023_610, doj_safe_childhood_2023_687, doj_safe_childhood_2023_705, doj_safe_childhood_2024_016, doj_safe_childhood_2024_021, doj_safe_childhood_2024_144, doj_safe_childhood_2024_246, doj_safe_childhood_2024_304, doj_safe_childhood_2024_313, doj_safe_childhood_2024_321, doj_safe_childhood_2024_383, doj_safe_childhood_2024_448, doj_safe_childhood_2024_469, doj_safe_childhood_2024_487, doj_safe_childhood_2024_602, doj_safe_childhood_2024_612, doj_safe_childhood_2025_023, doj_safe_childhood_2025_029, doj_safe_childhood_2025_031, doj_safe_childhood_2025_106, doj_safe_childhood_2025_173, doj_safe_childhood_2025_284, doj_safe_childhood_2025_285, doj_safe_childhood_2025_297, doj_safe_childhood_2025_344, doj_safe_childhood_2025_487, doj_safe_childhood_2025_555, doj_safe_childhood_2025_651, doj_safe_childhood_2025_681, doj_safe_childhood_2026_069, doj_safe_childhood_2026_171, doj_safe_childhood_2026_229, doj_safe_childhood_2026_301, doj_safe_childhood_2026_348, doj_safe_childhood_2026_357, doj_safe_childhood_2026_390, doj_safe_childhood_2026_417, doj_safe_childhood_2026_504, doj_safe_childhood_2026_716, doj_safe_childhood_2026_723, doj_safe_childhood_2026_796, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, idaho_icac_2026_001, ncmec_2022_022, ncmec_2022_049, ncmec_2022_069, ncmec_2022_077, ncmec_2022_146, ncmec_2022_150, ncmec_2022_152, ncmec_2022_164, ncmec_2022_209, ncmec_2022_334, ncmec_2022_422, ncmec_2022_443, ncmec_2022_485, ncmec_2022_517, ncmec_2022_519, ncmec_2022_522, ncmec_2023_018, ncmec_2023_033, ncmec_2023_066, ncmec_2023_104, ncmec_2023_112, ncmec_2023_433, ncmec_2023_478, ncmec_2023_586, ncmec_2024_1044, ncmec_2024_137, ncmec_2024_185, ncmec_2024_207, ncmec_2024_222, ncmec_2024_339, ncmec_2024_382, ncmec_2024_402, ncmec_2024_465, ncmec_2024_561, ncmec_2024_566, ncmec_2024_569, ncmec_2024_588, ncmec_2024_620, ncmec_2024_912, ncmec_2024_924, ncmec_2024_936, ncmec_2024_997, ncmec_2025_012, ncmec_2025_053, ncmec_2025_1026, ncmec_2025_158, ncmec_2025_174, ncmec_2025_186, ncmec_2025_194, ncmec_2025_200, ncmec_2025_231, ncmec_2025_239, ncmec_2025_248, ncmec_2025_265, ncmec_2025_270, ncmec_2025_277, ncmec_2025_322, ncmec_2025_334, ncmec_2025_342, ncmec_2025_349, ncmec_2025_355, ncmec_2025_707, ncmec_2025_713, ncmec_2025_745, ncmec_2025_752, ncmec_2025_780, ncmec_2025_841, ncmec_2025_859, ncmec_2025_864, ncmec_2025_870, ncmec_2025_910, ncmec_2025_966, ncmec_2025_976, nj_ag_2018_001, nj_ag_2019_002, nj_ag_2020_001, nj_ag_2021_002, nm_ag_2025_003, nm_ag_2026_001, ocpo_2026_005, south_florida_icac_2025_031, south_florida_icac_2026_003, svicac_2023_001, svicac_2026_015, usss_2017_006, usss_2018_008, vt_ag_2022_001, vt_ag_2022_007, wcso_2024_004, wy_dci_2026_004
+**Named only** (200 cases): doj_safe_childhood_2015_142, doj_safe_childhood_2015_145, doj_safe_childhood_2016_011, doj_safe_childhood_2016_243, doj_safe_childhood_2017_070, doj_safe_childhood_2017_133, doj_safe_childhood_2017_144, doj_safe_childhood_2017_290, doj_safe_childhood_2018_052, doj_safe_childhood_2018_083, doj_safe_childhood_2018_113, doj_safe_childhood_2018_150, doj_safe_childhood_2018_161, doj_safe_childhood_2018_262, doj_safe_childhood_2019_006, doj_safe_childhood_2019_147, doj_safe_childhood_2019_199, doj_safe_childhood_2019_212, doj_safe_childhood_2019_217, doj_safe_childhood_2019_235, doj_safe_childhood_2020_053, doj_safe_childhood_2020_169, doj_safe_childhood_2020_199, doj_safe_childhood_2021_014, doj_safe_childhood_2021_026, doj_safe_childhood_2021_051, doj_safe_childhood_2021_112, doj_safe_childhood_2021_132, doj_safe_childhood_2021_173, doj_safe_childhood_2021_203, doj_safe_childhood_2021_222, doj_safe_childhood_2021_240, doj_safe_childhood_2021_250, doj_safe_childhood_2022_032, doj_safe_childhood_2022_106, doj_safe_childhood_2022_183, doj_safe_childhood_2022_215, doj_safe_childhood_2022_336, doj_safe_childhood_2022_481, doj_safe_childhood_2022_539, doj_safe_childhood_2022_577, doj_safe_childhood_2022_604, doj_safe_childhood_2022_628, doj_safe_childhood_2022_669, doj_safe_childhood_2022_725, doj_safe_childhood_2022_736, doj_safe_childhood_2023_070, doj_safe_childhood_2023_226, doj_safe_childhood_2023_327, doj_safe_childhood_2023_335, doj_safe_childhood_2023_355, doj_safe_childhood_2023_405, doj_safe_childhood_2023_432, doj_safe_childhood_2023_450, doj_safe_childhood_2023_461, doj_safe_childhood_2023_479, doj_safe_childhood_2023_484, doj_safe_childhood_2023_554, doj_safe_childhood_2023_610, doj_safe_childhood_2023_687, doj_safe_childhood_2023_705, doj_safe_childhood_2024_016, doj_safe_childhood_2024_021, doj_safe_childhood_2024_144, doj_safe_childhood_2024_246, doj_safe_childhood_2024_304, doj_safe_childhood_2024_313, doj_safe_childhood_2024_321, doj_safe_childhood_2024_383, doj_safe_childhood_2024_448, doj_safe_childhood_2024_469, doj_safe_childhood_2024_487, doj_safe_childhood_2024_602, doj_safe_childhood_2024_612, doj_safe_childhood_2025_023, doj_safe_childhood_2025_029, doj_safe_childhood_2025_031, doj_safe_childhood_2025_106, doj_safe_childhood_2025_173, doj_safe_childhood_2025_284, doj_safe_childhood_2025_285, doj_safe_childhood_2025_297, doj_safe_childhood_2025_344, doj_safe_childhood_2025_487, doj_safe_childhood_2025_555, doj_safe_childhood_2025_651, doj_safe_childhood_2025_681, doj_safe_childhood_2026_069, doj_safe_childhood_2026_171, doj_safe_childhood_2026_229, doj_safe_childhood_2026_301, doj_safe_childhood_2026_348, doj_safe_childhood_2026_357, doj_safe_childhood_2026_390, doj_safe_childhood_2026_417, doj_safe_childhood_2026_504, doj_safe_childhood_2026_716, doj_safe_childhood_2026_723, doj_safe_childhood_2026_796, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, idaho_icac_2026_001, la_ag_2026_045, ncmec_2022_022, ncmec_2022_049, ncmec_2022_069, ncmec_2022_077, ncmec_2022_146, ncmec_2022_150, ncmec_2022_152, ncmec_2022_164, ncmec_2022_209, ncmec_2022_334, ncmec_2022_422, ncmec_2022_443, ncmec_2022_485, ncmec_2022_517, ncmec_2022_519, ncmec_2022_522, ncmec_2023_018, ncmec_2023_033, ncmec_2023_066, ncmec_2023_104, ncmec_2023_112, ncmec_2023_433, ncmec_2023_478, ncmec_2023_586, ncmec_2024_1044, ncmec_2024_137, ncmec_2024_185, ncmec_2024_207, ncmec_2024_222, ncmec_2024_339, ncmec_2024_382, ncmec_2024_402, ncmec_2024_465, ncmec_2024_561, ncmec_2024_566, ncmec_2024_569, ncmec_2024_588, ncmec_2024_620, ncmec_2024_912, ncmec_2024_924, ncmec_2024_936, ncmec_2024_997, ncmec_2025_012, ncmec_2025_053, ncmec_2025_1026, ncmec_2025_158, ncmec_2025_174, ncmec_2025_186, ncmec_2025_194, ncmec_2025_200, ncmec_2025_231, ncmec_2025_239, ncmec_2025_248, ncmec_2025_265, ncmec_2025_270, ncmec_2025_277, ncmec_2025_322, ncmec_2025_334, ncmec_2025_342, ncmec_2025_349, ncmec_2025_355, ncmec_2025_707, ncmec_2025_713, ncmec_2025_745, ncmec_2025_752, ncmec_2025_780, ncmec_2025_841, ncmec_2025_859, ncmec_2025_864, ncmec_2025_870, ncmec_2025_910, ncmec_2025_966, ncmec_2025_976, nj_ag_2018_001, nj_ag_2019_002, nj_ag_2020_001, nj_ag_2021_002, nm_ag_2025_003, nm_ag_2026_001, ocpo_2026_005, south_florida_icac_2025_031, south_florida_icac_2026_003, svicac_2023_001, svicac_2026_015, usss_2017_006, usss_2018_008, vt_ag_2022_001, vt_ag_2022_007, wcso_2024_004, wy_dci_2026_004
 
 **PSA exclusions** (1 cases):
 - `ut_ag_2022_001`: PSA-only — 'Kik' appears only after PSA boundary. Sample: "Kik Kids can bypass traditional text mess
@@ -565,7 +1101,7 @@
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (403 cases):
+**Stated evidence** (406 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
 | afp_2019_004 | contact and communication with victim | child exploitation offence \| Australian Federal Pub... | especially personal or private details – any app, game, o... |
@@ -753,6 +1289,7 @@
 | fresno_so_2020_002 | grooming / soliciting minor |  | As part of their regular duties, ICAC detectives monitor ... |
 | fresno_so_2020_003 | grooming / soliciting minor | distributing pornography to a minor and arranging to... | As part of their regular duties, ICAC detectives monitor ... |
 | fresno_so_2020_013 | contact and communication with victim |  | She communicated with him through the social media apps “... |
+| gbi_2019_003 | contact and communication with victim | Solicitation of Sodomy, Aggravated Child Molestation... | through Social Media in an attempt to try and get the juv... |
 | ky_sp_2024_020 | distribution of CSAM | 13 counts of possessing matter portraying a minor un... | suspects uploading sexually explicit videos of juveniles ... |
 | ky_sp_2024_024 | distribution of CSAM | seven counts of possessing matter portraying a minor... | uploading sexually explicit images of juveniles to an onl... |
 | ky_sp_2024_028 | distribution of CSAM | three counts of possessing matter portraying a minor... | uploading sexually explicit images of juveniles to an onl... |
@@ -764,6 +1301,7 @@
 | ky_sp_2025_036 | distribution of CSAM | three counts of promoting a minor under the age of 1... | suspect uploading sexually explicit images of juveniles t... |
 | ky_sp_2025_038 | distribution of CSAM |  | digital forensics revealed that [PERSON] distributed the ... |
 | ky_sp_2025_040 | distribution of CSAM | 20 counts of distributing matter portraying a minor ... | uploading sexually explicit images of juveniles to one of... |
+| ky_sp_2026_048 | distribution of CSAM | 17 counts of distributing matter portraying a minor ... | uploading sexually explicit images of juveniles to one of... |
 | la_ag_2025_002 | distribution of CSAM | December 4, 2025, for violations of: Agents initiall... | [PERSON] was sharing the illicit images and videos via on... |
 | la_sp_2025_013 | used in offense (specific role unspecified) | Computer-Aided Solicitation of a Minor and Indecent ... | utilizing various social media platforms. |
 | lapd_2023_001 | contact and communication with victim |  | suspects, who sought to prey on our young through social ... |
@@ -965,6 +1503,7 @@
 | usss_2019_003 | contact and communication with victim | the charge on August 16, 2019 | [PERSON] used a social media platform to communicate with... |
 | usss_2021_017 | platform-reported CSAM (distribution inferred) |  | received a call from a grandparent who reported that at l... |
 | ut_ag_2019_002 | distribution of CSAM | multiple counts of child exploitation of a minor aft... | Children after an image was uploaded to the social media ... |
+| ut_ag_2021_002 | grooming / soliciting minor | multiple counts for, in part, using Snapchat and oth... | [PERSON] admitted to contacting underaged girls via socia... |
 | ut_ag_2026_002 | contact and communication with victim |  | agents also conducted undercover chat investigations on v... |
 | vt_ag_2024_004 | grooming / soliciting minor | a crime are legally presumed innocent until their gu... | enticement on the social media platform Kik. |
 | vt_ag_2026_003 | platform-reported CSAM (distribution inferred) | Use of a Child in a Sexual The Attorney General’s Of... | The tip was reported by social media platform KIK, after an |
@@ -972,7 +1511,7 @@
 | wcso_2022_004 | distribution of CSAM | the following charges: – Possession of visual presen... | It was reported a user of the social media platform Kik w... |
 | wcso_2026_002 | contact and communication with victim | two misdemeanor counts: 1 | During the operation, [PERSON] utilized a social media pl... |
 
-**Inferred evidence** (50 cases):
+**Inferred evidence** (51 cases):
 | case_id | platform_role | harm | quote | reasoning |
 |---|---|---|---|---|
 | doj_safe_childhood_2015_314 | used in offense (specific role unspecified) | two counts of enticement of a minor, three coun... | Social media platforms present safety risks that are... | social media and offense language co-occur in the same sentence without instr... |
@@ -1001,6 +1540,7 @@
 | doj_safe_childhood_2026_776 | used in offense (specific role unspecified) |  | enforcement acted in an undercover capacity on an on... | social media and offense language co-occur in the same sentence without instr... |
 | doj_safe_childhood_2026_798 | distribution of CSAM | one count of production of child pornography | social media platforms and requested sexually explic... | social media and offense language co-occur in the same sentence without instr... |
 | gbi_2025_005 | distribution of CSAM | 3 counts of Sexual Exploitation of Children | [PERSON] was found to be distributing child sexual a... | social media and offense language co-occur in the same sentence without instr... |
+| la_sp_2021_001 | used in offense (specific role unspecified) | Indecent Behavior with a Juvenile Publication d... | [PERSON] of Jefferson Parish, who was corresponding ... | social media and offense language co-occur in the same sentence without instr... |
 | mt_doj_2025_001 | CSAM production |  | social media account and used AI to create manipulat... | social media and offense language co-occur in the same sentence without instr... |
 | nbi_2026_001 | used in offense (specific role unspecified) |  | The investigation used open-source intelligence, dig... | social media and offense language co-occur in the same sentence without instr... |
 | nca_2026_008 | contact and communication with victim |  | [PERSON] was active across social media platforms in... | social media and offense language co-occur in the same sentence without instr... |
@@ -1026,7 +1566,7 @@
 | nm_ag_2024_004 | used in offense (specific role unspecified) |  | “This operation conclusively demonstrates that using... | social media and offense language co-occur in the same sentence without instr... |
 | pa_ag_2026_004 | contact and communication with victim | sexual abuse and numerous other crimes against ... | using various social media platforms through 2025, i... | social media and offense language co-occur in the same sentence without instr... |
 
-**Named only** (1058 cases): af_osi_2023_001, afp_2020_007, afp_2026_001, afp_2026_002, alea_2018_001, alert_ice_2016_001, alert_ice_2016_002, alert_ice_2016_003, alert_ice_2017_001, alert_ice_2017_004, alert_ice_2017_005, alert_ice_2017_007, alert_ice_2017_008, alert_ice_2017_011, alert_ice_2018_001, alert_ice_2018_003, alert_ice_2018_005, alert_ice_2019_001, alert_ice_2019_003, alert_ice_2019_006, alert_ice_2020_002, alert_ice_2020_003, alert_ice_2021_001, alert_ice_2021_004, alert_ice_2022_002, alert_ice_2023_001, alert_ice_2023_002, anchorage_pd_2022_001, anchorage_pd_2022_004, anchorage_pd_2022_005, anchorage_pd_2022_007, anchorage_pd_2023_002, anchorage_pd_2024_002, anchorage_pd_2024_006, anchorage_pd_2025_003, arkansas_dps_2024_002, arkansas_dps_2024_003, arkansas_dps_2024_011, arkansas_dps_2024_012, arkansas_dps_2025_003, azicac_2014_008, de_ag_2014_010, de_ag_2016_005, de_ag_2022_003, doj_ai_csam_2026_004, doj_ai_csam_2026_010, doj_ceos_2013_008, doj_ceos_2013_023, doj_ceos_2013_098, doj_ceos_2013_199, doj_ceos_2025_003, doj_ceos_2025_014, doj_ceos_2025_015, doj_ceos_2026_012, doj_ceos_2026_013, doj_safe_childhood_2013_008, doj_safe_childhood_2013_136, doj_safe_childhood_2014_002, doj_safe_childhood_2014_025, doj_safe_childhood_2014_125, doj_safe_childhood_2014_251, doj_safe_childhood_2014_293, doj_safe_childhood_2015_002, doj_safe_childhood_2015_142, doj_safe_childhood_2015_188, doj_safe_childhood_2015_194, doj_safe_childhood_2015_210, doj_safe_childhood_2016_050, doj_safe_childhood_2016_087, doj_safe_childhood_2016_134, doj_safe_childhood_2016_171, doj_safe_childhood_2016_181, doj_safe_childhood_2017_009, doj_safe_childhood_2017_018, doj_safe_childhood_2017_133, doj_safe_childhood_2017_180, doj_safe_childhood_2017_187, doj_safe_childhood_2017_246, doj_safe_childhood_2018_005, doj_safe_childhood_2018_022, doj_safe_childhood_2018_062, doj_safe_childhood_2018_063, doj_safe_childhood_2018_076, doj_safe_childhood_2018_092, doj_safe_childhood_2018_110, doj_safe_childhood_2018_120, doj_safe_childhood_2018_191, doj_safe_childhood_2018_225, doj_safe_childhood_2018_238, doj_safe_childhood_2018_244, doj_safe_childhood_2018_250, doj_safe_childhood_2018_255, doj_safe_childhood_2018_261, doj_safe_childhood_2018_290, doj_safe_childhood_2018_302, doj_safe_childhood_2018_304, doj_safe_childhood_2018_324, doj_safe_childhood_2019_040, doj_safe_childhood_2019_049, doj_safe_childhood_2019_076, doj_safe_childhood_2019_094, doj_safe_childhood_2019_096, doj_safe_childhood_2019_101, doj_safe_childhood_2019_105, doj_safe_childhood_2019_146, doj_safe_childhood_2019_148, doj_safe_childhood_2019_150, doj_safe_childhood_2019_185, doj_safe_childhood_2019_189, doj_safe_childhood_2019_196, doj_safe_childhood_2019_198, doj_safe_childhood_2019_210, doj_safe_childhood_2019_222, doj_safe_childhood_2019_235, doj_safe_childhood_2019_244, doj_safe_childhood_2020_005, doj_safe_childhood_2020_028, doj_safe_childhood_2020_033, doj_safe_childhood_2020_062, doj_safe_childhood_2020_065, doj_safe_childhood_2020_075, doj_safe_childhood_2020_091, doj_safe_childhood_2020_121, doj_safe_childhood_2020_165, doj_safe_childhood_2020_169, doj_safe_childhood_2021_009, doj_safe_childhood_2021_010, doj_safe_childhood_2021_018, doj_safe_childhood_2021_022, doj_safe_childhood_2021_024, doj_safe_childhood_2021_079, doj_safe_childhood_2021_086, doj_safe_childhood_2021_095, doj_safe_childhood_2021_101, doj_safe_childhood_2021_102, doj_safe_childhood_2021_110, doj_safe_childhood_2021_138, doj_safe_childhood_2021_139, doj_safe_childhood_2021_164, doj_safe_childhood_2021_171, doj_safe_childhood_2021_172, doj_safe_childhood_2021_173, doj_safe_childhood_2021_177, doj_safe_childhood_2021_185, doj_safe_childhood_2021_187, doj_safe_childhood_2021_188, doj_safe_childhood_2021_208, doj_safe_childhood_2021_228, doj_safe_childhood_2021_229, doj_safe_childhood_2021_233, doj_safe_childhood_2021_237, doj_safe_childhood_2021_240, doj_safe_childhood_2021_246, doj_safe_childhood_2021_249, doj_safe_childhood_2021_250, doj_safe_childhood_2021_260, doj_safe_childhood_2021_282, doj_safe_childhood_2021_291, doj_safe_childhood_2021_293, doj_safe_childhood_2021_300, doj_safe_childhood_2021_301, doj_safe_childhood_2021_322, doj_safe_childhood_2021_329, doj_safe_childhood_2021_336, doj_safe_childhood_2021_352, doj_safe_childhood_2022_006, doj_safe_childhood_2022_008, doj_safe_childhood_2022_011, doj_safe_childhood_2022_017, doj_safe_childhood_2022_025, doj_safe_childhood_2022_029, doj_safe_childhood_2022_030, doj_safe_childhood_2022_032, doj_safe_childhood_2022_035, doj_safe_childhood_2022_041, doj_safe_childhood_2022_044, doj_safe_childhood_2022_046, doj_safe_childhood_2022_048, doj_safe_childhood_2022_051, doj_safe_childhood_2022_061, doj_safe_childhood_2022_062, doj_safe_childhood_2022_068, doj_safe_childhood_2022_071, doj_safe_childhood_2022_075, doj_safe_childhood_2022_109, doj_safe_childhood_2022_111, doj_safe_childhood_2022_118, doj_safe_childhood_2022_123, doj_safe_childhood_2022_124, doj_safe_childhood_2022_142, doj_safe_childhood_2022_143, doj_safe_childhood_2022_146, doj_safe_childhood_2022_150, doj_safe_childhood_2022_152, doj_safe_childhood_2022_165, doj_safe_childhood_2022_166, doj_safe_childhood_2022_203, doj_safe_childhood_2022_231, doj_safe_childhood_2022_235, doj_safe_childhood_2022_242, doj_safe_childhood_2022_245, doj_safe_childhood_2022_252, doj_safe_childhood_2022_261, doj_safe_childhood_2022_270, doj_safe_childhood_2022_289, doj_safe_childhood_2022_301, doj_safe_childhood_2022_317, doj_safe_childhood_2022_323, doj_safe_childhood_2022_340, doj_safe_childhood_2022_345, doj_safe_childhood_2022_362, doj_safe_childhood_2022_374, doj_safe_childhood_2022_379, doj_safe_childhood_2022_380, doj_safe_childhood_2022_392, doj_safe_childhood_2022_395, doj_safe_childhood_2022_399, doj_safe_childhood_2022_403, doj_safe_childhood_2022_409, doj_safe_childhood_2022_431, doj_safe_childhood_2022_445, doj_safe_childhood_2022_451, doj_safe_childhood_2022_458, doj_safe_childhood_2022_462, doj_safe_childhood_2022_478, doj_safe_childhood_2022_482, doj_safe_childhood_2022_485, doj_safe_childhood_2022_486, doj_safe_childhood_2022_489, doj_safe_childhood_2022_499, doj_safe_childhood_2022_500, doj_safe_childhood_2022_512, doj_safe_childhood_2022_514, doj_safe_childhood_2022_518, doj_safe_childhood_2022_524, doj_safe_childhood_2022_540, doj_safe_childhood_2022_547, doj_safe_childhood_2022_568, doj_safe_childhood_2022_577, doj_safe_childhood_2022_578, doj_safe_childhood_2022_584, doj_safe_childhood_2022_589, doj_safe_childhood_2022_593, doj_safe_childhood_2022_595, doj_safe_childhood_2022_598, doj_safe_childhood_2022_603, doj_safe_childhood_2022_622, doj_safe_childhood_2022_636, doj_safe_childhood_2022_655, doj_safe_childhood_2022_663, doj_safe_childhood_2022_666, doj_safe_childhood_2022_668, doj_safe_childhood_2022_677, doj_safe_childhood_2022_686, doj_safe_childhood_2022_694, doj_safe_childhood_2022_697, doj_safe_childhood_2022_712, doj_safe_childhood_2022_726, doj_safe_childhood_2022_728, doj_safe_childhood_2022_731, doj_safe_childhood_2022_736, doj_safe_childhood_2023_016, doj_safe_childhood_2023_021, doj_safe_childhood_2023_025, doj_safe_childhood_2023_028, doj_safe_childhood_2023_029, doj_safe_childhood_2023_057, doj_safe_childhood_2023_059, doj_safe_childhood_2023_063, doj_safe_childhood_2023_067, doj_safe_childhood_2023_091, doj_safe_childhood_2023_100, doj_safe_childhood_2023_111, doj_safe_childhood_2023_125, doj_safe_childhood_2023_132, doj_safe_childhood_2023_139, doj_safe_childhood_2023_140, doj_safe_childhood_2023_143, doj_safe_childhood_2023_148, doj_safe_childhood_2023_149, doj_safe_childhood_2023_155, doj_safe_childhood_2023_165, doj_safe_childhood_2023_166, doj_safe_childhood_2023_176, doj_safe_childhood_2023_186, doj_safe_childhood_2023_189, doj_safe_childhood_2023_190, doj_safe_childhood_2023_227, doj_safe_childhood_2023_233, doj_safe_childhood_2023_234, doj_safe_childhood_2023_250, doj_safe_childhood_2023_256, doj_safe_childhood_2023_258, doj_safe_childhood_2023_262, doj_safe_childhood_2023_280, doj_safe_childhood_2023_298, doj_safe_childhood_2023_322, doj_safe_childhood_2023_331, doj_safe_childhood_2023_333, doj_safe_childhood_2023_340, doj_safe_childhood_2023_346, doj_safe_childhood_2023_361, doj_safe_childhood_2023_370, doj_safe_childhood_2023_412, doj_safe_childhood_2023_420, doj_safe_childhood_2023_426, doj_safe_childhood_2023_434, doj_safe_childhood_2023_440, doj_safe_childhood_2023_449, doj_safe_childhood_2023_457, doj_safe_childhood_2023_464, doj_safe_childhood_2023_467, doj_safe_childhood_2023_468, doj_safe_childhood_2023_487, doj_safe_childhood_2023_496, doj_safe_childhood_2023_502, doj_safe_childhood_2023_508, doj_safe_childhood_2023_523, doj_safe_childhood_2023_554, doj_safe_childhood_2023_565, doj_safe_childhood_2023_624, doj_safe_childhood_2023_625, doj_safe_childhood_2023_630, doj_safe_childhood_2023_635, doj_safe_childhood_2023_642, doj_safe_childhood_2023_658, doj_safe_childhood_2023_660, doj_safe_childhood_2023_670, doj_safe_childhood_2023_682, doj_safe_childhood_2023_687, doj_safe_childhood_2023_691, doj_safe_childhood_2023_693, doj_safe_childhood_2023_700, doj_safe_childhood_2023_701, doj_safe_childhood_2023_718, doj_safe_childhood_2023_725, doj_safe_childhood_2023_732, doj_safe_childhood_2024_007, doj_safe_childhood_2024_011, doj_safe_childhood_2024_012, doj_safe_childhood_2024_019, doj_safe_childhood_2024_044, doj_safe_childhood_2024_054, doj_safe_childhood_2024_066, doj_safe_childhood_2024_080, doj_safe_childhood_2024_097, doj_safe_childhood_2024_101, doj_safe_childhood_2024_102, doj_safe_childhood_2024_109, doj_safe_childhood_2024_115, doj_safe_childhood_2024_121, doj_safe_childhood_2024_125, doj_safe_childhood_2024_128, doj_safe_childhood_2024_131, doj_safe_childhood_2024_140, doj_safe_childhood_2024_143, doj_safe_childhood_2024_153, doj_safe_childhood_2024_158, doj_safe_childhood_2024_160, doj_safe_childhood_2024_163, doj_safe_childhood_2024_165, doj_safe_childhood_2024_170, doj_safe_childhood_2024_175, doj_safe_childhood_2024_186, doj_safe_childhood_2024_216, doj_safe_childhood_2024_217, doj_safe_childhood_2024_260, doj_safe_childhood_2024_264, doj_safe_childhood_2024_273, doj_safe_childhood_2024_280, doj_safe_childhood_2024_295, doj_safe_childhood_2024_310, doj_safe_childhood_2024_329, doj_safe_childhood_2024_331, doj_safe_childhood_2024_345, doj_safe_childhood_2024_363, doj_safe_childhood_2024_366, doj_safe_childhood_2024_372, doj_safe_childhood_2024_377, doj_safe_childhood_2024_383, doj_safe_childhood_2024_401, doj_safe_childhood_2024_405, doj_safe_childhood_2024_409, doj_safe_childhood_2024_449, doj_safe_childhood_2024_458, doj_safe_childhood_2024_472, doj_safe_childhood_2024_477, doj_safe_childhood_2024_484, doj_safe_childhood_2024_516, doj_safe_childhood_2024_532, doj_safe_childhood_2024_556, doj_safe_childhood_2024_562, doj_safe_childhood_2024_566, doj_safe_childhood_2024_572, doj_safe_childhood_2024_576, doj_safe_childhood_2024_583, doj_safe_childhood_2024_612, doj_safe_childhood_2024_618, doj_safe_childhood_2024_620, doj_safe_childhood_2024_641, doj_safe_childhood_2024_647, doj_safe_childhood_2024_650, doj_safe_childhood_2024_651, doj_safe_childhood_2024_664, doj_safe_childhood_2024_679, doj_safe_childhood_2024_682, doj_safe_childhood_2024_686, doj_safe_childhood_2024_689, doj_safe_childhood_2024_699, doj_safe_childhood_2025_003, doj_safe_childhood_2025_004, doj_safe_childhood_2025_013, doj_safe_childhood_2025_014, doj_safe_childhood_2025_022, doj_safe_childhood_2025_037, doj_safe_childhood_2025_038, doj_safe_childhood_2025_046, doj_safe_childhood_2025_052, doj_safe_childhood_2025_059, doj_safe_childhood_2025_077, doj_safe_childhood_2025_079, doj_safe_childhood_2025_080, doj_safe_childhood_2025_084, doj_safe_childhood_2025_096, doj_safe_childhood_2025_100, doj_safe_childhood_2025_101, doj_safe_childhood_2025_118, doj_safe_childhood_2025_122, doj_safe_childhood_2025_132, doj_safe_childhood_2025_137, doj_safe_childhood_2025_145, doj_safe_childhood_2025_149, doj_safe_childhood_2025_154, doj_safe_childhood_2025_158, doj_safe_childhood_2025_165, doj_safe_childhood_2025_172, doj_safe_childhood_2025_173, doj_safe_childhood_2025_195, doj_safe_childhood_2025_198, doj_safe_childhood_2025_204, doj_safe_childhood_2025_205, doj_safe_childhood_2025_215, doj_safe_childhood_2025_222, doj_safe_childhood_2025_224, doj_safe_childhood_2025_246, doj_safe_childhood_2025_254, doj_safe_childhood_2025_260, doj_safe_childhood_2025_279, doj_safe_childhood_2025_293, doj_safe_childhood_2025_312, doj_safe_childhood_2025_314, doj_safe_childhood_2025_321, doj_safe_childhood_2025_326, doj_safe_childhood_2025_327, doj_safe_childhood_2025_331, doj_safe_childhood_2025_332, doj_safe_childhood_2025_344, doj_safe_childhood_2025_347, doj_safe_childhood_2025_373, doj_safe_childhood_2025_383, doj_safe_childhood_2025_390, doj_safe_childhood_2025_393, doj_safe_childhood_2025_394, doj_safe_childhood_2025_405, doj_safe_childhood_2025_429, doj_safe_childhood_2025_430, doj_safe_childhood_2025_439, doj_safe_childhood_2025_452, doj_safe_childhood_2025_454, doj_safe_childhood_2025_487, doj_safe_childhood_2025_489, doj_safe_childhood_2025_499, doj_safe_childhood_2025_512, doj_safe_childhood_2025_517, doj_safe_childhood_2025_518, doj_safe_childhood_2025_520, doj_safe_childhood_2025_530, doj_safe_childhood_2025_532, doj_safe_childhood_2025_537, doj_safe_childhood_2025_547, doj_safe_childhood_2025_583, doj_safe_childhood_2025_590, doj_safe_childhood_2025_591, doj_safe_childhood_2025_594, doj_safe_childhood_2025_595, doj_safe_childhood_2025_596, doj_safe_childhood_2025_597, doj_safe_childhood_2025_599, doj_safe_childhood_2025_644, doj_safe_childhood_2025_670, doj_safe_childhood_2025_675, doj_safe_childhood_2025_676, doj_safe_childhood_2025_677, doj_safe_childhood_2025_681, doj_safe_childhood_2025_702, doj_safe_childhood_2026_010, doj_safe_childhood_2026_040, doj_safe_childhood_2026_045, doj_safe_childhood_2026_047, doj_safe_childhood_2026_055, doj_safe_childhood_2026_060, doj_safe_childhood_2026_073, doj_safe_childhood_2026_077, doj_safe_childhood_2026_078, doj_safe_childhood_2026_081, doj_safe_childhood_2026_085, doj_safe_childhood_2026_090, doj_safe_childhood_2026_109, doj_safe_childhood_2026_114, doj_safe_childhood_2026_119, doj_safe_childhood_2026_137, doj_safe_childhood_2026_140, doj_safe_childhood_2026_153, doj_safe_childhood_2026_181, doj_safe_childhood_2026_198, doj_safe_childhood_2026_205, doj_safe_childhood_2026_209, doj_safe_childhood_2026_211, doj_safe_childhood_2026_216, doj_safe_childhood_2026_264, doj_safe_childhood_2026_273, doj_safe_childhood_2026_275, doj_safe_childhood_2026_278, doj_safe_childhood_2026_294, doj_safe_childhood_2026_303, doj_safe_childhood_2026_304, doj_safe_childhood_2026_326, doj_safe_childhood_2026_342, doj_safe_childhood_2026_380, doj_safe_childhood_2026_392, doj_safe_childhood_2026_393, doj_safe_childhood_2026_395, doj_safe_childhood_2026_400, doj_safe_childhood_2026_402, doj_safe_childhood_2026_403, doj_safe_childhood_2026_404, doj_safe_childhood_2026_414, doj_safe_childhood_2026_417, doj_safe_childhood_2026_420, doj_safe_childhood_2026_425, doj_safe_childhood_2026_440, doj_safe_childhood_2026_450, doj_safe_childhood_2026_462, doj_safe_childhood_2026_468, doj_safe_childhood_2026_476, doj_safe_childhood_2026_504, doj_safe_childhood_2026_507, doj_safe_childhood_2026_531, doj_safe_childhood_2026_532, doj_safe_childhood_2026_535, doj_safe_childhood_2026_557, doj_safe_childhood_2026_559, doj_safe_childhood_2026_562, doj_safe_childhood_2026_563, doj_safe_childhood_2026_564, doj_safe_childhood_2026_575, doj_safe_childhood_2026_576, doj_safe_childhood_2026_594, doj_safe_childhood_2026_605, doj_safe_childhood_2026_618, doj_safe_childhood_2026_621, doj_safe_childhood_2026_637, doj_safe_childhood_2026_649, doj_safe_childhood_2026_654, doj_safe_childhood_2026_660, doj_safe_childhood_2026_663, doj_safe_childhood_2026_665, doj_safe_childhood_2026_672, doj_safe_childhood_2026_723, doj_safe_childhood_2026_733, doj_safe_childhood_2026_738, doj_safe_childhood_2026_741, doj_safe_childhood_2026_784, doj_safe_childhood_2026_793, doj_safe_childhood_2026_813, europol_2017_009, europol_2020_004, europol_2021_001, europol_2025_001, europol_2025_005, fl_ag_2025_002, fresno_so_2013_001, fresno_so_2015_002, fresno_so_2017_001, fresno_so_2020_004, fresno_so_2020_005, fresno_so_2020_008, fresno_so_2020_012, fresno_so_2021_001, fresno_so_2021_008, fresno_so_2022_001, fresno_so_2022_004, fresno_so_2022_008, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_001, fresno_so_2025_002, fresno_so_2025_003, fresno_so_2025_005, gbi_2017_003, gbi_2017_004, gbi_2019_002, gbi_2020_001, gbi_2022_001, gbi_2023_003, gbi_2024_004, gbi_2025_009, gbi_2025_013, ice_2013_015, ice_2017_007, idaho_icac_2024_033, idaho_icac_2025_002, idaho_icac_2025_012, idaho_icac_2025_024, idaho_icac_2025_042, illinois_ag_2021_004, illinois_ag_2021_005, illinois_ag_2021_010, illinois_ag_2021_011, illinois_ag_2021_015, illinois_ag_2022_001, illinois_ag_2022_002, illinois_ag_2022_003, illinois_ag_2022_004, illinois_ag_2022_005, illinois_ag_2022_006, illinois_ag_2022_007, illinois_ag_2022_008, illinois_ag_2022_009, illinois_ag_2022_010, illinois_ag_2022_011, illinois_ag_2022_019, illinois_ag_2023_013, ky_sp_2018_005, ky_sp_2018_019, ky_sp_2018_032, ky_sp_2024_012, ky_sp_2024_017, ky_sp_2024_029, ky_sp_2024_031, ky_sp_2024_033, ky_sp_2024_034, ky_sp_2026_014, ky_sp_2026_017, ky_sp_2026_030, ky_sp_2026_034, la_ag_2025_004, la_ag_2026_016, la_ag_2026_017, la_ag_2026_023, la_ag_2026_026, la_sp_2025_010, la_sp_2026_001, la_sp_2026_005, la_sp_2026_006, la_sp_2026_010, lapd_2013_003, lapd_2022_002, lapd_2022_004, lapd_2025_003, lvmpd_2026_001, lvmpd_2026_002, mcao_2025_003, mcao_2025_005, michigan_icac_2025_010, nbi_2021_001, nbi_2025_015, nbi_2026_007, nbi_2026_015, nbi_2026_016, nc_sbi_2020_004, nc_sbi_2025_001, nc_sbi_2025_002, nc_sbi_2026_006, nc_sbi_2026_009, nca_2026_011, ncis_2022_002, ncis_2023_001, ncmec_2022_002, ncmec_2022_042, ncmec_2022_049, ncmec_2022_062, ncmec_2022_069, ncmec_2022_088, ncmec_2022_093, ncmec_2022_124, ncmec_2022_125, ncmec_2022_142, ncmec_2022_154, ncmec_2022_181, ncmec_2022_186, ncmec_2022_188, ncmec_2022_196, ncmec_2022_199, ncmec_2022_209, ncmec_2022_225, ncmec_2022_240, ncmec_2022_243, ncmec_2022_245, ncmec_2022_267, ncmec_2022_328, ncmec_2022_337, ncmec_2022_368, ncmec_2022_401, ncmec_2022_420, ncmec_2022_424, ncmec_2022_427, ncmec_2022_451, ncmec_2022_473, ncmec_2022_482, ncmec_2022_487, ncmec_2022_501, ncmec_2022_529, ncmec_2022_537, ncmec_2022_544, ncmec_2022_563, ncmec_2022_583, ncmec_2022_585, ncmec_2022_590, ncmec_2023_016, ncmec_2023_040, ncmec_2023_041, ncmec_2023_056, ncmec_2023_066, ncmec_2023_088, ncmec_2023_104, ncmec_2023_112, ncmec_2023_119, ncmec_2023_137, ncmec_2023_178, ncmec_2023_187, ncmec_2023_204, ncmec_2023_212, ncmec_2023_256, ncmec_2023_258, ncmec_2023_287, ncmec_2023_301, ncmec_2023_302, ncmec_2023_317, ncmec_2023_319, ncmec_2023_350, ncmec_2023_363, ncmec_2023_365, ncmec_2023_366, ncmec_2023_376, ncmec_2023_381, ncmec_2023_389, ncmec_2023_407, ncmec_2023_422, ncmec_2023_424, ncmec_2023_430, ncmec_2023_454, ncmec_2023_455, ncmec_2023_489, ncmec_2023_521, ncmec_2023_548, ncmec_2023_563, ncmec_2023_573, ncmec_2023_579, ncmec_2023_585, ncmec_2023_595, ncmec_2023_598, ncmec_2023_606, ncmec_2023_611, ncmec_2023_612, ncmec_2023_623, ncmec_2023_639, ncmec_2024_003, ncmec_2024_042, ncmec_2024_049, ncmec_2024_050, ncmec_2024_082, ncmec_2024_093, ncmec_2024_095, ncmec_2024_1012, ncmec_2024_1017, ncmec_2024_1038, ncmec_2024_1043, ncmec_2024_1058, ncmec_2024_1097, ncmec_2024_1136, ncmec_2024_1145, ncmec_2024_1147, ncmec_2024_1173, ncmec_2024_1202, ncmec_2024_140, ncmec_2024_147, ncmec_2024_150, ncmec_2024_152, ncmec_2024_163, ncmec_2024_164, ncmec_2024_189, ncmec_2024_211, ncmec_2024_225, ncmec_2024_231, ncmec_2024_240, ncmec_2024_271, ncmec_2024_284, ncmec_2024_287, ncmec_2024_291, ncmec_2024_292, ncmec_2024_294, ncmec_2024_299, ncmec_2024_337, ncmec_2024_357, ncmec_2024_362, ncmec_2024_376, ncmec_2024_378, ncmec_2024_398, ncmec_2024_399, ncmec_2024_415, ncmec_2024_433, ncmec_2024_471, ncmec_2024_479, ncmec_2024_493, ncmec_2024_500, ncmec_2024_507, ncmec_2024_509, ncmec_2024_516, ncmec_2024_522, ncmec_2024_588, ncmec_2024_590, ncmec_2024_592, ncmec_2024_597, ncmec_2024_602, ncmec_2024_639, ncmec_2024_731, ncmec_2024_735, ncmec_2024_747, ncmec_2024_751, ncmec_2024_781, ncmec_2024_793, ncmec_2024_820, ncmec_2024_834, ncmec_2024_841, ncmec_2024_853, ncmec_2024_873, ncmec_2024_910, ncmec_2024_912, ncmec_2024_914, ncmec_2024_921, ncmec_2024_926, ncmec_2024_940, ncmec_2024_950, ncmec_2024_959, ncmec_2025_003, ncmec_2025_008, ncmec_2025_015, ncmec_2025_038, ncmec_2025_042, ncmec_2025_079, ncmec_2025_089, ncmec_2025_090, ncmec_2025_099, ncmec_2025_1004, ncmec_2025_1008, ncmec_2025_1017, ncmec_2025_1023, ncmec_2025_103, ncmec_2025_109, ncmec_2025_114, ncmec_2025_158, ncmec_2025_165, ncmec_2025_166, ncmec_2025_169, ncmec_2025_182, ncmec_2025_199, ncmec_2025_209, ncmec_2025_219, ncmec_2025_220, ncmec_2025_231, ncmec_2025_234, ncmec_2025_239, ncmec_2025_248, ncmec_2025_271, ncmec_2025_274, ncmec_2025_294, ncmec_2025_311, ncmec_2025_316, ncmec_2025_334, ncmec_2025_342, ncmec_2025_351, ncmec_2025_355, ncmec_2025_368, ncmec_2025_404, ncmec_2025_406, ncmec_2025_410, ncmec_2025_427, ncmec_2025_430, ncmec_2025_434, ncmec_2025_435, ncmec_2025_436, ncmec_2025_438, ncmec_2025_450, ncmec_2025_455, ncmec_2025_457, ncmec_2025_458, ncmec_2025_475, ncmec_2025_521, ncmec_2025_547, ncmec_2025_549, ncmec_2025_563, ncmec_2025_571, ncmec_2025_577, ncmec_2025_588, ncmec_2025_609, ncmec_2025_613, ncmec_2025_614, ncmec_2025_657, ncmec_2025_675, ncmec_2025_733, ncmec_2025_739, ncmec_2025_753, ncmec_2025_774, ncmec_2025_781, ncmec_2025_841, ncmec_2025_859, ncmec_2025_860, ncmec_2025_864, ncmec_2025_865, ncmec_2025_867, ncmec_2025_872, ncmec_2025_873, ncmec_2025_906, ncmec_2025_908, ncmec_2025_913, ncmec_2025_921, ncmec_2025_922, ncmec_2025_926, ncmec_2025_928, ncmec_2025_931, ncmec_2025_942, ncmec_2025_970, ncmec_2025_971, ncmec_2025_973, ncmec_2025_976, ncmec_2025_978, ne_sp_2018_002, newyork_sp_2025_003, newyork_sp_2025_010, newyork_sp_2025_016, newyork_sp_2025_035, newyork_sp_2025_068, newyork_sp_2025_086, newyork_sp_2026_010, nj_ag_2013_007, nj_ag_2015_009, nj_ag_2016_010, nj_ag_2016_014, nj_ag_2017_001, nj_ag_2017_008, nj_ag_2018_011, nj_ag_2018_012, nj_ag_2018_018, nj_ag_2018_025, nj_ag_2019_002, nj_ag_2019_009, nj_ag_2019_010, nj_ag_2020_001, nj_ag_2021_002, nj_ag_2025_001, nj_ag_2025_002, nj_ag_2025_006, nj_ag_2026_004, nj_ag_2026_005, nm_ag_2025_003, nova_icac_2016_001, nz_dia_2018_004, nz_dia_2019_003, nz_dia_2025_011, nz_dia_2026_010, ocpo_2022_001, ocpo_2022_002, ohio_ag_2014_006, oregon_doj_2025_002, osceola_so_2025_001, osceola_so_2026_003, pa_ag_2025_017, pa_ag_2026_014, pa_ag_2026_021, pa_ag_2026_022, pa_ag_2026_030, qps_2026_003, scag_icac_2021_093, scag_icac_2022_063, scag_icac_2025_091, scag_icac_2025_102, scotland_police_2022_012, scotland_police_2023_015, sdpd_2021_001, sjpd_2022_001, sjpd_2023_005, sjpd_2023_006, sjpd_2025_007, sjpd_2026_007, south_florida_icac_2023_003, south_florida_icac_2024_006, south_florida_icac_2024_020, south_florida_icac_2025_006, south_florida_icac_2025_009, south_florida_icac_2025_013, south_florida_icac_2025_023, south_florida_icac_2025_039, south_florida_icac_2026_006, svicac_2020_004, svicac_2021_002, svicac_2021_007, svicac_2022_017, svicac_2023_001, svicac_2023_006, svicac_2026_006, svicac_2026_007, svicac_2026_010, svicac_2026_015, svicac_2026_024, tbi_icac_2015_008, tbi_icac_2018_002, tbi_icac_2018_007, tbi_icac_2019_003, tbi_icac_2021_001, tbi_icac_2023_003, tbi_icac_2025_008, texas_ag_2019_003, texas_ag_2019_004, texas_ag_2019_005, texas_ag_2019_010, texas_ag_2019_013, us_marshals_2022_014, us_marshals_2026_006, usss_2017_010, usss_2021_001, usss_2021_005, usss_2021_009, usss_2022_012, usss_2023_003, usss_2023_006, usss_2025_003, ut_ag_2026_003, ut_ag_2026_004, ut_ag_2026_017, vt_ag_2020_004, vt_ag_2020_008, vt_ag_2021_001, vt_ag_2021_003, vt_ag_2021_007, vt_ag_2021_009, vt_ag_2024_037, vt_ag_2025_003, wa_ag_2022_001, wa_ag_2022_002, wa_ag_2024_001, wy_dci_2024_002, wy_dci_2024_003, wy_dci_2025_004
+**Named only** (1070 cases): af_osi_2023_001, afp_2020_007, afp_2026_001, afp_2026_002, alea_2018_001, alert_ice_2016_001, alert_ice_2016_002, alert_ice_2016_003, alert_ice_2017_001, alert_ice_2017_004, alert_ice_2017_005, alert_ice_2017_007, alert_ice_2017_008, alert_ice_2017_011, alert_ice_2018_001, alert_ice_2018_003, alert_ice_2018_005, alert_ice_2019_001, alert_ice_2019_003, alert_ice_2019_006, alert_ice_2020_002, alert_ice_2020_003, alert_ice_2021_001, alert_ice_2021_004, alert_ice_2022_002, alert_ice_2023_001, alert_ice_2023_002, anchorage_pd_2022_001, anchorage_pd_2022_004, anchorage_pd_2022_005, anchorage_pd_2022_007, anchorage_pd_2023_002, anchorage_pd_2024_002, anchorage_pd_2024_006, anchorage_pd_2025_003, arkansas_dps_2024_002, arkansas_dps_2024_003, arkansas_dps_2024_011, arkansas_dps_2024_012, arkansas_dps_2025_003, azicac_2014_008, charles_so_2018_001, de_ag_2014_010, de_ag_2016_005, de_ag_2022_003, de_ag_2025_006, doj_ai_csam_2026_004, doj_ai_csam_2026_010, doj_ceos_2013_008, doj_ceos_2013_023, doj_ceos_2013_098, doj_ceos_2013_199, doj_ceos_2025_003, doj_ceos_2025_014, doj_ceos_2025_015, doj_ceos_2026_012, doj_ceos_2026_013, doj_safe_childhood_2013_008, doj_safe_childhood_2013_136, doj_safe_childhood_2014_002, doj_safe_childhood_2014_025, doj_safe_childhood_2014_125, doj_safe_childhood_2014_251, doj_safe_childhood_2014_293, doj_safe_childhood_2015_002, doj_safe_childhood_2015_142, doj_safe_childhood_2015_188, doj_safe_childhood_2015_194, doj_safe_childhood_2015_210, doj_safe_childhood_2016_050, doj_safe_childhood_2016_087, doj_safe_childhood_2016_134, doj_safe_childhood_2016_171, doj_safe_childhood_2016_181, doj_safe_childhood_2017_009, doj_safe_childhood_2017_018, doj_safe_childhood_2017_133, doj_safe_childhood_2017_180, doj_safe_childhood_2017_187, doj_safe_childhood_2017_246, doj_safe_childhood_2018_005, doj_safe_childhood_2018_022, doj_safe_childhood_2018_062, doj_safe_childhood_2018_063, doj_safe_childhood_2018_076, doj_safe_childhood_2018_092, doj_safe_childhood_2018_110, doj_safe_childhood_2018_120, doj_safe_childhood_2018_191, doj_safe_childhood_2018_225, doj_safe_childhood_2018_238, doj_safe_childhood_2018_244, doj_safe_childhood_2018_250, doj_safe_childhood_2018_255, doj_safe_childhood_2018_261, doj_safe_childhood_2018_290, doj_safe_childhood_2018_302, doj_safe_childhood_2018_304, doj_safe_childhood_2018_324, doj_safe_childhood_2019_040, doj_safe_childhood_2019_049, doj_safe_childhood_2019_076, doj_safe_childhood_2019_094, doj_safe_childhood_2019_096, doj_safe_childhood_2019_101, doj_safe_childhood_2019_105, doj_safe_childhood_2019_146, doj_safe_childhood_2019_148, doj_safe_childhood_2019_150, doj_safe_childhood_2019_185, doj_safe_childhood_2019_189, doj_safe_childhood_2019_196, doj_safe_childhood_2019_198, doj_safe_childhood_2019_210, doj_safe_childhood_2019_222, doj_safe_childhood_2019_235, doj_safe_childhood_2019_244, doj_safe_childhood_2020_005, doj_safe_childhood_2020_028, doj_safe_childhood_2020_033, doj_safe_childhood_2020_062, doj_safe_childhood_2020_065, doj_safe_childhood_2020_075, doj_safe_childhood_2020_091, doj_safe_childhood_2020_121, doj_safe_childhood_2020_165, doj_safe_childhood_2020_169, doj_safe_childhood_2021_009, doj_safe_childhood_2021_010, doj_safe_childhood_2021_018, doj_safe_childhood_2021_022, doj_safe_childhood_2021_024, doj_safe_childhood_2021_079, doj_safe_childhood_2021_086, doj_safe_childhood_2021_095, doj_safe_childhood_2021_101, doj_safe_childhood_2021_102, doj_safe_childhood_2021_110, doj_safe_childhood_2021_138, doj_safe_childhood_2021_139, doj_safe_childhood_2021_164, doj_safe_childhood_2021_171, doj_safe_childhood_2021_172, doj_safe_childhood_2021_173, doj_safe_childhood_2021_177, doj_safe_childhood_2021_185, doj_safe_childhood_2021_187, doj_safe_childhood_2021_188, doj_safe_childhood_2021_208, doj_safe_childhood_2021_228, doj_safe_childhood_2021_229, doj_safe_childhood_2021_233, doj_safe_childhood_2021_237, doj_safe_childhood_2021_240, doj_safe_childhood_2021_246, doj_safe_childhood_2021_249, doj_safe_childhood_2021_250, doj_safe_childhood_2021_260, doj_safe_childhood_2021_282, doj_safe_childhood_2021_291, doj_safe_childhood_2021_293, doj_safe_childhood_2021_300, doj_safe_childhood_2021_301, doj_safe_childhood_2021_322, doj_safe_childhood_2021_329, doj_safe_childhood_2021_336, doj_safe_childhood_2021_352, doj_safe_childhood_2022_006, doj_safe_childhood_2022_008, doj_safe_childhood_2022_011, doj_safe_childhood_2022_017, doj_safe_childhood_2022_025, doj_safe_childhood_2022_029, doj_safe_childhood_2022_030, doj_safe_childhood_2022_032, doj_safe_childhood_2022_035, doj_safe_childhood_2022_041, doj_safe_childhood_2022_044, doj_safe_childhood_2022_046, doj_safe_childhood_2022_048, doj_safe_childhood_2022_051, doj_safe_childhood_2022_061, doj_safe_childhood_2022_062, doj_safe_childhood_2022_068, doj_safe_childhood_2022_071, doj_safe_childhood_2022_075, doj_safe_childhood_2022_109, doj_safe_childhood_2022_111, doj_safe_childhood_2022_118, doj_safe_childhood_2022_123, doj_safe_childhood_2022_124, doj_safe_childhood_2022_142, doj_safe_childhood_2022_143, doj_safe_childhood_2022_146, doj_safe_childhood_2022_150, doj_safe_childhood_2022_152, doj_safe_childhood_2022_165, doj_safe_childhood_2022_166, doj_safe_childhood_2022_203, doj_safe_childhood_2022_231, doj_safe_childhood_2022_235, doj_safe_childhood_2022_242, doj_safe_childhood_2022_245, doj_safe_childhood_2022_252, doj_safe_childhood_2022_261, doj_safe_childhood_2022_270, doj_safe_childhood_2022_289, doj_safe_childhood_2022_301, doj_safe_childhood_2022_317, doj_safe_childhood_2022_323, doj_safe_childhood_2022_340, doj_safe_childhood_2022_345, doj_safe_childhood_2022_362, doj_safe_childhood_2022_374, doj_safe_childhood_2022_379, doj_safe_childhood_2022_380, doj_safe_childhood_2022_392, doj_safe_childhood_2022_395, doj_safe_childhood_2022_399, doj_safe_childhood_2022_403, doj_safe_childhood_2022_409, doj_safe_childhood_2022_431, doj_safe_childhood_2022_445, doj_safe_childhood_2022_451, doj_safe_childhood_2022_458, doj_safe_childhood_2022_462, doj_safe_childhood_2022_478, doj_safe_childhood_2022_482, doj_safe_childhood_2022_485, doj_safe_childhood_2022_486, doj_safe_childhood_2022_489, doj_safe_childhood_2022_499, doj_safe_childhood_2022_500, doj_safe_childhood_2022_512, doj_safe_childhood_2022_514, doj_safe_childhood_2022_518, doj_safe_childhood_2022_524, doj_safe_childhood_2022_540, doj_safe_childhood_2022_547, doj_safe_childhood_2022_568, doj_safe_childhood_2022_577, doj_safe_childhood_2022_578, doj_safe_childhood_2022_584, doj_safe_childhood_2022_589, doj_safe_childhood_2022_593, doj_safe_childhood_2022_595, doj_safe_childhood_2022_598, doj_safe_childhood_2022_603, doj_safe_childhood_2022_622, doj_safe_childhood_2022_636, doj_safe_childhood_2022_655, doj_safe_childhood_2022_663, doj_safe_childhood_2022_666, doj_safe_childhood_2022_668, doj_safe_childhood_2022_677, doj_safe_childhood_2022_686, doj_safe_childhood_2022_694, doj_safe_childhood_2022_697, doj_safe_childhood_2022_712, doj_safe_childhood_2022_726, doj_safe_childhood_2022_728, doj_safe_childhood_2022_731, doj_safe_childhood_2022_736, doj_safe_childhood_2023_016, doj_safe_childhood_2023_021, doj_safe_childhood_2023_025, doj_safe_childhood_2023_028, doj_safe_childhood_2023_029, doj_safe_childhood_2023_057, doj_safe_childhood_2023_059, doj_safe_childhood_2023_063, doj_safe_childhood_2023_067, doj_safe_childhood_2023_091, doj_safe_childhood_2023_100, doj_safe_childhood_2023_111, doj_safe_childhood_2023_125, doj_safe_childhood_2023_132, doj_safe_childhood_2023_139, doj_safe_childhood_2023_140, doj_safe_childhood_2023_143, doj_safe_childhood_2023_148, doj_safe_childhood_2023_149, doj_safe_childhood_2023_155, doj_safe_childhood_2023_165, doj_safe_childhood_2023_166, doj_safe_childhood_2023_176, doj_safe_childhood_2023_186, doj_safe_childhood_2023_189, doj_safe_childhood_2023_190, doj_safe_childhood_2023_227, doj_safe_childhood_2023_233, doj_safe_childhood_2023_234, doj_safe_childhood_2023_250, doj_safe_childhood_2023_256, doj_safe_childhood_2023_258, doj_safe_childhood_2023_262, doj_safe_childhood_2023_280, doj_safe_childhood_2023_298, doj_safe_childhood_2023_322, doj_safe_childhood_2023_331, doj_safe_childhood_2023_333, doj_safe_childhood_2023_340, doj_safe_childhood_2023_346, doj_safe_childhood_2023_361, doj_safe_childhood_2023_370, doj_safe_childhood_2023_412, doj_safe_childhood_2023_420, doj_safe_childhood_2023_426, doj_safe_childhood_2023_434, doj_safe_childhood_2023_440, doj_safe_childhood_2023_449, doj_safe_childhood_2023_457, doj_safe_childhood_2023_464, doj_safe_childhood_2023_467, doj_safe_childhood_2023_468, doj_safe_childhood_2023_487, doj_safe_childhood_2023_496, doj_safe_childhood_2023_502, doj_safe_childhood_2023_508, doj_safe_childhood_2023_523, doj_safe_childhood_2023_554, doj_safe_childhood_2023_565, doj_safe_childhood_2023_624, doj_safe_childhood_2023_625, doj_safe_childhood_2023_630, doj_safe_childhood_2023_635, doj_safe_childhood_2023_642, doj_safe_childhood_2023_658, doj_safe_childhood_2023_660, doj_safe_childhood_2023_670, doj_safe_childhood_2023_682, doj_safe_childhood_2023_687, doj_safe_childhood_2023_691, doj_safe_childhood_2023_693, doj_safe_childhood_2023_700, doj_safe_childhood_2023_701, doj_safe_childhood_2023_718, doj_safe_childhood_2023_725, doj_safe_childhood_2023_732, doj_safe_childhood_2024_007, doj_safe_childhood_2024_011, doj_safe_childhood_2024_012, doj_safe_childhood_2024_019, doj_safe_childhood_2024_044, doj_safe_childhood_2024_054, doj_safe_childhood_2024_066, doj_safe_childhood_2024_080, doj_safe_childhood_2024_097, doj_safe_childhood_2024_101, doj_safe_childhood_2024_102, doj_safe_childhood_2024_109, doj_safe_childhood_2024_115, doj_safe_childhood_2024_121, doj_safe_childhood_2024_125, doj_safe_childhood_2024_128, doj_safe_childhood_2024_131, doj_safe_childhood_2024_140, doj_safe_childhood_2024_143, doj_safe_childhood_2024_153, doj_safe_childhood_2024_158, doj_safe_childhood_2024_160, doj_safe_childhood_2024_163, doj_safe_childhood_2024_165, doj_safe_childhood_2024_170, doj_safe_childhood_2024_175, doj_safe_childhood_2024_186, doj_safe_childhood_2024_216, doj_safe_childhood_2024_217, doj_safe_childhood_2024_260, doj_safe_childhood_2024_264, doj_safe_childhood_2024_273, doj_safe_childhood_2024_280, doj_safe_childhood_2024_295, doj_safe_childhood_2024_310, doj_safe_childhood_2024_329, doj_safe_childhood_2024_331, doj_safe_childhood_2024_345, doj_safe_childhood_2024_363, doj_safe_childhood_2024_366, doj_safe_childhood_2024_372, doj_safe_childhood_2024_377, doj_safe_childhood_2024_383, doj_safe_childhood_2024_401, doj_safe_childhood_2024_405, doj_safe_childhood_2024_409, doj_safe_childhood_2024_449, doj_safe_childhood_2024_458, doj_safe_childhood_2024_472, doj_safe_childhood_2024_477, doj_safe_childhood_2024_484, doj_safe_childhood_2024_516, doj_safe_childhood_2024_532, doj_safe_childhood_2024_556, doj_safe_childhood_2024_562, doj_safe_childhood_2024_566, doj_safe_childhood_2024_572, doj_safe_childhood_2024_576, doj_safe_childhood_2024_583, doj_safe_childhood_2024_612, doj_safe_childhood_2024_618, doj_safe_childhood_2024_620, doj_safe_childhood_2024_641, doj_safe_childhood_2024_647, doj_safe_childhood_2024_650, doj_safe_childhood_2024_651, doj_safe_childhood_2024_664, doj_safe_childhood_2024_679, doj_safe_childhood_2024_682, doj_safe_childhood_2024_686, doj_safe_childhood_2024_689, doj_safe_childhood_2024_699, doj_safe_childhood_2025_003, doj_safe_childhood_2025_004, doj_safe_childhood_2025_013, doj_safe_childhood_2025_014, doj_safe_childhood_2025_022, doj_safe_childhood_2025_037, doj_safe_childhood_2025_038, doj_safe_childhood_2025_046, doj_safe_childhood_2025_052, doj_safe_childhood_2025_059, doj_safe_childhood_2025_077, doj_safe_childhood_2025_079, doj_safe_childhood_2025_080, doj_safe_childhood_2025_084, doj_safe_childhood_2025_096, doj_safe_childhood_2025_100, doj_safe_childhood_2025_101, doj_safe_childhood_2025_118, doj_safe_childhood_2025_122, doj_safe_childhood_2025_132, doj_safe_childhood_2025_137, doj_safe_childhood_2025_145, doj_safe_childhood_2025_149, doj_safe_childhood_2025_154, doj_safe_childhood_2025_158, doj_safe_childhood_2025_165, doj_safe_childhood_2025_172, doj_safe_childhood_2025_173, doj_safe_childhood_2025_195, doj_safe_childhood_2025_198, doj_safe_childhood_2025_204, doj_safe_childhood_2025_205, doj_safe_childhood_2025_215, doj_safe_childhood_2025_222, doj_safe_childhood_2025_224, doj_safe_childhood_2025_246, doj_safe_childhood_2025_254, doj_safe_childhood_2025_260, doj_safe_childhood_2025_279, doj_safe_childhood_2025_293, doj_safe_childhood_2025_312, doj_safe_childhood_2025_314, doj_safe_childhood_2025_321, doj_safe_childhood_2025_326, doj_safe_childhood_2025_327, doj_safe_childhood_2025_331, doj_safe_childhood_2025_332, doj_safe_childhood_2025_344, doj_safe_childhood_2025_347, doj_safe_childhood_2025_373, doj_safe_childhood_2025_383, doj_safe_childhood_2025_390, doj_safe_childhood_2025_393, doj_safe_childhood_2025_394, doj_safe_childhood_2025_405, doj_safe_childhood_2025_429, doj_safe_childhood_2025_430, doj_safe_childhood_2025_439, doj_safe_childhood_2025_452, doj_safe_childhood_2025_454, doj_safe_childhood_2025_487, doj_safe_childhood_2025_489, doj_safe_childhood_2025_499, doj_safe_childhood_2025_512, doj_safe_childhood_2025_517, doj_safe_childhood_2025_518, doj_safe_childhood_2025_520, doj_safe_childhood_2025_530, doj_safe_childhood_2025_532, doj_safe_childhood_2025_537, doj_safe_childhood_2025_547, doj_safe_childhood_2025_583, doj_safe_childhood_2025_590, doj_safe_childhood_2025_591, doj_safe_childhood_2025_594, doj_safe_childhood_2025_595, doj_safe_childhood_2025_596, doj_safe_childhood_2025_597, doj_safe_childhood_2025_599, doj_safe_childhood_2025_644, doj_safe_childhood_2025_670, doj_safe_childhood_2025_675, doj_safe_childhood_2025_676, doj_safe_childhood_2025_677, doj_safe_childhood_2025_681, doj_safe_childhood_2025_702, doj_safe_childhood_2026_010, doj_safe_childhood_2026_040, doj_safe_childhood_2026_045, doj_safe_childhood_2026_047, doj_safe_childhood_2026_055, doj_safe_childhood_2026_060, doj_safe_childhood_2026_073, doj_safe_childhood_2026_077, doj_safe_childhood_2026_078, doj_safe_childhood_2026_081, doj_safe_childhood_2026_085, doj_safe_childhood_2026_090, doj_safe_childhood_2026_109, doj_safe_childhood_2026_114, doj_safe_childhood_2026_119, doj_safe_childhood_2026_137, doj_safe_childhood_2026_140, doj_safe_childhood_2026_153, doj_safe_childhood_2026_181, doj_safe_childhood_2026_198, doj_safe_childhood_2026_205, doj_safe_childhood_2026_209, doj_safe_childhood_2026_211, doj_safe_childhood_2026_216, doj_safe_childhood_2026_264, doj_safe_childhood_2026_273, doj_safe_childhood_2026_275, doj_safe_childhood_2026_278, doj_safe_childhood_2026_294, doj_safe_childhood_2026_303, doj_safe_childhood_2026_304, doj_safe_childhood_2026_326, doj_safe_childhood_2026_342, doj_safe_childhood_2026_380, doj_safe_childhood_2026_392, doj_safe_childhood_2026_393, doj_safe_childhood_2026_395, doj_safe_childhood_2026_400, doj_safe_childhood_2026_402, doj_safe_childhood_2026_403, doj_safe_childhood_2026_404, doj_safe_childhood_2026_414, doj_safe_childhood_2026_417, doj_safe_childhood_2026_420, doj_safe_childhood_2026_425, doj_safe_childhood_2026_440, doj_safe_childhood_2026_450, doj_safe_childhood_2026_462, doj_safe_childhood_2026_468, doj_safe_childhood_2026_476, doj_safe_childhood_2026_504, doj_safe_childhood_2026_507, doj_safe_childhood_2026_531, doj_safe_childhood_2026_532, doj_safe_childhood_2026_535, doj_safe_childhood_2026_557, doj_safe_childhood_2026_559, doj_safe_childhood_2026_562, doj_safe_childhood_2026_563, doj_safe_childhood_2026_564, doj_safe_childhood_2026_575, doj_safe_childhood_2026_576, doj_safe_childhood_2026_594, doj_safe_childhood_2026_605, doj_safe_childhood_2026_618, doj_safe_childhood_2026_621, doj_safe_childhood_2026_637, doj_safe_childhood_2026_649, doj_safe_childhood_2026_654, doj_safe_childhood_2026_660, doj_safe_childhood_2026_663, doj_safe_childhood_2026_665, doj_safe_childhood_2026_672, doj_safe_childhood_2026_723, doj_safe_childhood_2026_733, doj_safe_childhood_2026_738, doj_safe_childhood_2026_741, doj_safe_childhood_2026_784, doj_safe_childhood_2026_793, doj_safe_childhood_2026_813, europol_2017_009, europol_2020_004, europol_2021_001, europol_2025_001, europol_2025_005, fairfax_pd_2025_001, fl_ag_2025_002, fresno_so_2013_001, fresno_so_2015_002, fresno_so_2017_001, fresno_so_2020_004, fresno_so_2020_005, fresno_so_2020_008, fresno_so_2020_012, fresno_so_2021_001, fresno_so_2021_008, fresno_so_2022_001, fresno_so_2022_004, fresno_so_2022_008, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_001, fresno_so_2025_002, fresno_so_2025_003, fresno_so_2025_005, gbi_2017_003, gbi_2017_004, gbi_2019_002, gbi_2020_001, gbi_2022_001, gbi_2023_003, gbi_2024_004, gbi_2025_009, gbi_2025_013, ice_2013_015, ice_2017_007, ice_2026_008, idaho_icac_2024_033, idaho_icac_2025_002, idaho_icac_2025_012, idaho_icac_2025_024, idaho_icac_2025_042, illinois_ag_2021_004, illinois_ag_2021_005, illinois_ag_2021_010, illinois_ag_2021_011, illinois_ag_2021_015, illinois_ag_2022_001, illinois_ag_2022_002, illinois_ag_2022_003, illinois_ag_2022_004, illinois_ag_2022_005, illinois_ag_2022_006, illinois_ag_2022_007, illinois_ag_2022_008, illinois_ag_2022_009, illinois_ag_2022_010, illinois_ag_2022_011, illinois_ag_2022_019, illinois_ag_2023_013, ky_sp_2018_005, ky_sp_2018_019, ky_sp_2018_032, ky_sp_2024_012, ky_sp_2024_017, ky_sp_2024_029, ky_sp_2024_031, ky_sp_2024_033, ky_sp_2024_034, ky_sp_2026_014, ky_sp_2026_017, ky_sp_2026_030, ky_sp_2026_034, ky_sp_2026_053, la_ag_2025_004, la_ag_2026_016, la_ag_2026_017, la_ag_2026_023, la_ag_2026_026, la_ag_2026_043, la_sp_2023_005, la_sp_2025_010, la_sp_2026_001, la_sp_2026_005, la_sp_2026_006, la_sp_2026_010, lafourche_so_2025_001, lapd_2013_003, lapd_2022_002, lapd_2022_004, lapd_2025_003, lvmpd_2026_001, lvmpd_2026_002, mcao_2025_003, mcao_2025_005, michigan_icac_2025_010, nbi_2021_001, nbi_2025_015, nbi_2026_007, nbi_2026_015, nbi_2026_016, nc_sbi_2020_004, nc_sbi_2025_001, nc_sbi_2025_002, nc_sbi_2026_006, nc_sbi_2026_009, nca_2026_011, ncis_2022_002, ncis_2023_001, ncmec_2022_002, ncmec_2022_042, ncmec_2022_049, ncmec_2022_062, ncmec_2022_069, ncmec_2022_088, ncmec_2022_093, ncmec_2022_124, ncmec_2022_125, ncmec_2022_142, ncmec_2022_154, ncmec_2022_181, ncmec_2022_186, ncmec_2022_188, ncmec_2022_196, ncmec_2022_199, ncmec_2022_209, ncmec_2022_225, ncmec_2022_240, ncmec_2022_243, ncmec_2022_245, ncmec_2022_267, ncmec_2022_328, ncmec_2022_337, ncmec_2022_368, ncmec_2022_401, ncmec_2022_420, ncmec_2022_424, ncmec_2022_427, ncmec_2022_451, ncmec_2022_473, ncmec_2022_482, ncmec_2022_487, ncmec_2022_501, ncmec_2022_529, ncmec_2022_537, ncmec_2022_544, ncmec_2022_563, ncmec_2022_583, ncmec_2022_585, ncmec_2022_590, ncmec_2023_016, ncmec_2023_040, ncmec_2023_041, ncmec_2023_056, ncmec_2023_066, ncmec_2023_088, ncmec_2023_104, ncmec_2023_112, ncmec_2023_119, ncmec_2023_137, ncmec_2023_178, ncmec_2023_187, ncmec_2023_204, ncmec_2023_212, ncmec_2023_256, ncmec_2023_258, ncmec_2023_287, ncmec_2023_301, ncmec_2023_302, ncmec_2023_317, ncmec_2023_319, ncmec_2023_350, ncmec_2023_363, ncmec_2023_365, ncmec_2023_366, ncmec_2023_376, ncmec_2023_381, ncmec_2023_389, ncmec_2023_407, ncmec_2023_422, ncmec_2023_424, ncmec_2023_430, ncmec_2023_454, ncmec_2023_455, ncmec_2023_489, ncmec_2023_521, ncmec_2023_548, ncmec_2023_563, ncmec_2023_573, ncmec_2023_579, ncmec_2023_585, ncmec_2023_595, ncmec_2023_598, ncmec_2023_606, ncmec_2023_611, ncmec_2023_612, ncmec_2023_623, ncmec_2023_639, ncmec_2024_003, ncmec_2024_042, ncmec_2024_049, ncmec_2024_050, ncmec_2024_082, ncmec_2024_093, ncmec_2024_095, ncmec_2024_1012, ncmec_2024_1017, ncmec_2024_1038, ncmec_2024_1043, ncmec_2024_1058, ncmec_2024_1097, ncmec_2024_1136, ncmec_2024_1145, ncmec_2024_1147, ncmec_2024_1173, ncmec_2024_1202, ncmec_2024_140, ncmec_2024_147, ncmec_2024_150, ncmec_2024_152, ncmec_2024_163, ncmec_2024_164, ncmec_2024_189, ncmec_2024_211, ncmec_2024_225, ncmec_2024_231, ncmec_2024_240, ncmec_2024_271, ncmec_2024_284, ncmec_2024_287, ncmec_2024_291, ncmec_2024_292, ncmec_2024_294, ncmec_2024_299, ncmec_2024_337, ncmec_2024_357, ncmec_2024_362, ncmec_2024_376, ncmec_2024_378, ncmec_2024_398, ncmec_2024_399, ncmec_2024_415, ncmec_2024_433, ncmec_2024_471, ncmec_2024_479, ncmec_2024_493, ncmec_2024_500, ncmec_2024_507, ncmec_2024_509, ncmec_2024_516, ncmec_2024_522, ncmec_2024_588, ncmec_2024_590, ncmec_2024_592, ncmec_2024_597, ncmec_2024_602, ncmec_2024_639, ncmec_2024_731, ncmec_2024_735, ncmec_2024_747, ncmec_2024_751, ncmec_2024_781, ncmec_2024_793, ncmec_2024_820, ncmec_2024_834, ncmec_2024_841, ncmec_2024_853, ncmec_2024_873, ncmec_2024_910, ncmec_2024_912, ncmec_2024_914, ncmec_2024_921, ncmec_2024_926, ncmec_2024_940, ncmec_2024_950, ncmec_2024_959, ncmec_2025_003, ncmec_2025_008, ncmec_2025_015, ncmec_2025_038, ncmec_2025_042, ncmec_2025_079, ncmec_2025_089, ncmec_2025_090, ncmec_2025_099, ncmec_2025_1004, ncmec_2025_1008, ncmec_2025_1017, ncmec_2025_1023, ncmec_2025_103, ncmec_2025_109, ncmec_2025_114, ncmec_2025_158, ncmec_2025_165, ncmec_2025_166, ncmec_2025_169, ncmec_2025_182, ncmec_2025_199, ncmec_2025_209, ncmec_2025_219, ncmec_2025_220, ncmec_2025_231, ncmec_2025_234, ncmec_2025_239, ncmec_2025_248, ncmec_2025_271, ncmec_2025_274, ncmec_2025_294, ncmec_2025_311, ncmec_2025_316, ncmec_2025_334, ncmec_2025_342, ncmec_2025_351, ncmec_2025_355, ncmec_2025_368, ncmec_2025_404, ncmec_2025_406, ncmec_2025_410, ncmec_2025_427, ncmec_2025_430, ncmec_2025_434, ncmec_2025_435, ncmec_2025_436, ncmec_2025_438, ncmec_2025_450, ncmec_2025_455, ncmec_2025_457, ncmec_2025_458, ncmec_2025_475, ncmec_2025_521, ncmec_2025_547, ncmec_2025_549, ncmec_2025_563, ncmec_2025_571, ncmec_2025_577, ncmec_2025_588, ncmec_2025_609, ncmec_2025_613, ncmec_2025_614, ncmec_2025_657, ncmec_2025_675, ncmec_2025_733, ncmec_2025_739, ncmec_2025_753, ncmec_2025_774, ncmec_2025_781, ncmec_2025_841, ncmec_2025_859, ncmec_2025_860, ncmec_2025_864, ncmec_2025_865, ncmec_2025_867, ncmec_2025_872, ncmec_2025_873, ncmec_2025_906, ncmec_2025_908, ncmec_2025_913, ncmec_2025_921, ncmec_2025_922, ncmec_2025_926, ncmec_2025_928, ncmec_2025_931, ncmec_2025_942, ncmec_2025_970, ncmec_2025_971, ncmec_2025_973, ncmec_2025_976, ncmec_2025_978, ne_sp_2018_002, newyork_sp_2025_003, newyork_sp_2025_010, newyork_sp_2025_016, newyork_sp_2025_035, newyork_sp_2025_068, newyork_sp_2025_086, newyork_sp_2026_010, nj_ag_2013_007, nj_ag_2015_009, nj_ag_2016_010, nj_ag_2016_014, nj_ag_2017_001, nj_ag_2017_008, nj_ag_2018_011, nj_ag_2018_012, nj_ag_2018_018, nj_ag_2018_025, nj_ag_2019_002, nj_ag_2019_009, nj_ag_2019_010, nj_ag_2020_001, nj_ag_2021_002, nj_ag_2025_001, nj_ag_2025_002, nj_ag_2025_006, nj_ag_2026_004, nj_ag_2026_005, nm_ag_2025_003, nova_icac_2016_001, nz_dia_2018_004, nz_dia_2019_003, nz_dia_2025_011, nz_dia_2026_010, ocpo_2022_001, ocpo_2022_002, ohio_ag_2014_006, oregon_doj_2025_002, osceola_so_2025_001, osceola_so_2026_003, pa_ag_2025_017, pa_ag_2026_014, pa_ag_2026_021, pa_ag_2026_022, pa_ag_2026_030, qps_2026_003, scag_icac_2021_079, scag_icac_2021_093, scag_icac_2022_063, scag_icac_2025_091, scag_icac_2025_102, scotland_police_2022_012, scotland_police_2023_015, sdpd_2021_001, sjpd_2022_001, sjpd_2023_005, sjpd_2023_006, sjpd_2025_007, sjpd_2026_007, south_florida_icac_2023_003, south_florida_icac_2024_006, south_florida_icac_2024_020, south_florida_icac_2025_006, south_florida_icac_2025_009, south_florida_icac_2025_013, south_florida_icac_2025_023, south_florida_icac_2025_039, south_florida_icac_2026_006, svicac_2020_004, svicac_2021_002, svicac_2021_007, svicac_2022_017, svicac_2023_001, svicac_2023_006, svicac_2026_006, svicac_2026_007, svicac_2026_010, svicac_2026_015, svicac_2026_024, tbi_icac_2015_008, tbi_icac_2015_010, tbi_icac_2018_002, tbi_icac_2018_007, tbi_icac_2019_003, tbi_icac_2021_001, tbi_icac_2023_003, tbi_icac_2025_008, texas_ag_2019_003, texas_ag_2019_004, texas_ag_2019_005, texas_ag_2019_010, texas_ag_2019_013, us_marshals_2022_014, us_marshals_2026_006, usss_2017_010, usss_2021_001, usss_2021_005, usss_2021_009, usss_2022_012, usss_2023_003, usss_2023_006, usss_2025_003, ut_ag_2020_003, ut_ag_2026_003, ut_ag_2026_004, ut_ag_2026_017, vt_ag_2020_004, vt_ag_2020_008, vt_ag_2021_001, vt_ag_2021_003, vt_ag_2021_007, vt_ag_2021_009, vt_ag_2024_037, vt_ag_2025_003, wa_ag_2022_001, wa_ag_2022_002, wa_ag_2024_001, wi_doj_2018_002, wy_dci_2024_002, wy_dci_2024_003, wy_dci_2025_004
 
 **PSA exclusions** (2 cases):
 - `lapd_2017_004`: PSA-only — 'social media' appears only after PSA boundary. Sample: "developed an online friendship w
@@ -1044,7 +1584,7 @@
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (373 cases):
+**Stated evidence** (380 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
 | arkansas_dps_2024_012 | contact and communication with victim |  | through the online messaging applications Snapchat and Kik. |
@@ -1253,10 +1793,14 @@
 | doj_safe_childhood_2026_736 | contact and communication with victim | two counts of producing child pornography | The government alleged in court documents that [PERSON] c... |
 | doj_safe_childhood_2026_789 | contact and communication with victim |  | Law enforcement later discovered that [PERSON] used Snapc... |
 | doj_safe_childhood_2026_798 | contact and communication with victim | one count of production of child pornography | received over $1,000 from [PERSON] for sending him the re... |
+| fl_ag_2024_001 | distribution of CSAM |  | The woman shared with [PERSON], under the alias ‘redbless... |
 | fl_ag_2025_002 | contact and communication with victim |  | media platforms, including Facebook and Snapchat, to comm... |
+| fl_ag_2026_006 | contact and communication with victim | 1 count of Promotion of Child Sexual Abuse Materials... | transmitting CSAM via Snapchat. |
 | fresno_so_2020_013 | contact and communication with victim |  | She communicated with him through the social media apps “... |
 | idaho_icac_2025_023 | grooming / soliciting minor | Child Enticement FOR IMMEDIATE RELEASE Media Contact... | name on Snapchat to “keep the creeps away.” After a two-d... |
 | la_sp_2026_010 | contact and communication with victim | Multiple Child Sexual Abuse Publication date: 2026-0... | child through the social media application Snapchat. |
+| lafourche_so_2026_001 | contact and communication with victim | Soliciting a Galliano Teenage Girl for Sexual Public... | messaging adult males on Snapchat. |
+| nashville_pd_2026_004 | grooming / soliciting minor |  | investigation into his Snapchat account revealed he was s... |
 | ncmec_2022_018 | contact and communication with victim |  | deputy sent obscene images to him via Snapchat. |
 | ncmec_2022_044 | contact and communication with victim | child porn Published February 24 | State police said its Computer Crime Unit received a Snap... |
 | ncmec_2022_094 | distribution of CSAM | Thursday morning by state troopers and the Internet ... | https://cbs4indy.com/news/indycrime/police-mooresville-ma... |
@@ -1382,6 +1926,8 @@
 | ocpo_2026_009 | contact and communication with victim | DISTRIBUTION OF CHILD SEXUAL ABUSE MATERIAL AND POSS... | internet utilizing a Snapchat account. |
 | pa_ag_2026_004 | contact and communication with victim | sexual abuse and numerous other crimes against a 15-... | using various social media platforms through 2025, includ... |
 | pa_ag_2026_012 | contact and communication with victim | seven felony offenses, and was recently arraigned wh... | materials on SnapChat, and traced the materials to an IP ... |
+| pa_ag_2026_043 | contact and communication with victim |  | messages via Snapchat with the “child,” while making plan... |
+| palm_beach_so_2022_001 | contact and communication with victim | Numerous Counts of Child Pornography - Palm Beach Co... | In December 2021, PBSO received information from NCMEC re... |
 | south_florida_icac_2023_009 | distribution of CSAM | eight counts of possession of child pornography and ... | A 20-year-old was arrested for allegedly distributing chi... |
 | south_florida_icac_2024_001 | contact and communication with victim |  | Most of those cases started with messages on social media... |
 | south_florida_icac_2025_001 | contact and communication with victim | 24 felony counts, including the following charges: [... | According to an arrest report, [PERSON] and the girl were... |
@@ -1409,6 +1955,7 @@
 | usss_2023_001 | contact and communication with victim | child exploitation in Marion County, Indiana in a ca... | [PERSON] used Snapchat to send sexually explicit videos i... |
 | usss_2024_004 | contact and communication with victim |  | DALLAS - A Mansfield, Texas, man who used Snapchat to ina... |
 | ut_ag_2019_001 | contact and communication with victim | 15 counts of sexual exploitation of a minor, a secon... | a 16-year-old girl from Arizona who reported she had been... |
+| ut_ag_2021_002 | contact and communication with victim | multiple counts for, in part, using Snapchat and oth... | Lake City man, charged with multiple counts for, in part,... |
 | ut_ag_2026_006 | contact and communication with victim |  | [PERSON] also admitted to using Snapchat to make contact |
 | ut_ag_2026_019 | grooming / soliciting minor | raping a child after luring her to his apartment usi... | Deseret News : Northern Utah man uses Snapchat to lure te... |
 | vt_ag_2022_004 | contact and communication with victim | a crime are legally presumed innocent until their gu... | images of child sexual abuse material, commonly referred ... |
@@ -1421,7 +1968,7 @@
 | wy_dci_2023_003 | distribution of CSAM | 11 counts of sexual exploitation of a child -- five ... | Children Task Force received a cyber tip from Snapchat sa... |
 | wy_dci_2023_005 | contact and communication with victim |  | originated when Internet Crimes Against Children (ICAC) i... |
 
-**Inferred evidence** (99 cases):
+**Inferred evidence** (100 cases):
 | case_id | platform_role | harm | quote | reasoning |
 |---|---|---|---|---|
 | anchorage_pd_2022_001 | contact and communication with victim | drug trafficking and firearms offenses, and he ... | pornography in his Snapchat account. | Snapchat and offense language co-occur in the same sentence without instrumen... |
@@ -1477,6 +2024,7 @@
 | doj_safe_childhood_2026_595 | grooming / soliciting minor | two counts of production of child pornography, ... | Snapchat conversations [PERSON] had with numerous ad... | Snapchat and offense language co-occur in the same sentence without instrumen... |
 | doj_safe_childhood_2026_751 | contact and communication with victim | Multiple Counts of Producing Child Sexual Abuse... | According to court documents, between 2022 and 2023,... | Snapchat and offense language co-occur in the same sentence without instrumen... |
 | doj_safe_childhood_2026_802 | contact and communication with victim |  | The ranger also found photos of a second phone that ... | Snapchat and offense language co-occur in the same sentence without instrumen... |
+| fl_ag_2025_004 | contact and communication with victim | December 5, 2025 | Attorney General [PERSON] Files Charges Against Snap... | Snapchat and offense language co-occur in the same sentence without instrumen... |
 | ice_2026_007 | contact and communication with victim |  | special agents reviewed [PERSON]’s Snapchat account ... | Snapchat and offense language co-occur in the same sentence without instrumen... |
 | idaho_icac_2025_033 | contact and communication with victim | 6 counts of production of child sexual exploita... | The report, submitted by Snapchat, indicated “newly | Snapchat and offense language co-occur in the same sentence without instrumen... |
 | nca_2026_008 | contact and communication with victim |  | moving to Snapchat where conversations escalated to ... | Snapchat and offense language co-occur in the same sentence without instrumen... |
@@ -1535,374 +2083,20 @@
 
 ---
 
-## chat (MessagingService)
-
-**Affordance / Surface / Harm:** *(blank — manual)*
-
-**Stated evidence** (299 cases):
-| case_id | platform_role | harm | quote |
-|---|---|---|---|
-| anchorage_pd_2024_002 | contact and communication with victim |  | individual to chat with him on Kik, an encrypted chat pla... |
-| arkansas_dps_2024_005 | distribution of CSAM | 50 counts of Possession of CSAM, one count of Comput... | During the chat, [PERSON] exchanged nude images of two mi... |
-| azicac_2011_007 | contact and communication with victim |  | proactively in Internet chat rooms posing as a 13 |
-| azicac_2011_008 | contact and communication with victim | aggravated luring a minor for sexual exploitation an... | chat rooms, posing as a 13 year old child when |
-| azicac_2011_010 | contact and communication with victim |  | was posing online in chat rooms as a 14 year old |
-| azicac_2012_005 | contact and communication with victim |  | was working proactively online in a chat room |
-| de_ag_2012_001 | contact and communication with victim |  | The undercover Delaware Child Predator Task Force detecti... |
-| de_ag_2012_015 | contact and communication with victim | four counts of sexual solicitation of a child under 18 | to meet with who he thought was a 13-year-old girl he had... |
-| de_ag_2013_018 | contact and communication with victim | dealing in child pornography and the arrest of two D... | online chat room. |
-| de_ag_2016_001 | distribution of CSAM |  | A public internet chat room reported that one of its user... |
-| doj_archives_2006_021 | contact and communication with victim |  | Internet user, developed a relationship with [PERSON], a ... |
-| doj_archives_2006_022 | contact and communication with victim |  | internet chat room. |
-| doj_archives_2007_020 | contact and communication with victim |  | chat rooms. |
-| doj_archives_2008_047 | contact and communication with victim | one count of conspiracy to produce child pornography | ring between 2005 and 2007 to use instant messaging, vide... |
-| doj_archives_2008_062 | contact and communication with victim | one count of conspiracy to produce child pornography... | 2005 and 2007 to use instant messaging, video messaging, ... |
-| doj_ceos_2013_019 | contact and communication with victim |  | accounts, contacted the victims, and threatened that if t... |
-| doj_ceos_2013_023 | contact and communication with victim | December 20, 2012, by agents from Homeland Security ... | He also admitted to recording video chat sessions, includ... |
-| doj_ceos_2013_075 | contact and communication with victim |  | [PERSON] admitted that on some occasions he used video ch... |
-| doj_ceos_2013_112 | contact and communication with victim |  | [PERSON] admitted that on some occasions he used video ch... |
-| doj_ceos_2013_146 | contact and communication with victim | the criminal complaint on September 3, 2013 and rema... | the chat, [PERSON] allegedly sent seven images to the und... |
-| doj_ceos_2013_155 | contact and communication with victim |  | The defendant and the UCO discussed via chat that the UCO... |
-| doj_safe_childhood_2013_008 | contact and communication with victim |  | Over a period of more than two years, [PERSON] repeatedly... |
-| doj_safe_childhood_2013_021 | contact and communication with victim |  | activity with male adults through internet chat rooms and... |
-| doj_safe_childhood_2013_028 | contact and communication with victim |  | The Denver FBI special agent, working in an undercover ca... |
-| doj_safe_childhood_2013_033 | contact and communication with victim |  | While in the chat room the undercover |
-| doj_safe_childhood_2013_136 | contact and communication with victim |  | executed a search warrant at [PERSON]’s home; [PERSON] ad... |
-| doj_safe_childhood_2013_236 | contact and communication with victim | the charges in September 2011 | “luvsyourlittlegirl,” told the detective that he had seen... |
-| doj_safe_childhood_2014_027 | contact and communication with victim | possession of child pornography and was sentenced ye... | The chat window contained text |
-| doj_safe_childhood_2014_162 | contact and communication with victim |  | During the chat the agent observed that STRICKLAND’s dire... |
-| doj_safe_childhood_2014_237 | contact and communication with victim |  | He also admitted that he went online to teen chat rooms, ... |
-| doj_safe_childhood_2014_279 | grooming / soliciting minor | Child Exploitation Offenses And Admitted Molestation... | participated in sexually explicit conversations in Intern... |
-| doj_safe_childhood_2015_028 | contact and communication with victim |  | He also produced child pornography by accessing video cha... |
-| doj_safe_childhood_2015_037 | distribution of CSAM | the sexual assault of a child | [PERSON] obtained and distributed child pornography throu... |
-| doj_safe_childhood_2015_042 | contact and communication with victim | August 23, 2013 | incest chat sites and had engaged in sex acts with the fi... |
-| doj_safe_childhood_2015_078 | contact and communication with victim |  | chat room posing as an adult mother offering her four yea... |
-| doj_safe_childhood_2015_104 | contact and communication with victim |  | During the chat sessions, [PERSON] emailed approximately 10 |
-| doj_safe_childhood_2015_178 | contact and communication with victim |  | time it was learned that [PERSON] used approximately 50 e... |
-| doj_safe_childhood_2015_190 | contact and communication with victim |  | In that interview, [PERSON] admitted he met the woman in ... |
-| doj_safe_childhood_2015_195 | contact and communication with victim |  | October of 2012 with a minor female from New Jersey using... |
-| doj_safe_childhood_2015_244 | contact and communication with victim |  | others by way of an internet chat room. |
-| doj_safe_childhood_2016_041 | distribution of CSAM |  | Users of these chat rooms have the ability to upload cont... |
-| doj_safe_childhood_2016_084 | contact and communication with victim | the offense in This case was investigated by Homelan... | conversations with an underage minor female using Faceboo... |
-| doj_safe_childhood_2016_085 | contact and communication with victim |  | individual in the chat room that identified himself as “[... |
-| doj_safe_childhood_2016_104 | distribution of CSAM | one count of knowingly distributing child pornograph... | Internet messaging app, to moderate a chat room where sex... |
-| doj_safe_childhood_2016_174 | contact and communication with victim |  | minor using an online video chat service similar to Skype... |
-| doj_safe_childhood_2017_028 | contact and communication with victim |  | [PERSON] twice during the chat indicated that she didn’t ... |
-| doj_safe_childhood_2017_075 | contact and communication with victim |  | with minor females through an anonymous internet chat ser... |
-| doj_safe_childhood_2017_083 | grooming / soliciting minor | Engaging in Child Exploitation Enterprise Publicatio... | located in different states worked together to lure juven... |
-| doj_safe_childhood_2017_180 | contact and communication with victim | sexual exploitation of a minor, in violation of Titl... | [PERSON] to engage in sexually explicit conduct via live ... |
-| doj_safe_childhood_2017_264 | contact and communication with victim |  | offering videos of child pornography in an online chat room. |
-| doj_safe_childhood_2017_273 | contact and communication with victim |  | woman in Connecticut to produce a video of child pornogra... |
-| doj_safe_childhood_2017_287 | contact and communication with victim |  | password-protected, chat rooms to discuss their sexual in... |
-| doj_safe_childhood_2018_013 | contact and communication with victim | multiple child exploitation crimes in Santa Barbara ... | [PERSON], 43, of Carpinteria, met minors in online chat r... |
-| doj_safe_childhood_2018_143 | distribution of CSAM |  | chat service, known as "Chatstep," to distribute and rece... |
-| doj_safe_childhood_2018_150 | contact and communication with victim |  | [PERSON] also acknowledged utilizing Skype, a video chat ... |
-| doj_safe_childhood_2018_204 | contact and communication with victim |  | [PERSON] claimed during the chat that |
-| doj_safe_childhood_2018_250 | distribution of CSAM |  | posted hyperlinks to his online storage account in a chat... |
-| doj_safe_childhood_2018_284 | contact and communication with victim |  | with the minor and made screen captures of their video ch... |
-| doj_safe_childhood_2018_286 | distribution of CSAM | leaving the scene of an accident and driving under t... | administrator of the chat room, had created rules for acc... |
-| doj_safe_childhood_2018_287 | distribution of CSAM |  | [PERSON] as one of many individuals accessing an online c... |
-| doj_safe_childhood_2019_078 | contact and communication with victim |  | Chatstep is a website on the Internet that makes online c... |
-| doj_safe_childhood_2019_095 | distribution of CSAM | a series of child sex offenses in New York and New J... | uploaded to a web-based chat room. |
-| doj_safe_childhood_2019_102 | contact and communication with victim | Possession of Obscenity with Intent to Disseminate i... | During the chat with the OCE, which continued until |
-| doj_safe_childhood_2019_110 | contact and communication with victim |  | online chat site. |
-| doj_safe_childhood_2019_251 | contact and communication with victim | and pleaded guilty in Clark County District Court to... | pornography in chat rooms, as well as through Yahoo! |
-| doj_safe_childhood_2019_252 | distribution of CSAM |  | Lincoln, Nebraska was uploading child pornography in a ch... |
-| doj_safe_childhood_2020_001 | contact and communication with victim | the charge in June | determined that he was the administrator of an online cha... |
-| doj_safe_childhood_2020_054 | contact and communication with victim | this charge on June 11, 2019 | In December 2018, [PERSON] posted child pornography image... |
-| doj_safe_childhood_2020_074 | contact and communication with victim |  | minor female and later induced the victim to engage in se... |
-| doj_safe_childhood_2020_106 | distribution of CSAM | distributing child pornography, announced U | According to court documents, [PERSON] participated in an... |
-| doj_safe_childhood_2020_121 | contact and communication with victim |  | During the chat, [PERSON] sent several images that depict... |
-| doj_safe_childhood_2020_131 | distribution of CSAM |  | Using Discord, an online communications application that ... |
-| doj_safe_childhood_2020_139 | distribution of CSAM | distribution and attempted distribution of child por... | internet messaging app that allows users to video chat an... |
-| doj_safe_childhood_2020_144 | distribution of CSAM |  | that allows users to share files and communicate via chat... |
-| doj_safe_childhood_2021_066 | contact and communication with victim | one count of sexual exploitation of children and one... | video chat website to contact multiple prepubescent child... |
-| doj_safe_childhood_2021_067 | contact and communication with victim | one count of sexual exploitation of children and one... | anonymous video chat website to contact multiple prepubes... |
-| doj_safe_childhood_2021_079 | contact and communication with victim | one count of possession of child pornography | chat platform who befriended a 10-year-old minor in anoth... |
-| doj_safe_childhood_2021_099 | contact and communication with victim |  | subsequently posted a link to the chat group that contain... |
-| doj_safe_childhood_2021_103 | contact and communication with victim | Child Pornography Crimes Publication date: 2021-04-2... | Further investigation determined that the 14-year-old fem... |
-| doj_safe_childhood_2021_110 | contact and communication with victim |  | For those who complied, [PERSON] would demand the girl pe... |
-| doj_safe_childhood_2021_121 | contact and communication with victim | Aggravated Sexual Abuse of a Child Under Twelve, Att... | undercover officer was participating in an internet-based... |
-| doj_safe_childhood_2021_145 | contact and communication with victim | this charge on September 9, 2021 | pornography and discussed assaulting children in Kik chat... |
-| doj_safe_childhood_2021_222 | distribution of CSAM |  | The content of the chat rooms makes it clear that the use... |
-| doj_safe_childhood_2021_281 | distribution of CSAM | producing, distributing, and possessing sexual abuse... | 18-month-old child in his care and shared them in chat ro... |
-| doj_safe_childhood_2021_282 | contact and communication with victim |  | Agents arrested [PERSON] within 12 hours of learning of h... |
-| doj_safe_childhood_2022_004 | contact and communication with victim | the charge in January 2022 | That person had been talking on a video chat with [PERSON] |
-| doj_safe_childhood_2022_053 | contact and communication with victim |  | According to his guilty plea, in 2018 [PERSON] visited a ... |
-| doj_safe_childhood_2022_069 | contact and communication with victim | federal child pornography violations in the Eastern ... | in an online chat room dedicated to the sexual abuse of c... |
-| doj_safe_childhood_2022_084 | contact and communication with victim | the charge in November 2020 | In addition, in the chat room he operated, [PERSON] instr... |
-| doj_safe_childhood_2022_091 | contact and communication with victim |  | in addition to the chat with the UC, he possessed images ... |
-| doj_safe_childhood_2022_117 | contact and communication with victim |  | [PERSON] told deputies that he’d met someone in a chat room |
-| doj_safe_childhood_2022_185 | contact and communication with victim |  | agent working undercover in a chat room observed an indiv... |
-| doj_safe_childhood_2022_194 | distribution of CSAM | one count of production and attempted production of ... | joined online chat rooms and platforms to discuss and tra... |
-| doj_safe_childhood_2022_206 | distribution of CSAM |  | username, [PERSON] was observed in the chat room uploadin... |
-| doj_safe_childhood_2022_242 | contact and communication with victim |  | anonymous online chat service. |
-| doj_safe_childhood_2022_256 | contact and communication with victim | one count of receipt of child According to court rec... | contained screenshots of an apparent video chat with [PER... |
-| doj_safe_childhood_2022_260 | contact and communication with victim | one count of production of child pornography | During the chat he live streamed the sexual abuse of a ch... |
-| doj_safe_childhood_2022_290 | contact and communication with victim |  | (“undercover TFO”) was conducting an investigation within... |
-| doj_safe_childhood_2022_330 | contact and communication with victim |  | child pornography using online chat rooms. |
-| doj_safe_childhood_2022_431 | contact and communication with victim | one count of the sexual exploitation of minors and o... | [PERSON] email was identified among the registered users ... |
-| doj_safe_childhood_2022_459 | distribution of CSAM | using social media to produce and attempt to produce... | used online chat rooms and platforms to discuss and trade... |
-| doj_safe_childhood_2022_474 | distribution of CSAM |  | pornography material was being traded by the members of t... |
-| doj_safe_childhood_2022_496 | contact and communication with victim |  | he watched via livestream over the chat website Omegle. |
-| doj_safe_childhood_2022_523 | contact and communication with victim |  | FBI investigators later learned of the chat, and in April... |
-| doj_safe_childhood_2022_538 | contact and communication with victim |  | screenshots taken during a livestream video chat. |
-| doj_safe_childhood_2022_617 | contact and communication with victim |  | chat room by an undercover law enforcement officer workin... |
-| doj_safe_childhood_2022_666 | contact and communication with victim |  | material via Mega’s chat feature. |
-| doj_safe_childhood_2022_668 | contact and communication with victim |  | the “girl” was thirteen, the chat quickly turned sexual i... |
-| doj_safe_childhood_2022_679 | contact and communication with victim | count one of the indictment on June 23, 2022, which ... | his life with respect to the use of the internet and part... |
-| doj_safe_childhood_2022_703 | contact and communication with victim | child exploitation enterprise , sexual exploitation ... | The investigation into [PERSON], 32, and the chat group l... |
-| doj_safe_childhood_2022_734 | contact and communication with victim |  | Judge [PERSON] found that by administering these chat roo... |
-| doj_safe_childhood_2022_740 | grooming / soliciting minor |  | using Snapchat to contact minor children and soliciting t... |
-| doj_safe_childhood_2023_063 | contact and communication with victim | one count each of distribution of child pornography,... | In the chat, the two discussed plans for |
-| doj_safe_childhood_2023_067 | contact and communication with victim |  | pornography, meaning he moderated the chat and was able t... |
-| doj_safe_childhood_2023_107 | contact and communication with victim |  | [PERSON] communicated with undercover federal agents in c... |
-| doj_safe_childhood_2023_112 | contact and communication with victim | a child pornography offense provides for a sentence ... | conduct over video chat. |
-| doj_safe_childhood_2023_131 | contact and communication with victim | two counts of distributing child pornography and was... | in an online chat room dedicated to the sexual abuse of c... |
-| doj_safe_childhood_2023_189 | contact and communication with victim |  | In the chat, the two discussed plans for |
-| doj_safe_childhood_2023_219 | contact and communication with victim |  | of a female infant in a chat room on the messaging platfo... |
-| doj_safe_childhood_2023_250 | contact and communication with victim |  | [PERSON] also participated in chat rooms devoted to “bait... |
-| doj_safe_childhood_2023_434 | contact and communication with victim |  | I’ve done it.” Homeland Security officers traced the chat... |
-| doj_safe_childhood_2023_498 | contact and communication with victim |  | According to court documents, in January 2020, [PERSON] u... |
-| doj_safe_childhood_2023_516 | contact and communication with victim |  | image of child pornography to a 72-member Internet group ... |
-| doj_safe_childhood_2023_532 | distribution of CSAM |  | Man Apprehended After Trading Child Sex Abuse Material in... |
-| doj_safe_childhood_2023_577 | distribution of CSAM |  | for possession and distribution of images of child sexual... |
-| doj_safe_childhood_2023_632 | contact and communication with victim | receipt and distribution of child pornography | According to court documents, [PERSON] was identified ent... |
-| doj_safe_childhood_2023_650 | contact and communication with victim |  | In the chat session reported to the FBI and EPD by Skout,... |
-| doj_safe_childhood_2023_652 | grooming / soliciting minor | federal offenses, and ordered detained pending trial | [PERSON] was in the process of grooming a 13-year-old gir... |
-| doj_safe_childhood_2023_666 | contact and communication with victim | Child Exploitation Offenses Publication date: 2023-0... | As the chat continued, [PERSON] and the undercover agent ... |
-| doj_safe_childhood_2023_703 | contact and communication with victim |  | of child pornography in the chat. |
-| doj_safe_childhood_2023_710 | contact and communication with victim |  | After [PERSON] family discovered and reported the chat to... |
-| doj_safe_childhood_2023_712 | contact and communication with victim | one count of sexual exploitation of children, includ... | games on a video chat in Discord. |
-| doj_safe_childhood_2023_727 | contact and communication with victim | Sexual Exploitation of Children and Distribution, Re... | In 2013, [PERSON] allegedly recorded a video chat with a ... |
-| doj_safe_childhood_2023_732 | contact and communication with victim | first-degree statutory rape of a minor under 14 in G... | chat site with multiple individuals he believed to be und... |
-| doj_safe_childhood_2024_070 | contact and communication with victim |  | Using an internet chat platform for |
-| doj_safe_childhood_2024_078 | contact and communication with victim | Aiding and Abetting the Distribution of Child Pornog... | victim’s temporary guardian, repeatedly typed messages to... |
-| doj_safe_childhood_2024_202 | contact and communication with victim | one count of possession of child pornography and one... | young as six years old, were found within the chat platfo... |
-| doj_safe_childhood_2024_267 | contact and communication with victim |  | [PERSON] (29), met a child through the anonymous online c... |
-| doj_safe_childhood_2024_291 | distribution of CSAM |  | as “Anything Goes.” The chat was used exclusively to exch... |
-| doj_safe_childhood_2024_312 | distribution of CSAM | one count of possession of child pornography and one... | distribution of CSAM on an online chat platform. |
-| doj_safe_childhood_2024_319 | contact and communication with victim | violating, the U | pornography, including screenshots of a video chat betwee... |
-| doj_safe_childhood_2024_322 | contact and communication with victim |  | repeatedly asked her to video chat and to meet him in per... |
-| doj_safe_childhood_2024_346 | contact and communication with victim | the charge in January of this year | days later, [PERSON] asked the user if they had an accoun... |
-| doj_safe_childhood_2024_374 | contact and communication with victim | investigating and bringing federal charges against i... | During the chat, [PERSON] sent |
-| doj_safe_childhood_2024_401 | distribution of CSAM | receipt of child pornography | In April 2023, law enforcement was notified that [PERSON]... |
-| doj_safe_childhood_2024_429 | contact and communication with victim |  | According to court documents, in 2021, [PERSON] met a 13-... |
-| doj_safe_childhood_2024_468 | contact and communication with victim |  | Within minutes, the chat became sexual. |
-| doj_safe_childhood_2024_479 | contact and communication with victim |  | online chat site and the agent responded that they did ha... |
-| doj_safe_childhood_2024_487 | contact and communication with victim |  | drive full of child pornography and asked the agent to jo... |
-| doj_safe_childhood_2024_500 | contact and communication with victim |  | abuse of children in various chat rooms. |
-| doj_safe_childhood_2024_513 | contact and communication with victim | one count of producing child pornography and one cou... | [PERSON] entered chat rooms on Kik, which provided a foru... |
-| doj_safe_childhood_2024_557 | contact and communication with victim |  | [PERSON] pretended to be 18 years old, and he instructed ... |
-| doj_safe_childhood_2024_569 | contact and communication with victim | a criminal offense, which includes the production of... | According to court documents, an investigation from HSI P... |
-| doj_safe_childhood_2024_577 | distribution of CSAM |  | chat room conversations in which [PERSON] shared child po... |
-| doj_safe_childhood_2024_595 | contact and communication with victim |  | [PERSON] corresponded with an undercover law enforcement ... |
-| doj_safe_childhood_2024_598 | contact and communication with victim | possession of child pornography | Law enforcement learned that an individual with the usern... |
-| doj_safe_childhood_2024_632 | contact and communication with victim | Child Exploitation Offenses Publication date: 2024-0... | system that is configured to leave no digital footprint; ... |
-| doj_safe_childhood_2025_029 | distribution of CSAM | investigating and bringing federal charges against i... | months in prison for posting photographs and videos to a ... |
-| doj_safe_childhood_2025_048 | contact and communication with victim | September Assistant U | messages to a chat room in one such application in June 2... |
-| doj_safe_childhood_2025_061 | contact and communication with victim |  | “BeFree” (233733), or live chat at HumanTraffickingHotlin... |
-| doj_safe_childhood_2025_112 | contact and communication with victim |  | videos of child pornography via an encrypted chat messeng... |
-| doj_safe_childhood_2025_130 | contact and communication with victim |  | [PERSON] admitted to utilizing an app called Anonymous Ch... |
-| doj_safe_childhood_2025_194 | contact and communication with victim | one count of production of child pornography and one... | messages to a chat room in one such application in June 2... |
-| doj_safe_childhood_2025_202 | contact and communication with victim | three counts of distribution of child pornography | Their conversations moved from the chat forum to text mes... |
-| doj_safe_childhood_2025_215 | contact and communication with victim | Possessing Child Pornography | Between August and November of 2022, [PERSON] used a soci... |
-| doj_safe_childhood_2025_254 | contact and communication with victim |  | of a video chat between [PERSON] and a naked child. |
-| doj_safe_childhood_2025_255 | contact and communication with victim |  | online chat room. |
-| doj_safe_childhood_2025_275 | contact and communication with victim |  | During the chat, [PERSON] agreed to meet the undercover o... |
-| doj_safe_childhood_2025_279 | contact and communication with victim | a two-count superseding information charging him wit... | [PERSON] also engaged in a video chat with the child whil... |
-| doj_safe_childhood_2025_284 | grooming / soliciting minor |  | In or around June 2022, while communicating via an online... |
-| doj_safe_childhood_2025_308 | contact and communication with victim |  | agent who had joined the chat group received numerous ima... |
-| doj_safe_childhood_2025_358 | contact and communication with victim | the distribution of child pornography on May 29, 2024 | He created a chat room on Nov. |
-| doj_safe_childhood_2025_373 | distribution of CSAM | receipt of child pornography | In April 2023, law enforcement was notified that [PERSON]... |
-| doj_safe_childhood_2025_385 | distribution of CSAM | all three charges in October of last year | As presented in court filings, on September 1, 2020, a us... |
-| doj_safe_childhood_2025_388 | contact and communication with victim |  | Louis office learned of [PERSON]’s chat room |
-| doj_safe_childhood_2025_487 | contact and communication with victim |  | pseudonym and that his name was actually “Will.” Througho... |
-| doj_safe_childhood_2025_641 | contact and communication with victim | Receipt and Production of Child Sexual Abuse Materia... | “BeFree” (233733), or live chat at HumanTraffickingHotlin... |
-| doj_safe_childhood_2026_016 | contact and communication with victim |  | the chat continued, the individual explained that he had ... |
-| doj_safe_childhood_2026_123 | contact and communication with victim |  | depictions of sexually explicit conduct over Snapchat vid... |
-| doj_safe_childhood_2026_124 | contact and communication with victim |  | videos depicting sexual abuse of children through the cha... |
-| doj_safe_childhood_2026_168 | contact and communication with victim | one count of possession of child pornography and one... | While in the chat |
-| doj_safe_childhood_2026_207 | distribution of CSAM |  | He also distributed this content he morphed to others in ... |
-| doj_safe_childhood_2026_266 | contact and communication with victim | one count of distribution of child pornography | chat room dedicated to child sexual abuse on the Kik Mess... |
-| doj_safe_childhood_2026_346 | contact and communication with victim | one count of possession of child pornography and one... | While in the chat group [PERSON] posted at least 17 video... |
-| doj_safe_childhood_2026_360 | contact and communication with victim |  | several chat rooms discussing the sexual abuse of children. |
-| doj_safe_childhood_2026_428 | contact and communication with victim |  | the chat account he used to communicate with the undercov... |
-| doj_safe_childhood_2026_444 | grooming / soliciting minor | child sex crimes | In that case, [PERSON] enticed a minor on an online chat ... |
-| doj_safe_childhood_2026_473 | contact and communication with victim | possession of child pornography on February 13, 2025 | In the recorded video chat, [PERSON] proclaimed, “We want... |
-| doj_safe_childhood_2026_563 | contact and communication with victim |  | During the chat operation, undercover officers posed as a... |
-| doj_safe_childhood_2026_599 | contact and communication with victim | receipt of child pornography, which carries a mandat... | Roblox, a gaming and chat platform, with a 13-year-old mi... |
-| doj_safe_childhood_2026_621 | contact and communication with victim | Child Exploitation Offenses Publication date: 2026-0... | He used Telegram, an encrypted chat platform, and disappe... |
-| doj_safe_childhood_2026_659 | contact and communication with victim |  | accessing encrypted chat rooms. |
-| europol_2017_007 | contact and communication with victim |  | arrested under the suspicion of being the moderator of th... |
-| europol_2019_004 | contact and communication with victim |  | The work done by the Policia Nacional, infiltrating the c... |
-| fresno_so_2017_001 | contact and communication with victim |  | Teach children to be wary of the person on the other end ... |
-| gbi_2014_001 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
-| gbi_2015_001 | contact and communication with victim | Criminal Attempt to Commit Child Molestation, OCGA 1... | On-line child predators visit chat rooms and websites on ... |
-| gbi_2016_001 | contact and communication with victim | adult prostitution related charges | On-line child predators visit chat rooms and websites on ... |
-| gbi_2017_002 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
-| gbi_2017_003 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
-| gbi_2017_004 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
-| gbi_2019_002 | contact and communication with victim |  | On-line child predators visit chat rooms and websites on ... |
-| gbi_2020_001 | contact and communication with victim | peeping tom charges | On-line child predators visit chat rooms and websites on ... |
-| ice_2017_008 | contact and communication with victim |  | undercover investigators who were posing as minors in int... |
-| idaho_icac_2024_033 | contact and communication with victim | enticing a child using the internet | offenders communicating with children via text, social me... |
-| idaho_icac_2025_024 | contact and communication with victim | February 27, 2025, as part of a coordinated two-nigh... | offenders communicating with children via text, social me... |
-| idaho_icac_2025_042 | contact and communication with victim | (1) count each of enticing a child through use of th... | offenders communicating with children via text, social me... |
-| idaho_icac_2026_004 | contact and communication with victim | crimes against children | admitted to knowingly seeking out images of children bein... |
-| illinois_ag_2007_001 | contact and communication with victim |  | child in an online chat room and then set up a face-to-fa... |
-| illinois_ag_2007_003 | contact and communication with victim | one count of Indecent Solicitation of a Child, a Cla... | [PERSON] met the child in an online chat room and then tr... |
-| illinois_ag_2026_013 | contact and communication with victim | one count of Indecent Solicitation of a Child, a cla... | [PERSON] met the child online in a chat room. |
-| nca_2026_013 | contact and communication with victim |  | Investigators were able to prove that the chat room user ... |
-| ncis_2023_001 | contact and communication with victim |  | conversation with an app username “d[PERSON]” who posted ... |
-| ncmec_2022_043 | contact and communication with victim | Trafficking Child Porn A 25-year-old Clifton man who... | child sexual abuse material using Internet chat platforms... |
-| ncmec_2022_102 | distribution of CSAM | possessing child pornography | that an image file was shared by a Discord user on its ch... |
-| ncmec_2022_129 | contact and communication with victim | sharing child sexual DENNISON TWP | into chat rooms and likely performed self-sex acts only l... |
-| ncmec_2022_338 | distribution of CSAM |  | Kik, a chat app, reported a user uploaded and shared seve... |
-| ncmec_2022_394 | distribution of CSAM | three counts each of possession of child pornography... | to share the content in a chat room to get the material h... |
-| ncmec_2022_502 | distribution of CSAM |  | [PERSON] stated, “Yummy,” and then shared the images with... |
-| ncmec_2022_536 | contact and communication with victim | child pornography Police sources tell CBS2's [PERSON... | I got it from Telegram in different chat rooms." |
-| ncmec_2023_016 | grooming / soliciting minor | possessing, disseminating Published: Mar | through chat rooms and soliciting original videos from ju... |
-| ncmec_2023_056 | contact and communication with victim | possession and receipt of child pornography | notified that [PERSON] allegedly participated in Zoom vid... |
-| ncmec_2023_112 | contact and communication with victim | a child pornography charge during Wednesday’s appear... | While in a private chat room, [PERSON] |
-| ncmec_2023_127 | contact and communication with victim | 20 counts of child pornography, met victims on Omegl... | connect strangers through video chat, observing them perf... |
-| ncmec_2023_137 | contact and communication with victim | trafficking persons for labor or 45-year-old [PERSON] A | Child predators visit online chat rooms and |
-| ncmec_2023_301 | contact and communication with victim | 16 counts of possession of certain materials prohibi... | the chat feature from December 9 to December 16, 2022. |
-| ncmec_2023_353 | contact and communication with victim | charges receiving/distributing child pornography, a ... | one of the members of the chat committing sexual acts wit... |
-| ncmec_2023_368 | contact and communication with victim | three counts of endangering the welfare of a child, ... | [PERSON] allegedly used an online chat platform to sexual... |
-| ncmec_2023_479 | contact and communication with victim | the charge on July 7, 2020 | also admitted to receiving child pornography from other u... |
-| ncmec_2023_516 | contact and communication with victim | [PERSON], 37, of Levittown, downloaded images of under | people in the chat room. |
-| ncmec_2024_029 | contact and communication with victim | ALLEGED SEXUAL EXPLOITATION THREATS AGAINST YUMA TEE... | and what kind of chat rooms they are in,” said [PERSON]. |
-| ncmec_2024_052 | distribution of CSAM | child pornography charges according to Prosecuting A... | several email addresses, was a part of multiple chat room... |
-| ncmec_2024_1089 | contact and communication with victim | the three reduced charges and admitted to “knowingly... | user on Kik.com, an online chat platform, admitted to sex... |
-| ncmec_2024_1109 | contact and communication with victim | CHILD PORNOGRAPHY CHARGES IN DANVILLE WDBJ 7 Your Ho... | During the chat, [PERSON] expressed a sexual interest in ... |
-| ncmec_2024_196 | contact and communication with victim | Wednesday for possessing and transmitting child porn... | in a chat room as a joke. |
-| ncmec_2024_621 | contact and communication with victim |  | During the chat, [PERSON] sent the undercover officer an ... |
-| ncmec_2024_626 | contact and communication with victim |  | Further investigation revealed that the suspect’s chat ac... |
-| ncmec_2024_677 | contact and communication with victim | SEXTORTION OF MINOR MET ON GAMING APP, COPS SAY http... | Officials said [PERSON] met an underage boy online in the... |
-| ncmec_2025_038 | contact and communication with victim | nine counts of sexual exploitation of a minor, with ... | In some of the chat logs, the accused "openly [requested] |
-| ncmec_2025_182 | distribution of CSAM | Seven Counts of Possession of Child Pornography, Add... | [PERSON] confirmed he uploaded the videos and images to v... |
-| ncmec_2025_309 | contact and communication with victim |  | that he used the chat feature to tell her he wanted to ha... |
-| ncmec_2025_346 | contact and communication with victim |  | [PERSON] later admitted to police he received the files o... |
-| ncmec_2025_405 | distribution of CSAM | three counts of pornography involving juveniles unde... | shared through an online chat platform, according to the ... |
-| ncmec_2025_567 | distribution of CSAM | multiple offenses related to child pornography | They say their work, "revealed that [PERSON] was sharing ... |
-| ncmec_2025_761 | contact and communication with victim | CHILD ABUSE OFFENSES https://fox56 | sending the video of child child pornography so he would ... |
-| ncmec_2025_789 | contact and communication with victim | 97 felony counts of possession of child sexual abuse... | seen child sexual abuse material through an online chat r... |
-| ncmec_2025_882 | distribution of CSAM | March 18 for a charge of possession of child pornogr... | The document says the 34 videos were uploaded to the chat... |
-| ncmec_2025_920 | contact and communication with victim |  | He then told investigators that he had a conversation wit... |
-| ncmec_2025_924 | grooming / soliciting minor | seven felony sex crimes involving children and obstr... | [PERSON] is accused of sexually enticing minors via a cha... |
-| ncmec_2025_951 | contact and communication with victim | SHARING CHILD SEXUAL ABUSE https://www | to others in the chat. |
-| ncmec_2025_974 | contact and communication with victim | distribution and possession of The charges follow an... | The documents state [PERSON] indicated in one of the chat... |
-| nj_ag_2015_008 | contact and communication with victim | Sending Child Porn to Undercover Agent Posing as Mot... | encountered a federal agent in that chat room and not a l... |
-| nj_ag_2015_010 | contact and communication with victim |  | would contact and befriend teenage girls on the Internet ... |
-| nj_ag_2016_010 | contact and communication with victim | Sexually Assaulting 14-Year-Old Male on Multiple Occ... | investigation by the New Jersey State Police, in which th... |
-| nj_ag_2016_015 | contact and communication with victim | a first-degree charge of manufacturing child pornogr... | sites or in chat rooms, usually presenting himself as a t... |
-| nj_ag_2016_016 | contact and communication with victim |  | sites or in chat rooms, usually presenting himself as a t... |
-| nj_ag_2016_017 | distribution of CSAM |  | these offenders to know that we’re on their file-sharing ... |
-| nj_ag_2016_018 | contact and communication with victim |  | for him online after he met them through the anonymous on... |
-| nj_ag_2016_025 | distribution of CSAM | second-degree distribution of child pornography, whi... | file-sharing networks and chat rooms, and we will trace t... |
-| nj_ag_2017_006 | contact and communication with victim | Charges He Possessed Child Pornography & Solicited a... | whom [PERSON] allegedly directed to engage in sexual acts... |
-| nj_ag_2017_007 | contact and communication with victim |  | similar methods with those victims, meeting them on chat ... |
-| nj_ag_2017_009 | contact and communication with victim | two counts of manufacturing child pornography (2nd d... | those victims, meeting them on chat sites and posing as a... |
-| nj_ag_2017_022 | contact and communication with victim |  | [PERSON] allegedly asked the “13-year-old” to communicate... |
-| nj_ag_2018_010 | contact and communication with victim |  | those victims, meeting them on chat sites and posing as a... |
-| nj_ag_2018_024 | contact and communication with victim | Sending Sexually Explicit Photos and Video of Himsel... | “The allegations against [PERSON] reveal a serial sexual ... |
-| nj_ag_2019_002 | contact and communication with victim |  | who might also be targeted by predators on chat apps and ... |
-| nj_ag_2020_006 | contact and communication with victim | sexual assault of a minor and impairing or debauchin... | sexual assault on a minor was sentenced to prison today f... |
-| nj_ag_2020_010 | grooming / soliciting minor | sexual assault of a minor and impairing or debauchin... | Soliciting Sexually Explicit Photos of Underage Girl via ... |
-| nj_ag_2021_005 | contact and communication with victim | Traveling To Atlantic City In An Alleged Attempt To ... | The defendant allegedly communicated using a chat app wit... |
-| nj_ag_2021_006 | contact and communication with victim |  | The defendant had communicated using a chat app with othe... |
-| nj_ag_2025_002 | contact and communication with victim | Sexual Crimes Against Child - New Jersey Office of A... | The chat moved to text messaging, using a phone number later |
-| nj_ag_2025_007 | contact and communication with victim | Sexual Crimes Against Children - New Jersey Office o... | In the chat logs, the suspect allegedly mentioned childre... |
-| nm_ag_2024_004 | contact and communication with victim |  | The chat concluded on Tuesday, April 22, 2024. |
-| nz_dia_2009_011 | contact and communication with victim |  | on an Internet chat room. |
-| nz_dia_2016_002 | contact and communication with victim |  | [PERSON]’s laptop and mobile phone in August 2014 after a... |
-| nz_dia_2017_004 | contact and communication with victim | one representative charge of possessing objectionabl... | An Internal Affairs inspector identified [PERSON] after a... |
-| pa_ag_2026_005 | contact and communication with victim | felony counts of unlawful contact with a minor (rape... | Office, for devoting resources to rooting out predators w... |
-| pa_ag_2026_015 | contact and communication with victim | 12 offenses (ten felonies), including criminal solic... | ”This defendant believed he had found a middle school-age... |
-| pa_ag_2026_016 | contact and communication with victim | four felonies, including multiple counts of unlawful... | An Office of Attorney General agent posed as an adult in ... |
-| scag_icac_2021_050 | contact and communication with victim |  | media site and obtained the chat threads between the mino... |
-| scag_icac_2025_104 | contact and communication with victim |  | sexual abuse videos of [PERSON] assaulting the girl, as w... |
-| scag_icac_2025_130 | distribution of CSAM | Dissemination of Obscene Material to a Person under ... | investigation revealed that the minor had met a man named... |
-| south_florida_icac_2024_017 | distribution of CSAM |  | Authorities said he used the chat app Kik to share the fi... |
-| south_florida_icac_2025_015 | distribution of CSAM |  | he was caught sharing child sexual abuse material through... |
-| south_florida_icac_2025_023 | contact and communication with victim |  | Investigators said a file on one of those devices include... |
-| svicac_2019_008 | contact and communication with victim |  | Reached at his accounting office in Larkspur, [PERSON] sa... |
-| svicac_2020_009 | contact and communication with victim |  | sucked into the netherworld of internet chat rooms. |
-| svicac_2022_009 | contact and communication with victim | conspiracy — an agreement that likely helped him rec... | [PERSON] admitted he and a co-defendant managed an online... |
-| tbi_icac_2022_003 | contact and communication with victim |  | Cookeville, took over the chat, posed as the girl, and ul... |
-| tbi_icac_2025_010 | distribution of CSAM | sexual exploitation of a minor | had distributed the CSAM on the chat messenger platform KIK. |
-| usss_2017_009 | contact and communication with victim |  | [PERSON] had utilized the chat function within the Marvel... |
-| usss_2021_001 | contact and communication with victim |  | sixteen years old, and convinced the minor to contact him... |
-| usss_2026_001 | distribution of CSAM | the offense | video chat to preserve it, and uploaded the video to his ... |
-| ut_ag_2020_001 | contact and communication with victim |  | to chatting with the victim for over a year, almost every... |
-| ut_ag_2026_004 | contact and communication with victim |  | offenders communicating with children via text, social me... |
-| ut_ag_2026_006 | grooming / soliciting minor |  | with minor children and soliciting them to perform sexual... |
-| ut_ag_2026_014 | contact and communication with victim | 10 counts of Sexual Exploitation of a Minor, however... | In an interview with investigators, [PERSON] admitted to ... |
-| wcso_2024_002 | contact and communication with victim |  | Further investigation revealed that the suspect’s chat ac... |
-| wy_dci_2024_004 | distribution of CSAM | 24 counts of possession, manufacturing and delivery ... | The agent had found [PERSON] in a chat room distributing ... |
-
-**Inferred evidence** (17 cases):
-| case_id | platform_role | harm | quote | reasoning |
-|---|---|---|---|---|
-| doj_safe_childhood_2023_173 | contact and communication with victim |  | agency about an individual who was using an encrypte... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2023_341 | contact and communication with victim |  | located in Australia about their sexual interest in ... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2023_342 | contact and communication with victim |  | Ontario, used the online messaging chat sites Omegle... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2023_499 | contact and communication with victim |  | well as a video in which [PERSON] and [PERSON] are m... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2023_654 | contact and communication with victim |  | information from Omegle, a one-on-one random video c... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2024_065 | contact and communication with victim |  | that he used a video chat application and a screen-r... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2024_072 | contact and communication with victim |  | engaging in sex acts with a minor on the Kik messagi... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2024_197 | contact and communication with victim |  | were discussing engaging in sex acts with a minor on... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2025_615 | distribution of CSAM |  | received a tip from Kik, a messaging and chat app, t... | chat and offense language co-occur in the same sentence without instrumental ... |
-| doj_safe_childhood_2026_132 | contact and communication with victim |  | [PERSON] admitted he used several chat apps | chat and offense language co-occur in the same sentence without instrumental ... |
-| ncmec_2024_1170 | contact and communication with victim |  | apparent child pornography that were found on a chat... | chat and offense language co-occur in the same sentence without instrumental ... |
-| ncmec_2024_148 | contact and communication with victim |  | This time, authorities said the chat app Kik reporte... | chat and offense language co-occur in the same sentence without instrumental ... |
-| ncmec_2024_409 | contact and communication with victim | the following offenses: Child Exploitation-Poss... | activities on a Kik Messenger chat app account. | chat and offense language co-occur in the same sentence without instrumental ... |
-| ncmec_2024_433 | contact and communication with victim |  | [PERSON] reportedly said he would find links that wo... | chat and offense language co-occur in the same sentence without instrumental ... |
-| nj_ag_2020_005 | contact and communication with victim |  | like [PERSON] who use social media and chat apps to ... | chat and offense language co-occur in the same sentence without instrumental ... |
-| nj_ag_2022_001 | contact and communication with victim | first-degree aggravated sexual assault on Novem... | He also requested that the “girl” send him “sexy vid... | chat and offense language co-occur in the same sentence without instrumental ... |
-| south_florida_icac_2023_004 | contact and communication with victim |  | Authorities said video chat app [PERSON] tipped off ... | chat and offense language co-occur in the same sentence without instrumental ... |
-
-**Named only** (886 cases): afp_2019_004, afp_2026_001, alert_ice_2017_001, alert_ice_2017_003, alert_ice_2017_004, alert_ice_2019_007, alert_ice_2020_002, alert_ice_2021_005, anchorage_pd_2022_003, arkansas_dps_2024_014, azicac_2011_004, azicac_2013_007, azicac_2014_011, brazil_pf_2026_039, de_ag_2011_003, de_ag_2012_005, de_ag_2012_009, de_ag_2012_023, de_ag_2012_026, de_ag_2015_001, de_ag_2016_005, doj_archives_2003_006, doj_archives_2006_005, doj_archives_2007_021, doj_archives_2007_027, doj_archives_2008_016, doj_archives_2008_017, doj_archives_2008_028, doj_archives_2008_037, doj_archives_2008_053, doj_ceos_2009_015, doj_ceos_2009_026, doj_ceos_2010_003, doj_ceos_2010_012, doj_ceos_2010_019, doj_ceos_2011_004, doj_ceos_2012_005, doj_ceos_2013_032, doj_ceos_2013_033, doj_ceos_2013_049, doj_ceos_2013_057, doj_ceos_2013_063, doj_ceos_2013_067, doj_ceos_2013_073, doj_ceos_2013_087, doj_ceos_2013_093, doj_ceos_2013_115, doj_ceos_2013_124, doj_ceos_2013_143, doj_ceos_2013_167, doj_ceos_2013_168, doj_ceos_2013_170, doj_ceos_2013_173, doj_ceos_2025_034, doj_ceos_2025_038, doj_ceos_2026_001, doj_safe_childhood_2012_002, doj_safe_childhood_2013_026, doj_safe_childhood_2013_063, doj_safe_childhood_2013_098, doj_safe_childhood_2013_104, doj_safe_childhood_2013_129, doj_safe_childhood_2013_154, doj_safe_childhood_2013_183, doj_safe_childhood_2013_187, doj_safe_childhood_2013_215, doj_safe_childhood_2013_220, doj_safe_childhood_2014_008, doj_safe_childhood_2014_024, doj_safe_childhood_2014_035, doj_safe_childhood_2014_041, doj_safe_childhood_2014_087, doj_safe_childhood_2014_097, doj_safe_childhood_2014_125, doj_safe_childhood_2014_126, doj_safe_childhood_2014_129, doj_safe_childhood_2014_187, doj_safe_childhood_2014_221, doj_safe_childhood_2014_230, doj_safe_childhood_2014_255, doj_safe_childhood_2014_256, doj_safe_childhood_2014_261, doj_safe_childhood_2014_271, doj_safe_childhood_2014_285, doj_safe_childhood_2015_002, doj_safe_childhood_2015_025, doj_safe_childhood_2015_031, doj_safe_childhood_2015_097, doj_safe_childhood_2015_105, doj_safe_childhood_2015_108, doj_safe_childhood_2015_115, doj_safe_childhood_2015_119, doj_safe_childhood_2015_160, doj_safe_childhood_2015_167, doj_safe_childhood_2015_185, doj_safe_childhood_2015_210, doj_safe_childhood_2015_211, doj_safe_childhood_2015_246, doj_safe_childhood_2015_255, doj_safe_childhood_2015_272, doj_safe_childhood_2015_290, doj_safe_childhood_2015_298, doj_safe_childhood_2015_322, doj_safe_childhood_2016_001, doj_safe_childhood_2016_030, doj_safe_childhood_2016_039, doj_safe_childhood_2016_044, doj_safe_childhood_2016_045, doj_safe_childhood_2016_048, doj_safe_childhood_2016_049, doj_safe_childhood_2016_072, doj_safe_childhood_2016_082, doj_safe_childhood_2016_117, doj_safe_childhood_2016_120, doj_safe_childhood_2016_127, doj_safe_childhood_2016_134, doj_safe_childhood_2016_135, doj_safe_childhood_2016_155, doj_safe_childhood_2016_161, doj_safe_childhood_2016_178, doj_safe_childhood_2016_181, doj_safe_childhood_2016_217, doj_safe_childhood_2016_242, doj_safe_childhood_2016_243, doj_safe_childhood_2016_244, doj_safe_childhood_2016_246, doj_safe_childhood_2016_256, doj_safe_childhood_2016_269, doj_safe_childhood_2017_038, doj_safe_childhood_2017_041, doj_safe_childhood_2017_071, doj_safe_childhood_2017_085, doj_safe_childhood_2017_089, doj_safe_childhood_2017_096, doj_safe_childhood_2017_116, doj_safe_childhood_2017_121, doj_safe_childhood_2017_160, doj_safe_childhood_2017_162, doj_safe_childhood_2017_163, doj_safe_childhood_2017_166, doj_safe_childhood_2017_175, doj_safe_childhood_2017_224, doj_safe_childhood_2017_239, doj_safe_childhood_2017_240, doj_safe_childhood_2017_242, doj_safe_childhood_2017_246, doj_safe_childhood_2017_265, doj_safe_childhood_2017_277, doj_safe_childhood_2017_294, doj_safe_childhood_2018_005, doj_safe_childhood_2018_023, doj_safe_childhood_2018_088, doj_safe_childhood_2018_100, doj_safe_childhood_2018_113, doj_safe_childhood_2018_127, doj_safe_childhood_2018_141, doj_safe_childhood_2018_153, doj_safe_childhood_2018_161, doj_safe_childhood_2018_169, doj_safe_childhood_2018_175, doj_safe_childhood_2018_197, doj_safe_childhood_2018_198, doj_safe_childhood_2018_230, doj_safe_childhood_2018_231, doj_safe_childhood_2018_239, doj_safe_childhood_2018_240, doj_safe_childhood_2018_261, doj_safe_childhood_2018_264, doj_safe_childhood_2018_265, doj_safe_childhood_2018_276, doj_safe_childhood_2018_280, doj_safe_childhood_2018_293, doj_safe_childhood_2018_305, doj_safe_childhood_2018_312, doj_safe_childhood_2018_322, doj_safe_childhood_2018_324, doj_safe_childhood_2019_004, doj_safe_childhood_2019_023, doj_safe_childhood_2019_029, doj_safe_childhood_2019_032, doj_safe_childhood_2019_092, doj_safe_childhood_2019_096, doj_safe_childhood_2019_099, doj_safe_childhood_2019_112, doj_safe_childhood_2019_114, doj_safe_childhood_2019_120, doj_safe_childhood_2019_123, doj_safe_childhood_2019_136, doj_safe_childhood_2019_177, doj_safe_childhood_2019_183, doj_safe_childhood_2019_185, doj_safe_childhood_2019_204, doj_safe_childhood_2019_211, doj_safe_childhood_2019_222, doj_safe_childhood_2019_223, doj_safe_childhood_2019_227, doj_safe_childhood_2019_238, doj_safe_childhood_2019_243, doj_safe_childhood_2020_010, doj_safe_childhood_2020_019, doj_safe_childhood_2020_025, doj_safe_childhood_2020_030, doj_safe_childhood_2020_031, doj_safe_childhood_2020_067, doj_safe_childhood_2020_076, doj_safe_childhood_2020_081, doj_safe_childhood_2020_082, doj_safe_childhood_2020_089, doj_safe_childhood_2020_113, doj_safe_childhood_2020_166, doj_safe_childhood_2020_182, doj_safe_childhood_2021_008, doj_safe_childhood_2021_033, doj_safe_childhood_2021_059, doj_safe_childhood_2021_064, doj_safe_childhood_2021_065, doj_safe_childhood_2021_077, doj_safe_childhood_2021_092, doj_safe_childhood_2021_108, doj_safe_childhood_2021_116, doj_safe_childhood_2021_117, doj_safe_childhood_2021_153, doj_safe_childhood_2021_171, doj_safe_childhood_2021_173, doj_safe_childhood_2021_185, doj_safe_childhood_2021_189, doj_safe_childhood_2021_190, doj_safe_childhood_2021_194, doj_safe_childhood_2021_205, doj_safe_childhood_2021_207, doj_safe_childhood_2021_215, doj_safe_childhood_2021_218, doj_safe_childhood_2021_224, doj_safe_childhood_2021_228, doj_safe_childhood_2021_237, doj_safe_childhood_2021_238, doj_safe_childhood_2021_250, doj_safe_childhood_2021_257, doj_safe_childhood_2021_272, doj_safe_childhood_2021_278, doj_safe_childhood_2021_333, doj_safe_childhood_2022_016, doj_safe_childhood_2022_018, doj_safe_childhood_2022_027, doj_safe_childhood_2022_030, doj_safe_childhood_2022_031, doj_safe_childhood_2022_035, doj_safe_childhood_2022_044, doj_safe_childhood_2022_051, doj_safe_childhood_2022_070, doj_safe_childhood_2022_093, doj_safe_childhood_2022_099, doj_safe_childhood_2022_108, doj_safe_childhood_2022_113, doj_safe_childhood_2022_130, doj_safe_childhood_2022_147, doj_safe_childhood_2022_154, doj_safe_childhood_2022_182, doj_safe_childhood_2022_186, doj_safe_childhood_2022_207, doj_safe_childhood_2022_243, doj_safe_childhood_2022_262, doj_safe_childhood_2022_281, doj_safe_childhood_2022_305, doj_safe_childhood_2022_317, doj_safe_childhood_2022_326, doj_safe_childhood_2022_329, doj_safe_childhood_2022_333, doj_safe_childhood_2022_351, doj_safe_childhood_2022_361, doj_safe_childhood_2022_362, doj_safe_childhood_2022_388, doj_safe_childhood_2022_392, doj_safe_childhood_2022_394, doj_safe_childhood_2022_395, doj_safe_childhood_2022_399, doj_safe_childhood_2022_401, doj_safe_childhood_2022_403, doj_safe_childhood_2022_413, doj_safe_childhood_2022_437, doj_safe_childhood_2022_441, doj_safe_childhood_2022_456, doj_safe_childhood_2022_458, doj_safe_childhood_2022_464, doj_safe_childhood_2022_465, doj_safe_childhood_2022_473, doj_safe_childhood_2022_478, doj_safe_childhood_2022_486, doj_safe_childhood_2022_495, doj_safe_childhood_2022_499, doj_safe_childhood_2022_509, doj_safe_childhood_2022_513, doj_safe_childhood_2022_514, doj_safe_childhood_2022_519, doj_safe_childhood_2022_542, doj_safe_childhood_2022_555, doj_safe_childhood_2022_565, doj_safe_childhood_2022_567, doj_safe_childhood_2022_574, doj_safe_childhood_2022_590, doj_safe_childhood_2022_612, doj_safe_childhood_2022_613, doj_safe_childhood_2022_654, doj_safe_childhood_2022_656, doj_safe_childhood_2022_659, doj_safe_childhood_2022_678, doj_safe_childhood_2022_686, doj_safe_childhood_2022_689, doj_safe_childhood_2022_716, doj_safe_childhood_2022_725, doj_safe_childhood_2022_738, doj_safe_childhood_2023_006, doj_safe_childhood_2023_008, doj_safe_childhood_2023_022, doj_safe_childhood_2023_031, doj_safe_childhood_2023_048, doj_safe_childhood_2023_050, doj_safe_childhood_2023_052, doj_safe_childhood_2023_068, doj_safe_childhood_2023_072, doj_safe_childhood_2023_078, doj_safe_childhood_2023_081, doj_safe_childhood_2023_113, doj_safe_childhood_2023_124, doj_safe_childhood_2023_135, doj_safe_childhood_2023_143, doj_safe_childhood_2023_159, doj_safe_childhood_2023_160, doj_safe_childhood_2023_177, doj_safe_childhood_2023_197, doj_safe_childhood_2023_215, doj_safe_childhood_2023_230, doj_safe_childhood_2023_256, doj_safe_childhood_2023_259, doj_safe_childhood_2023_281, doj_safe_childhood_2023_285, doj_safe_childhood_2023_290, doj_safe_childhood_2023_298, doj_safe_childhood_2023_305, doj_safe_childhood_2023_307, doj_safe_childhood_2023_312, doj_safe_childhood_2023_313, doj_safe_childhood_2023_325, doj_safe_childhood_2023_335, doj_safe_childhood_2023_344, doj_safe_childhood_2023_346, doj_safe_childhood_2023_350, doj_safe_childhood_2023_352, doj_safe_childhood_2023_356, doj_safe_childhood_2023_372, doj_safe_childhood_2023_407, doj_safe_childhood_2023_410, doj_safe_childhood_2023_413, doj_safe_childhood_2023_414, doj_safe_childhood_2023_444, doj_safe_childhood_2023_452, doj_safe_childhood_2023_453, doj_safe_childhood_2023_457, doj_safe_childhood_2023_463, doj_safe_childhood_2023_465, doj_safe_childhood_2023_470, doj_safe_childhood_2023_475, doj_safe_childhood_2023_511, doj_safe_childhood_2023_536, doj_safe_childhood_2023_547, doj_safe_childhood_2023_548, doj_safe_childhood_2023_565, doj_safe_childhood_2023_574, doj_safe_childhood_2023_603, doj_safe_childhood_2023_607, doj_safe_childhood_2023_611, doj_safe_childhood_2023_624, doj_safe_childhood_2023_630, doj_safe_childhood_2023_642, doj_safe_childhood_2023_644, doj_safe_childhood_2023_646, doj_safe_childhood_2023_651, doj_safe_childhood_2023_679, doj_safe_childhood_2023_687, doj_safe_childhood_2023_690, doj_safe_childhood_2023_696, doj_safe_childhood_2023_726, doj_safe_childhood_2024_005, doj_safe_childhood_2024_016, doj_safe_childhood_2024_025, doj_safe_childhood_2024_030, doj_safe_childhood_2024_045, doj_safe_childhood_2024_050, doj_safe_childhood_2024_051, doj_safe_childhood_2024_059, doj_safe_childhood_2024_066, doj_safe_childhood_2024_068, doj_safe_childhood_2024_103, doj_safe_childhood_2024_108, doj_safe_childhood_2024_115, doj_safe_childhood_2024_126, doj_safe_childhood_2024_131, doj_safe_childhood_2024_145, doj_safe_childhood_2024_147, doj_safe_childhood_2024_149, doj_safe_childhood_2024_162, doj_safe_childhood_2024_172, doj_safe_childhood_2024_182, doj_safe_childhood_2024_185, doj_safe_childhood_2024_190, doj_safe_childhood_2024_233, doj_safe_childhood_2024_241, doj_safe_childhood_2024_248, doj_safe_childhood_2024_264, doj_safe_childhood_2024_278, doj_safe_childhood_2024_280, doj_safe_childhood_2024_283, doj_safe_childhood_2024_294, doj_safe_childhood_2024_305, doj_safe_childhood_2024_315, doj_safe_childhood_2024_331, doj_safe_childhood_2024_344, doj_safe_childhood_2024_350, doj_safe_childhood_2024_361, doj_safe_childhood_2024_363, doj_safe_childhood_2024_366, doj_safe_childhood_2024_368, doj_safe_childhood_2024_369, doj_safe_childhood_2024_375, doj_safe_childhood_2024_376, doj_safe_childhood_2024_379, doj_safe_childhood_2024_381, doj_safe_childhood_2024_387, doj_safe_childhood_2024_388, doj_safe_childhood_2024_407, doj_safe_childhood_2024_408, doj_safe_childhood_2024_410, doj_safe_childhood_2024_411, doj_safe_childhood_2024_413, doj_safe_childhood_2024_421, doj_safe_childhood_2024_422, doj_safe_childhood_2024_434, doj_safe_childhood_2024_465, doj_safe_childhood_2024_471, doj_safe_childhood_2024_478, doj_safe_childhood_2024_493, doj_safe_childhood_2024_496, doj_safe_childhood_2024_556, doj_safe_childhood_2024_558, doj_safe_childhood_2024_574, doj_safe_childhood_2024_593, doj_safe_childhood_2024_600, doj_safe_childhood_2024_612, doj_safe_childhood_2024_649, doj_safe_childhood_2024_678, doj_safe_childhood_2024_681, doj_safe_childhood_2024_686, doj_safe_childhood_2024_699, doj_safe_childhood_2025_001, doj_safe_childhood_2025_006, doj_safe_childhood_2025_015, doj_safe_childhood_2025_019, doj_safe_childhood_2025_028, doj_safe_childhood_2025_032, doj_safe_childhood_2025_034, doj_safe_childhood_2025_038, doj_safe_childhood_2025_068, doj_safe_childhood_2025_086, doj_safe_childhood_2025_098, doj_safe_childhood_2025_106, doj_safe_childhood_2025_109, doj_safe_childhood_2025_125, doj_safe_childhood_2025_131, doj_safe_childhood_2025_141, doj_safe_childhood_2025_158, doj_safe_childhood_2025_167, doj_safe_childhood_2025_172, doj_safe_childhood_2025_180, doj_safe_childhood_2025_208, doj_safe_childhood_2025_219, doj_safe_childhood_2025_224, doj_safe_childhood_2025_236, doj_safe_childhood_2025_238, doj_safe_childhood_2025_256, doj_safe_childhood_2025_273, doj_safe_childhood_2025_293, doj_safe_childhood_2025_312, doj_safe_childhood_2025_344, doj_safe_childhood_2025_345, doj_safe_childhood_2025_346, doj_safe_childhood_2025_352, doj_safe_childhood_2025_370, doj_safe_childhood_2025_371, doj_safe_childhood_2025_377, doj_safe_childhood_2025_391, doj_safe_childhood_2025_394, doj_safe_childhood_2025_396, doj_safe_childhood_2025_401, doj_safe_childhood_2025_419, doj_safe_childhood_2025_438, doj_safe_childhood_2025_447, doj_safe_childhood_2025_460, doj_safe_childhood_2025_463, doj_safe_childhood_2025_470, doj_safe_childhood_2025_484, doj_safe_childhood_2025_511, doj_safe_childhood_2025_515, doj_safe_childhood_2025_518, doj_safe_childhood_2025_520, doj_safe_childhood_2025_547, doj_safe_childhood_2025_548, doj_safe_childhood_2025_559, doj_safe_childhood_2025_563, doj_safe_childhood_2025_572, doj_safe_childhood_2025_583, doj_safe_childhood_2025_588, doj_safe_childhood_2025_590, doj_safe_childhood_2025_593, doj_safe_childhood_2025_627, doj_safe_childhood_2025_632, doj_safe_childhood_2025_642, doj_safe_childhood_2025_659, doj_safe_childhood_2025_698, doj_safe_childhood_2026_019, doj_safe_childhood_2026_027, doj_safe_childhood_2026_035, doj_safe_childhood_2026_055, doj_safe_childhood_2026_064, doj_safe_childhood_2026_069, doj_safe_childhood_2026_087, doj_safe_childhood_2026_089, doj_safe_childhood_2026_094, doj_safe_childhood_2026_095, doj_safe_childhood_2026_129, doj_safe_childhood_2026_139, doj_safe_childhood_2026_142, doj_safe_childhood_2026_155, doj_safe_childhood_2026_166, doj_safe_childhood_2026_175, doj_safe_childhood_2026_176, doj_safe_childhood_2026_178, doj_safe_childhood_2026_180, doj_safe_childhood_2026_192, doj_safe_childhood_2026_195, doj_safe_childhood_2026_211, doj_safe_childhood_2026_228, doj_safe_childhood_2026_231, doj_safe_childhood_2026_259, doj_safe_childhood_2026_269, doj_safe_childhood_2026_273, doj_safe_childhood_2026_296, doj_safe_childhood_2026_299, doj_safe_childhood_2026_305, doj_safe_childhood_2026_322, doj_safe_childhood_2026_326, doj_safe_childhood_2026_337, doj_safe_childhood_2026_341, doj_safe_childhood_2026_342, doj_safe_childhood_2026_343, doj_safe_childhood_2026_372, doj_safe_childhood_2026_375, doj_safe_childhood_2026_390, doj_safe_childhood_2026_401, doj_safe_childhood_2026_410, doj_safe_childhood_2026_416, doj_safe_childhood_2026_427, doj_safe_childhood_2026_462, doj_safe_childhood_2026_486, doj_safe_childhood_2026_492, doj_safe_childhood_2026_502, doj_safe_childhood_2026_513, doj_safe_childhood_2026_515, doj_safe_childhood_2026_531, doj_safe_childhood_2026_533, doj_safe_childhood_2026_536, doj_safe_childhood_2026_539, doj_safe_childhood_2026_607, doj_safe_childhood_2026_608, doj_safe_childhood_2026_615, doj_safe_childhood_2026_620, doj_safe_childhood_2026_622, doj_safe_childhood_2026_634, doj_safe_childhood_2026_640, doj_safe_childhood_2026_655, doj_safe_childhood_2026_660, doj_safe_childhood_2026_667, doj_safe_childhood_2026_674, doj_safe_childhood_2026_698, doj_safe_childhood_2026_706, doj_safe_childhood_2026_712, doj_safe_childhood_2026_713, doj_safe_childhood_2026_716, doj_safe_childhood_2026_728, doj_safe_childhood_2026_730, doj_safe_childhood_2026_735, doj_safe_childhood_2026_741, doj_safe_childhood_2026_764, doj_safe_childhood_2026_795, doj_safe_childhood_2026_799, doj_safe_childhood_2026_808, doj_safe_childhood_2026_809, europol_2021_002, europol_2024_003, fresno_so_2015_001, fresno_so_2015_002, fresno_so_2017_002, fresno_so_2017_003, fresno_so_2020_001, fresno_so_2020_002, fresno_so_2020_003, fresno_so_2020_004, fresno_so_2020_005, fresno_so_2020_008, fresno_so_2020_013, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_001, fresno_so_2025_002, fresno_so_2025_003, gbi_2022_001, gbi_2023_003, gbi_2023_005, gbi_2024_004, gbi_2025_002, ice_2013_011, ice_2013_013, ice_2017_009, ice_2023_002, ice_2026_006, idaho_icac_2025_002, idaho_icac_2025_004, idaho_icac_2025_011, idaho_icac_2025_013, idaho_icac_2025_038, illinois_ag_2006_002, illinois_ag_2006_003, illinois_ag_2008_004, illinois_ag_2011_007, illinois_ag_2025_008, lapd_2007_001, lapd_2010_002, lapd_2013_003, lapd_2023_001, lapd_2024_001, mcao_2011_001, mn_bca_2022_001, nbi_2021_003, nbi_2025_002, nbi_2025_003, nbi_2025_013, nbi_2026_005, nca_2021_001, nca_2026_001, nca_2026_003, nca_2026_007, ncis_2022_002, ncis_2026_001, ncmec_2022_004, ncmec_2022_051, ncmec_2022_055, ncmec_2022_067, ncmec_2022_077, ncmec_2022_154, ncmec_2022_157, ncmec_2022_190, ncmec_2022_204, ncmec_2022_216, ncmec_2022_232, ncmec_2022_252, ncmec_2022_275, ncmec_2022_290, ncmec_2022_301, ncmec_2022_313, ncmec_2022_407, ncmec_2022_440, ncmec_2022_547, ncmec_2022_557, ncmec_2022_574, ncmec_2022_589, ncmec_2022_596, ncmec_2023_055, ncmec_2023_072, ncmec_2023_073, ncmec_2023_081, ncmec_2023_126, ncmec_2023_149, ncmec_2023_187, ncmec_2023_236, ncmec_2023_265, ncmec_2023_278, ncmec_2023_283, ncmec_2023_398, ncmec_2023_421, ncmec_2023_434, ncmec_2023_484, ncmec_2023_595, ncmec_2023_635, ncmec_2024_003, ncmec_2024_042, ncmec_2024_050, ncmec_2024_082, ncmec_2024_095, ncmec_2024_1015, ncmec_2024_1050, ncmec_2024_1086, ncmec_2024_1094, ncmec_2024_110, ncmec_2024_1113, ncmec_2024_1115, ncmec_2024_1125, ncmec_2024_150, ncmec_2024_168, ncmec_2024_187, ncmec_2024_219, ncmec_2024_230, ncmec_2024_239, ncmec_2024_250, ncmec_2024_288, ncmec_2024_298, ncmec_2024_360, ncmec_2024_389, ncmec_2024_398, ncmec_2024_567, ncmec_2024_593, ncmec_2024_598, ncmec_2024_608, ncmec_2024_627, ncmec_2024_648, ncmec_2024_686, ncmec_2024_718, ncmec_2024_735, ncmec_2024_785, ncmec_2024_807, ncmec_2024_812, ncmec_2024_837, ncmec_2024_883, ncmec_2024_912, ncmec_2024_976, ncmec_2024_977, ncmec_2025_032, ncmec_2025_084, ncmec_2025_1022, ncmec_2025_1023, ncmec_2025_1024, ncmec_2025_120, ncmec_2025_155, ncmec_2025_159, ncmec_2025_174, ncmec_2025_207, ncmec_2025_213, ncmec_2025_216, ncmec_2025_220, ncmec_2025_231, ncmec_2025_232, ncmec_2025_249, ncmec_2025_263, ncmec_2025_266, ncmec_2025_269, ncmec_2025_270, ncmec_2025_271, ncmec_2025_279, ncmec_2025_280, ncmec_2025_287, ncmec_2025_313, ncmec_2025_325, ncmec_2025_336, ncmec_2025_337, ncmec_2025_355, ncmec_2025_404, ncmec_2025_544, ncmec_2025_563, ncmec_2025_565, ncmec_2025_572, ncmec_2025_698, ncmec_2025_735, ncmec_2025_739, ncmec_2025_741, ncmec_2025_745, ncmec_2025_750, ncmec_2025_774, ncmec_2025_781, ncmec_2025_785, ncmec_2025_823, ncmec_2025_859, ncmec_2025_869, ncmec_2025_885, ncmec_2025_887, ncmec_2025_916, ncmec_2025_955, ncmec_2025_966, ncmec_2025_968, newyork_sp_2025_022, nj_ag_2014_009, nj_ag_2015_005, nj_ag_2015_006, nj_ag_2015_012, nj_ag_2016_014, nj_ag_2017_001, nj_ag_2017_008, nj_ag_2018_001, nj_ag_2018_008, nj_ag_2018_009, nj_ag_2018_013, nj_ag_2019_007, nj_ag_2020_001, nj_ag_2020_004, nj_ag_2020_008, nj_ag_2020_013, nj_ag_2020_015, nj_ag_2021_001, nj_ag_2021_002, nj_ag_2021_003, nj_ag_2021_004, nj_ag_2021_008, nj_ag_2021_009, nj_ag_2021_010, nj_ag_2025_001, nj_ag_2025_004, nm_ag_2024_001, nm_ag_2025_003, nm_ag_2025_004, nm_ag_2026_003, nz_dia_2004_001, nz_dia_2008_003, nz_dia_2009_005, nz_dia_2022_005, nz_dia_2025_010, nz_dia_2026_005, nz_dia_2026_008, ocpo_2022_002, ocpo_2026_006, ohio_ag_2018_004, ohio_ag_2022_001, osceola_so_2025_002, pa_ag_2026_029, qps_2024_001, qps_2026_003, qps_2026_004, scag_icac_2025_102, sjpd_2024_002, sjpd_2025_004, sjpd_2026_002, sjpd_2026_005, south_florida_icac_2023_005, south_florida_icac_2024_002, south_florida_icac_2024_007, south_florida_icac_2024_012, south_florida_icac_2024_019, south_florida_icac_2025_009, south_florida_icac_2025_012, south_florida_icac_2025_017, south_florida_icac_2025_019, south_florida_icac_2025_032, south_florida_icac_2026_002, spd_2023_001, spd_2025_008, svicac_2019_005, svicac_2019_006, svicac_2019_012, svicac_2022_001, svicac_2022_010, svicac_2023_001, svicac_2026_006, svicac_2026_015, svicac_2026_017, tbi_icac_2014_011, tbi_icac_2018_003, tbi_icac_2020_004, tbi_icac_2022_001, tbi_icac_2023_001, tbi_icac_2023_002, tbi_icac_2023_012, tbi_icac_2024_013, tbi_icac_2026_004, usss_2017_002, usss_2017_006, usss_2018_008, usss_2021_017, ut_ag_2026_002, ut_ag_2026_007, vt_ag_2020_011, wy_dci_2024_003, wy_dci_2025_003, wy_dci_2025_004, wy_dci_2026_001, wy_dci_2026_005
-
-**PSA exclusions** (3 cases):
-- `doj_safe_childhood_2023_045`: PSA-only — 'chat' appears only after PSA boundary. Sample: "also take this as a reminder to talk to 
-- `lapd_2017_004`: PSA-only — 'chat' appears only after PSA boundary. Sample: "developed an online friendship with them
-- `ut_ag_2022_001`: PSA-only — 'chat' appears only after PSA boundary. Sample: "such as virtual reality platforms. Virtu
-
-**DB gaps flagged** (502 cases):
-- `anchorage_pd_2022_001`: `chat` — "pornography in his Snapchat account. In the spring of 2019 ["
-- `anchorage_pd_2022_004`: `chat` — "were saved on social media. [PERSON] possessed two videos of"
-- `anchorage_pd_2022_005`: `chat` — "Snapchat, Tagged and Whisper and would meet minor females th"
-- `anchorage_pd_2022_007`: `chat` — "According to federal court documents, [PERSON] used the Snap"
-- `anchorage_pd_2025_003`: `chat` — "social media platforms such as Snapchat. It is possible that"
-- `arkansas_dps_2024_011`: `chat` — "Children (NCMEC) from the online messaging applications Goog"
-- `arkansas_dps_2024_012`: `chat` — "through the online messaging applications Snapchat and Kik."
-- `cspd_2021_003`: `chat` — "reported sexual assault on a child in which the suspect was "
-- `de_ag_2013_012`: `chat` — "online chatrooms where he solicited unlawful images of a sex"
-- `doj_ai_csam_2026_010`: `chat` — "account on Discord, another on LiveChat and an unregistered "
-- `doj_archives_2002_002`: `chat` — "private Internet Relay Chat (IRC) channel. With the man’s co"
-- `doj_archives_2005_008`: `chat` — "chat (IRC) channels a willingness to receive or distribute f"
-- `doj_archives_2005_011`: `chat` — "public to upload files to that computer. He also advertised "
-- `doj_archives_2005_014`: `chat` — "that computer, and by advertising on specified Internet Rela"
-- `doj_archives_2005_017`: `chat` — "public to upload files to that computer, and by advertising "
-- `doj_archives_2005_025`: `chat` — "and by advertising on specified Internet Relay Chat (IRC) ch"
-- `doj_archives_2006_007`: `chat` — "configured and operated. [PERSON] distributed the images in "
-- `doj_archives_2006_014`: `chat` — "through a file server set up in an Internet Relay Chat chann"
-- `doj_ceos_2025_002`: `chat` — "years, beginning in 2021. He also allegedly used artificial "
-- `doj_ceos_2025_003`: `chat` — "According to court documents, [PERSON], 40, of Salinas, Cali"
-
----
-
 ## Facebook (SocialMediaPlatform)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (188 cases):
+**Stated evidence** (193 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
 | azicac_2012_011 | grooming / soliciting minor |  | fake Facebook accounts and lured young teenage |
 | azicac_2014_012 | grooming / soliciting minor | that image and interviews will be conducted of the c... | several fake Facebook accounts and lured a |
+| doj_archives_2010_057 | used in offense (specific role unspecified) | one count of producing child pornography | For more information see COACH WHO POSED AS A GIRL ON FAC... |
+| doj_archives_2010_234 | contact and communication with victim | statutory rape in Fairfax County, Virginia and sente... | year old girl (the third victim), introducing himself as ... |
+| doj_archives_2010_576 | contact and communication with victim | one count of producing and one count of attempting t... | [PERSON] sent messages to the victim’s Facebook account, ... |
+| doj_archives_2010_730 | contact and communication with victim |  | used the Internet social networking website Facebook to c... |
+| doj_archives_2010_757 | contact and communication with victim | distributing child porn | [PERSON] sent messages to L.S.’s Facebook account, the af... |
 | doj_ceos_2011_012 | contact and communication with victim |  | [PERSON],” he repeatedly contacted a girl he knew to be 1... |
 | doj_ceos_2012_005 | contact and communication with victim | the federal indictment on Sept | she learned of the contact with [PERSON] after receiving ... |
 | doj_ceos_2013_076 | contact and communication with victim |  | 13-year-old girl through communicating with her on Facebo... |
@@ -2118,14 +2312,14 @@
 | south_florida_icac_2025_006 | used in offense (specific role unspecified) | exchanging explicit messages with 10-year-old o... | when we can; however, this is still an active invest... | Facebook and offense language co-occur in the same sentence without instrumen... |
 | vt_ag_2025_041 | contact and communication with victim | a crime are legally presumed innocent until the... | to be a minor on the Snapchat and Facebook platforms. | Facebook and offense language co-occur in the same sentence without instrumen... |
 
-**Named only** (238 cases): alea_2018_001, doj_ceos_2012_011, doj_ceos_2013_005, doj_ceos_2013_008, doj_ceos_2013_012, doj_ceos_2013_048, doj_ceos_2013_080, doj_ceos_2013_199, doj_safe_childhood_2014_002, doj_safe_childhood_2014_096, doj_safe_childhood_2014_100, doj_safe_childhood_2015_016, doj_safe_childhood_2015_093, doj_safe_childhood_2015_109, doj_safe_childhood_2015_145, doj_safe_childhood_2015_155, doj_safe_childhood_2015_162, doj_safe_childhood_2015_232, doj_safe_childhood_2015_332, doj_safe_childhood_2016_082, doj_safe_childhood_2016_089, doj_safe_childhood_2016_107, doj_safe_childhood_2016_176, doj_safe_childhood_2016_236, doj_safe_childhood_2017_029, doj_safe_childhood_2017_128, doj_safe_childhood_2017_133, doj_safe_childhood_2017_245, doj_safe_childhood_2017_290, doj_safe_childhood_2018_002, doj_safe_childhood_2018_024, doj_safe_childhood_2018_025, doj_safe_childhood_2018_120, doj_safe_childhood_2018_148, doj_safe_childhood_2018_161, doj_safe_childhood_2018_267, doj_safe_childhood_2018_317, doj_safe_childhood_2019_008, doj_safe_childhood_2019_049, doj_safe_childhood_2019_107, doj_safe_childhood_2019_142, doj_safe_childhood_2019_177, doj_safe_childhood_2020_036, doj_safe_childhood_2020_176, doj_safe_childhood_2020_200, doj_safe_childhood_2021_104, doj_safe_childhood_2021_188, doj_safe_childhood_2021_192, doj_safe_childhood_2021_224, doj_safe_childhood_2021_250, doj_safe_childhood_2021_326, doj_safe_childhood_2022_165, doj_safe_childhood_2022_218, doj_safe_childhood_2022_242, doj_safe_childhood_2022_389, doj_safe_childhood_2022_437, doj_safe_childhood_2022_511, doj_safe_childhood_2022_560, doj_safe_childhood_2022_610, doj_safe_childhood_2022_636, doj_safe_childhood_2022_684, doj_safe_childhood_2022_696, doj_safe_childhood_2022_711, doj_safe_childhood_2023_028, doj_safe_childhood_2023_142, doj_safe_childhood_2023_414, doj_safe_childhood_2023_499, doj_safe_childhood_2024_052, doj_safe_childhood_2024_184, doj_safe_childhood_2024_191, doj_safe_childhood_2024_259, doj_safe_childhood_2024_310, doj_safe_childhood_2024_381, doj_safe_childhood_2024_442, doj_safe_childhood_2024_555, doj_safe_childhood_2025_106, doj_safe_childhood_2025_314, doj_safe_childhood_2025_321, doj_safe_childhood_2025_383, doj_safe_childhood_2025_387, doj_safe_childhood_2025_555, doj_safe_childhood_2026_002, doj_safe_childhood_2026_079, doj_safe_childhood_2026_153, doj_safe_childhood_2026_163, doj_safe_childhood_2026_273, doj_safe_childhood_2026_334, doj_safe_childhood_2026_354, doj_safe_childhood_2026_390, doj_safe_childhood_2026_410, doj_safe_childhood_2026_736, doj_safe_childhood_2026_798, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, hi_ag_2014_001, ice_2013_015, ice_2016_001, ice_2017_004, ice_2026_001, ice_2026_004, ice_2026_005, illinois_ag_2021_003, mcao_2025_002, nbi_2021_003, nbi_2025_002, nbi_2026_015, ncmec_2022_002, ncmec_2022_049, ncmec_2022_060, ncmec_2022_260, ncmec_2022_365, ncmec_2022_369, ncmec_2022_460, ncmec_2022_462, ncmec_2022_482, ncmec_2022_499, ncmec_2022_546, ncmec_2022_551, ncmec_2022_568, ncmec_2022_585, ncmec_2022_592, ncmec_2023_004, ncmec_2023_023, ncmec_2023_055, ncmec_2023_135, ncmec_2023_266, ncmec_2023_273, ncmec_2023_300, ncmec_2023_316, ncmec_2023_455, ncmec_2023_458, ncmec_2023_459, ncmec_2023_470, ncmec_2023_605, ncmec_2024_035, ncmec_2024_098, ncmec_2024_1041, ncmec_2024_1055, ncmec_2024_1111, ncmec_2024_1152, ncmec_2024_116, ncmec_2024_1162, ncmec_2024_1173, ncmec_2024_1197, ncmec_2024_189, ncmec_2024_194, ncmec_2024_199, ncmec_2024_201, ncmec_2024_270, ncmec_2024_288, ncmec_2024_341, ncmec_2024_376, ncmec_2024_459, ncmec_2024_501, ncmec_2024_502, ncmec_2024_510, ncmec_2024_512, ncmec_2024_518, ncmec_2024_527, ncmec_2024_592, ncmec_2024_630, ncmec_2024_634, ncmec_2024_637, ncmec_2024_883, ncmec_2024_955, ncmec_2024_997, ncmec_2025_027, ncmec_2025_028, ncmec_2025_031, ncmec_2025_033, ncmec_2025_053, ncmec_2025_075, ncmec_2025_077, ncmec_2025_084, ncmec_2025_086, ncmec_2025_087, ncmec_2025_098, ncmec_2025_1004, ncmec_2025_1023, ncmec_2025_1027, ncmec_2025_165, ncmec_2025_182, ncmec_2025_263, ncmec_2025_317, ncmec_2025_321, ncmec_2025_325, ncmec_2025_336, ncmec_2025_359, ncmec_2025_374, ncmec_2025_375, ncmec_2025_384, ncmec_2025_459, ncmec_2025_463, ncmec_2025_490, ncmec_2025_502, ncmec_2025_518, ncmec_2025_568, ncmec_2025_584, ncmec_2025_696, ncmec_2025_708, ncmec_2025_718, ncmec_2025_734, ncmec_2025_784, ncmec_2025_830, ncmec_2025_871, ncmec_2025_877, ncmec_2025_886, ncmec_2025_908, ncmec_2025_949, ncmec_2025_950, ncmec_2025_954, ncmec_2025_958, ncmec_2025_961, ncmec_2025_968, newyork_sp_2025_008, nj_ag_2013_007, nm_ag_2024_004, nz_dia_2016_002, scotland_police_2023_015, sdpd_2018_001, south_florida_icac_2024_006, svicac_2021_005, svicac_2023_001, svicac_2023_008, svicac_2026_024, tbi_icac_2014_007, ut_ag_2019_002, vt_ag_2021_007, vt_ag_2021_009, vt_ag_2022_005, wy_dci_2025_001
+**Named only** (243 cases): alea_2018_001, doj_archives_2007_179, doj_archives_2010_243, doj_archives_2010_281, doj_ceos_2012_011, doj_ceos_2013_005, doj_ceos_2013_008, doj_ceos_2013_012, doj_ceos_2013_048, doj_ceos_2013_080, doj_ceos_2013_199, doj_safe_childhood_2014_002, doj_safe_childhood_2014_096, doj_safe_childhood_2014_100, doj_safe_childhood_2015_016, doj_safe_childhood_2015_093, doj_safe_childhood_2015_109, doj_safe_childhood_2015_145, doj_safe_childhood_2015_155, doj_safe_childhood_2015_162, doj_safe_childhood_2015_232, doj_safe_childhood_2015_332, doj_safe_childhood_2016_082, doj_safe_childhood_2016_089, doj_safe_childhood_2016_107, doj_safe_childhood_2016_176, doj_safe_childhood_2016_236, doj_safe_childhood_2017_029, doj_safe_childhood_2017_128, doj_safe_childhood_2017_133, doj_safe_childhood_2017_245, doj_safe_childhood_2017_290, doj_safe_childhood_2018_002, doj_safe_childhood_2018_024, doj_safe_childhood_2018_025, doj_safe_childhood_2018_120, doj_safe_childhood_2018_148, doj_safe_childhood_2018_161, doj_safe_childhood_2018_267, doj_safe_childhood_2018_317, doj_safe_childhood_2019_008, doj_safe_childhood_2019_049, doj_safe_childhood_2019_107, doj_safe_childhood_2019_142, doj_safe_childhood_2019_177, doj_safe_childhood_2020_036, doj_safe_childhood_2020_176, doj_safe_childhood_2020_200, doj_safe_childhood_2021_104, doj_safe_childhood_2021_188, doj_safe_childhood_2021_192, doj_safe_childhood_2021_224, doj_safe_childhood_2021_250, doj_safe_childhood_2021_326, doj_safe_childhood_2022_165, doj_safe_childhood_2022_218, doj_safe_childhood_2022_242, doj_safe_childhood_2022_389, doj_safe_childhood_2022_437, doj_safe_childhood_2022_511, doj_safe_childhood_2022_560, doj_safe_childhood_2022_610, doj_safe_childhood_2022_636, doj_safe_childhood_2022_684, doj_safe_childhood_2022_696, doj_safe_childhood_2022_711, doj_safe_childhood_2023_028, doj_safe_childhood_2023_142, doj_safe_childhood_2023_414, doj_safe_childhood_2023_499, doj_safe_childhood_2024_052, doj_safe_childhood_2024_184, doj_safe_childhood_2024_191, doj_safe_childhood_2024_259, doj_safe_childhood_2024_310, doj_safe_childhood_2024_381, doj_safe_childhood_2024_442, doj_safe_childhood_2024_555, doj_safe_childhood_2025_106, doj_safe_childhood_2025_314, doj_safe_childhood_2025_321, doj_safe_childhood_2025_383, doj_safe_childhood_2025_387, doj_safe_childhood_2025_555, doj_safe_childhood_2026_002, doj_safe_childhood_2026_079, doj_safe_childhood_2026_153, doj_safe_childhood_2026_163, doj_safe_childhood_2026_273, doj_safe_childhood_2026_334, doj_safe_childhood_2026_354, doj_safe_childhood_2026_390, doj_safe_childhood_2026_410, doj_safe_childhood_2026_736, doj_safe_childhood_2026_798, fairfax_pd_2026_001, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, hi_ag_2014_001, ice_2013_015, ice_2016_001, ice_2017_004, ice_2026_001, ice_2026_004, ice_2026_005, ice_2026_008, illinois_ag_2021_003, mcao_2025_002, nbi_2021_003, nbi_2025_002, nbi_2026_015, ncmec_2022_002, ncmec_2022_049, ncmec_2022_060, ncmec_2022_260, ncmec_2022_365, ncmec_2022_369, ncmec_2022_460, ncmec_2022_462, ncmec_2022_482, ncmec_2022_499, ncmec_2022_546, ncmec_2022_551, ncmec_2022_568, ncmec_2022_585, ncmec_2022_592, ncmec_2023_004, ncmec_2023_023, ncmec_2023_055, ncmec_2023_135, ncmec_2023_266, ncmec_2023_273, ncmec_2023_300, ncmec_2023_316, ncmec_2023_455, ncmec_2023_458, ncmec_2023_459, ncmec_2023_470, ncmec_2023_605, ncmec_2024_035, ncmec_2024_098, ncmec_2024_1041, ncmec_2024_1055, ncmec_2024_1111, ncmec_2024_1152, ncmec_2024_116, ncmec_2024_1162, ncmec_2024_1173, ncmec_2024_1197, ncmec_2024_189, ncmec_2024_194, ncmec_2024_199, ncmec_2024_201, ncmec_2024_270, ncmec_2024_288, ncmec_2024_341, ncmec_2024_376, ncmec_2024_459, ncmec_2024_501, ncmec_2024_502, ncmec_2024_510, ncmec_2024_512, ncmec_2024_518, ncmec_2024_527, ncmec_2024_592, ncmec_2024_630, ncmec_2024_634, ncmec_2024_637, ncmec_2024_883, ncmec_2024_955, ncmec_2024_997, ncmec_2025_027, ncmec_2025_028, ncmec_2025_031, ncmec_2025_033, ncmec_2025_053, ncmec_2025_075, ncmec_2025_077, ncmec_2025_084, ncmec_2025_086, ncmec_2025_087, ncmec_2025_098, ncmec_2025_1004, ncmec_2025_1023, ncmec_2025_1027, ncmec_2025_165, ncmec_2025_182, ncmec_2025_263, ncmec_2025_317, ncmec_2025_321, ncmec_2025_325, ncmec_2025_336, ncmec_2025_359, ncmec_2025_374, ncmec_2025_375, ncmec_2025_384, ncmec_2025_459, ncmec_2025_463, ncmec_2025_490, ncmec_2025_502, ncmec_2025_518, ncmec_2025_568, ncmec_2025_584, ncmec_2025_696, ncmec_2025_708, ncmec_2025_718, ncmec_2025_734, ncmec_2025_784, ncmec_2025_830, ncmec_2025_871, ncmec_2025_877, ncmec_2025_886, ncmec_2025_908, ncmec_2025_949, ncmec_2025_950, ncmec_2025_954, ncmec_2025_958, ncmec_2025_961, ncmec_2025_968, newyork_sp_2025_008, nj_ag_2013_007, nm_ag_2024_004, nz_dia_2016_002, scotland_police_2023_015, sdpd_2018_001, south_florida_icac_2024_006, svicac_2021_005, svicac_2023_001, svicac_2023_008, svicac_2026_024, tbi_icac_2014_007, ut_ag_2019_002, vt_ag_2021_007, vt_ag_2021_009, vt_ag_2022_005, wy_dci_2025_001
 
 **PSA exclusions** (3 cases):
 - `doj_safe_childhood_2023_148`: PSA-only — 'Facebook' appears only after PSA boundary. Sample: "Facebook, Instagram, Tik Tok, Snapch
 - `lapd_2017_004`: PSA-only — 'Facebook' appears only after PSA boundary. Sample: "under-aged boys who appear within [P
 - `sdpd_2018_002`: PSA-only — 'Facebook' appears only after PSA boundary. Sample: "Task Force also launched a Facebook 
 
-**DB gaps flagged** (23 cases):
+**DB gaps flagged** (24 cases):
 - `doj_safe_childhood_2016_247`: `Facebook` — "Follow us on Twitter and Facebook ."
 - `doj_safe_childhood_2017_242`: `Facebook` — "Follow us on Twitter and Facebook ."
 - `doj_safe_childhood_2018_284`: `Facebook` — "### Additional news available on our website . Follow us on "
@@ -2133,6 +2327,7 @@
 - `doj_safe_childhood_2019_210`: `Facebook` — "Follow us on Twitter and Facebook ."
 - `doj_safe_childhood_2019_211`: `Facebook` — "Follow us on Twitter and Facebook ."
 - `doj_safe_childhood_2019_212`: `Facebook` — "Follow us on Twitter and Facebook ."
+- `fairfax_pd_2021_001`: `Facebook` — "For ongoing updates, please read our blog and follow us on T"
 - `ncmec_2025_337`: `Facebook` — "child-porn/?utm_medium=social&utm_source=facebook_WISH-TV"
 - `nj_ag_2016_013`: `Facebook` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2016_018`: `Facebook` — "Follow the New Jersey Attorney General’s Office online at Tw"
@@ -2145,7 +2340,6 @@
 - `nj_ag_2018_012`: `Facebook` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2018_013`: `Facebook` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2018_018`: `Facebook` — "Follow the New Jersey Attorney General’s Office online at Tw"
-- `nj_ag_2018_024`: `Facebook` — "Follow the New Jersey Attorney General’s Office online at Tw"
 
 ---
 
@@ -2267,12 +2461,12 @@
 | tbi_icac_2024_004 | contact and communication with victim | various internet crimes against children | Instagram and Snapchat. | Instagram and offense language co-occur in the same sentence without instrume... |
 | tbi_icac_2024_017 | contact and communication with victim | Sexual Exploitation of Children and other relat... | including Snapchat and Instagram. | Instagram and offense language co-occur in the same sentence without instrume... |
 
-**Named only** (108 cases): brazil_pf_2026_100, brazil_pf_2026_108, doj_safe_childhood_2016_087, doj_safe_childhood_2017_098, doj_safe_childhood_2018_083, doj_safe_childhood_2018_110, doj_safe_childhood_2018_238, doj_safe_childhood_2019_049, doj_safe_childhood_2019_107, doj_safe_childhood_2019_235, doj_safe_childhood_2020_165, doj_safe_childhood_2020_169, doj_safe_childhood_2021_004, doj_safe_childhood_2021_018, doj_safe_childhood_2021_164, doj_safe_childhood_2021_188, doj_safe_childhood_2021_224, doj_safe_childhood_2022_079, doj_safe_childhood_2022_116, doj_safe_childhood_2022_222, doj_safe_childhood_2022_254, doj_safe_childhood_2022_303, doj_safe_childhood_2022_394, doj_safe_childhood_2022_403, doj_safe_childhood_2022_469, doj_safe_childhood_2022_475, doj_safe_childhood_2022_488, doj_safe_childhood_2022_511, doj_safe_childhood_2022_532, doj_safe_childhood_2022_534, doj_safe_childhood_2022_549, doj_safe_childhood_2022_568, doj_safe_childhood_2022_572, doj_safe_childhood_2022_593, doj_safe_childhood_2023_100, doj_safe_childhood_2023_268, doj_safe_childhood_2024_165, doj_safe_childhood_2024_310, doj_safe_childhood_2024_387, doj_safe_childhood_2024_454, doj_safe_childhood_2024_559, doj_safe_childhood_2024_620, doj_safe_childhood_2024_689, doj_safe_childhood_2025_239, doj_safe_childhood_2025_321, doj_safe_childhood_2025_532, doj_safe_childhood_2026_245, doj_safe_childhood_2026_265, doj_safe_childhood_2026_375, doj_safe_childhood_2026_507, doj_safe_childhood_2026_526, doj_safe_childhood_2026_793, doj_safe_childhood_2026_795, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, ice_2026_001, ice_2026_004, ice_2026_005, illinois_ag_2021_005, ncmec_2022_116, ncmec_2022_267, ncmec_2022_328, ncmec_2022_466, ncmec_2022_512, ncmec_2022_514, ncmec_2022_585, ncmec_2023_004, ncmec_2023_055, ncmec_2023_170, ncmec_2023_454, ncmec_2024_003, ncmec_2024_050, ncmec_2024_082, ncmec_2024_098, ncmec_2024_189, ncmec_2024_194, ncmec_2024_201, ncmec_2024_836, ncmec_2024_851, ncmec_2024_865, ncmec_2025_686, ncmec_2025_752, ncmec_2025_908, ncmec_2025_958, ncmec_2025_964, nm_ag_2024_004, pa_ag_2026_029, pa_ag_2026_030, scotland_police_2023_015, south_florida_icac_2023_009, south_florida_icac_2025_036, svicac_2022_015, svicac_2023_001, svicac_2023_006, tbi_icac_2022_008, usss_2017_006, usss_2018_008, ut_ag_2019_002, vt_ag_2021_001, vt_ag_2021_003, wy_dci_2023_005
+**Named only** (111 cases): brazil_pf_2026_100, brazil_pf_2026_108, doj_safe_childhood_2016_087, doj_safe_childhood_2017_098, doj_safe_childhood_2018_083, doj_safe_childhood_2018_110, doj_safe_childhood_2018_238, doj_safe_childhood_2019_049, doj_safe_childhood_2019_107, doj_safe_childhood_2019_235, doj_safe_childhood_2020_165, doj_safe_childhood_2020_169, doj_safe_childhood_2021_004, doj_safe_childhood_2021_018, doj_safe_childhood_2021_164, doj_safe_childhood_2021_188, doj_safe_childhood_2021_224, doj_safe_childhood_2022_079, doj_safe_childhood_2022_116, doj_safe_childhood_2022_222, doj_safe_childhood_2022_254, doj_safe_childhood_2022_303, doj_safe_childhood_2022_394, doj_safe_childhood_2022_403, doj_safe_childhood_2022_469, doj_safe_childhood_2022_475, doj_safe_childhood_2022_488, doj_safe_childhood_2022_511, doj_safe_childhood_2022_532, doj_safe_childhood_2022_534, doj_safe_childhood_2022_549, doj_safe_childhood_2022_568, doj_safe_childhood_2022_572, doj_safe_childhood_2022_593, doj_safe_childhood_2023_100, doj_safe_childhood_2023_268, doj_safe_childhood_2024_165, doj_safe_childhood_2024_310, doj_safe_childhood_2024_387, doj_safe_childhood_2024_454, doj_safe_childhood_2024_559, doj_safe_childhood_2024_620, doj_safe_childhood_2024_689, doj_safe_childhood_2025_239, doj_safe_childhood_2025_321, doj_safe_childhood_2025_532, doj_safe_childhood_2026_245, doj_safe_childhood_2026_265, doj_safe_childhood_2026_375, doj_safe_childhood_2026_507, doj_safe_childhood_2026_526, doj_safe_childhood_2026_793, doj_safe_childhood_2026_795, fairfax_pd_2026_001, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, ice_2026_001, ice_2026_004, ice_2026_005, ice_2026_008, illinois_ag_2021_005, la_ag_2026_045, ncmec_2022_116, ncmec_2022_267, ncmec_2022_328, ncmec_2022_466, ncmec_2022_512, ncmec_2022_514, ncmec_2022_585, ncmec_2023_004, ncmec_2023_055, ncmec_2023_170, ncmec_2023_454, ncmec_2024_003, ncmec_2024_050, ncmec_2024_082, ncmec_2024_098, ncmec_2024_189, ncmec_2024_194, ncmec_2024_201, ncmec_2024_836, ncmec_2024_851, ncmec_2024_865, ncmec_2025_686, ncmec_2025_752, ncmec_2025_908, ncmec_2025_958, ncmec_2025_964, nm_ag_2024_004, pa_ag_2026_029, pa_ag_2026_030, scotland_police_2023_015, south_florida_icac_2023_009, south_florida_icac_2025_036, svicac_2022_015, svicac_2023_001, svicac_2023_006, tbi_icac_2022_008, usss_2017_006, usss_2018_008, ut_ag_2019_002, vt_ag_2021_001, vt_ag_2021_003, wy_dci_2023_005
 
 **PSA exclusions** (1 cases):
 - `doj_safe_childhood_2023_148`: PSA-only — 'Instagram' appears only after PSA boundary. Sample: "Facebook, Instagram, Tik Tok, Snapc
 
-**DB gaps flagged** (22 cases):
+**DB gaps flagged** (23 cases):
 - `doj_safe_childhood_2026_016`: `Instagram` — "Follow us on X , Instagram , and YouTube"
 - `doj_safe_childhood_2026_095`: `Instagram` — "Follow us on X , Instagram , and YouTube"
 - `doj_safe_childhood_2026_690`: `Instagram` — "Follow us on Twitter , Instagram , and YouTube Or at"
@@ -2280,6 +2474,7 @@
 - `doj_safe_childhood_2026_696`: `Instagram` — "Follow us on X , Instagram , and YouTube"
 - `doj_safe_childhood_2026_698`: `Instagram` — "Follow us on X , Instagram , and YouTube"
 - `doj_safe_childhood_2026_700`: `Instagram` — "Follow us on Twitter , Instagram , and YouTube Or at"
+- `fairfax_pd_2021_001`: `Instagram` — "For ongoing updates, please read our blog and follow us on T"
 - `nj_ag_2016_013`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2016_018`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2016_020`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
@@ -2292,7 +2487,6 @@
 - `nj_ag_2018_013`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2018_018`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
 - `nj_ag_2018_024`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
-- `nj_ag_2018_025`: `Instagram` — "Follow the New Jersey Attorney General’s Office online at Tw"
 
 ---
 
@@ -2300,7 +2494,7 @@
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (80 cases):
+**Stated evidence** (81 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
 | doj_safe_childhood_2014_072 | used in offense (specific role unspecified) |  | used to access the files stored in his and other individu... |
@@ -2351,6 +2545,7 @@
 | doj_safe_childhood_2025_635 | distribution of CSAM | possession of child pornography that involved a mino... | and Exploited Children (NCMEC) referred a tip to law enfo... |
 | doj_safe_childhood_2025_636 | distribution of CSAM | possession and accessing with intent to view child p... | and Exploited Children (NCMEC) referred a tip to law enfo... |
 | doj_safe_childhood_2026_054 | distribution of CSAM | possession of child pornography | the owner of a Dropbox account uploading child sexual abu... |
+| fairfax_pd_2021_001 | distribution of CSAM | Possessing Child Sexual Abuse Material Publication d... | Exploited Children (NCMEC) was notified of a potentially ... |
 | ncmec_2022_004 | distribution of CSAM | possessing, dealing in child DONALD W | Dropbox account that was publicly shared, according to co... |
 | ncmec_2022_049 | platform-reported CSAM (distribution inferred) |  | investigating a Cybertip which reported a Dropbox contain... |
 | ncmec_2022_087 | used in offense (specific role unspecified) | having obscene material [PERSON], The Decatur Daily,... | Dropbox provided the IP address used to open the |
@@ -2384,7 +2579,7 @@
 | south_florida_icac_2023_009 | distribution of CSAM | eight counts of possession of child pornography and ... | Dropbox and Mega accounts he used to distribute the porno... |
 | usss_2019_004 | platform-reported CSAM (distribution inferred) |  | After Dropbox reported |
 
-**Inferred evidence** (14 cases):
+**Inferred evidence** (15 cases):
 | case_id | platform_role | harm | quote | reasoning |
 |---|---|---|---|---|
 | doj_safe_childhood_2016_224 | used in offense (specific role unspecified) |  | Security Investigations (HSI) that on April 26, 2013... | Dropbox and offense language co-occur in the same sentence without instrument... |
@@ -2397,6 +2592,7 @@
 | doj_safe_childhood_2022_255 | platform-reported CSAM (distribution infer... |  | cybertip from the National Center for Missing and Ex... | Dropbox and offense language co-occur in the same sentence without instrument... |
 | doj_safe_childhood_2022_605 | used in offense (specific role unspecified) | two counts of possessing of child pornography b... | A forensic investigation found [PERSON]’s Dropbox co... | Dropbox and offense language co-occur in the same sentence without instrument... |
 | doj_safe_childhood_2025_414 | distribution of CSAM |  | victim was uploaded from [PERSON]’s residential Inte... | Dropbox and offense language co-occur in the same sentence without instrument... |
+| la_ag_2026_047 | platform-reported CSAM (distribution infer... |  | Agents received a Cybertip from the National Center ... | Dropbox and offense language co-occur in the same sentence without instrument... |
 | ncmec_2022_263 | contact and communication with victim | Possession of Child November 8, 2022 - by MyChe... | social media platforms Tumblr, Dropbox, and Snapchat. | Dropbox and offense language co-occur in the same sentence without instrument... |
 | ncmec_2022_572 | contact and communication with victim | Distributing Child Porn Lives Half Of A Mile Fr... | Snapchat and Dropbox. | Dropbox and offense language co-occur in the same sentence without instrument... |
 | ncmec_2024_845 | used in offense (specific role unspecified) |  | Against Children Task Force accusing him of having c... | Dropbox and offense language co-occur in the same sentence without instrument... |
@@ -2507,7 +2703,91 @@
 | ncmec_2025_155 | contact and communication with victim |  | Through the investigation, deputies uncovered that o... | Discord and offense language co-occur in the same sentence without instrument... |
 | ncmec_2025_735 | contact and communication with victim | felony counts of buying/possessing/procuring ch... | Missing and Exploited Children that included several... | Discord and offense language co-occur in the same sentence without instrument... |
 
-**Named only** (69 cases): doj_safe_childhood_2019_235, doj_safe_childhood_2021_018, doj_safe_childhood_2021_203, doj_safe_childhood_2022_401, doj_safe_childhood_2022_694, doj_safe_childhood_2023_025, doj_safe_childhood_2024_275, doj_safe_childhood_2024_509, doj_safe_childhood_2024_615, doj_safe_childhood_2025_006, doj_safe_childhood_2025_018, doj_safe_childhood_2025_113, doj_safe_childhood_2025_282, doj_safe_childhood_2025_392, doj_safe_childhood_2025_396, doj_safe_childhood_2025_532, doj_safe_childhood_2025_556, doj_safe_childhood_2026_082, doj_safe_childhood_2026_449, doj_safe_childhood_2026_531, doj_safe_childhood_2026_795, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, idaho_icac_2025_026, nca_2026_008, ncmec_2022_023, ncmec_2022_218, ncmec_2022_355, ncmec_2022_585, ncmec_2023_043, ncmec_2023_318, ncmec_2023_333, ncmec_2023_365, ncmec_2023_484, ncmec_2024_003, ncmec_2024_1004, ncmec_2024_1159, ncmec_2024_1173, ncmec_2024_189, ncmec_2024_292, ncmec_2024_306, ncmec_2024_404, ncmec_2024_592, ncmec_2024_731, ncmec_2024_912, ncmec_2024_924, ncmec_2025_234, ncmec_2025_315, ncmec_2025_705, ncmec_2025_988, nj_ag_2018_001, nj_ag_2019_002, nj_ag_2020_001, nj_ag_2021_002, nm_ag_2025_003, svicac_2022_013, svicac_2023_001, tbi_icac_2024_020, vt_ag_2021_008, vt_ag_2022_006, vt_ag_2024_021, vt_ag_2024_033
+**Named only** (71 cases): doj_safe_childhood_2019_235, doj_safe_childhood_2021_018, doj_safe_childhood_2021_203, doj_safe_childhood_2022_401, doj_safe_childhood_2022_694, doj_safe_childhood_2023_025, doj_safe_childhood_2024_275, doj_safe_childhood_2024_509, doj_safe_childhood_2024_615, doj_safe_childhood_2025_006, doj_safe_childhood_2025_018, doj_safe_childhood_2025_113, doj_safe_childhood_2025_282, doj_safe_childhood_2025_392, doj_safe_childhood_2025_396, doj_safe_childhood_2025_532, doj_safe_childhood_2025_556, doj_safe_childhood_2026_082, doj_safe_childhood_2026_449, doj_safe_childhood_2026_531, doj_safe_childhood_2026_795, fl_ag_2025_003, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, idaho_icac_2025_026, la_ag_2026_045, nca_2026_008, ncmec_2022_023, ncmec_2022_218, ncmec_2022_355, ncmec_2022_585, ncmec_2023_043, ncmec_2023_318, ncmec_2023_333, ncmec_2023_365, ncmec_2023_484, ncmec_2024_003, ncmec_2024_1004, ncmec_2024_1159, ncmec_2024_1173, ncmec_2024_189, ncmec_2024_292, ncmec_2024_306, ncmec_2024_404, ncmec_2024_592, ncmec_2024_731, ncmec_2024_912, ncmec_2024_924, ncmec_2025_234, ncmec_2025_315, ncmec_2025_705, ncmec_2025_988, nj_ag_2018_001, nj_ag_2019_002, nj_ag_2020_001, nj_ag_2021_002, nm_ag_2025_003, svicac_2022_013, svicac_2023_001, tbi_icac_2024_020, vt_ag_2021_008, vt_ag_2022_006, vt_ag_2024_021, vt_ag_2024_033
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Gen AI (AIService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (52 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| arkansas_dps_2025_006 | CSAM production |  | illegal CSAM but also disturbing evidence of AI-generated... |
+| doj_ai_csam_2023_001 | CSAM production |  | Sexual Exploitation of A Minor And Using Artificial Intel... |
+| doj_ai_csam_2024_002 | CSAM production | three counts of production of child sexual abuse mat... | child sexual abuse material, and 8,500 AI-generated image... |
+| doj_ai_csam_2024_004 | distribution of CSAM | all four counts alleged in the indictment, he faces ... | will not hesitate to hold accountable those who possess, ... |
+| doj_ai_csam_2025_002 | CSAM production |  | Sex Offender Sentenced To 20 Years For Possession Of Ai-G... |
+| doj_ai_csam_2025_003 | used in offense (specific role unspecified) |  | Topeka Man Sentenced to 25 Years for Artificial Intellige... |
+| doj_ai_csam_2025_004 | CSAM production |  | CSAM and approximately 8,500 artificial intelligence-gene... |
+| doj_ai_csam_2025_005 | CSAM production | possession and access with intent to view child porn... | guilty to possessing AI-generated images of minors engage... |
+| doj_ai_csam_2026_002 | CSAM production | Multiple Child Exploitation Offenses Involving Surre... | AI-Generated Child Sexual Abuse Material with Images of M... |
+| doj_ai_csam_2026_004 | CSAM production |  | Missouri Man Who Possessed AI-Generated Child Sexual Abuse |
+| doj_ai_csam_2026_005 | used in offense (specific role unspecified) |  | Bowling Green, KY – A Bowling Green man was sentenced on ... |
+| doj_ai_csam_2026_006 | CSAM production |  | [PERSON] also posted online AI-generated obscenities he c... |
+| doj_ai_csam_2026_007 | distribution of CSAM | distributing obscene AI-generated images depicting m... | TOPEKA, KAN – A Kansas man pleaded guilty to distributing... |
+| doj_ai_csam_2026_008 | distribution of CSAM | one count of receipt of child pornography | “Possessing and exchanging CSAM, including AI-generated i... |
+| doj_ai_csam_2026_009 | CSAM production |  | [PERSON] also posted online AI-generated obscenities he c... |
+| doj_ai_csam_2026_010 | CSAM production | possession of child pornography in a 2010 case | media accounts that he used to promote AI-generated child... |
+| doj_ai_csam_2026_011 | distribution of CSAM |  | captured in traditional imagery or generated with emergin... |
+| doj_ai_csam_2026_012 | CSAM production | possession and access with intent to view child porn... | [PERSON] Sentenced To 6 ½ Years For Possessing AI-Generated |
+| doj_ai_csam_2026_013 | CSAM production |  | Possessing Child Sexual Abuse Material And AI-Generated C... |
+| doj_ceos_2025_002 | contact and communication with victim | Child Pornography Offenses Publication date: 2025-05... | He also allegedly used artificial intelligence chatbots t... |
+| doj_safe_childhood_2024_172 | CSAM production |  | artificial intelligence (“AI”) -created child sexual abus... |
+| doj_safe_childhood_2024_632 | CSAM production | Child Exploitation Offenses Publication date: 2024-0... | depicting the sexual exploitation of prepubescent childre... |
+| doj_safe_childhood_2025_023 | CSAM production |  | artificial intelligence (AI) morphed child pornography im... |
+| doj_safe_childhood_2025_218 | distribution of CSAM |  | image being uploaded to an artificial intelligence (AI) i... |
+| doj_safe_childhood_2026_162 | CSAM production |  | and used Artificial Intelligence (AI) to produce obscene ... |
+| doj_safe_childhood_2026_165 | distribution of CSAM |  | “Possessing and exchanging CSAM, including AI-generated i... |
+| doj_safe_childhood_2026_264 | CSAM production | all four charges on Aug | over 680 videos of CSAM, and an additional 1,000 computer... |
+| doj_safe_childhood_2026_419 | CSAM production |  | AI-generated pornography depicting nude children touching... |
+| doj_safe_childhood_2026_533 | CSAM production | one count of receipt of child sexual abuse material ... | In mid-October 2025, [PERSON] sent apparently AI-generate... |
+| doj_safe_childhood_2026_812 | CSAM production |  | as well as computer and AI-generated CSAM images. |
+| europol_2025_001 | CSAM production |  | 25 arrested in global hit against AI-generated child sexu... |
+| europol_2025_004 | CSAM production |  | AI-generated CSAM has become one of the main ways offende... |
+| fl_ag_2026_002 | CSAM production |  | possessing AI-generated CSAM, and one count of possessing... |
+| idaho_icac_2024_026 | CSAM production | Obscene Visual Representation of the Sexual Abuse of... | “This case involves thousands of AI-generated images of c... |
+| idaho_icac_2024_032 | CSAM production |  | exploitation material and 2 counts of possession of gener... |
+| idaho_icac_2026_001 | CSAM production | two (2) counts of Sexual Exploitation of a Child by ... | Material (Child Pornography) and one (1) count of Possess... |
+| idaho_icac_2026_012 | CSAM production | 6 counts of possession of child sexual exploitation ... | generative artificial intelligence child exploitation mat... |
+| lapd_2025_002 | CSAM production |  | [PERSON] created artificial intelligence-generated Child ... |
+| mt_doj_2025_001 | CSAM production |  | social media account and used AI to create manipulated co... |
+| ncmec_2024_1036 | CSAM production | six counts of Possessing Child Pornography where eac... | computer-generated child pornography, including those ima... |
+| ncmec_2024_1197 | CSAM production | CHILD PORNOGRAPHY POSSESSION Stevens Point Journal h... | They also found hundreds of AI-generated images that depi... |
+| ncmec_2024_172 | CSAM production |  | Law enforcement in Florida says a man used artificial int... |
+| ncmec_2025_052 | CSAM production |  | child pornography and AI-generated images showing CSAM an... |
+| ncmec_2025_1026 | distribution of CSAM |  | included distribution of a new child pornography image an... |
+| ncmec_2025_179 | CSAM production |  | FLORIDA MAN ACCUSED OF USING ARTIFICIAL INTELLIGENCE TO C... |
+| ncmec_2025_201 | CSAM production | possessing multiple images of ai-generated child por... | — A Stuart man has been arrested for possessing multiple ... |
+| ncmec_2025_316 | CSAM production | child molesting was recently arrested after he repor... | recently arrested after he reportedly made child pornogra... |
+| ncmec_2025_860 | CSAM production | 8 COUNTS OF AGGRAVATED SEXUAL EXPLOITATION OF A Blou... | In May, Tennessee Governor [PERSON] signed a law criminal... |
+| qps_2026_002 | CSAM production |  | Detective Senior Sergeant [PERSON] said the misuse of art... |
+| scag_icac_2025_019 | CSAM production | two counts of possession of a visual depiction or re... | I nvestigators state [PERSON] possessed files of artifici... |
+| scag_icac_2026_013 | CSAM production | five counts of sexual exploitation of a minor, third... | possessed files of artificial intelligence-generated chil... |
+| scag_icac_2026_069 | CSAM production | one count of sexual exploitation of a minor, third d... | and possessed files of artificial intelligence-generated ... |
+
+**Inferred evidence** (10 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| idaho_icac_2024_028 | CSAM production | 7 counts of sexual exploitation of a child by p... | under Idaho’s new law that targets AI-generated, ani... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| idaho_icac_2025_012 | CSAM production |  | Abuse of Children—a new law targeting images of chil... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| ncmec_2024_199 | CSAM production |  | PORT ORANGE MAN ARRESTED AFTER POSSIBLE AI-GENERATED... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| ncmec_2024_423 | platform-reported CSAM (distribution infer... | the following: Child Exploitation, a Level 5 Fe... | of the files are reported to be Artificial Intellige... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| ncmec_2025_283 | CSAM production |  | internet or advanced through new threats like AI-gen... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| ncmec_2025_284 | CSAM production |  | internet or advanced through new threats like AI-gen... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| pa_ag_2026_003 | grooming / soliciting minor | 33 felony counts of possession of child sexual ... | use of artificial intelligence technology to create ... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| pa_ag_2026_006 | grooming / soliciting minor | possessing nearly 100 files, including artifici... | artificial intelligence technology to create materia... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| scag_icac_2026_028 | CSAM production | three counts of possession of a visual depictio... | Berkeley County man arrested on Artificial Intellige... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+| tbi_icac_2024_004 | used in offense (specific role unspecified) | various internet crimes against children | This operation included an instance involving artifi... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
+
+**Named only** (41 cases): brazil_pf_2026_021, doj_ai_csam_2024_001, doj_ai_csam_2025_001, doj_ai_csam_2026_001, doj_ai_csam_2026_003, doj_safe_childhood_2025_635, doj_safe_childhood_2026_041, doj_safe_childhood_2026_055, doj_safe_childhood_2026_104, doj_safe_childhood_2026_171, doj_safe_childhood_2026_198, doj_safe_childhood_2026_207, doj_safe_childhood_2026_466, doj_safe_childhood_2026_477, doj_safe_childhood_2026_607, doj_safe_childhood_2026_624, doj_safe_childhood_2026_655, europol_2026_003, nashville_pd_2026_001, nashville_pd_2026_002, ncmec_2024_1030, ncmec_2024_1159, ncmec_2024_240, ncmec_2024_258, ncmec_2024_404, ncmec_2024_430, ncmec_2024_640, ncmec_2025_074, ncmec_2025_322, ncmec_2025_540, ncmec_2025_760, ncmec_2025_931, nm_ag_2026_002, pa_ag_2025_012, pa_ag_2026_011, pa_ag_2026_012, pa_ag_2026_014, pa_ag_2026_024, sd_ag_2026_002, south_florida_icac_2024_023, wy_dci_2026_005
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -2601,85 +2881,6 @@
 **DB gaps flagged** (2 cases):
 - `ncmec_2022_002`: `Telegram` — "https://www.superiortelegram.com/news/local/cyber-tip-leads-"
 - `ncmec_2023_605`: `Telegram` — "https://www.rockymounttelegram.com/news/crime/convicted-sex-"
-
----
-
-## Gen AI (AIService)
-
-**Affordance / Surface / Harm:** *(blank — manual)*
-
-**Stated evidence** (47 cases):
-| case_id | platform_role | harm | quote |
-|---|---|---|---|
-| arkansas_dps_2025_006 | CSAM production |  | illegal CSAM but also disturbing evidence of AI-generated... |
-| doj_ai_csam_2023_001 | CSAM production |  | Sexual Exploitation of A Minor And Using Artificial Intel... |
-| doj_ai_csam_2024_002 | CSAM production | three counts of production of child sexual abuse mat... | child sexual abuse material, and 8,500 AI-generated image... |
-| doj_ai_csam_2024_004 | distribution of CSAM | all four counts alleged in the indictment, he faces ... | will not hesitate to hold accountable those who possess, ... |
-| doj_ai_csam_2025_002 | CSAM production |  | Sex Offender Sentenced To 20 Years For Possession Of Ai-G... |
-| doj_ai_csam_2025_003 | used in offense (specific role unspecified) |  | Topeka Man Sentenced to 25 Years for Artificial Intellige... |
-| doj_ai_csam_2025_004 | CSAM production |  | CSAM and approximately 8,500 artificial intelligence-gene... |
-| doj_ai_csam_2025_005 | CSAM production | possession and access with intent to view child porn... | guilty to possessing AI-generated images of minors engage... |
-| doj_ai_csam_2026_002 | CSAM production | Multiple Child Exploitation Offenses Involving Surre... | AI-Generated Child Sexual Abuse Material with Images of M... |
-| doj_ai_csam_2026_004 | CSAM production |  | Missouri Man Who Possessed AI-Generated Child Sexual Abuse |
-| doj_ai_csam_2026_005 | used in offense (specific role unspecified) |  | Bowling Green, KY – A Bowling Green man was sentenced on ... |
-| doj_ai_csam_2026_006 | CSAM production |  | [PERSON] also posted online AI-generated obscenities he c... |
-| doj_ai_csam_2026_007 | distribution of CSAM | distributing obscene AI-generated images depicting m... | TOPEKA, KAN – A Kansas man pleaded guilty to distributing... |
-| doj_ai_csam_2026_008 | distribution of CSAM | one count of receipt of child pornography | “Possessing and exchanging CSAM, including AI-generated i... |
-| doj_ai_csam_2026_009 | CSAM production |  | [PERSON] also posted online AI-generated obscenities he c... |
-| doj_ai_csam_2026_010 | CSAM production | possession of child pornography in a 2010 case | media accounts that he used to promote AI-generated child... |
-| doj_ai_csam_2026_011 | distribution of CSAM |  | captured in traditional imagery or generated with emergin... |
-| doj_ai_csam_2026_012 | CSAM production | possession and access with intent to view child porn... | [PERSON] Sentenced To 6 ½ Years For Possessing AI-Generated |
-| doj_ai_csam_2026_013 | CSAM production |  | Possessing Child Sexual Abuse Material And AI-Generated C... |
-| doj_ceos_2025_002 | contact and communication with victim | Child Pornography Offenses Publication date: 2025-05... | He also allegedly used artificial intelligence chatbots t... |
-| doj_safe_childhood_2024_172 | CSAM production |  | artificial intelligence (“AI”) -created child sexual abus... |
-| doj_safe_childhood_2024_632 | CSAM production | Child Exploitation Offenses Publication date: 2024-0... | depicting the sexual exploitation of prepubescent childre... |
-| doj_safe_childhood_2026_162 | CSAM production |  | and used Artificial Intelligence (AI) to produce obscene ... |
-| doj_safe_childhood_2026_165 | distribution of CSAM |  | “Possessing and exchanging CSAM, including AI-generated i... |
-| doj_safe_childhood_2026_264 | CSAM production | all four charges on Aug | over 680 videos of CSAM, and an additional 1,000 computer... |
-| doj_safe_childhood_2026_419 | CSAM production |  | AI-generated pornography depicting nude children touching... |
-| doj_safe_childhood_2026_533 | CSAM production | one count of receipt of child sexual abuse material ... | In mid-October 2025, [PERSON] sent apparently AI-generate... |
-| doj_safe_childhood_2026_812 | CSAM production |  | as well as computer and AI-generated CSAM images. |
-| europol_2025_001 | CSAM production |  | 25 arrested in global hit against AI-generated child sexu... |
-| europol_2025_004 | CSAM production |  | AI-generated CSAM has become one of the main ways offende... |
-| idaho_icac_2024_026 | CSAM production | Obscene Visual Representation of the Sexual Abuse of... | “This case involves thousands of AI-generated images of c... |
-| idaho_icac_2024_032 | CSAM production |  | exploitation material and 2 counts of possession of gener... |
-| idaho_icac_2026_001 | CSAM production | two (2) counts of Sexual Exploitation of a Child by ... | Material (Child Pornography) and one (1) count of Possess... |
-| idaho_icac_2026_012 | CSAM production | 6 counts of possession of child sexual exploitation ... | generative artificial intelligence child exploitation mat... |
-| lapd_2025_002 | CSAM production |  | [PERSON] created artificial intelligence-generated Child ... |
-| mt_doj_2025_001 | CSAM production |  | social media account and used AI to create manipulated co... |
-| ncmec_2024_1036 | CSAM production | six counts of Possessing Child Pornography where eac... | computer-generated child pornography, including those ima... |
-| ncmec_2024_1197 | CSAM production | CHILD PORNOGRAPHY POSSESSION Stevens Point Journal h... | They also found hundreds of AI-generated images that depi... |
-| ncmec_2024_172 | CSAM production |  | Law enforcement in Florida says a man used artificial int... |
-| ncmec_2025_052 | CSAM production |  | child pornography and AI-generated images showing CSAM an... |
-| ncmec_2025_179 | CSAM production |  | FLORIDA MAN ACCUSED OF USING ARTIFICIAL INTELLIGENCE TO C... |
-| ncmec_2025_201 | CSAM production | possessing multiple images of ai-generated child por... | — A Stuart man has been arrested for possessing multiple ... |
-| ncmec_2025_316 | CSAM production | child molesting was recently arrested after he repor... | recently arrested after he reportedly made child pornogra... |
-| ncmec_2025_860 | CSAM production | 8 COUNTS OF AGGRAVATED SEXUAL EXPLOITATION OF A Blou... | In May, Tennessee Governor [PERSON] signed a law criminal... |
-| qps_2026_002 | CSAM production |  | Detective Senior Sergeant [PERSON] said the misuse of art... |
-| scag_icac_2025_019 | CSAM production | two counts of possession of a visual depiction or re... | I nvestigators state [PERSON] possessed files of artifici... |
-| scag_icac_2026_013 | CSAM production | five counts of sexual exploitation of a minor, third... | possessed files of artificial intelligence-generated chil... |
-
-**Inferred evidence** (10 cases):
-| case_id | platform_role | harm | quote | reasoning |
-|---|---|---|---|---|
-| idaho_icac_2024_028 | CSAM production | 7 counts of sexual exploitation of a child by p... | under Idaho’s new law that targets AI-generated, ani... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| idaho_icac_2025_012 | CSAM production |  | Abuse of Children—a new law targeting images of chil... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| ncmec_2024_199 | CSAM production |  | PORT ORANGE MAN ARRESTED AFTER POSSIBLE AI-GENERATED... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| ncmec_2024_423 | platform-reported CSAM (distribution infer... | the following: Child Exploitation, a Level 5 Fe... | of the files are reported to be Artificial Intellige... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| ncmec_2025_283 | CSAM production |  | internet or advanced through new threats like AI-gen... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| ncmec_2025_284 | CSAM production |  | internet or advanced through new threats like AI-gen... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| pa_ag_2026_003 | grooming / soliciting minor | 33 felony counts of possession of child sexual ... | use of artificial intelligence technology to create ... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| pa_ag_2026_006 | grooming / soliciting minor | possessing nearly 100 files, including artifici... | artificial intelligence technology to create materia... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| scag_icac_2026_028 | CSAM production | three counts of possession of a visual depictio... | Berkeley County man arrested on Artificial Intellige... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-| tbi_icac_2024_004 | used in offense (specific role unspecified) | various internet crimes against children | This operation included an instance involving artifi... | Gen AI and offense language co-occur in the same sentence without instrumenta... |
-
-**Named only** (36 cases): brazil_pf_2026_021, doj_ai_csam_2024_001, doj_ai_csam_2026_001, doj_ai_csam_2026_003, doj_safe_childhood_2025_635, doj_safe_childhood_2026_041, doj_safe_childhood_2026_055, doj_safe_childhood_2026_104, doj_safe_childhood_2026_198, doj_safe_childhood_2026_207, doj_safe_childhood_2026_607, doj_safe_childhood_2026_655, europol_2026_003, nashville_pd_2026_001, nashville_pd_2026_002, ncmec_2024_1030, ncmec_2024_1159, ncmec_2024_240, ncmec_2024_258, ncmec_2024_404, ncmec_2024_430, ncmec_2024_640, ncmec_2025_074, ncmec_2025_322, ncmec_2025_540, ncmec_2025_760, ncmec_2025_931, nm_ag_2026_002, pa_ag_2025_012, pa_ag_2026_011, pa_ag_2026_012, pa_ag_2026_014, pa_ag_2026_024, sd_ag_2026_002, south_florida_icac_2024_023, wy_dci_2026_005
-
-**PSA exclusions** (0 cases):
-*(none)*
-
-**DB gaps flagged** (0 cases):
-*(none)*
 
 ---
 
@@ -2824,11 +3025,85 @@
 
 ---
 
+## LimeWire (P2PService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (44 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_archives_2004_141 | distribution of CSAM |  | images available for download via the Limewire file-shari... |
+| doj_archives_2005_133 | distribution of CSAM | Child Pornography Related Offenses Publication date:... | on a peer to peer file sharing network called “limewire.c... |
+| doj_archives_2006_105 | distribution of CSAM |  | peer-to-peer file sharing software called Limewire, acces... |
+| doj_archives_2006_284 | distribution of CSAM |  | available for sharing over the internet on a peer to peer... |
+| doj_archives_2007_201 | distribution of CSAM | Distributing Child Pornography Publication date: 200... | downloaded approximately 70 images depicting child pornog... |
+| doj_archives_2007_359 | distribution of CSAM |  | other persons' computers, and allowed other persons to se... |
+| doj_archives_2007_472 | distribution of CSAM |  | computers, and allowed other persons to search his Limewi... |
+| doj_archives_2007_501 | distribution of CSAM | RECEIVING, POSSESSING, AND DISTRIBUTING CHILD PORNOG... | images were located in the “share” folder of [PERSON] com... |
+| doj_archives_2007_502 | distribution of CSAM |  | used to download a number of images containing child porn... |
+| doj_archives_2008_084 | distribution of CSAM | a criminal complaint filed in United States District... | images were located in the “share” folder of [PERSON]’s c... |
+| doj_archives_2008_116 | distribution of CSAM |  | [PERSON] used “Limewire,” a type of peer-to-peer software... |
+| doj_archives_2008_316 | distribution of CSAM |  | peer-to-peer Limewire file sharing program, conducted a k... |
+| doj_archives_2008_461 | used in offense (specific role unspecified) |  | search for images of child pornography through the peer-t... |
+| doj_archives_2008_478 | distribution of CSAM | the offense on May 28, According to documents filed ... | peer-to-peer Limewire file sharing program, conducted a k... |
+| doj_archives_2008_506 | distribution of CSAM |  | The Limewire application allows users to share and trade ... |
+| doj_archives_2008_570 | distribution of CSAM |  | his computer using the file-sharing program “Limewire.” O... |
+| doj_archives_2008_592 | distribution of CSAM |  | possession of child pornography using his computer and “L... |
+| doj_archives_2008_647 | distribution of CSAM |  | were observed on his Limewire shared file folder. |
+| doj_archives_2008_654 | distribution of CSAM |  | peer-to-peer file-sharing program Limewire to exchange im... |
+| doj_archives_2009_032 | distribution of CSAM | possessing child pornography in July 2008 while he w... | explicit conduct from the Internet using the LimeWire pee... |
+| doj_archives_2009_093 | distribution of CSAM |  | distribute and possess images of child pornography on his... |
+| doj_archives_2009_257 | distribution of CSAM |  | known and suspected child pornography available through u... |
+| doj_archives_2009_304 | distribution of CSAM | distribution of child pornography on July 30, 2008, ... | peer-to-peer internet file sharing software "Limewire" an... |
+| doj_archives_2009_355 | distribution of CSAM |  | LimeWire peer-to-peer file sharing software to download c... |
+| doj_archives_2009_373 | distribution of CSAM | the felony of knowing receipt of child pornography, ... | result of his Limewire activity which involved sharing im... |
+| doj_archives_2009_445 | distribution of CSAM |  | [PERSON] admitted that he utilized Limewire, a file shari... |
+| doj_archives_2009_464 | distribution of CSAM | a crime is merely an accusation and the defendant is... | Police to downloading child pornography from the internet... |
+| doj_archives_2009_535 | distribution of CSAM |  | individuals distributing and receiving child pornography ... |
+| doj_archives_2009_627 | distribution of CSAM |  | file sharing software Limewire. |
+| doj_archives_2009_639 | distribution of CSAM |  | The complaint alleges that [PERSON] set-up Limewire, a fi... |
+| doj_archives_2010_006 | distribution of CSAM |  | downloading child pornography through Limewire, a file sh... |
+| doj_archives_2010_212 | distribution of CSAM |  | [PERSON] told the federal agents that he used the peer-to... |
+| doj_archives_2010_218 | distribution of CSAM |  | using the Limewire file-sharing program. |
+| doj_archives_2010_380 | distribution of CSAM |  | engaging in sexual activity using the Limewire file shari... |
+| doj_archives_2010_713 | distribution of CSAM | a crime is merely an accusation and the defendant is... | the case, stated that [PERSON] used Limewire peer to peer... |
+| doj_archives_2010_770 | distribution of CSAM |  | investigation into the distribution of child pornography ... |
+| doj_archives_2010_898 | distribution of CSAM |  | During the 1½ days of trial, the government presented evi... |
+| doj_archives_2010_910 | distribution of CSAM | POSSESSING AND DISTRIBUTING CHILD PORNOGRAPHY PROVID... | 2006, [PERSON] distributed three child pornographic image... |
+| doj_archives_2010_983 | distribution of CSAM |  | of files through Limewire, a type of file-sharing softwar... |
+| doj_ceos_2009_018 | distribution of CSAM |  | established that [PERSON] was using Limewire, a file shar... |
+| doj_ceos_2010_004 | distribution of CSAM |  | Limewire, which allows users to exchange image and video ... |
+| doj_safe_childhood_2013_195 | distribution of CSAM |  | He used the internet file sharing program Limewire to dow... |
+| doj_safe_childhood_2013_200 | distribution of CSAM |  | He used the internet file sharing program Limewire to dow... |
+| doj_safe_childhood_2014_259 | distribution of CSAM | the charge in January 2014 | images of children using Limewire peer-to-peer file shari... |
+
+**Inferred evidence** (8 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_archives_2008_253 | used in offense (specific role unspecified) | distributing child pornography in federal court... | [PERSON] admitted to using Limewire peer-to-peer sof... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2008_405 | used in offense (specific role unspecified) |  | used the peer-to-peer program Limewire to search for... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2008_456 | used in offense (specific role unspecified) |  | questioned about the material on his computer, he ad... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2008_535 | used in offense (specific role unspecified) |  | that he used the peer-to-peer program Limewire to se... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2008_598 | used in offense (specific role unspecified) |  | that he had used the peer-to-peer program Limewire t... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2009_522 | used in offense (specific role unspecified) |  | interviewed during the execution of the warrant and ... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2009_600 | used in offense (specific role unspecified) | FEDERAL CHILD Publication date: 2009-11-25 Unit... | working with the Connecticut Computer Crimes Task Fo... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2010_068 | used in offense (specific role unspecified) |  | the New Jersey State Police conducted an online unde... | LimeWire and offense language co-occur in the same sentence without instrumen... |
+
+**Named only** (29 cases): doj_archives_2007_357, doj_archives_2007_466, doj_archives_2008_045, doj_archives_2008_059, doj_archives_2008_169, doj_archives_2008_385, doj_archives_2008_640, doj_archives_2009_007, doj_archives_2009_017, doj_archives_2009_258, doj_archives_2009_350, doj_archives_2009_384, doj_archives_2009_521, doj_archives_2009_626, doj_archives_2010_1045, doj_archives_2010_1057, doj_archives_2010_110, doj_archives_2010_505, doj_archives_2010_535, doj_archives_2010_605, doj_archives_2010_612, doj_archives_2010_680, doj_archives_2010_690, doj_archives_2010_708, doj_archives_2010_725, doj_archives_2010_954, doj_safe_childhood_2014_090, doj_safe_childhood_2022_350, doj_safe_childhood_2025_322
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
 ## BitTorrent (P2PService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (42 cases):
+**Stated evidence** (43 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
 | doj_ceos_2025_016 | distribution of CSAM |  | Child Sexual Abuse Material from the BitTorrent File-Shar... |
@@ -2872,6 +3147,7 @@
 | doj_safe_childhood_2026_673 | distribution of CSAM | receiving CSAM | of the cellphone revealed that the phone contained the Bi... |
 | doj_safe_childhood_2026_679 | distribution of CSAM |  | on the BitTorrent peer-to-peer network for offenders shar... |
 | ncmec_2024_861 | distribution of CSAM |  | Authorities said [PERSON] exchanged the files through Bit... |
+| nm_ag_2024_005 | distribution of CSAM | possession and distribution of Child Sexual Abuse Ma... | a 36-year-old who was sharing Torrents containing Child S... |
 | ocpo_2023_002 | distribution of CSAM | Distribution of Child Pornography, Possession of Chi... | images of child pornography to the internet using bittorr... |
 
 **Inferred evidence** (9 cases):
@@ -2888,6 +3164,73 @@
 | idaho_icac_2024_022 | used in offense (specific role unspecified) |  | According to testimony at the sentencing hearing, th... | BitTorrent and offense language co-occur in the same sentence without instrum... |
 
 **Named only** (11 cases): doj_safe_childhood_2015_046, doj_safe_childhood_2021_063, doj_safe_childhood_2023_126, doj_safe_childhood_2024_506, doj_safe_childhood_2025_213, doj_safe_childhood_2025_476, doj_safe_childhood_2026_729, doj_safe_childhood_2026_755, ncmec_2023_132, usss_2022_003, vt_ag_2020_006
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Webcam platform (VideoStreamingPlatform)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (38 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_archives_2005_146 | used in offense (specific role unspecified) | the charge of transmitting images of child pornograp... | [PERSON] also sent a "webcam" |
+| doj_archives_2006_092 | distribution of CSAM |  | enticed a female minor to engage in sexually explicit con... |
+| doj_archives_2006_336 | CSAM production |  | 12/14/2006 [PERSON] Pleads Guilty to Producing Child Porn... |
+| doj_archives_2007_027 | used in offense (specific role unspecified) | a single-count indictment on Dec | a collector.” He gave agents detailed information about t... |
+| doj_archives_2007_252 | distribution of CSAM |  | to view and record the webcam videos, which did not alert... |
+| doj_archives_2007_520 | contact and communication with victim |  | [PERSON] stated that he had used a webcam on occasion whe... |
+| doj_archives_2007_521 | contact and communication with victim |  | [PERSON] stated that he had used a webcam on occasion whe... |
+| doj_archives_2008_148 | CSAM production |  | to this person to purchase a webcam for the production of... |
+| doj_archives_2008_539 | contact and communication with victim |  | webcam, minors he chatted with online and convinced them ... |
+| doj_archives_2008_634 | used in offense (specific role unspecified) |  | actuality the undercover agent) was under the age of eigh... |
+| doj_archives_2009_156 | distribution of CSAM | PRODUCTION AND POSSESSION OF CHILD PORNOGRAPHY CRIME... | [PERSON] and FMV exchanged webcam images of a sexual nature. |
+| doj_archives_2009_184 | used in offense (specific role unspecified) | distributing child pornography | webcam and sent several images of child pornography (incl... |
+| doj_archives_2010_091 | distribution of CSAM | two offenses relating to the sexual exploitation of ... | encouraged his “friends” to make videos of boys engaged i... |
+| doj_archives_2010_1002 | contact and communication with victim |  | with a person he believed to be a 14-year-old girl, and t... |
+| doj_archives_2010_329 | used in offense (specific role unspecified) |  | for the purpose of a live webcam session that he transmit... |
+| doj_archives_2010_812 | CSAM production | federal child pornography charges, U | [PERSON] child pornography and he transmitted webcam live... |
+| doj_ceos_2012_002 | CSAM production |  | produced more images and/or webcam videos for him, he wou... |
+| doj_ceos_2013_012 | CSAM production |  | of producing a visual depiction of such conduct, includin... |
+| doj_ceos_2013_155 | contact and communication with victim |  | The defendant and the UCO discussed via chat that the UCO... |
+| doj_safe_childhood_2013_028 | contact and communication with victim |  | While posing as a minor girl, the defendant used a chat/w... |
+| doj_safe_childhood_2014_035 | contact and communication with victim |  | the communications, [PERSON] showed himself on a webcam c... |
+| doj_safe_childhood_2014_036 | used in offense (specific role unspecified) |  | engaging in sexually explicit conduct via web cams, was s... |
+| doj_safe_childhood_2015_190 | CSAM production |  | pornography, including videos that appeared to have been ... |
+| doj_safe_childhood_2015_273 | CSAM production |  | in the form of self-produced webcam images. |
+| doj_safe_childhood_2015_322 | CSAM production | July 25, 2012, after agents executed a federal searc... | court documents, [PERSON] used a webcam to produce sexual... |
+| doj_safe_childhood_2016_244 | contact and communication with victim |  | exploitation via webcam on a chat website in April 2015. |
+| doj_safe_childhood_2017_040 | CSAM production | Child Pornography Charges Stemming from Online Parti... | pornographic videos and pictures through webcam streaming. |
+| doj_safe_childhood_2018_127 | contact and communication with victim |  | During their initial chat, the defendant engaged in a sex... |
+| doj_safe_childhood_2021_116 | used in offense (specific role unspecified) |  | also directed the sexual exploitation of children via web... |
+| doj_safe_childhood_2022_375 | CSAM production |  | According to court documents, [PERSON] repeatedly used a ... |
+| doj_safe_childhood_2023_342 | contact and communication with victim |  | their webcam on after chatting with him. |
+| doj_safe_childhood_2023_344 | contact and communication with victim |  | of the minor victims changing in their bedrooms after the... |
+| nbi_2025_012 | CSAM production |  | live-streamed webcam shows depicting the sexual abuse of ... |
+| nj_ag_2016_017 | distribution of CSAM |  | and images of child pornography in exchange for the “moth... |
+| nj_ag_2016_018 | distribution of CSAM |  | in sexual conduct on a webcam through his game “The Count... |
+| nj_ag_2017_007 | contact and communication with victim |  | into engaging in sexual conduct on a webcam by a person w... |
+| nj_ag_2017_009 | contact and communication with victim | two counts of manufacturing child pornography (2nd d... | into engaging in sexual conduct on a webcam by a person w... |
+| nj_ag_2018_010 | contact and communication with victim |  | into engaging in sexual conduct on a webcam by a person w... |
+
+**Inferred evidence** (7 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| de_ag_2012_023 | contact and communication with victim | five counts of attempted online sexual solicita... | addition, during two chat sessions, the target expos... | Webcam platform and offense language co-occur in the same sentence without in... |
+| de_ag_2012_026 | contact and communication with victim | five counts of attempted online sexual solicita... | addition, during two chat sessions, the target expos... | Webcam platform and offense language co-occur in the same sentence without in... |
+| de_ag_2013_012 | used in offense (specific role unspecified) | child pornography charges earlier this year fol... | The ongoing investigation after [PERSON]’s arrest re... | Webcam platform and offense language co-occur in the same sentence without in... |
+| doj_archives_2010_1027 | used in offense (specific role unspecified) |  | the undercover agent so that a webcam could be purch... | Webcam platform and offense language co-occur in the same sentence without in... |
+| doj_safe_childhood_2013_242 | used in offense (specific role unspecified) |  | No such webcam session occurred and law enforcement ... | Webcam platform and offense language co-occur in the same sentence without in... |
+| nj_ag_2014_009 | used in offense (specific role unspecified) |  | webcam to an undercover detective from the Burlingto... | Webcam platform and offense language co-occur in the same sentence without in... |
+| nj_ag_2015_012 | used in offense (specific role unspecified) |  | webcam to an undercover detective from the Burlingto... | Webcam platform and offense language co-occur in the same sentence without in... |
+
+**Named only** (68 cases): azicac_2012_005, doj_archives_2005_105, doj_archives_2006_035, doj_archives_2006_346, doj_archives_2007_077, doj_archives_2007_151, doj_archives_2007_300, doj_archives_2007_498, doj_archives_2008_047, doj_archives_2008_062, doj_archives_2008_202, doj_archives_2008_547, doj_archives_2008_559, doj_archives_2008_563, doj_archives_2008_603, doj_archives_2009_054, doj_archives_2009_251, doj_archives_2009_645, doj_archives_2010_112, doj_archives_2010_132, doj_archives_2010_343, doj_archives_2010_395, doj_archives_2010_435, doj_archives_2010_527, doj_archives_2010_544, doj_archives_2010_576, doj_archives_2010_757, doj_archives_2010_870, doj_ceos_2012_011, doj_ceos_2013_008, doj_ceos_2013_009, doj_ceos_2013_015, doj_ceos_2013_076, doj_ceos_2013_080, doj_ceos_2013_097, doj_ceos_2013_168, doj_ceos_2013_176, doj_ceos_2025_029, doj_safe_childhood_2013_008, doj_safe_childhood_2014_024, doj_safe_childhood_2014_027, doj_safe_childhood_2014_141, doj_safe_childhood_2015_034, doj_safe_childhood_2015_160, doj_safe_childhood_2016_008, doj_safe_childhood_2016_116, doj_safe_childhood_2017_162, doj_safe_childhood_2018_150, doj_safe_childhood_2019_227, doj_safe_childhood_2022_538, doj_safe_childhood_2023_079, doj_safe_childhood_2023_254, doj_safe_childhood_2023_563, doj_safe_childhood_2023_696, doj_safe_childhood_2024_570, doj_safe_childhood_2025_421, europol_2024_003, mcao_2025_005, nbi_2025_013, nj_ag_2013_006, nj_ag_2015_005, nj_ag_2015_006, nj_ag_2015_008, nj_ag_2015_010, nj_ag_2016_015, nj_ag_2016_016, nj_ag_2017_006, sdpd_2012_001
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -2941,18 +3284,19 @@
 | ut_ag_2026_017 | distribution of CSAM |  | ICAC investigators received a tip that child pornography ... |
 | wcso_2024_001 | distribution of CSAM |  | Missing and Exploited Children (NCMEC) about uploads of C... |
 
-**Inferred evidence** (7 cases):
+**Inferred evidence** (8 cases):
 | case_id | platform_role | harm | quote | reasoning |
 |---|---|---|---|---|
 | de_ag_2011_003 | contact and communication with victim | 18 counts of dealing in child pornography | “tweets” on his Twitter account, none of which relat... | Twitter / X and offense language co-occur in the same sentence without instru... |
 | doj_safe_childhood_2022_070 | contact and communication with victim | the charge on August 8, 2022 | and Exploited Children (NCMEC) received eight report... | Twitter / X and offense language co-occur in the same sentence without instru... |
+| fairfax_pd_2016_001 | used in offense (specific role unspecified) | Sex Offenses with a Child | Please continue to monitor our Twitter platform, @Fa... | Twitter / X and offense language co-occur in the same sentence without instru... |
 | ncmec_2022_297 | contact and communication with victim |  | [PERSON]’s Snapchat and Twitter accounts ranged from... | Twitter / X and offense language co-occur in the same sentence without instru... |
 | ncmec_2023_301 | used in offense (specific role unspecified) | 16 counts of possession of certain materials pr... | of the Twitter account and the email address associa... | Twitter / X and offense language co-occur in the same sentence without instru... |
 | ncmec_2023_333 | contact and communication with victim | Possession of Child Pornography and Sexual Perf... | child pornography that was downloaded using his Snap... | Twitter / X and offense language co-occur in the same sentence without instru... |
 | ncmec_2024_391 | contact and communication with victim | SEXUAL EXPLOITATION OF CHILDREN IN PERSON AND O... | Instagram, Snapchat, and X (formerly Twitter) by a u... | Twitter / X and offense language co-occur in the same sentence without instru... |
 | ncmec_2025_166 | contact and communication with victim | the following: Possession of child sexual abuse... | Snapchat and X, formerly known as Twitter. | Twitter / X and offense language co-occur in the same sentence without instru... |
 
-**Named only** (113 cases): cbp_2026_052, cspd_2021_001, doj_safe_childhood_2016_091, doj_safe_childhood_2016_178, doj_safe_childhood_2017_009, doj_safe_childhood_2017_070, doj_safe_childhood_2017_174, doj_safe_childhood_2018_034, doj_safe_childhood_2018_102, doj_safe_childhood_2018_114, doj_safe_childhood_2019_031, doj_safe_childhood_2019_032, doj_safe_childhood_2019_034, doj_safe_childhood_2019_035, doj_safe_childhood_2020_028, doj_safe_childhood_2020_036, doj_safe_childhood_2020_037, doj_safe_childhood_2020_039, doj_safe_childhood_2020_040, doj_safe_childhood_2020_041, doj_safe_childhood_2020_169, doj_safe_childhood_2021_018, doj_safe_childhood_2021_134, doj_safe_childhood_2021_135, doj_safe_childhood_2021_250, doj_safe_childhood_2022_291, doj_safe_childhood_2022_428, doj_safe_childhood_2022_608, doj_safe_childhood_2022_619, doj_safe_childhood_2022_620, doj_safe_childhood_2022_621, doj_safe_childhood_2022_623, doj_safe_childhood_2022_733, doj_safe_childhood_2023_142, doj_safe_childhood_2023_203, doj_safe_childhood_2023_361, doj_safe_childhood_2023_610, doj_safe_childhood_2023_618, doj_safe_childhood_2023_619, doj_safe_childhood_2023_620, doj_safe_childhood_2023_621, doj_safe_childhood_2023_623, doj_safe_childhood_2023_624, doj_safe_childhood_2024_074, doj_safe_childhood_2024_300, doj_safe_childhood_2024_580, doj_safe_childhood_2024_581, doj_safe_childhood_2024_583, doj_safe_childhood_2025_003, doj_safe_childhood_2025_018, doj_safe_childhood_2025_113, doj_safe_childhood_2025_282, doj_safe_childhood_2025_292, doj_safe_childhood_2025_321, doj_safe_childhood_2026_094, doj_safe_childhood_2026_305, doj_safe_childhood_2026_325, doj_safe_childhood_2026_334, doj_safe_childhood_2026_375, doj_safe_childhood_2026_380, doj_safe_childhood_2026_384, doj_safe_childhood_2026_476, doj_safe_childhood_2026_538, doj_safe_childhood_2026_724, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, ice_2023_002, ncmec_2022_175, ncmec_2022_464, ncmec_2022_482, ncmec_2022_492, ncmec_2022_526, ncmec_2022_585, ncmec_2023_016, ncmec_2023_059, ncmec_2023_255, ncmec_2023_372, ncmec_2023_522, ncmec_2024_1107, ncmec_2024_189, ncmec_2024_296, ncmec_2024_376, ncmec_2024_394, ncmec_2024_680, ncmec_2024_973, ncmec_2025_313, ncmec_2025_315, ncmec_2025_588, newyork_sp_2025_008, nj_ag_2013_007, ohio_ag_2020_001, ohio_ag_2020_003, ohio_ag_2020_006, ohio_ag_2022_003, ohio_ag_2022_005, ohio_ag_2023_003, pa_ag_2026_014, south_florida_icac_2023_003, south_florida_icac_2024_006, svicac_2022_001, svicac_2023_001, svicac_2026_004, svicac_2026_013, tbi_icac_2014_007, usss_2023_001, usss_2025_003
+**Named only** (115 cases): cbp_2026_052, cspd_2021_001, doj_safe_childhood_2016_091, doj_safe_childhood_2016_178, doj_safe_childhood_2017_009, doj_safe_childhood_2017_070, doj_safe_childhood_2017_174, doj_safe_childhood_2018_034, doj_safe_childhood_2018_102, doj_safe_childhood_2018_114, doj_safe_childhood_2019_031, doj_safe_childhood_2019_032, doj_safe_childhood_2019_034, doj_safe_childhood_2019_035, doj_safe_childhood_2020_028, doj_safe_childhood_2020_036, doj_safe_childhood_2020_037, doj_safe_childhood_2020_039, doj_safe_childhood_2020_040, doj_safe_childhood_2020_041, doj_safe_childhood_2020_169, doj_safe_childhood_2021_018, doj_safe_childhood_2021_134, doj_safe_childhood_2021_135, doj_safe_childhood_2021_250, doj_safe_childhood_2022_291, doj_safe_childhood_2022_428, doj_safe_childhood_2022_608, doj_safe_childhood_2022_619, doj_safe_childhood_2022_620, doj_safe_childhood_2022_621, doj_safe_childhood_2022_623, doj_safe_childhood_2022_733, doj_safe_childhood_2023_142, doj_safe_childhood_2023_203, doj_safe_childhood_2023_361, doj_safe_childhood_2023_610, doj_safe_childhood_2023_618, doj_safe_childhood_2023_619, doj_safe_childhood_2023_620, doj_safe_childhood_2023_621, doj_safe_childhood_2023_623, doj_safe_childhood_2023_624, doj_safe_childhood_2024_074, doj_safe_childhood_2024_300, doj_safe_childhood_2024_580, doj_safe_childhood_2024_581, doj_safe_childhood_2024_583, doj_safe_childhood_2025_003, doj_safe_childhood_2025_018, doj_safe_childhood_2025_113, doj_safe_childhood_2025_282, doj_safe_childhood_2025_292, doj_safe_childhood_2025_321, doj_safe_childhood_2026_094, doj_safe_childhood_2026_305, doj_safe_childhood_2026_325, doj_safe_childhood_2026_334, doj_safe_childhood_2026_375, doj_safe_childhood_2026_380, doj_safe_childhood_2026_384, doj_safe_childhood_2026_476, doj_safe_childhood_2026_538, doj_safe_childhood_2026_724, fairfax_pd_2017_001, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, ice_2023_002, ncmec_2022_175, ncmec_2022_464, ncmec_2022_482, ncmec_2022_492, ncmec_2022_526, ncmec_2022_585, ncmec_2023_016, ncmec_2023_059, ncmec_2023_255, ncmec_2023_372, ncmec_2023_522, ncmec_2024_1107, ncmec_2024_189, ncmec_2024_296, ncmec_2024_376, ncmec_2024_394, ncmec_2024_680, ncmec_2024_973, ncmec_2025_313, ncmec_2025_315, ncmec_2025_588, newyork_sp_2025_008, nj_ag_2013_007, ohio_ag_2020_001, ohio_ag_2020_003, ohio_ag_2020_006, ohio_ag_2022_003, ohio_ag_2022_005, ohio_ag_2023_003, pa_ag_2026_014, plymouth_da_2025_001, south_florida_icac_2023_003, south_florida_icac_2024_006, svicac_2022_001, svicac_2023_001, svicac_2026_004, svicac_2026_013, tbi_icac_2014_007, usss_2023_001, usss_2025_003
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -3018,48 +3362,48 @@
 
 ---
 
-## Webcam platform (VideoStreamingPlatform)
+## MySpace (SocialMediaPlatform)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (23 cases):
+**Stated evidence** (26 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_archives_2007_027 | used in offense (specific role unspecified) | a single-count indictment on Dec | a collector.” He gave agents detailed information about t... |
-| doj_ceos_2012_002 | CSAM production |  | produced more images and/or webcam videos for him, he wou... |
-| doj_ceos_2013_012 | CSAM production |  | of producing a visual depiction of such conduct, includin... |
-| doj_ceos_2013_155 | contact and communication with victim |  | The defendant and the UCO discussed via chat that the UCO... |
-| doj_safe_childhood_2013_028 | contact and communication with victim |  | While posing as a minor girl, the defendant used a chat/w... |
-| doj_safe_childhood_2014_035 | contact and communication with victim |  | the communications, [PERSON] showed himself on a webcam c... |
-| doj_safe_childhood_2014_036 | used in offense (specific role unspecified) |  | engaging in sexually explicit conduct via web cams, was s... |
-| doj_safe_childhood_2015_190 | CSAM production |  | pornography, including videos that appeared to have been ... |
-| doj_safe_childhood_2015_273 | CSAM production |  | in the form of self-produced webcam images. |
-| doj_safe_childhood_2015_322 | CSAM production | July 25, 2012, after agents executed a federal searc... | court documents, [PERSON] used a webcam to produce sexual... |
-| doj_safe_childhood_2016_244 | contact and communication with victim |  | exploitation via webcam on a chat website in April 2015. |
-| doj_safe_childhood_2017_040 | CSAM production | Child Pornography Charges Stemming from Online Parti... | pornographic videos and pictures through webcam streaming. |
-| doj_safe_childhood_2018_127 | contact and communication with victim |  | During their initial chat, the defendant engaged in a sex... |
-| doj_safe_childhood_2021_116 | used in offense (specific role unspecified) |  | also directed the sexual exploitation of children via web... |
-| doj_safe_childhood_2022_375 | CSAM production |  | According to court documents, [PERSON] repeatedly used a ... |
-| doj_safe_childhood_2023_342 | contact and communication with victim |  | their webcam on after chatting with him. |
-| doj_safe_childhood_2023_344 | contact and communication with victim |  | of the minor victims changing in their bedrooms after the... |
-| nbi_2025_012 | CSAM production |  | live-streamed webcam shows depicting the sexual abuse of ... |
-| nj_ag_2016_017 | distribution of CSAM |  | and images of child pornography in exchange for the “moth... |
-| nj_ag_2016_018 | distribution of CSAM |  | in sexual conduct on a webcam through his game “The Count... |
-| nj_ag_2017_007 | contact and communication with victim |  | into engaging in sexual conduct on a webcam by a person w... |
-| nj_ag_2017_009 | contact and communication with victim | two counts of manufacturing child pornography (2nd d... | into engaging in sexual conduct on a webcam by a person w... |
-| nj_ag_2018_010 | contact and communication with victim |  | into engaging in sexual conduct on a webcam by a person w... |
+| doj_archives_2006_132 | contact and communication with victim | USING INTERNET TO ENGAGE IN SEXUAL ACTIVITY WITH CON... | message on the internet web site myspace.com. |
+| doj_archives_2007_202 | grooming / soliciting minor | USING THE INTERNET TO SOLICIT SEX WITH A MINOR GIRL ... | case, the indictment alleges that PEDEROZA used the Inter... |
+| doj_archives_2007_255 | used in offense (specific role unspecified) |  | 15-year-old female victim through the internet web site m... |
+| doj_archives_2007_261 | grooming / soliciting minor |  | who is prosecuting the case, PEDROZA used the Internet (Y... |
+| doj_archives_2007_341 | contact and communication with victim |  | often requested MySpace.com users to send him pictures an... |
+| doj_archives_2007_400 | used in offense (specific role unspecified) | crimes against children are exposed to punishment an... | 15-year-old female victim through the internet web site m... |
+| doj_archives_2007_469 | contact and communication with victim | RECEIVING, POSSESSING, AND ATTEMPTING TO PRODUCE CHI... | Mount Washington met and began communicating with a perso... |
+| doj_archives_2008_086 | contact and communication with victim |  | [PERSON], who was living in Bluefield, WV, contacted a mi... |
+| doj_archives_2008_114 | contact and communication with victim |  | MySpace.com and that he continued to contact her via e-ma... |
+| doj_archives_2008_118 | contact and communication with victim |  | their contact was online through the social networking si... |
+| doj_archives_2008_164 | grooming / soliciting minor |  | During an Internet chat with a minor on MySpace on Decemb... |
+| doj_archives_2008_246 | used in offense (specific role unspecified) |  | Defendant Sentenced to 120 Months in Federal Prison Admit... |
+| doj_archives_2008_407 | contact and communication with victim | a criminal complaint filed in U | Mount Washington met and began communicating with a perso... |
+| doj_archives_2008_415 | contact and communication with victim | ENTICING YOUNG GIRL ONLINE | July 28, 2008, an individual identifying himself as “[PER... |
+| doj_archives_2009_072 | contact and communication with victim | TRAVELING TO CALIFORNIA TO ENGAGE IN SEXUAL ACTIVITY... | communicated with the minor while playing video games on ... |
+| doj_archives_2009_164 | contact and communication with victim |  | met and began communicating with a person on MySpace. |
+| doj_archives_2009_213 | grooming / soliciting minor | FEDERAL SEX TRAFFICKING CHARGES FOR PROSTITUTING GIR... | prostituted a 17-year-old girl he solicited through her p... |
+| doj_archives_2009_433 | contact and communication with victim |  | 2008, [PERSON] admitted to meeting the girl on MySpace.co... |
+| doj_archives_2010_087 | used in offense (specific role unspecified) |  | SENTENCED TO 10 YEARS OF INCARCERATION FOR USING MYSPACE ... |
+| doj_archives_2010_173 | contact and communication with victim |  | approximately 200 underage friends on MySpace.com; and cl... |
+| doj_archives_2010_430 | contact and communication with victim | extortion for allegedly threatening to post child po... | The Complaint alleges that, beginning May 30, 2010, [PERS... |
+| doj_archives_2010_473 | contact and communication with victim | one count of sex trafficking of children, but admitt... | [PERSON] contacted the girl in the fall of 2008 on MySpac... |
+| doj_archives_2010_579 | used in offense (specific role unspecified) | count one as alleged in the indictment | [PERSON] admitted that around August 2009 he sent a frien... |
+| doj_archives_2010_786 | contact and communication with victim | one count of using the Internet and cellular telepho... | admitted to communicating with the minor using the social... |
+| doj_archives_2010_891 | contact and communication with victim | a federal offense of interstate transportation of a ... | girl after spending approximately six months chatting wit... |
+| doj_safe_childhood_2014_023 | contact and communication with victim |  | made contact with the two minor victims via the social me... |
 
-**Inferred evidence** (6 cases):
+**Inferred evidence** (3 cases):
 | case_id | platform_role | harm | quote | reasoning |
 |---|---|---|---|---|
-| de_ag_2012_023 | contact and communication with victim | five counts of attempted online sexual solicita... | addition, during two chat sessions, the target expos... | Webcam platform and offense language co-occur in the same sentence without in... |
-| de_ag_2012_026 | contact and communication with victim | five counts of attempted online sexual solicita... | addition, during two chat sessions, the target expos... | Webcam platform and offense language co-occur in the same sentence without in... |
-| de_ag_2013_012 | used in offense (specific role unspecified) | child pornography charges earlier this year fol... | The ongoing investigation after [PERSON]’s arrest re... | Webcam platform and offense language co-occur in the same sentence without in... |
-| doj_safe_childhood_2013_242 | used in offense (specific role unspecified) |  | No such webcam session occurred and law enforcement ... | Webcam platform and offense language co-occur in the same sentence without in... |
-| nj_ag_2014_009 | used in offense (specific role unspecified) |  | webcam to an undercover detective from the Burlingto... | Webcam platform and offense language co-occur in the same sentence without in... |
-| nj_ag_2015_012 | used in offense (specific role unspecified) |  | webcam to an undercover detective from the Burlingto... | Webcam platform and offense language co-occur in the same sentence without in... |
+| doj_ceos_2009_002 | used in offense (specific role unspecified) |  | a MySpace profile, and further investigation prompte... | MySpace and offense language co-occur in the same sentence without instrument... |
+| doj_ceos_2009_003 | used in offense (specific role unspecified) |  | a MySpace profile, and further investigation prompte... | MySpace and offense language co-occur in the same sentence without instrument... |
+| illinois_ag_2007_002 | used in offense (specific role unspecified) | one count of solicitation of Child Pornography ... | Investigation Stemmed From MySpace Information Grani... | MySpace and offense language co-occur in the same sentence without instrument... |
 
-**Named only** (43 cases): azicac_2012_005, doj_archives_2008_047, doj_archives_2008_062, doj_ceos_2012_011, doj_ceos_2013_008, doj_ceos_2013_009, doj_ceos_2013_015, doj_ceos_2013_076, doj_ceos_2013_080, doj_ceos_2013_097, doj_ceos_2013_168, doj_ceos_2013_176, doj_ceos_2025_029, doj_safe_childhood_2013_008, doj_safe_childhood_2014_024, doj_safe_childhood_2014_027, doj_safe_childhood_2014_141, doj_safe_childhood_2015_034, doj_safe_childhood_2015_160, doj_safe_childhood_2016_008, doj_safe_childhood_2016_116, doj_safe_childhood_2017_162, doj_safe_childhood_2018_150, doj_safe_childhood_2019_227, doj_safe_childhood_2022_538, doj_safe_childhood_2023_079, doj_safe_childhood_2023_254, doj_safe_childhood_2023_563, doj_safe_childhood_2023_696, doj_safe_childhood_2024_570, doj_safe_childhood_2025_421, europol_2024_003, mcao_2025_005, nbi_2025_013, nj_ag_2013_006, nj_ag_2015_005, nj_ag_2015_006, nj_ag_2015_008, nj_ag_2015_010, nj_ag_2016_015, nj_ag_2016_016, nj_ag_2017_006, sdpd_2012_001
+**Named only** (21 cases): doj_archives_2007_156, doj_archives_2007_179, doj_archives_2008_243, doj_archives_2008_314, doj_archives_2008_545, doj_archives_2009_170, doj_archives_2009_214, doj_archives_2009_473, doj_archives_2010_034, doj_archives_2010_057, doj_archives_2010_1009, doj_archives_2010_133, doj_archives_2010_236, doj_archives_2010_316, doj_archives_2010_393, doj_archives_2010_400, doj_archives_2010_580, doj_archives_2010_646, doj_archives_2010_685, doj_archives_2010_756, doj_archives_2010_885
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -3155,6 +3499,50 @@
 | south_florida_icac_2023_005 | contact and communication with victim |  | originating from the websites Reddit and Quora as we... | Reddit and offense language co-occur in the same sentence without instrumenta... |
 
 **Named only** (11 cases): doj_safe_childhood_2023_418, doj_safe_childhood_2026_178, doj_safe_childhood_2026_337, doj_safe_childhood_2026_676, ncmec_2023_119, ncmec_2023_595, ncmec_2024_108, ncmec_2024_912, ncmec_2025_087, ncmec_2025_098, ncmec_2025_958
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Craigslist (ClassifiedsMarketplace)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (17 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_archives_2007_028 | contact and communication with victim | traveling in interstate commerce with intent to enga... | been communicating with via the website “Craigslist” to a... |
+| doj_archives_2008_378 | distribution of CSAM |  | photographs of minors and uploaded these photographs to C... |
+| doj_archives_2009_217 | distribution of CSAM |  | nude photographs of the victim at a hotel that HARRIS the... |
+| doj_archives_2009_274 | grooming / soliciting minor |  | post a photograph of herself on the Craigslist website to... |
+| doj_archives_2010_067 | grooming / soliciting minor |  | Brunswick Man Pleads Guilty to Posting Ads on Craigslist ... |
+| doj_archives_2010_213 | grooming / soliciting minor |  | Man Who Solicited Sex from Boy on Craigslist Sentenced to... |
+| doj_archives_2010_484 | contact and communication with victim |  | noticed a posting by [PERSON] on Craigslist, which indica... |
+| doj_archives_2010_531 | contact and communication with victim | all charges in the indictment on October 16, 2009, a... | services” section on Craigslist, and included his own pho... |
+| doj_archives_2010_537 | contact and communication with victim |  | noticed a posting by [PERSON] on Craigslist, which indica... |
+| doj_ceos_2013_126 | contact and communication with victim |  | were contacted by a person who saw a Craigslist advertise... |
+| doj_safe_childhood_2016_258 | distribution of CSAM |  | on Craigslist regarding the exchange of images of child p... |
+| doj_safe_childhood_2017_038 | contact and communication with victim |  | on Craigslist titled “I know your secret.” The UC made co... |
+| doj_safe_childhood_2018_191 | distribution of CSAM |  | Encounters” section of the Fairbanks Craigslist website t... |
+| doj_safe_childhood_2021_108 | used in offense (specific role unspecified) |  | According to the evidence presented at trial, on February... |
+| nj_ag_2016_010 | grooming / soliciting minor | Sexually Assaulting 14-Year-Old Male on Multiple Occ... | allegedly placed by [PERSON] on Craigslist soliciting ora... |
+| nj_ag_2017_022 | grooming / soliciting minor |  | detectives spotted an ad allegedly placed by [PERSON] on ... |
+| nj_ag_2018_013 | grooming / soliciting minor |  | He had placed an ad on Craigslist soliciting |
+
+**Inferred evidence** (5 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_safe_childhood_2017_011 | used in offense (specific role unspecified) |  | operation in Long Beach and posted an advertisement ... | Craigslist and offense language co-occur in the same sentence without instrum... |
+| doj_safe_childhood_2019_034 | used in offense (specific role unspecified) | two sexual crimes involving minors | During an online investigation in 2017, investigator... | Craigslist and offense language co-occur in the same sentence without instrum... |
+| doj_safe_childhood_2019_243 | used in offense (specific role unspecified) | enticing a child for sex, said [PERSON], the Un... | undercover agent posing as a 14-year-old girl named ... | Craigslist and offense language co-occur in the same sentence without instrum... |
+| doj_safe_childhood_2022_284 | used in offense (specific role unspecified) | knowingly Attempting Sex Trafficking of Childre... | Against Children (ICAC) investigation and posted an ... | Craigslist and offense language co-occur in the same sentence without instrum... |
+| ice_2017_009 | used in offense (specific role unspecified) | the charges March 3, 2016 | He had placed a Craigslist ad to which an undercover... | Craigslist and offense language co-occur in the same sentence without instrum... |
+
+**Named only** (57 cases): doj_archives_2007_002, doj_archives_2007_012, doj_archives_2008_117, doj_archives_2008_223, doj_archives_2008_286, doj_archives_2008_382, doj_archives_2008_393, doj_archives_2008_484, doj_archives_2008_522, doj_archives_2008_606, doj_archives_2008_630, doj_archives_2009_128, doj_archives_2009_131, doj_archives_2009_132, doj_archives_2009_157, doj_archives_2009_206, doj_archives_2009_213, doj_archives_2009_254, doj_archives_2009_264, doj_archives_2009_549, doj_archives_2009_660, doj_archives_2010_1035, doj_archives_2010_188, doj_archives_2010_294, doj_archives_2010_368, doj_archives_2010_426, doj_archives_2010_500, doj_archives_2010_522, doj_archives_2010_605, doj_archives_2010_779, doj_archives_2010_780, doj_archives_2010_809, doj_ceos_2013_189, doj_safe_childhood_2013_052, doj_safe_childhood_2013_110, doj_safe_childhood_2014_276, doj_safe_childhood_2015_017, doj_safe_childhood_2015_116, doj_safe_childhood_2016_190, doj_safe_childhood_2017_007, doj_safe_childhood_2017_041, doj_safe_childhood_2018_097, doj_safe_childhood_2018_117, doj_safe_childhood_2018_162, doj_safe_childhood_2018_210, doj_safe_childhood_2018_292, doj_safe_childhood_2019_033, doj_safe_childhood_2021_135, doj_safe_childhood_2021_182, doj_safe_childhood_2023_618, doj_safe_childhood_2023_652, doj_safe_childhood_2026_434, ice_2013_011, ice_2013_014, ice_2017_010, nj_ag_2013_007, wa_ag_2026_001
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -3319,7 +3707,7 @@
 **PSA exclusions** (0 cases):
 *(none)*
 
-**DB gaps flagged** (3714 cases):
+**DB gaps flagged** (4701 cases):
 - `af_osi_2023_001`: `Tor` — "Witnesses informed investigators that he had been contacting"
 - `afp_2019_004`: `Tor` — "NSW Police’s Child Exploitation Internet Unit Manager, Detec"
 - `afp_2026_001`: `Tor` — "Editors Note: Images of the arrest available via Hightail."
@@ -3377,6 +3765,58 @@
 
 **DB gaps flagged** (0 cases):
 *(none)*
+
+---
+
+## IRC (MessagingService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (12 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_archives_2002_002 | contact and communication with victim |  | private Internet Relay Chat (IRC) channel. |
+| doj_archives_2002_024 | contact and communication with victim |  | nickname "FSERVSinema" on an Internet Relay Chat (IRC) se... |
+| doj_archives_2005_008 | distribution of CSAM |  | chat (IRC) channels a willingness to receive or distribut... |
+| doj_archives_2005_011 | contact and communication with victim | a criminal complaint on March 25, 2005, in Portland,... | He also advertised on specified Internet Relay Chat (IRC)... |
+| doj_archives_2005_014 | contact and communication with victim | HIGH-TECH DISTRIBUTION OF CHILD PORNOGRAPHY WASHINGT... | that computer, and by advertising on specified Internet R... |
+| doj_archives_2005_017 | distribution of CSAM |  | public to upload files to that computer, and by advertisi... |
+| doj_archives_2005_025 | distribution of CSAM | multiple child pornography offenses and has agreed t... | and by advertising on specified Internet Relay Chat (IRC)... |
+| doj_archives_2006_027 | distribution of CSAM | March 25, 2005, in Portland, Maine | on specified Internet Relay Chat (IRC) channels a willing... |
+| doj_archives_2008_384 | contact and communication with victim |  | He would access an Internet Relay Chat (IRC) server that ... |
+| doj_archives_2009_045 | contact and communication with victim | distributing child pornography in federal court toda... | [PERSON] was first identified by undercover FBI agents th... |
+| doj_archives_2009_356 | contact and communication with victim |  | through undercover Internet Relay Chats (IRC). |
+| nz_dia_2010_002 | distribution of CSAM | 10 charges of distributing and 51 of possessing obje... | The secret Internet Relay Chat (IRC) channel was used to ... |
+
+**Inferred evidence** (0 cases):
+*(none)*
+
+**Named only** (10 cases): doj_archives_2003_048, doj_archives_2006_007, doj_archives_2006_014, doj_archives_2008_615, nz_dia_2004_001, nz_dia_2004_008, nz_dia_2004_012, nz_dia_2005_001, nz_dia_2005_002, nz_dia_2005_010
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (238 cases):
+- `af_osi_2023_001`: `IRC` — "assigned to the 19th Aircraft Maintenance Squadron, attempte"
+- `brazil_pf_2026_026`: `IRC` — "linked to the circle of coexistence of the investigated ."
+- `de_ag_2011_003`: `IRC` — "On October 13, 2011, the Child Predator Task Force executed "
+- `doj_ai_csam_2026_006`: `IRC` — "of the adult females and demanded nude photos of them, threa"
+- `doj_ai_csam_2026_009`: `IRC` — "and circulating this disturbing content.”"
+- `doj_archives_2003_070`: `IRC` — "forward, using every legal means available to take these cri"
+- `doj_archives_2006_005`: `IRC` — "White Birch Drive, Worcester, Massachusetts, was sentenced b"
+- `doj_archives_2006_086`: `IRC` — "predator such as [PERSON] is taken out of circulation before"
+- `doj_archives_2006_292`: `IRC` — "demand side in a supply-and-demand market. The supply side i"
+- `doj_archives_2007_481`: `IRC` — "Ballard Circuit Court in 2005 of Rape in the First Degree an"
+- `doj_archives_2007_489`: `IRC` — "[PERSON] pleaded guilty to the rape on June 6, 2006, in Talb"
+- `doj_archives_2008_366`: `IRC` — "government appealed to the Fourth Circuit Court of Appeals, "
+- `doj_archives_2008_371`: `IRC` — "2nd degree rape and was sentenced to ten years in prison in "
+- `doj_archives_2008_504`: `IRC` — "– On appeal by the United States, Sixth Circuit overturns se"
+- `doj_archives_2008_514`: `IRC` — "Teenager on Board an Aircraft"
+- `doj_archives_2008_563`: `IRC` — "child via computer, in Pinellas County Florida Circuit Court"
+- `doj_archives_2008_603`: `IRC` — "child via computer, in Pinellas County Florida Circuit Court"
+- `doj_archives_2009_081`: `IRC` — "was also convicted of rape in the third degree and sodomy in"
+- `doj_archives_2009_261`: `IRC` — "portraying a sexual performance by a minor (i.e., distributi"
+- `doj_archives_2009_405`: `IRC` — "colleagues at the Secret Service, he will be out of circulat"
 
 ---
 
@@ -3448,33 +3888,59 @@
 
 ---
 
-## Craigslist (ClassifiedsMarketplace)
+## Gigatribe (P2PService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (9 cases):
+**Stated evidence** (10 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_archives_2007_028 | contact and communication with victim | traveling in interstate commerce with intent to enga... | been communicating with via the website “Craigslist” to a... |
-| doj_ceos_2013_126 | contact and communication with victim |  | were contacted by a person who saw a Craigslist advertise... |
-| doj_safe_childhood_2016_258 | distribution of CSAM |  | on Craigslist regarding the exchange of images of child p... |
-| doj_safe_childhood_2017_038 | contact and communication with victim |  | on Craigslist titled “I know your secret.” The UC made co... |
-| doj_safe_childhood_2018_191 | distribution of CSAM |  | Encounters” section of the Fairbanks Craigslist website t... |
-| doj_safe_childhood_2021_108 | used in offense (specific role unspecified) |  | According to the evidence presented at trial, on February... |
-| nj_ag_2016_010 | grooming / soliciting minor | Sexually Assaulting 14-Year-Old Male on Multiple Occ... | allegedly placed by [PERSON] on Craigslist soliciting ora... |
-| nj_ag_2017_022 | grooming / soliciting minor |  | detectives spotted an ad allegedly placed by [PERSON] on ... |
-| nj_ag_2018_013 | grooming / soliciting minor |  | He had placed an ad on Craigslist soliciting |
+| doj_archives_2010_766 | distribution of CSAM | local charges of using a minor in a sexual performance | He used a peer-to-peer file sharing program, known as Gig... |
+| doj_safe_childhood_2013_072 | distribution of CSAM | one count of distribution of child pornography, an o... | sharing network GigaTribe. |
+| doj_safe_childhood_2014_150 | distribution of CSAM |  | past seven years, he had used Gigatribe to share files wi... |
+| doj_safe_childhood_2017_242 | distribution of CSAM |  | law firm as well as a computer in his Maple Grove apartme... |
+| doj_safe_childhood_2018_239 | distribution of CSAM |  | other GigaTribe users with whom [PERSON] communicated in ... |
+| doj_safe_childhood_2018_275 | distribution of CSAM | one count of distributing child pornography before U | network GigaTribe and, in January 2014, he shared 51 chil... |
+| doj_safe_childhood_2019_032 | distribution of CSAM |  | Trial testimony also indicated that [PERSON] used a file ... |
+| doj_safe_childhood_2019_092 | distribution of CSAM | child pornography offenses, to testify on his behalf | GigaTribe “[PERSON]” folder in exchange for watching a fa... |
+| doj_safe_childhood_2022_645 | distribution of CSAM | this charge on April 15, 2022 | receiving information that he shared photos of child porn... |
+| usss_2017_002 | contact and communication with victim | possession of child pornography, and on February 9, ... | chatrooms through a computer program called Gigatribe. |
 
-**Inferred evidence** (5 cases):
-| case_id | platform_role | harm | quote | reasoning |
-|---|---|---|---|---|
-| doj_safe_childhood_2017_011 | used in offense (specific role unspecified) |  | operation in Long Beach and posted an advertisement ... | Craigslist and offense language co-occur in the same sentence without instrum... |
-| doj_safe_childhood_2019_034 | used in offense (specific role unspecified) | two sexual crimes involving minors | During an online investigation in 2017, investigator... | Craigslist and offense language co-occur in the same sentence without instrum... |
-| doj_safe_childhood_2019_243 | used in offense (specific role unspecified) | enticing a child for sex, said [PERSON], the Un... | undercover agent posing as a 14-year-old girl named ... | Craigslist and offense language co-occur in the same sentence without instrum... |
-| doj_safe_childhood_2022_284 | used in offense (specific role unspecified) | knowingly Attempting Sex Trafficking of Childre... | Against Children (ICAC) investigation and posted an ... | Craigslist and offense language co-occur in the same sentence without instrum... |
-| ice_2017_009 | used in offense (specific role unspecified) | the charges March 3, 2016 | He had placed a Craigslist ad to which an undercover... | Craigslist and offense language co-occur in the same sentence without instrum... |
+**Inferred evidence** (0 cases):
+*(none)*
 
-**Named only** (27 cases): doj_archives_2007_002, doj_archives_2007_012, doj_ceos_2013_189, doj_safe_childhood_2013_052, doj_safe_childhood_2013_110, doj_safe_childhood_2014_276, doj_safe_childhood_2015_017, doj_safe_childhood_2015_116, doj_safe_childhood_2016_190, doj_safe_childhood_2017_007, doj_safe_childhood_2017_041, doj_safe_childhood_2018_097, doj_safe_childhood_2018_117, doj_safe_childhood_2018_162, doj_safe_childhood_2018_210, doj_safe_childhood_2018_292, doj_safe_childhood_2019_033, doj_safe_childhood_2021_135, doj_safe_childhood_2021_182, doj_safe_childhood_2023_618, doj_safe_childhood_2023_652, doj_safe_childhood_2026_434, ice_2013_011, ice_2013_014, ice_2017_010, nj_ag_2013_007, wa_ag_2026_001
+**Named only** (1 cases): doj_archives_2010_1059
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Chatstep (AnonymousChatPlatform)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (10 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2017_241 | distribution of CSAM |  | observed [PERSON] using an internet-based messaging servi... |
+| doj_safe_childhood_2018_066 | contact and communication with victim |  | via the internet application “Chatstep.” During the subse... |
+| doj_safe_childhood_2018_095 | contact and communication with victim |  | According to court records and proceedings, in spring of ... |
+| doj_safe_childhood_2018_130 | distribution of CSAM |  | uploading an image of child pornography using Chatstep. |
+| doj_safe_childhood_2018_143 | distribution of CSAM |  | chat service, known as "Chatstep," to distribute and rece... |
+| doj_safe_childhood_2019_078 | distribution of CSAM |  | [PERSON] uploaded these images knowing that they would be... |
+| doj_safe_childhood_2019_130 | distribution of CSAM |  | address, had been recorded uploading images of child porn... |
+| doj_safe_childhood_2019_242 | contact and communication with victim | protecting young people, viewing hundreds of scenes ... | “Chatstep” to post images and videos depicting the sexual... |
+| doj_safe_childhood_2019_248 | distribution of CSAM |  | Chatstep.com detected the distribution activity and repor... |
+| doj_safe_childhood_2022_042 | distribution of CSAM |  | Chatstep captured the Internet Protocol (IP) address of t... |
+
+**Inferred evidence** (0 cases):
+*(none)*
+
+**Named only** (1 cases): doj_safe_childhood_2021_203
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -3515,50 +3981,94 @@
 
 ---
 
-## IRC (MessagingService)
+## Yahoo Chat (Unknown)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (7 cases):
+**Stated evidence** (8 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_archives_2002_002 | contact and communication with victim |  | private Internet Relay Chat (IRC) channel. |
-| doj_archives_2005_008 | distribution of CSAM |  | chat (IRC) channels a willingness to receive or distribut... |
-| doj_archives_2005_011 | contact and communication with victim | a criminal complaint on March 25, 2005, in Portland,... | He also advertised on specified Internet Relay Chat (IRC)... |
-| doj_archives_2005_014 | contact and communication with victim | HIGH-TECH DISTRIBUTION OF CHILD PORNOGRAPHY WASHINGT... | that computer, and by advertising on specified Internet R... |
-| doj_archives_2005_017 | distribution of CSAM |  | public to upload files to that computer, and by advertisi... |
-| doj_archives_2005_025 | distribution of CSAM | multiple child pornography offenses and has agreed t... | and by advertising on specified Internet Relay Chat (IRC)... |
-| nz_dia_2010_002 | distribution of CSAM | 10 charges of distributing and 51 of possessing obje... | The secret Internet Relay Chat (IRC) channel was used to ... |
+| doj_archives_2002_013 | contact and communication with victim | Travel With Intent to Engage in a Sexual Act With a ... | on a Yahoo chat site entitled "I Love Older Men3." The ag... |
+| doj_archives_2007_155 | contact and communication with victim |  | logged into a Yahoo chat room. |
+| doj_archives_2007_232 | contact and communication with victim | Enticement of Minor for Sex over Internet Publicatio... | [PERSON] entered a Yahoo chat room and had a series of ch... |
+| doj_archives_2007_404 | contact and communication with victim |  | agent was contacted in a Yahoo chat room by someone with ... |
+| doj_archives_2007_513 | distribution of CSAM |  | online conversation in a Yahoo chatroom with another user... |
+| doj_archives_2010_256 | contact and communication with victim |  | communicating with an undercover state police officer in ... |
+| doj_archives_2010_677 | contact and communication with victim |  | in a yahoo chat room. |
+| doj_safe_childhood_2016_256 | contact and communication with victim |  | According to the plea agreement, [PERSON] admitted access... |
 
 **Inferred evidence** (0 cases):
 *(none)*
 
-**Named only** (8 cases): doj_archives_2006_007, doj_archives_2006_014, nz_dia_2004_001, nz_dia_2004_008, nz_dia_2004_012, nz_dia_2005_001, nz_dia_2005_002, nz_dia_2005_010
+**Named only** (17 cases): doj_archives_2007_055, doj_archives_2007_167, doj_archives_2007_403, doj_archives_2008_415, doj_archives_2009_225, doj_archives_2010_1027, doj_archives_2010_217, doj_archives_2010_343, doj_archives_2010_392, doj_archives_2010_705, doj_archives_2010_812, doj_ceos_2013_032, doj_ceos_2013_073, doj_ceos_2013_167, doj_safe_childhood_2014_068, doj_safe_childhood_2019_130, doj_safe_childhood_2019_251
 
 **PSA exclusions** (0 cases):
 *(none)*
 
-**DB gaps flagged** (198 cases):
-- `af_osi_2023_001`: `IRC` — "assigned to the 19th Aircraft Maintenance Squadron, attempte"
-- `brazil_pf_2026_026`: `IRC` — "linked to the circle of coexistence of the investigated ."
-- `de_ag_2011_003`: `IRC` — "On October 13, 2011, the Child Predator Task Force executed "
-- `doj_ai_csam_2026_006`: `IRC` — "of the adult females and demanded nude photos of them, threa"
-- `doj_ai_csam_2026_009`: `IRC` — "and circulating this disturbing content.”"
-- `doj_archives_2006_005`: `IRC` — "White Birch Drive, Worcester, Massachusetts, was sentenced b"
-- `doj_ceos_2013_098`: `IRC` — "captured the abuse on film for the purpose of circulating it"
-- `doj_safe_childhood_2014_087`: `IRC` — "also pled guilty in the 17th Circuit Court, State of Michiga"
-- `doj_safe_childhood_2015_042`: `IRC` — "of sexual assault in the 2nd degree in Pulaski County Circui"
-- `doj_safe_childhood_2015_332`: `IRC` — "Judge [PERSON] based her sentence on numerous factors, inclu"
-- `doj_safe_childhood_2016_178`: `IRC` — "Judge [PERSON] based her sentence in numerous factors, inclu"
-- `doj_safe_childhood_2016_182`: `IRC` — "was charged in Calloway County Circuit Court and currently i"
-- `doj_safe_childhood_2016_236`: `IRC` — "in Missouri and by accessing the minor’s Facebook account. ["
-- `doj_safe_childhood_2018_262`: `IRC` — "“The nature and circumstances of [PERSON]’s conduct are noth"
-- `doj_safe_childhood_2018_317`: `IRC` — "Attorney for the 19 th Judicial Circuit. “Their relentless p"
-- `doj_safe_childhood_2019_147`: `IRC` — "In December 2000, [PERSON] was convicted in Clackamas County"
-- `doj_safe_childhood_2019_243`: `IRC` — "Chattahoochee Judicial Circuit. Assistant U.S. Attorneys [PE"
-- `doj_safe_childhood_2020_199`: `IRC` — "[PERSON] entered a guilty plea in January 2020. [PERSON] was"
-- `doj_safe_childhood_2021_045`: `IRC` — "[PERSON] previously entered a guilty plea to distribution of"
-- `doj_safe_childhood_2021_153`: `IRC` — "Circuit Court in 2001. Based on his prior convictions and th"
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Cash App (FinancialTransferService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (8 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2024_080 | distribution of CSAM |  | “JAKESMOOT2021” and to paying over $450 through Cash App ... |
+| doj_safe_childhood_2024_097 | distribution of CSAM |  | “JAKESMOOT2021” and to paying over $450 through Cash App ... |
+| doj_safe_childhood_2026_056 | distribution of CSAM |  | which she distributed online for Cash App payments. |
+| doj_safe_childhood_2026_199 | used in offense (specific role unspecified) |  | According to court records, [PERSON] sent a payment on Ca... |
+| la_ag_2026_043 | platform-reported CSAM (distribution inferred) | July 30, 2026, for: 1 | [PERSON] was previously arrested on June 30, 2026, follow... |
+| ncmec_2024_042 | distribution of CSAM | ALLEGEDLY SOLICITING, PURCHASING CHILD PORN https://www | in graphic detail and the exchange of money through a cas... |
+| ncmec_2024_1204 | distribution of CSAM |  | no longer had, and to exchanging screenshots and paying $... |
+| ncmec_2025_830 | grooming / soliciting minor |  | defendant paid money through Cash App, PayPal, and Meta P... |
+
+**Inferred evidence** (1 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_safe_childhood_2026_562 | used in offense (specific role unspecified) | possession and production of child sexual abuse... | From December 2021 to present, [PERSON]’s Cash App a... | Cash App and offense language co-occur in the same sentence without instrumen... |
+
+**Named only** (26 cases): doj_safe_childhood_2021_014, doj_safe_childhood_2022_496, doj_safe_childhood_2023_103, doj_safe_childhood_2023_642, doj_safe_childhood_2023_712, doj_safe_childhood_2024_012, doj_safe_childhood_2024_078, doj_safe_childhood_2024_461, doj_safe_childhood_2024_603, doj_safe_childhood_2025_480, doj_safe_childhood_2025_532, doj_safe_childhood_2025_546, doj_safe_childhood_2026_005, doj_safe_childhood_2026_316, doj_safe_childhood_2026_420, doj_safe_childhood_2026_440, doj_safe_childhood_2026_575, doj_safe_childhood_2026_785, doj_safe_childhood_2026_786, doj_safe_childhood_2026_790, doj_safe_childhood_2026_798, ncmec_2022_056, ncmec_2024_567, ncmec_2024_842, south_florida_icac_2023_009, usss_2025_003
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Google Photos (FileHostingService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (8 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2022_249 | distribution of CSAM |  | On March 6, 2018, [PERSON] uploaded child pornography to ... |
+| doj_safe_childhood_2023_459 | distribution of CSAM |  | Exploited Children that [PERSON] uploaded 66 picture imag... |
+| doj_safe_childhood_2023_647 | distribution of CSAM |  | [PERSON] had uploaded child sexual abuse images and child... |
+| doj_safe_childhood_2024_238 | distribution of CSAM |  | approximately 1,442 files of child pornography had been u... |
+| doj_safe_childhood_2025_416 | distribution of CSAM | one count of transporting child pornography across s... | approximately 1,442 files of child pornography had been u... |
+| doj_safe_childhood_2025_505 | distribution of CSAM |  | uploaded child sexual abuse material (CSAM) to his Google... |
+| ncmec_2023_209 | distribution of CSAM |  | pornography that was uploaded to a Google Photos account,... |
+| ncmec_2024_265 | distribution of CSAM | 18 counts of possession of child pornography | multiple cyber tips about files with possible child sex a... |
+
+**Inferred evidence** (1 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| ncmec_2025_735 | contact and communication with victim | felony counts of buying/possessing/procuring ch... | Missing and Exploited Children that included several... | Google Photos and offense language co-occur in the same sentence without inst... |
+
+**Named only** (31 cases): doj_safe_childhood_2021_143, doj_safe_childhood_2022_086, doj_safe_childhood_2022_091, doj_safe_childhood_2022_184, doj_safe_childhood_2022_341, doj_safe_childhood_2022_502, doj_safe_childhood_2022_692, doj_safe_childhood_2023_120, doj_safe_childhood_2023_245, doj_safe_childhood_2023_283, doj_safe_childhood_2023_417, doj_safe_childhood_2024_604, doj_safe_childhood_2024_659, ncmec_2022_092, ncmec_2022_111, ncmec_2022_291, ncmec_2022_292, ncmec_2022_324, ncmec_2023_035, ncmec_2023_080, ncmec_2023_155, ncmec_2024_1144, ncmec_2024_215, ncmec_2025_316, ncmec_2025_378, ncmec_2025_760, usss_2022_008, usss_2022_009, vt_ag_2023_008, vt_ag_2023_012, vt_ag_2024_018
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
 
 ---
 
@@ -3641,27 +4151,26 @@
 
 ---
 
-## Cash App (FinancialTransferService)
+## Kazaa (P2PService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
-**Stated evidence** (7 cases):
+**Stated evidence** (6 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_safe_childhood_2024_080 | distribution of CSAM |  | “JAKESMOOT2021” and to paying over $450 through Cash App ... |
-| doj_safe_childhood_2024_097 | distribution of CSAM |  | “JAKESMOOT2021” and to paying over $450 through Cash App ... |
-| doj_safe_childhood_2026_056 | distribution of CSAM |  | which she distributed online for Cash App payments. |
-| doj_safe_childhood_2026_199 | used in offense (specific role unspecified) |  | According to court records, [PERSON] sent a payment on Ca... |
-| ncmec_2024_042 | distribution of CSAM | ALLEGEDLY SOLICITING, PURCHASING CHILD PORN https://www | in graphic detail and the exchange of money through a cas... |
-| ncmec_2024_1204 | distribution of CSAM |  | no longer had, and to exchanging screenshots and paying $... |
-| ncmec_2025_830 | grooming / soliciting minor |  | defendant paid money through Cash App, PayPal, and Meta P... |
+| doj_archives_2003_051 | distribution of CSAM | receiving child pornography as charged in the federa... | pornography on her computer, and making it available to o... |
+| doj_archives_2007_150 | distribution of CSAM | receipt of child pornography | connect with a network of KaZaA users around the world fo... |
+| doj_archives_2007_192 | distribution of CSAM |  | sharing child pornography images over the Internet via th... |
+| doj_archives_2007_340 | distribution of CSAM |  | from the Internet to his computer and that he shared imag... |
+| nz_dia_2006_001 | distribution of CSAM | 26 charges of possessing, distributing or supplying ... | files available worldwide by leaving them in a shared fol... |
+| nz_dia_2007_004 | distribution of CSAM |  | objectionable computer files using the file sharing appli... |
 
 **Inferred evidence** (1 cases):
 | case_id | platform_role | harm | quote | reasoning |
 |---|---|---|---|---|
-| doj_safe_childhood_2026_562 | used in offense (specific role unspecified) | possession and production of child sexual abuse... | From December 2021 to present, [PERSON]’s Cash App a... | Cash App and offense language co-occur in the same sentence without instrumen... |
+| doj_archives_2010_440 | used in offense (specific role unspecified) |  | [PERSON] admitted to receiving child pornography thr... | Kazaa and offense language co-occur in the same sentence without instrumental... |
 
-**Named only** (26 cases): doj_safe_childhood_2021_014, doj_safe_childhood_2022_496, doj_safe_childhood_2023_103, doj_safe_childhood_2023_642, doj_safe_childhood_2023_712, doj_safe_childhood_2024_012, doj_safe_childhood_2024_078, doj_safe_childhood_2024_461, doj_safe_childhood_2024_603, doj_safe_childhood_2025_480, doj_safe_childhood_2025_532, doj_safe_childhood_2025_546, doj_safe_childhood_2026_005, doj_safe_childhood_2026_316, doj_safe_childhood_2026_420, doj_safe_childhood_2026_440, doj_safe_childhood_2026_575, doj_safe_childhood_2026_785, doj_safe_childhood_2026_786, doj_safe_childhood_2026_790, doj_safe_childhood_2026_798, ncmec_2022_056, ncmec_2024_567, ncmec_2024_842, south_florida_icac_2023_009, usss_2025_003
+**Named only** (4 cases): doj_archives_2008_014, doj_archives_2008_042, nz_dia_2004_011, nz_dia_2005_006
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -3671,26 +4180,110 @@
 
 ---
 
-## LimeWire (P2PService)
+## FaceTime (MessagingService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
 **Stated evidence** (5 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_ceos_2009_018 | distribution of CSAM |  | established that [PERSON] was using Limewire, a file shar... |
-| doj_ceos_2010_004 | distribution of CSAM |  | Limewire, which allows users to exchange image and video ... |
-| doj_safe_childhood_2013_195 | distribution of CSAM |  | He used the internet file sharing program Limewire to dow... |
-| doj_safe_childhood_2013_200 | distribution of CSAM |  | He used the internet file sharing program Limewire to dow... |
-| doj_safe_childhood_2014_259 | distribution of CSAM | the charge in January 2014 | images of children using Limewire peer-to-peer file shari... |
+| charles_so_2018_001 | contact and communication with victim | Child Pornography and Other Related Publication date... | Soon after, they kept in contact via FaceTime and social ... |
+| doj_safe_childhood_2025_489 | contact and communication with victim | one count of transportation with intent to engage in... | Facetime and text messages over the next several weeks. |
+| doj_safe_childhood_2026_594 | contact and communication with victim | Child Exploitation Offenses Publication date: 2026-0... | sexually explicit communications via text messages, FaceT... |
+| usss_2017_006 | contact and communication with victim |  | The boy ultimately relented and texted [PERSON], who then... |
+| usss_2018_008 | contact and communication with victim |  | The boy ultimately relented and texted [PERSON], who then... |
 
 **Inferred evidence** (0 cases):
 *(none)*
 
-**Named only** (5 cases): doj_archives_2008_045, doj_archives_2008_059, doj_safe_childhood_2014_090, doj_safe_childhood_2022_350, doj_safe_childhood_2025_322
+**Named only** (15 cases): doj_safe_childhood_2022_013, doj_safe_childhood_2022_690, doj_safe_childhood_2024_186, doj_safe_childhood_2025_181, doj_safe_childhood_2025_585, doj_safe_childhood_2025_642, doj_safe_childhood_2026_123, doj_safe_childhood_2026_453, doj_safe_childhood_2026_499, doj_safe_childhood_2026_600, idaho_icac_2025_023, ncmec_2025_907, ncmec_2025_932, nj_ag_2017_001, wy_dci_2023_001
 
 **PSA exclusions** (0 cases):
 *(none)*
+
+**DB gaps flagged** (1 cases):
+- `south_florida_icac_2025_032`: `FaceTime` — "PlayStation5. They even FaceTimed on two occasions, where [P"
+
+---
+
+## Xbox Live (GamePlatform)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (5 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_archives_2009_072 | contact and communication with victim | TRAVELING TO CALIFORNIA TO ENGAGE IN SEXUAL ACTIVITY... | communicated with the minor while playing video games on ... |
+| doj_archives_2010_088 | used in offense (specific role unspecified) | possessing and receiving images depicting the sexual... | victimization of minors through the use of an XBOX game c... |
+| doj_archives_2010_584 | contact and communication with victim | receiving child pornography | communications by using his Xbox gaming system. |
+| doj_safe_childhood_2024_591 | contact and communication with victim |  | during which officers discovered that [PERSON] and the vi... |
+| ncmec_2023_268 | platform-reported CSAM (distribution inferred) | second-degree and third-degree child pornography | Xbox registered with an email matching the one on the fla... |
+
+**Inferred evidence** (0 cases):
+*(none)*
+
+**Named only** (9 cases): doj_archives_2009_048, doj_safe_childhood_2017_180, doj_safe_childhood_2022_083, doj_safe_childhood_2023_304, doj_safe_childhood_2024_216, doj_safe_childhood_2024_270, ncmec_2024_1143, ncmec_2024_395, ncmec_2024_611
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Backpage (ClassifiedsMarketplace)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (5 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_ceos_2025_037 | used in offense (specific role unspecified) |  | victims whose trafficking was facilitated through the Bac... |
+| doj_safe_childhood_2018_003 | grooming / soliciting minor |  | [PERSON] advertised on a website, backpage.com, solicitin... |
+| ice_2016_001 | contact and communication with victim | one count of sex trafficking children | money she earned, and the contact phone number used in th... |
+| mcao_2016_003 | used in offense (specific role unspecified) | child prostitution and providing drugs to a minor | female victims in the case through advertisements posed o... |
+| mcao_2018_002 | contact and communication with victim |  | [PERSON] was a listed contact for the teen girls on Backp... |
+
+**Inferred evidence** (2 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_safe_childhood_2016_089 | used in offense (specific role unspecified) | the charge on November 4, 2015 | recruitment of the undercover officer and discussed ... | Backpage and offense language co-occur in the same sentence without instrumen... |
+| tbi_icac_2017_001 | used in offense (specific role unspecified) |  | During the three-day operation, undercover Agents po... | Backpage and offense language co-occur in the same sentence without instrumen... |
+
+**Named only** (14 cases): doj_archives_2009_128, doj_archives_2009_131, doj_archives_2009_132, doj_archives_2009_177, doj_archives_2010_303, doj_safe_childhood_2016_015, doj_safe_childhood_2016_034, doj_safe_childhood_2016_125, doj_safe_childhood_2018_004, doj_safe_childhood_2022_650, tbi_icac_2017_006, tbi_icac_2018_003, wa_ag_2016_001, wa_ag_2024_001
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## MeetMe (OnlineDatingPlatform)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (4 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2015_290 | used in offense (specific role unspecified) |  | with a female under the age of 18 through MeetMe and that... |
+| doj_safe_childhood_2021_215 | contact and communication with victim | one count of distribution of This matter was investi... | chatting on MeetMe, a mobile dating application. |
+| doj_safe_childhood_2025_165 | grooming / soliciting minor | use of an electronic communication system to procure... | application, MeetMe, to lure underage victims into nude m... |
+| doj_safe_childhood_2025_185 | contact and communication with victim | Attempted Possession of Child Pornography | On March 7, 2022, [PERSON] made contact via the online ap... |
+
+**Inferred evidence** (3 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_safe_childhood_2016_032 | used in offense (specific role unspecified) |  | MeetMe.com, claiming to be 17 years old and using th... | MeetMe and offense language co-occur in the same sentence without instrumenta... |
+| ncmec_2025_699 | contact and communication with victim | gross sexual imposition (victim under 15), chil... | from Facebook/Meta, MeetMe and Snapchat. | MeetMe and offense language co-occur in the same sentence without instrumenta... |
+| south_florida_icac_2025_004 | contact and communication with victim |  | on the messaging app 'MeetMe' was contacted by a sus... | MeetMe and offense language co-occur in the same sentence without instrumenta... |
+
+**Named only** (22 cases): doj_ceos_2013_176, doj_safe_childhood_2015_016, doj_safe_childhood_2019_210, doj_safe_childhood_2021_211, fresno_so_2022_001, fresno_so_2023_001, fresno_so_2024_002, fresno_so_2024_003, fresno_so_2024_004, fresno_so_2024_005, fresno_so_2024_008, fresno_so_2025_002, fresno_so_2025_003, ncmec_2022_478, ncmec_2023_283, ncmec_2023_647, ncmec_2024_1131, nj_ag_2019_002, sdpd_2012_001, spd_2025_008, svicac_2023_001, vt_ag_2024_015
+
+**PSA exclusions** (1 cases):
+- `ut_ag_2022_001`: PSA-only — 'MeetMe' appears only after PSA boundary. Sample: "popular apps that predators can use to
 
 **DB gaps flagged** (0 cases):
 *(none)*
@@ -3779,28 +4372,107 @@
 
 ---
 
-## FaceTime (MessagingService)
+## Viber (MessagingService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
 **Stated evidence** (4 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_safe_childhood_2025_489 | contact and communication with victim | one count of transportation with intent to engage in... | Facetime and text messages over the next several weeks. |
-| doj_safe_childhood_2026_594 | contact and communication with victim | Child Exploitation Offenses Publication date: 2026-0... | sexually explicit communications via text messages, FaceT... |
-| usss_2017_006 | contact and communication with victim |  | The boy ultimately relented and texted [PERSON], who then... |
-| usss_2018_008 | contact and communication with victim |  | The boy ultimately relented and texted [PERSON], who then... |
+| doj_safe_childhood_2022_298 | distribution of CSAM |  | conversations between [PERSON] and [PERSON] through the V... |
+| doj_safe_childhood_2024_569 | contact and communication with victim | a criminal offense, which includes the production of... | According to court documents, an investigation from HSI P... |
+| doj_safe_childhood_2024_598 | distribution of CSAM | possession of child pornography | In August 2021, law enforcement reviewed chat rooms being... |
+| doj_safe_childhood_2026_503 | distribution of CSAM |  | Instagram and Viber accounts to receive, upload, and dist... |
 
 **Inferred evidence** (0 cases):
 *(none)*
 
-**Named only** (15 cases): doj_safe_childhood_2022_013, doj_safe_childhood_2022_690, doj_safe_childhood_2024_186, doj_safe_childhood_2025_181, doj_safe_childhood_2025_585, doj_safe_childhood_2025_642, doj_safe_childhood_2026_123, doj_safe_childhood_2026_453, doj_safe_childhood_2026_499, doj_safe_childhood_2026_600, idaho_icac_2025_023, ncmec_2025_907, ncmec_2025_932, nj_ag_2017_001, wy_dci_2023_001
+**Named only** (2 cases): doj_safe_childhood_2023_545, nbi_2026_015
 
 **PSA exclusions** (0 cases):
 *(none)*
 
-**DB gaps flagged** (1 cases):
-- `south_florida_icac_2025_032`: `FaceTime` — "PlayStation5. They even FaceTimed on two occasions, where [P"
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Google Hangouts (MessagingService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (3 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2019_217 | contact and communication with victim |  | He used a variety of internet-based communication platfor... |
+| doj_safe_childhood_2022_381 | distribution of CSAM | one count of using a child to produce child pornogra... | had distributed the pornographic images of a 6-year-old v... |
+| doj_safe_childhood_2022_574 | contact and communication with victim | two counts of criminal sexual conduct against a 13-y... | that he believed to be a 13-year-old girl send him a pict... |
+
+**Inferred evidence** (0 cases):
+*(none)*
+
+**Named only** (4 cases): doj_safe_childhood_2018_062, doj_safe_childhood_2019_008, doj_safe_childhood_2021_103, doj_safe_childhood_2023_285
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## Freenet (P2PService)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (3 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2018_065 | distribution of CSAM |  | Protocol address which was downloading images of child po... |
+| doj_safe_childhood_2022_364 | distribution of CSAM |  | Freenet file sharing system which was run on the dark web. |
+| doj_safe_childhood_2023_349 | distribution of CSAM | violating, the U | As part of his guilty plea, [PERSON] admitted to uploadin... |
+
+**Inferred evidence** (6 cases):
+| case_id | platform_role | harm | quote | reasoning |
+|---|---|---|---|---|
+| doj_safe_childhood_2022_193 | used in offense (specific role unspecified) |  | This case began as a part of a Freenet peer-to-peer ... | Freenet and offense language co-occur in the same sentence without instrument... |
+| doj_safe_childhood_2023_316 | used in offense (specific role unspecified) |  | peer-to-peer (P2P) network known as “Freenet” to kno... | Freenet and offense language co-occur in the same sentence without instrument... |
+| doj_safe_childhood_2023_524 | used in offense (specific role unspecified) |  | peer-to-peer (P2P) network known as “Freenet” to kno... | Freenet and offense language co-occur in the same sentence without instrument... |
+| doj_safe_childhood_2024_498 | used in offense (specific role unspecified) | transporting child pornography through the inte... | 2021, FBI taskforce officers were conducting a natio... | Freenet and offense language co-occur in the same sentence without instrument... |
+| doj_safe_childhood_2025_409 | distribution of CSAM |  | through use of the peer-to-peer filesharing program,... | Freenet and offense language co-occur in the same sentence without instrument... |
+| ut_ag_2020_002 | used in offense (specific role unspecified) | 10 felony counts of sexual exploitation of a minor | pornography via the Freenet peer-to-peer network. | Freenet and offense language co-occur in the same sentence without instrument... |
+
+**Named only** (2 cases): doj_safe_childhood_2022_376, doj_safe_childhood_2026_096
+
+**PSA exclusions** (0 cases):
+*(none)*
+
+**DB gaps flagged** (0 cases):
+*(none)*
+
+---
+
+## LiveMe (VideoStreamingPlatform)
+
+**Affordance / Surface / Harm:** *(blank — manual)*
+
+**Stated evidence** (3 cases):
+| case_id | platform_role | harm | quote |
+|---|---|---|---|
+| doj_safe_childhood_2022_514 | distribution of CSAM |  | “fams" on LiveMe, where child pornography was traded eith... |
+| doj_safe_childhood_2023_067 | distribution of CSAM |  | [PERSON] was also the administrator of at least one LiveM... |
+| ncmec_2023_157 | CSAM production | three counts of child pornography possession will sp... | One video appeared to be from an online streaming site ca... |
+
+**Inferred evidence** (0 cases):
+*(none)*
+
+**Named only** (6 cases): doj_safe_childhood_2019_105, doj_safe_childhood_2019_107, doj_safe_childhood_2019_235, doj_safe_childhood_2020_144, doj_safe_childhood_2021_122, doj_safe_childhood_2023_298
+
+**PSA exclusions** (1 cases):
+- `ut_ag_2022_001`: PSA-only — 'LiveMe' appears only after PSA boundary. Sample: "women to make the first contact. Kids 
+
+**DB gaps flagged** (0 cases):
+*(none)*
 
 ---
 
@@ -3852,20 +4524,20 @@
 
 ---
 
-## Kazaa (P2PService)
+## Musical.ly (SocialMediaPlatform)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
 **Stated evidence** (2 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| nz_dia_2006_001 | distribution of CSAM | 26 charges of possessing, distributing or supplying ... | files available worldwide by leaving them in a shared fol... |
-| nz_dia_2007_004 | distribution of CSAM |  | objectionable computer files using the file sharing appli... |
+| doj_safe_childhood_2021_329 | contact and communication with victim |  | Snapchat, Kik, Musical.ly and other applications to commu... |
+| doj_safe_childhood_2023_147 | platform-reported CSAM (distribution inferred) | one count of distributing child pornography | The Western Missouri Cyber Crimes Task Force also investi... |
 
 **Inferred evidence** (0 cases):
 *(none)*
 
-**Named only** (4 cases): doj_archives_2008_014, doj_archives_2008_042, nz_dia_2004_011, nz_dia_2005_006
+**Named only** (9 cases): doj_safe_childhood_2019_006, doj_safe_childhood_2019_101, doj_safe_childhood_2019_146, doj_safe_childhood_2024_537, doj_safe_childhood_2025_594, nj_ag_2018_001, nj_ag_2019_002, nj_ag_2020_001, nj_ag_2021_002
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -3875,68 +4547,19 @@
 
 ---
 
-## Xbox Live (GamePlatform)
-
-**Affordance / Surface / Harm:** *(blank — manual)*
-
-**Stated evidence** (2 cases):
-| case_id | platform_role | harm | quote |
-|---|---|---|---|
-| doj_safe_childhood_2024_591 | contact and communication with victim |  | during which officers discovered that [PERSON] and the vi... |
-| ncmec_2023_268 | platform-reported CSAM (distribution inferred) | second-degree and third-degree child pornography | Xbox registered with an email matching the one on the fla... |
-
-**Inferred evidence** (0 cases):
-*(none)*
-
-**Named only** (8 cases): doj_safe_childhood_2017_180, doj_safe_childhood_2022_083, doj_safe_childhood_2023_304, doj_safe_childhood_2024_216, doj_safe_childhood_2024_270, ncmec_2024_1143, ncmec_2024_395, ncmec_2024_611
-
-**PSA exclusions** (0 cases):
-*(none)*
-
-**DB gaps flagged** (0 cases):
-*(none)*
-
----
-
-## MySpace (SocialMediaPlatform)
+## AOL Instant Messenger (MessagingService)
 
 **Affordance / Surface / Harm:** *(blank — manual)*
 
 **Stated evidence** (1 cases):
 | case_id | platform_role | harm | quote |
 |---|---|---|---|
-| doj_safe_childhood_2014_023 | contact and communication with victim |  | made contact with the two minor victims via the social me... |
-
-**Inferred evidence** (3 cases):
-| case_id | platform_role | harm | quote | reasoning |
-|---|---|---|---|---|
-| doj_ceos_2009_002 | used in offense (specific role unspecified) |  | a MySpace profile, and further investigation prompte... | MySpace and offense language co-occur in the same sentence without instrument... |
-| doj_ceos_2009_003 | used in offense (specific role unspecified) |  | a MySpace profile, and further investigation prompte... | MySpace and offense language co-occur in the same sentence without instrument... |
-| illinois_ag_2007_002 | used in offense (specific role unspecified) | one count of solicitation of Child Pornography ... | Investigation Stemmed From MySpace Information Grani... | MySpace and offense language co-occur in the same sentence without instrument... |
-
-**Named only** (0 cases): *(none)*
-
-**PSA exclusions** (0 cases):
-*(none)*
-
-**DB gaps flagged** (0 cases):
-*(none)*
-
----
-
-## Yahoo Chat (Unknown)
-
-**Affordance / Surface / Harm:** *(blank — manual)*
-
-**Stated evidence** (1 cases):
-| case_id | platform_role | harm | quote |
-|---|---|---|---|
-| doj_safe_childhood_2016_256 | contact and communication with victim |  | According to the plea agreement, [PERSON] admitted access... |
+| doj_archives_2006_346 | contact and communication with victim | Child Pornography Charges Publication date: 2006-12-... | The man generally used AOL Instant Messenger (AIM) to com... |
 
 **Inferred evidence** (0 cases):
 *(none)*
 
-**Named only** (6 cases): doj_ceos_2013_032, doj_ceos_2013_073, doj_ceos_2013_167, doj_safe_childhood_2014_068, doj_safe_childhood_2019_130, doj_safe_childhood_2019_251
+**Named only** (8 cases): azicac_2011_009, doj_archives_2007_424, doj_archives_2010_173, doj_archives_2010_243, doj_archives_2010_343, doj_safe_childhood_2020_166, nj_ag_2015_005, nj_ag_2015_006
 
 **PSA exclusions** (0 cases):
 *(none)*
@@ -4069,27 +4692,7 @@
 **Inferred evidence** (0 cases):
 *(none)*
 
-**Named only** (12 cases): anchorage_pd_2022_009, doj_safe_childhood_2018_025, doj_safe_childhood_2021_075, doj_safe_childhood_2025_195, doj_safe_childhood_2025_204, doj_safe_childhood_2025_316, doj_safe_childhood_2025_374, doj_safe_childhood_2025_701, doj_safe_childhood_2026_392, doj_safe_childhood_2026_529, doj_safe_childhood_2026_777, usss_2018_007
-
-**PSA exclusions** (0 cases):
-*(none)*
-
-**DB gaps flagged** (0 cases):
-*(none)*
-
----
-
-## AOL Instant Messenger (MessagingService)
-
-**Affordance / Surface / Harm:** *(blank — manual)*
-
-**Stated evidence** (0 cases):
-*(none)*
-
-**Inferred evidence** (0 cases):
-*(none)*
-
-**Named only** (4 cases): azicac_2011_009, doj_safe_childhood_2020_166, nj_ag_2015_005, nj_ag_2015_006
+**Named only** (373 cases): anchorage_pd_2022_009, doj_archives_2004_023, doj_archives_2004_138, doj_archives_2005_101, doj_archives_2005_142, doj_archives_2005_153, doj_archives_2005_160, doj_archives_2006_061, doj_archives_2006_079, doj_archives_2006_109, doj_archives_2006_115, doj_archives_2006_144, doj_archives_2006_188, doj_archives_2006_191, doj_archives_2006_253, doj_archives_2006_254, doj_archives_2006_255, doj_archives_2006_256, doj_archives_2006_257, doj_archives_2006_258, doj_archives_2006_259, doj_archives_2006_260, doj_archives_2006_269, doj_archives_2006_273, doj_archives_2006_276, doj_archives_2006_286, doj_archives_2006_296, doj_archives_2006_300, doj_archives_2006_308, doj_archives_2007_051, doj_archives_2007_072, doj_archives_2007_077, doj_archives_2007_080, doj_archives_2007_085, doj_archives_2007_097, doj_archives_2007_117, doj_archives_2007_118, doj_archives_2007_119, doj_archives_2007_132, doj_archives_2007_137, doj_archives_2007_151, doj_archives_2007_193, doj_archives_2007_195, doj_archives_2007_216, doj_archives_2007_220, doj_archives_2007_236, doj_archives_2007_248, doj_archives_2007_286, doj_archives_2007_300, doj_archives_2007_305, doj_archives_2007_309, doj_archives_2007_325, doj_archives_2007_341, doj_archives_2007_343, doj_archives_2007_347, doj_archives_2007_351, doj_archives_2007_363, doj_archives_2007_369, doj_archives_2007_372, doj_archives_2007_373, doj_archives_2007_395, doj_archives_2007_402, doj_archives_2007_409, doj_archives_2007_420, doj_archives_2007_425, doj_archives_2007_427, doj_archives_2007_430, doj_archives_2007_431, doj_archives_2007_436, doj_archives_2007_446, doj_archives_2007_451, doj_archives_2007_457, doj_archives_2007_458, doj_archives_2007_460, doj_archives_2007_461, doj_archives_2007_465, doj_archives_2007_469, doj_archives_2007_470, doj_archives_2007_479, doj_archives_2007_481, doj_archives_2007_484, doj_archives_2007_485, doj_archives_2007_488, doj_archives_2007_491, doj_archives_2007_494, doj_archives_2007_498, doj_archives_2007_499, doj_archives_2007_500, doj_archives_2007_501, doj_archives_2007_514, doj_archives_2008_084, doj_archives_2008_086, doj_archives_2008_088, doj_archives_2008_089, doj_archives_2008_091, doj_archives_2008_101, doj_archives_2008_102, doj_archives_2008_115, doj_archives_2008_123, doj_archives_2008_124, doj_archives_2008_131, doj_archives_2008_132, doj_archives_2008_138, doj_archives_2008_148, doj_archives_2008_160, doj_archives_2008_162, doj_archives_2008_163, doj_archives_2008_171, doj_archives_2008_172, doj_archives_2008_173, doj_archives_2008_177, doj_archives_2008_178, doj_archives_2008_196, doj_archives_2008_209, doj_archives_2008_218, doj_archives_2008_219, doj_archives_2008_221, doj_archives_2008_222, doj_archives_2008_233, doj_archives_2008_240, doj_archives_2008_243, doj_archives_2008_249, doj_archives_2008_259, doj_archives_2008_272, doj_archives_2008_277, doj_archives_2008_294, doj_archives_2008_314, doj_archives_2008_317, doj_archives_2008_322, doj_archives_2008_323, doj_archives_2008_332, doj_archives_2008_335, doj_archives_2008_341, doj_archives_2008_347, doj_archives_2008_371, doj_archives_2008_372, doj_archives_2008_373, doj_archives_2008_388, doj_archives_2008_389, doj_archives_2008_401, doj_archives_2008_402, doj_archives_2008_407, doj_archives_2008_410, doj_archives_2008_411, doj_archives_2008_413, doj_archives_2008_414, doj_archives_2008_415, doj_archives_2008_425, doj_archives_2008_435, doj_archives_2008_436, doj_archives_2008_438, doj_archives_2008_443, doj_archives_2008_448, doj_archives_2008_449, doj_archives_2008_458, doj_archives_2008_461, doj_archives_2008_463, doj_archives_2008_466, doj_archives_2008_467, doj_archives_2008_472, doj_archives_2008_473, doj_archives_2008_474, doj_archives_2008_480, doj_archives_2008_492, doj_archives_2008_493, doj_archives_2008_494, doj_archives_2008_495, doj_archives_2008_496, doj_archives_2008_504, doj_archives_2008_506, doj_archives_2008_510, doj_archives_2008_515, doj_archives_2008_527, doj_archives_2008_533, doj_archives_2008_542, doj_archives_2008_545, doj_archives_2008_556, doj_archives_2008_559, doj_archives_2008_561, doj_archives_2008_563, doj_archives_2008_570, doj_archives_2008_585, doj_archives_2008_589, doj_archives_2008_592, doj_archives_2008_602, doj_archives_2008_603, doj_archives_2008_620, doj_archives_2008_621, doj_archives_2008_622, doj_archives_2008_623, doj_archives_2008_638, doj_archives_2008_641, doj_archives_2008_648, doj_archives_2009_028, doj_archives_2009_047, doj_archives_2009_054, doj_archives_2009_055, doj_archives_2009_059, doj_archives_2009_060, doj_archives_2009_093, doj_archives_2009_106, doj_archives_2009_110, doj_archives_2009_117, doj_archives_2009_119, doj_archives_2009_126, doj_archives_2009_140, doj_archives_2009_144, doj_archives_2009_160, doj_archives_2009_164, doj_archives_2009_168, doj_archives_2009_173, doj_archives_2009_176, doj_archives_2009_182, doj_archives_2009_189, doj_archives_2009_202, doj_archives_2009_211, doj_archives_2009_213, doj_archives_2009_216, doj_archives_2009_223, doj_archives_2009_224, doj_archives_2009_225, doj_archives_2009_256, doj_archives_2009_260, doj_archives_2009_261, doj_archives_2009_263, doj_archives_2009_268, doj_archives_2009_272, doj_archives_2009_276, doj_archives_2009_277, doj_archives_2009_282, doj_archives_2009_283, doj_archives_2009_284, doj_archives_2009_295, doj_archives_2009_307, doj_archives_2009_329, doj_archives_2009_332, doj_archives_2009_350, doj_archives_2009_354, doj_archives_2009_363, doj_archives_2009_370, doj_archives_2009_371, doj_archives_2009_377, doj_archives_2009_381, doj_archives_2009_384, doj_archives_2009_385, doj_archives_2009_386, doj_archives_2009_406, doj_archives_2009_418, doj_archives_2009_419, doj_archives_2009_431, doj_archives_2009_437, doj_archives_2009_444, doj_archives_2009_445, doj_archives_2009_453, doj_archives_2009_470, doj_archives_2009_471, doj_archives_2009_474, doj_archives_2009_482, doj_archives_2009_484, doj_archives_2009_488, doj_archives_2009_492, doj_archives_2009_493, doj_archives_2009_494, doj_archives_2009_505, doj_archives_2009_507, doj_archives_2009_512, doj_archives_2009_514, doj_archives_2009_521, doj_archives_2009_531, doj_archives_2009_533, doj_archives_2009_536, doj_archives_2009_537, doj_archives_2009_540, doj_archives_2009_544, doj_archives_2009_557, doj_archives_2009_562, doj_archives_2009_563, doj_archives_2009_616, doj_archives_2009_619, doj_archives_2009_627, doj_archives_2009_631, doj_archives_2009_632, doj_archives_2009_648, doj_archives_2009_649, doj_archives_2010_018, doj_archives_2010_026, doj_archives_2010_033, doj_archives_2010_035, doj_archives_2010_040, doj_archives_2010_069, doj_archives_2010_070, doj_archives_2010_076, doj_archives_2010_086, doj_archives_2010_1018, doj_archives_2010_102, doj_archives_2010_1025, doj_archives_2010_1037, doj_archives_2010_1039, doj_archives_2010_1057, doj_archives_2010_110, doj_archives_2010_124, doj_archives_2010_126, doj_archives_2010_138, doj_archives_2010_139, doj_archives_2010_152, doj_archives_2010_159, doj_archives_2010_160, doj_archives_2010_196, doj_archives_2010_217, doj_archives_2010_219, doj_archives_2010_289, doj_archives_2010_296, doj_archives_2010_327, doj_archives_2010_365, doj_archives_2010_378, doj_archives_2010_380, doj_archives_2010_391, doj_archives_2010_392, doj_archives_2010_393, doj_archives_2010_414, doj_archives_2010_454, doj_archives_2010_455, doj_archives_2010_456, doj_archives_2010_463, doj_archives_2010_473, doj_archives_2010_478, doj_archives_2010_479, doj_archives_2010_480, doj_archives_2010_485, doj_archives_2010_493, doj_archives_2010_528, doj_archives_2010_538, doj_archives_2010_542, doj_archives_2010_570, doj_archives_2010_577, doj_archives_2010_593, doj_archives_2010_607, doj_archives_2010_608, doj_archives_2010_610, doj_archives_2010_611, doj_archives_2010_637, doj_archives_2010_641, doj_archives_2010_659, doj_archives_2010_668, doj_archives_2010_683, doj_archives_2010_684, doj_archives_2010_685, doj_archives_2010_704, doj_archives_2010_705, doj_archives_2010_723, doj_archives_2010_733, doj_archives_2010_766, doj_archives_2010_789, doj_archives_2010_816, doj_archives_2010_825, doj_archives_2010_828, doj_archives_2010_829, doj_archives_2010_880, doj_archives_2010_891, doj_archives_2010_902, doj_archives_2010_928, doj_archives_2010_954, doj_safe_childhood_2018_025, doj_safe_childhood_2021_075, doj_safe_childhood_2025_195, doj_safe_childhood_2025_204, doj_safe_childhood_2025_316, doj_safe_childhood_2025_374, doj_safe_childhood_2025_701, doj_safe_childhood_2026_392, doj_safe_childhood_2026_529, doj_safe_childhood_2026_777, usss_2018_007
 
 **PSA exclusions** (0 cases):
 *(none)*

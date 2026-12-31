@@ -1,0 +1,1413 @@
+# Every press release source CaseLinker reads, one [[source]] each.
+#
+# Adding a source is one entry here and one line in tests/collection/test_source_table.py.
+# Order matters: the first entry whose rule matches wins.
+#
+#   label    stored on every case; the case id prefix is the label in lower case with "_" for spaces
+#   name     full name of the agency
+#   country  two letters, or EU
+#   state    home state, for state and local agencies in the US
+#   federal  true for agencies and collections that cover the whole US
+#   files    words of the PDF name. One entry is enough, and all of its words must be there.
+#   web      rules for a PDF with another name, checked in the first 5,000 characters of the text:
+#            site (web address), about (topic), unless (stops the rule). All are regular expressions.
+#   link     the agency's page, used when a release has no link of its own
+#   split    how a PDF is cut into releases: "news" unless the source has its own layout
+#   pdfs     where else to look for the PDF
+#   aliases  other spellings of the label
+#   counts_as  the source this one is counted with on the site
+#   page     the card on the Sources page; no card means the source has no cases yet
+
+[[source]]
+label = "NCMEC"
+name = "National Center for Missing & Exploited Children"
+country = "US"
+federal = true
+files = ["ncmec", "cybertipline", "cyber tipline"]
+link = "https://www.missingkids.org/gethelpnow/cybertipline/cybertiplinedata"
+split = "ncmec"
+[source.page]
+title = "National Center for Missing & Exploited Children - CyberTipline Report"
+about = "Media coverage success stories from NCMEC's CyberTipline reports. The CyberTipline receives reports of suspected child exploitation from the public and electronic service providers. This data includes publicly reported cases that resulted in successful law enforcement action."
+keep_label = true
+by_year = true
+links = [{ label = "2022", url = "https://www.missingkids.org/content/dam/missingkids/pdfs/2022-media-coverage-cybertipline-success-stories.pdf" }, { label = "2023", url = "https://www.missingkids.org/content/dam/missingkids/pdfs/2023-media-coverage-cybertipline-success-stories.pdf" }, { label = "2024", url = "https://www.missingkids.org/content/dam/missingkids/pdfs/cybertiplinedata2024/2024-media-coverage-cybertipline-success-stories.pdf" }]
+
+[[source]]
+label = "GBI"
+name = "Georgia Bureau of Investigation"
+country = "US"
+state = "GA"
+files = ["gbi"]
+link = "https://gbi.georgia.gov/search/results?query=CEACC"
+split = "gbi"
+[source.page]
+title = "Georgia Bureau of Investigation - CEACC Press Releases"
+about = "Press releases from the GBI Child Exploitation and Computer Crimes Unit (CEACC) and Georgia ICAC Task Force, compiled from press releases over 15 years."
+keep_label = true
+links = [{ label = "2010–2026" }]
+
+[[source]]
+label = "Texas AG"
+name = "Texas Office of the Attorney General"
+country = "US"
+state = "TX"
+files = ["texas"]
+link = "https://www.texasattorneygeneral.gov/news/categories/cyber-crimes"
+split = "texas"
+[source.page]
+title = "Texas Office of the Attorney General - Cyber Crimes"
+about = "Cyber Crimes press releases from the Texas Office of the Attorney General, including Child Exploitation Unit investigations, arrests, and prosecution-related announcements."
+keep_label = true
+links = [{ label = "2016–2019" }]
+
+[[source]]
+label = "AZICAC"
+name = "Arizona ICAC"
+country = "US"
+state = "AZ"
+files = ["azicac"]
+link = "https://www.azicac.org/cases-and-arrests/"
+split = "azicac"
+[source.page]
+title = "Arizona Internet Crimes Against Children Task Force - Cases and Arrests"
+about = "All cases received from AZ branch of Internet Crimes Against Children Task Force Cases and Arrests. Public case reports and arrest information published by AZICAC."
+keep_label = true
+no_count = true
+links = [{ label = "2011", url = "https://www.azicac.org/2011-cases-and-arrests/" }, { label = "2012", url = "https://www.azicac.org/2012-cases-and-arrests/" }, { label = "2013", url = "https://www.azicac.org/2013-cases-and-arrests/" }, { label = "2014", url = "https://www.azicac.org/2014-cases-and-arrests/" }]
+
+[[source]]
+label = "Idaho ICAC"
+name = "Idaho Office of the Attorney General"
+country = "US"
+state = "ID"
+files = ["idaho icac"]
+link = "https://www.ag.idaho.gov/newsroom/category/icac/?showall=true"
+split = "idaho"
+[source.page]
+title = "Idaho Office of Attorney General - ICAC Press Releases"
+about = "ICAC press releases from the Idaho Office of Attorney General Newsroom, including arrests, sentencing, and ICAC task force operations across Idaho."
+keep_label = true
+links = [{ label = "2021–2026" }]
+
+[[source]]
+label = "Michigan ICAC"
+name = "Michigan State Police"
+country = "US"
+state = "MI"
+files = ["michigan icac"]
+link = "https://www.michigan.gov/mspnewsroom/news-releases#news%20release%20type=8c228cf416664a14ad0e2e7af543bf04%20ICAC"
+pdfs = ["Michigan ICAC.pdf"]
+[source.page]
+title = "Michigan State Police - ICAC News Releases"
+about = "ICAC-related news releases from the Michigan State Police newsroom, including arrests, sentencing, and ICAC task force operations across Michigan."
+keep_label = true
+links = [{ label = "2025–2026" }]
+
+[[source]]
+label = "SVICAC"
+name = "Silicon Valley ICAC"
+country = "US"
+state = "CA"
+files = ["svicac"]
+link = "https://www.svicac.org/news/category/100005/latest-news"
+pdfs = ["SVICAC_All.pdf", "svicac_output/SVICAC_All.pdf"]
+[source.page]
+title = "Silicon Valley ICAC – In The News"
+about = "Public news articles covering Silicon Valley ICAC–related investigations, arrests, and prosecutions (from SVICAC Latest News / from regional news outlets)."
+type = "Aggregated news"
+keep_label = true
+links = [{ label = "2009–2024" }]
+
+[[source]]
+label = "TBI ICAC"
+name = "Tennessee Bureau of Investigation"
+country = "US"
+state = "TN"
+files = ["tbi icac"]
+link = "https://tbinewsroom.com/?s=ICAC"
+pdfs = ["TBI_ICAC_All.pdf", "TBI_ICAC_ALL.pdf"]
+[source.page]
+title = "Tennessee Bureau of Investigation – Newsroom"
+about = "Press releases from the Tennessee Bureau of Investigation’s Internet Crimes Against Children (ICAC) Task Force."
+keep_label = true
+links = [{ label = "2016–2026" }]
+
+[[source]]
+label = "SCAG ICAC"
+name = "South Carolina Attorney General"
+country = "US"
+state = "SC"
+files = ["scag icac"]
+link = "https://www.scag.gov/about-the-office/news/?category=icac"
+pdfs = ["SCAG_ICAC_All.pdf", "SCAG_ICAC_ALL.pdf"]
+[source.page]
+title = "South Carolina Attorney General – News"
+about = "Public news releases from the South Carolina Attorney General’s Internet Crimes Against Children (ICAC) Task Force."
+keep_label = true
+links = [{ label = "2024–2026" }]
+
+[[source]]
+label = "NEWYORK SP"
+name = "New York State Police"
+country = "US"
+state = "NY"
+files = ["nysp icac"]
+link = "https://troopers.ny.gov/nysp-newsroom?keyword=ICAC"
+pdfs = ["NYSP_ICAC_All.pdf", "NEWYORK_SP_All.pdf", "newyork_sp/NEWYORK_SP_All.pdf"]
+aliases = ["NEW YORK SP"]
+[source.page]
+title = "New York State Police – Newsroom"
+about = "Press releases from the New York State Police Newsroom."
+keep_label = true
+links = [{ label = "2022–2026" }]
+
+[[source]]
+label = "ILLINOIS AG"
+name = "Illinois Attorney General"
+country = "US"
+state = "IL"
+files = ["illinois icac", "illnois icac", "illinoisag icac", "illnoisag icac"]
+link = "https://illinoisattorneygeneral.gov/site-search-page/press-releases/index?q=ICAC"
+pdfs = ["ILLNOISAG_ICAC_All.pdf", "ILLINOIS_AG_All.pdf", "illinois_ag/ILLINOIS_AG_All.pdf"]
+[source.page]
+title = "Illinois Attorney General – Press releases (ICAC)"
+about = "Illinois AG press release search for ICAC."
+keep_label = true
+links = [{ label = "2010–2026" }]
+
+[[source]]
+label = "AFP"
+name = "Australian Federal Police"
+country = "AU"
+files = ["afp csea"]
+web = [{ site = 'afp\.gov\.au/news-centre' }]
+link = "https://www.afp.gov.au/search?keys=child+exploitation&content_type_id=1"
+pdfs = ["AFP_CSEA_All.pdf"]
+[source.page]
+title = "Australian Federal Police – child exploitation media releases"
+about = "AFP media releases on child exploitation charges, arrests, and sentences. URL-path harvest."
+links = [{ label = "Child exploitation search" }]
+
+[[source]]
+label = "QPS"
+name = "Queensland Police Service"
+country = "AU"
+files = ["qps csea"]
+web = [{ site = 'mypolice\.qld\.gov\.au' }]
+link = "https://mypolice.qld.gov.au/?s=child+exploitation"
+pdfs = ["QPS_CSEA_All.pdf"]
+[source.page]
+title = "Queensland Police Service – child exploitation news"
+about = "Queensland Police news posts on child exploitation material charges. URL-path harvest."
+links = [{ label = "Child exploitation search" }]
+
+[[source]]
+label = "BRAZIL PF"
+name = "Brazil Federal Police"
+country = "BR"
+files = ["brazil pf", "pf csea"]
+web = [{ site = 'gov\.br/pf/' }]
+link = "https://www.gov.br/pf/pt-br/assuntos/noticias"
+pdfs = ["BRAZIL_PF_CSEA_All.pdf"]
+[source.page]
+title = "Brazil Federal Police – child exploitation operations"
+about = "Polícia Federal press releases on child exploitation material, online sharing, and related operations. URL-path harvest from the news listing."
+links = [{ label = "Newsroom" }]
+
+[[source]]
+label = "EUROPOL"
+name = "Europol"
+country = "EU"
+files = ["europol csea"]
+web = [{ site = 'europol\.europa\.eu/media-press' }]
+link = "https://www.europol.europa.eu/media-press/newsroom"
+pdfs = ["EUROPOL_CSEA_All.pdf"]
+[source.page]
+title = "Europol – child exploitation operations"
+about = "Europol newsroom releases on child exploitation arrests, rescues, and platform takedowns. Sitemap harvest of operation stories."
+links = [{ label = "Newsroom" }]
+
+[[source]]
+label = "NCA"
+name = "National Crime Agency"
+country = "GB"
+files = ["nca csea"]
+web = [{ site = 'nationalcrimeagency\.gov\.uk/news' }]
+link = "https://www.nationalcrimeagency.gov.uk/news"
+pdfs = ["NCA_CSEA_All.pdf"]
+[source.page]
+title = "National Crime Agency – child exploitation prosecutions"
+about = "UK National Crime Agency news on child exploitation prosecutions. Search harvest of individual case stories."
+links = [{ label = "Newsroom" }]
+
+[[source]]
+label = "WCSO"
+name = "Washoe County Sheriff's Office"
+country = "US"
+state = "NV"
+files = ["wcso", "washoe icac"]
+web = [{ site = 'washoesheriff\.com', about = '\bICAC\b|Internet Crimes Against Children' }]
+link = "https://washoesheriff.com/search_results.php?q=ICAC"
+pdfs = ["Washoe_ICAC_All.pdf", "wcso/Washoe_ICAC_All.pdf", "washoe/Washoe_ICAC_All.pdf"]
+[source.page]
+title = "Washoe County Sheriff's Office – Newsroom search (ICAC)"
+about = "Site search results for ICAC from the Washoe County Sheriff's Office (Nevada), including Internet Crimes Against Children Task Force arrests and related newsroom items."
+links = [{ label = "ICAC search index" }]
+
+[[source]]
+label = "FRESNO SO"
+name = "Fresno County Sheriff"
+country = "US"
+state = "CA"
+files = ["fresnoso icac", "fresno icac"]
+web = [
+  { site = '\bfresnosheriff\.org\b', about = 'Fresno County Sheriff|Central California Internet Crimes Against Children|\bICAC\b|Internet Crimes Against Children|child (?:sexual abuse material|pornography)|\bCSAM\b' },
+]
+link = "https://www.fresnosheriff.org/search.html?q=ICAC"
+pdfs = ["FRESNOSO_ICAC_All.pdf", "FRESNO_SO_ICAC_All.pdf", "fresno_so/FRESNOSO_ICAC_All.pdf"]
+[source.page]
+title = "Fresno County Sheriff's Office – Site search (ICAC)"
+about = "Fresno County Sheriff's Office site search for ICAC press releases."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "OSCEOLA SO"
+name = "Osceola County Sheriff"
+country = "US"
+state = "FL"
+files = ["osceolaso icac", "osceola icac"]
+web = [
+  { site = '\bosceolasheriff\.org\b', about = 'Osceola County Sheriff|Internet Crimes Against Children|\bICAC\b|child (?:sexual abuse material|pornography)|\bCSAM\b' },
+]
+link = "https://www.osceolasheriff.org/?s=ICAC"
+pdfs = ["OSCEOLASO_ICAC_All.pdf", "OSCEOLA_SO_ICAC_All.pdf", "osceola_so/OSCEOLASO_ICAC_All.pdf"]
+[source.page]
+title = "Osceola County Sheriff's Office – Site search (ICAC)"
+about = "Osceola County Sheriff's Office site search for ICAC press releases."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "LAPD"
+name = "Los Angeles Police Department"
+country = "US"
+state = "CA"
+files = ["lapd"]
+web = [{ site = 'lapdonline\.org', about = '\bICAC\b|Internet Crimes Against Children' }]
+link = "https://www.lapdonline.org/?s=ICAC"
+pdfs = ["LAPD_ICAC_ALL.pdf", "LAPD_ICAC_All.pdf", "lapd/LAPD_ICAC_All.pdf"]
+[source.page]
+title = "Los Angeles Police Department (LAPD) – ICAC News"
+about = "LAPD Online search results for ICAC, including Internet Crimes Against Children Task Force press releases and arrests."
+links = [{ label = "ICAC search index" }]
+
+[[source]]
+label = "CSPD"
+name = "Colorado Springs Police Department"
+country = "US"
+state = "CO"
+files = ["cspd icac", "colorado springs icac"]
+web = [
+  { site = 'coloradosprings\.gov', about = 'Colorado\s+Springs\s+Police|\bCSPD\b|Internet\s+Crimes\s+Against\s+Children|\bICAC\b|Colorado\s+(?:Springs\s+)?ICAC|City\s+of\s+Colorado\s+Springs' },
+]
+link = "https://coloradosprings.gov/search?s=ICAC&type=All&field_department=All"
+pdfs = ["CSPD_ICAC_All.pdf", "COLORADO_SPRINGS_ICAC_All.pdf", "cspd/CSPD_ICAC_All.pdf"]
+[source.page]
+title = "Colorado Springs Police Department (CSPD) – Site search (ICAC)"
+about = "Colorado Springs Police Department site search for ICAC, including Colorado Springs Internet Crimes Against Children Task Force press releases and arrest announcements."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "SPD"
+name = "Seattle Police Department"
+country = "US"
+state = "WA"
+files = ["spd blotter icac"]
+web = [
+  { site = 'spdblotter\.seattle\.gov', about = '\bICAC\b|Internet Crimes Against Children|Washington State ICAC|WA\s+ICAC' },
+]
+link = "https://spdblotter.seattle.gov/?s=ICAC&btnSearch=Search"
+pdfs = ["SPD_Blotter_ICAC_All.pdf", "data/ingestion/spd_blotter/SPD_Blotter_ICAC_All.pdf"]
+[source.page]
+title = "Seattle Police Department (SPD) – News Search (ICAC)"
+about = "SPD search results for ICAC, including Internet Crimes Against Children Task Force press releases and arrests."
+links = [{ label = "ICAC search index" }]
+
+[[source]]
+label = "SDPD"
+name = "San Diego Police Department"
+country = "US"
+state = "CA"
+files = ["sdpd icac", "sandiego icac", "san diego icac"]
+web = [
+  { site = 'sandiego\.gov', about = '\bICAC\b|Internet Crimes Against Children|San Diego (?:Internet Crimes|ICAC)' },
+]
+link = "https://www.sandiego.gov/search/site?search_api_fulltext=ICAC&entity_type=All&page=0"
+pdfs = ["SDPD_ICAC_All.pdf", "data/ingestion/sdpd/SDPD_ICAC_All.pdf"]
+[source.page]
+title = "San Diego Police Department – Site search (ICAC)"
+about = "City of San Diego site search for ICAC, including San Diego Internet Crimes Against Children Task Force press releases and arrest announcements."
+links = [{ label = "ICAC search index" }]
+
+[[source]]
+label = "SOUTH FLORIDA ICAC"
+name = "South Florida ICAC"
+country = "US"
+state = "FL"
+files = ["southflorida icac"]
+web = [{ site = 'southfloridaicac\.org', about = '\bICAC\b|Internet Crimes Against Children' }]
+link = "https://southfloridaicac.org/news/"
+pdfs = ["SouthFlorida_ICAC_All.pdf"]
+[source.page]
+title = "South Florida ICAC – News"
+about = "News from the South Florida Internet Crimes Against Children (ICAC) Task Force, linking to regional coverage and task force operations."
+links = [{ label = "ICAC news index" }]
+
+[[source]]
+label = "NJ AG"
+name = "New Jersey Office of the Attorney General"
+country = "US"
+state = "NJ"
+files = ["njoag icac", "njag icac"]
+web = [{ site = 'njoag\.gov', about = '\bICAC\b|Internet Crimes Against Children' }]
+link = "https://www.njoag.gov/?s=icac"
+pdfs = ["NJAG_ICAC_All.pdf", "NJOAG_ICAC_All.pdf", "nj_ag/NJAG_ICAC_All.pdf"]
+[source.page]
+title = "New Jersey Office of the Attorney General – Press Releases"
+about = "NJ OAG site search for child exploitation-related releases."
+links = [{ label = "child search" }]
+
+[[source]]
+label = "VT AG"
+name = "Vermont Office of the Attorney General"
+country = "US"
+state = "VT"
+files = ["vtag icac", "vt ag icac", "vtoag icac", "vermont icac"]
+web = [
+  { site = 'ago\.vermont\.gov', about = '\bICAC\b|Internet Crimes Against Children|Child Predator|child exploitation' },
+]
+link = "https://ago.vermont.gov/search/node?keys=child"
+pdfs = ["VTAG_ICAC_All.pdf", "VTOAG_ICAC_All.pdf", "Vermont_ICAC_All.pdf", "vt_ag/VTAG_ICAC_All.pdf"]
+[source.page]
+title = "Vermont Office of the Attorney General – Site search (child-related)"
+about = "Vermont AG site search for child-related releases (includes ICAC/CSAM-relevant releases)."
+links = [{ label = "Site search (child)" }]
+
+[[source]]
+label = "OHIO AG"
+name = "Ohio Attorney General"
+country = "US"
+state = "OH"
+files = ["ohioag icac", "ohio ag icac"]
+web = [
+  { site = 'ohioattorneygeneral\.gov', about = 'Attorney General|Internet Crimes|\bICAC\b|Human Trafficking|child pornography|Child Predator|exploitation' },
+]
+link = "https://www.ohioattorneygeneral.gov/Media/News-Releases/News-Releases-Search-Results?searchtext=child&searchmode=anyword"
+pdfs = ["OHIOAG_ICAC_All.pdf", "Ohio_ICAC_All.pdf", "ohio_ag/OHIOAG_ICAC_All.pdf"]
+[source.page]
+title = "Ohio Attorney General – News releases (ICAC)"
+about = "Ohio AG site search for ICAC-related releases."
+links = [{ label = "News search (child)" }]
+
+[[source]]
+label = "DE AG"
+name = "Delaware Department of Justice"
+country = "US"
+state = "DE"
+files = ["deag icac", "de ag icac", "delaware icac"]
+web = [
+  { site = 'attorneygeneral\.delaware\.gov', about = 'Delaware Department of Justice|Attorney General|Child Predator|Internet Crimes|\bICAC\b|child pornography|child exploitation|child solicitation' },
+]
+link = "https://attorneygeneral.delaware.gov/?collection=delaware~sp-search&gscope1=siteAG&profile=attorneygeneral&query=child&start_rank=1"
+pdfs = ["DEAG_ICAC_All.pdf", "Delaware_ICAC_All.pdf", "de_ag/DEAG_ICAC_All.pdf"]
+[source.page]
+title = "Delaware Department of Justice – News (ICAC)"
+about = "Delaware Department of Justice site search for child-related releases (includes ICAC / Child Predator Task Force investigations)."
+links = [{ label = "Site search (child)", url = "https://attorneygeneral.delaware.gov/?gscope1=siteAG&profile=attorneygeneral&query=child&f.Tabs%7Cnews=News&collection=delaware%7Esp-search" }]
+
+[[source]]
+label = "ANCHORAGE PD"
+name = "Anchorage Police Department"
+country = "US"
+state = "AK"
+files = ["anchoragepd icac", "anchorage pd icac"]
+web = [
+  { site = 'anchoragepolice\.com', about = 'Anchorage\s+Police|District\s+(?:Attorney|of\s+Alaska)|Anchorage\b|Federal\s+Bureau\s+of\s+Investigation|Internet\s+Crimes|\bICAC\b|\bminor\b|\bCSAM\b|child\s+porn(?:ography)?|child\s+sex|child\s+exploitation|sex\s+trafficking|sexual\s+abuse\s+of\s+a\s+minor' },
+]
+link = "https://www.anchoragepolice.com/search?q=child"
+pdfs = ["ANCHORAGEPD_ICAC_All.pdf", "anchorage_pd/ANCHORAGEPD_ICAC_All.pdf"]
+[source.page]
+title = "Anchorage Police Department – Site search (child-related)"
+about = "ICAC-related news releases from the Anchorage Police Department, including arrests, sentencing, and ICAC task force operations across Alaska."
+links = [{ label = "Site search (child)" }]
+
+[[source]]
+label = "NASHVILLE PD"
+name = "Metropolitan Nashville Police Department"
+country = "US"
+state = "TN"
+files = ["nashvillepd icac", "nashville pd icac"]
+web = [
+  { site = 'nashville\.gov/departments/police', about = 'Nashville|\bMNPD\b|Internet\s+Crimes|\bICAC\b|\bminor\b|\bCSAM\b|child\s+sex|child\s+exploitation' },
+]
+link = "https://www.nashville.gov/departments/police/news"
+pdfs = ["NASHVILLEPD_ICAC_All.pdf", "nashville_pd/NASHVILLEPD_ICAC_All.pdf"]
+[source.page]
+title = "Metropolitan Nashville Police Department – News"
+about = "Metro Nashville Police Department news releases on child exploitation cases, including Internet Crimes Against Children Unit investigations and AI-generated CSAM arrests."
+links = [{ label = "News releases" }]
+
+[[source]]
+label = "LA SP"
+name = "Louisiana State Police"
+country = "US"
+state = "LA"
+files = ["lasp icac", "la sp icac", "louisiana state police icac"]
+web = [
+  { site = 'lsp\.org', about = 'Louisiana\s+State\s+Police|\bLSP\b|Troopers?|\bICAC\b|\bminor\b|\bCSAM\b|child\s+sex|child\s+porn|child\s+exploitation' },
+]
+link = "https://lsp.org/community-outreach/news/"
+pdfs = ["LASP_ICAC_All.pdf", "la_sp/LASP_ICAC_All.pdf"]
+[source.page]
+title = "Louisiana State Police – News"
+about = "Louisiana State Police news releases on child exploitation material and juvenile exploitation investigations."
+links = [{ label = "News releases" }]
+
+[[source]]
+label = "OCPO"
+name = "Ocean County Prosecutor's Office"
+country = "US"
+state = "NJ"
+files = ["ocpo icac", "ocean county prosecutor icac"]
+web = [
+  { site = 'ocponj\.gov', about = 'Ocean\s+County\s+Prosecutor|\bOCPO\b|\bICAC\b|\bminor\b|\bCSAM\b|child\s+sex|child\s+porn|child\s+exploitation' },
+]
+link = "https://ocponj.gov/media-links/"
+pdfs = ["OCPO_ICAC_All.pdf", "ocpo/OCPO_ICAC_All.pdf"]
+[source.page]
+title = "Ocean County Prosecutor's Office – Media releases"
+about = "Ocean County (NJ) Prosecutor's Office releases on child exploitation material and ICAC investigations."
+links = [{ label = "News releases" }]
+
+[[source]]
+label = "KY AG"
+name = "Kentucky Attorney General"
+country = "US"
+state = "KY"
+files = ["kyag icac", "ky ag icac", "kentucky ag icac"]
+web = [
+  { site = 'kentucky\.gov/Pages/Activity-stream\.aspx\?n=AttorneyGeneral', about = 'Attorney\s+General|Cyber\s+Crimes|\bICAC\b|\bminor\b|\bCSAM\b|child\s+sex|child\s+porn|child\s+exploitation' },
+]
+link = "https://www.kentucky.gov/Pages/Activity-stream.aspx?n=AttorneyGeneral"
+pdfs = ["KYAG_ICAC_All.pdf", "ky_ag/KYAG_ICAC_All.pdf"]
+[source.page]
+title = "Kentucky Attorney General – News releases"
+about = "Kentucky Office of the Attorney General releases on child exploitation prosecutions by its Cyber Crimes Unit."
+links = [{ label = "News releases" }]
+
+[[source]]
+label = "MCAO"
+name = "Maricopa County Attorney's Office"
+country = "US"
+state = "AZ"
+files = ["mcao icac", "maricopa icac"]
+web = [
+  { site = 'maricopacountyattorney\.org', about = 'Maricopa\s+County\s+Attorney|\bMCAO\b|\bICAC\b|\bminor\b|\bCSAM\b|child\s+sex|child\s+porn|child\s+exploitation' },
+]
+link = "https://maricopacountyattorney.org/m/newsflash"
+pdfs = ["MCAO_ICAC_All.pdf", "mcao/MCAO_ICAC_All.pdf"]
+[source.page]
+title = "Maricopa County Attorney's Office – News"
+about = "Maricopa County (AZ) Attorney's Office releases on exploitation of a minor and other child exploitation prosecutions."
+links = [{ label = "News releases" }]
+
+[[source]]
+label = "SACRAMENTO SO"
+name = "Sacramento County Sheriff"
+country = "US"
+state = "CA"
+files = ["sacso icac", "sacramento so icac"]
+web = [
+  { site = 'sacsheriff\.com', about = 'Sacramento\s+County\s+Sheriff|\bICAC\b|\bminor\b|\bCSAM\b|child\s+sex|child\s+porn|child\s+exploitation' },
+]
+link = "https://www.sacsheriff.com"
+pdfs = ["SACSO_ICAC_All.pdf", "sacramento_so/SACSO_ICAC_All.pdf"]
+[source.page]
+title = "Sacramento County Sheriff's Office – News"
+about = "Sacramento County Sheriff's Office releases on child exploitation arrests; host agency of the Sacramento Valley ICAC Task Force."
+links = [{ label = "News releases" }]
+
+[[source]]
+label = "SEDGWICK SO"
+name = "Sedgwick County Sheriff"
+country = "US"
+state = "KS"
+files = ["sedgwickso icac", "sedgwick icac"]
+web = [
+  { site = 'sedgwickcounty\.org', about = 'District Attorney|Sedgwick County|Criminal Division|Media Releases|FOR IMMEDIATE RELEASE' },
+]
+link = "https://www.sedgwickcounty.org/search/?query=child"
+pdfs = ["SEDGWICKSO_ICAC_All.pdf", "sedgwick_so/SEDGWICKSO_ICAC_All.pdf"]
+[source.page]
+title = "Sedgwick County Sheriff's Office –  News releases (child)"
+about = "Sedgwick County Sheriff's Office press releases (child exploitation / ICAC-adjacent prosecutions)."
+links = [{ label = "Media releases index" }]
+
+[[source]]
+label = "UT AG"
+name = "Utah Attorney General"
+country = "US"
+state = "UT"
+files = ["utag icac", "ut ag icac", "utoag icac"]
+web = [
+  { site = 'attorneygeneral\.utah\.gov', about = '\bICAC\b|Internet Crimes Against Children|Attorney General|child exploitation|Child Predator' },
+]
+link = "https://attorneygeneral.utah.gov/?s=ICAC&e_search_props=d685999-19747"
+pdfs = ["UTAG_ICAC_All.pdf", "UTOAG_ICAC_All.pdf", "Utah_ICAC_All.pdf", "ut_ag/UTAG_ICAC_All.pdf"]
+[source.page]
+title = "Utah Attorney General – Site search (ICAC)"
+about = "Utah AG site search for ICAC-related releases and posts."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "WA AG"
+name = "Washington State Office of the Attorney General"
+country = "US"
+state = "WA"
+files = ["waag icac", "wa ag icac", "wa oag icac", "washington atg icac"]
+web = [
+  { site = 'atg\.wa\.gov', about = 'Washington\s+State|Office\s+of\s+the\s+Attorney\s+General|Attorney\s+General|\bICAC\b|Internet\s+Crimes\s+Against\s+Children|child\s+porn|Child\s+Predator|child\s+exploitation|CSAM|sexual\s+abuse\s+material' },
+]
+link = "https://www.atg.wa.gov/news/search/Child"
+pdfs = ["WAAG_ICAC_All.pdf", "Washington_AG_ICAC_All.pdf", "wa_ag/WAAG_ICAC_All.pdf"]
+[source.page]
+title = "Washington State Office of the Attorney General – Site search"
+about = "Washington State AG news release search for ICAC-related releases and posts."
+links = [{ label = "News search (Child)" }]
+
+[[source]]
+label = "OREGON DOJ"
+name = "Oregon Department of Justice"
+country = "US"
+state = "OR"
+files = ["oregondoj icac", "oregon doj icac", "or doj icac"]
+web = [
+  { site = '\bdoj\.state\.or\.us\b', about = 'Oregon\s+Department\s+of\s+Justice|Attorney\s+General|Internet\s+Crimes\s+Against\s+Children|\bICAC\b|child\s+sexual|child\s+exploitation|CSAM|child\s+abuse\s+material' },
+]
+link = "https://www.doj.state.or.us/?s=ICAC&section=918&div=918"
+pdfs = ["OREGON_DOJ_ICAC_All.pdf", "OREGONDOJ_ICAC_All.pdf", "oregon_doj/OREGON_DOJ_ICAC_All.pdf"]
+[source.page]
+title = "Oregon Department of Justice – Site search (ICAC)"
+about = "Oregon DOJ site search for ICAC task force media releases and related posts."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "MS AG"
+name = "Mississippi Attorney General"
+country = "US"
+state = "MS"
+files = ["msag icac", "ms ag icac", "mississippi icac"]
+web = [
+  { site = 'attorneygenerallynnfitch\.com', about = 'Attorney General|Lynn Fitch|child exploitation|Child Exploitation|Internet Crimes|\bICAC\b' },
+]
+link = "https://attorneygenerallynnfitch.com/?s=child"
+pdfs = ["MSAG_ICAC_All.pdf", "Mississippi_ICAC_All.pdf", "ms_ag/MSAG_ICAC_All.pdf"]
+[source.page]
+title = "Mississippi Attorney General – Media releases (child)"
+about = "Mississippi AG site search for ICAC-related releases."
+links = [{ label = "News search (child)" }]
+
+[[source]]
+label = "MT DOJ"
+name = "Montana Department of Justice"
+country = "US"
+state = "MT"
+files = ["mtdoj icac", "mt doj icac", "dojmt icac"]
+web = [
+  { site = '\bdojmt\.gov\b', about = 'Montana Department of Justice|Attorney General|Knudsen|\bHELENA\b|Division of Criminal Investigation|\bDCI\b|Internet Crimes Against Children|\bICAC\b|sexual abuse of children|CSAM|child exploitation|child assault' },
+]
+link = "https://dojmt.gov/category/press-release/?srch=child"
+pdfs = ["MTDOJ_ICAC_All.pdf", "data/ingestion/mt_doj/MTDOJ_ICAC_All.pdf"]
+[source.page]
+title = "Montana Department of Justice – Press releases (child)"
+about = "Montana DOJ press release category filtered by child-related search."
+links = [{ label = "Press releases (child-related)" }]
+
+[[source]]
+label = "NM AG"
+name = "New Mexico Attorney General"
+country = "US"
+state = "NM"
+files = ["nmag icac", "nm ag icac", "nmdoj icac"]
+web = [
+  { site = '\bnmdoj\.gov\b', about = 'New Mexico Department of Justice|\bNMDOJ\b|Attorney General|Internet Crimes Against Children|\bICAC\b|child exploitation|Child Predator|CSAM|child pornography|sexual abuse material' },
+]
+link = "https://nmdoj.gov/?s=ICAC"
+pdfs = ["NMAG_ICAC_All.pdf", "data/ingestion/nm_ag/NMAG_ICAC_All.pdf"]
+[source.page]
+title = "New Mexico Attorney General's Office – Site search (ICAC)"
+about = "New Mexico Department of Justice search for ICAC-related press releases."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "NC SBI"
+name = "North Carolina State Bureau of Investigation"
+country = "US"
+state = "NC"
+files = ["ncsbi icac", "nc sbi icac"]
+web = [
+  { site = 'ncsbi\.gov', about = 'State Bureau of Investigation|\bSBI\b|Internet Crimes Against Children|\bICAC\b|child exploitation|Child Exploitation' },
+]
+link = "https://www.ncsbi.gov/getdoc/ae19a2eb-38f4-4653-9390-9fc0016f7985/Search-Results.aspx?searchtext=child&searchmode=anyword"
+pdfs = ["NCSBI_ICAC_All.pdf", "NC_SBI_ICAC_All.pdf", "nc_sbi/NCSBI_ICAC_All.pdf"]
+[source.page]
+title = "North Carolina State Bureau of Investigation – News releases (ICAC)"
+about = "North Carolina SBI site search for ICAC-related releases."
+links = [{ label = "News search (child)" }]
+
+[[source]]
+label = "LA AG"
+name = "Louisiana Office of the Attorney General"
+country = "US"
+state = "LA"
+files = ["laag icac", "la ag icac", "louisiana ag icac"]
+web = [
+  { site = 'ag\.state\.la\.us', about = 'Louisiana Bureau of Investigation|\bLBI\b|Attorney General|Murrill|child|Child Sexual|exploitation|ICAC|Cyber Crimes' },
+]
+link = "https://www.ag.state.la.us/News/Page/1"
+pdfs = ["LAAG_ICAC_All.pdf", "Louisiana_ICAC_All.pdf", "la_ag/LAAG_ICAC_All.pdf"]
+[source.page]
+title = "Louisiana Office of the Attorney General – News releases (ICAC)"
+about = "Louisiana AG site search for ICAC-related releases."
+links = [{ label = "News search (child)" }]
+
+[[source]]
+label = "HI AG"
+name = "Hawaii Department of the Attorney General"
+country = "US"
+state = "HI"
+files = ["hiag icac", "hi ag icac", "hioag icac", "hawaii icac"]
+web = [
+  { site = 'ag\.hawaii\.gov', about = 'Hawaii.*Attorney General|Department of the Attorney General|\bHICAC\b|Internet Crimes Against Children|\bICAC\b|Operation Keiki Shield|child exploitation|child pornography' },
+]
+link = "https://ag.hawaii.gov/hicac/media-stories/in-the-news/"
+pdfs = ["HIAG_ICAC_All.pdf", "Hawaii_ICAC_All.pdf", "hi_ag/HIAG_ICAC_All.pdf"]
+[source.page]
+title = "Hawaii Department of the Attorney General – HICAC"
+about = "Hawaii Attorney General HICAC task force media and press releases."
+links = [{ label = "HICAC in the news", url = "https://ag.hawaii.gov/?s=ICAC&type=usa" }]
+
+[[source]]
+label = "CCSAO"
+name = "CCSAO"
+country = "US"
+state = "IL"
+files = ["ccsao icac", "cook county icac", "cookcounty icac"]
+web = [
+  { site = 'cookcountystatesattorney\.org', about = '''Cook County State'?s Attorney|\bCCSAO\b|Internet Crimes Against Children|\bICAC\b|child sexual abuse|child pornography|child exploitation''' },
+]
+link = "https://www.cookcountystatesattorney.org/news"
+pdfs = ["CCSAO_ICAC_All.pdf", "Cook_County_SA_ICAC_All.pdf", "ccsao/CCSAO_ICAC_All.pdf"]
+[source.page]
+title = "Cook County State's Attorney – News (ICAC)"
+about = "Cook County State's Attorney press releases, including Internet Crimes Against Children (ICAC) unit investigations and prosecutions."
+links = [{ label = "News index" }]
+
+[[source]]
+label = "WY DCI"
+name = "Wyoming Division of Criminal Investigation"
+country = "US"
+state = "WY"
+files = ["wydci icac", "wy dci icac", "wyoming dci icac"]
+web = [
+  { site = 'wyomingdci\.wyo\.gov', about = 'Division of Criminal Investigation|\bDCI\b|Wyoming|Computer Crime|\bICAC\b|Internet Crimes Against Children|child exploitation|Child Porn|CSAM' },
+]
+link = "https://wyomingdci.wyo.gov/dci-homepage/news"
+pdfs = ["WYDCI_ICAC_All.pdf", "WY_DCI_ICAC_All.pdf", "wy_dci/WYDCI_ICAC_All.pdf"]
+[source.page]
+title = "Wyoming Division of Criminal Investigation – News (ICAC / Computer Crime)"
+about = "Wyoming DCI news and information; filter to Internet Crimes Against Children (ICAC) and Computer Crime Unit releases."
+links = [{ label = "News index" }]
+
+[[source]]
+label = "IA DCI"
+name = "Iowa Division of Criminal Investigation"
+country = "US"
+state = "IA"
+files = ["iadci icac", "ia dci icac", "iowa dci icac"]
+web = [
+  { site = '\bdps\.iowa\.gov\b', about = 'Iowa\s+Department\s+of\s+Public\s+Safety|Division\s+of\s+Criminal\s+Investigation|\bDCI\b|\bICAC\b|Internet\s+Crimes\s+Against\s+Children|Iowa\s+Division\s+of\s+Criminal\s+Investigation' },
+]
+link = "https://dps.iowa.gov/search?q=ICAC#gsc.tab=0&gsc.q=ICAC&gsc.sort="
+pdfs = ["IADCI_ICAC_All.pdf", "IA_DCI_ICAC_All.pdf", "ia_dci/IADCI_ICAC_All.pdf"]
+[source.page]
+title = "Iowa Division of Criminal Investigation (IA DCI) – Site search (ICAC)"
+about = "Iowa Division of Criminal Investigation site search for ICAC-related releases."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "SD AG"
+name = "South Dakota Office of the Attorney General"
+country = "US"
+state = "SD"
+files = ["sdag icac", "sd ag icac", "south dakota icac"]
+web = [
+  { site = 'atg\.sd\.gov', about = 'South Dakota Attorney General|Attorney General Jackley|\bICAC\b|Internet Crimes Against Children|Division of Criminal Investigation|\bDCI\b|Child Porn|child pornography|Child Exploitation' },
+]
+link = "https://atg.sd.gov/OurOffice/Media/pressreleases.aspx"
+pdfs = ["SDAG_ICAC_All.pdf", "South_Dakota_ICAC_All.pdf", "sd_ag/SDAG_ICAC_All.pdf"]
+[source.page]
+title = "South Dakota Office of the Attorney General – Press releases (ICAC)"
+about = "South Dakota AG site search for ICAC-related releases and posts."
+links = [{ label = "Press releases" }]
+
+[[source]]
+label = "KY SP"
+name = "Kentucky State Police"
+country = "US"
+state = "KY"
+files = ["kysp icac", "ksp icac", "kentucky sp icac"]
+web = [
+  { site = 'kentuckystatepolice\.ky\.gov', about = 'Kentucky State Police|\bKSP\b|Electronic Crime Branch|\bICAC\b|Internet Crimes Against Children' },
+]
+link = "https://www.kentuckystatepolice.ky.gov/news?searchTerm=ICAC"
+pdfs = ["KYSP_ICAC_All.pdf", "KSP_ICAC_All.pdf", "ky_sp/KYSP_ICAC_All.pdf"]
+[source.page]
+title = "Kentucky State Police – News Archive"
+about = "Kentucky State Police public news search filtered to child exploitation-related posts."
+links = [{ label = "child search" }]
+
+[[source]]
+label = "NE SP"
+name = "Nebraska State Patrol"
+country = "US"
+state = "NE"
+files = ["nesp icac", "ne sp icac", "nebraska sp icac"]
+web = [
+  { site = 'statepatrol\.nebraska\.gov', about = 'Nebraska State Patrol|\bNSP\b|Technical Crimes Unit|child exploitation|child pornography|child sexual abuse material|\bCSAM\b|\bICAC\b' },
+]
+link = "https://statepatrol.nebraska.gov/search/node?keys=Child"
+pdfs = ["NESP_ICAC_All.pdf", "NE_SP_ICAC_All.pdf", "ne_sp/NESP_ICAC_All.pdf"]
+[source.page]
+title = "Nebraska State Patrol – Site search (Child)"
+about = "Nebraska State Patrol site search for child exploitation press releases."
+links = [{ label = "Child search" }]
+
+[[source]]
+label = "ARMY CID"
+name = "U.S. Army Criminal Investigation Division"
+country = "US"
+federal = true
+files = ["armycid icac", "army cid icac"]
+web = [
+  { site = '\bcid\.army\.mil\b', about = 'Army Criminal Investigation Division|\bArmy CID\b|Criminal Investigation Division|\bICAC\b|Internet Crimes Against Children|child exploitation|child sexual abuse material' },
+]
+link = "https://search.usa.gov/search?query=ICAC&affiliate=army_cid"
+pdfs = ["ARMYCID_ICAC_All.pdf", "ARMY_CID_ICAC_All.pdf", "army_cid/ARMYCID_ICAC_All.pdf"]
+[source.page]
+title = "U.S. Army Criminal Investigation Division – ICAC Releases"
+about = "Army Criminal Investigation Division ICAC releases."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "USSS"
+name = "U.S. Secret Service"
+country = "US"
+federal = true
+files = ["usss icac", "uss icac", "secret service icac"]
+web = [
+  { site = '\bsecretservice\.gov\b', about = 'United States Secret Service|\bUSSS\b|Internet Crimes Against Children|\bICAC\b|child (?:sexual abuse material|pornography)|\bCSAM\b|Project Safe Childhood|NCMEC' },
+]
+link = "https://www.secretservice.gov/search?goog=ICAC#gsc.tab=0&gsc.q=ICAC&gsc.page=1"
+pdfs = ["USSS_ICAC_ALL.pdf", "USSS_ICAC_All.pdf", "USSS_ICAC_CSAM_All.pdf"]
+[source.page]
+title = "U.S. Secret Service – Site search (ICAC)"
+about = "U.S. Secret Service newsroom press releases mentioning ICAC task forces, CSAM, and child exploitation search results."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "ICE"
+name = "U.S. Immigration and Customs Enforcement"
+country = "US"
+federal = true
+files = ["ice child"]
+web = [
+  { site = '\bice\.gov\b', about = 'Homeland Security Investigations|\bHSI\b|Immigration and Customs Enforcement|\bICE\b|child (?:sexual abuse material|pornography|exploitation)|\bCSAM\b|Project Safe Childhood' },
+]
+link = "https://search.usa.gov/search?affiliate=ice.gov&query=child"
+pdfs = ["ICE_CHILD_ALL.pdf", "ICE_CHILD_All.pdf"]
+[source.page]
+title = "U.S. Immigration and Customs Enforcement (ICE) – Site search (child)"
+about = "ICE/HSI press releases (filtered for child exploitation)."
+links = [{ label = "Child search" }]
+
+[[source]]
+label = "AF OSI"
+name = "U.S. Air Force Office of Special Investigations"
+country = "US"
+federal = true
+files = ["af osi", "osi child"]
+web = [
+  { site = '\bosi\.af\.mil\b', about = 'Air Force Office of Special Investigations|\bAFOSI\b|\bAF OSI\b|child (?:sexual abuse material|pornography|exploitation)|\bCSAM\b' },
+]
+link = "https://search.usa.gov/search?query=child&affiliate=afosi"
+pdfs = ["AF_OSI_CHILD_ALL.pdf", "AF_OSI_CHILD_All.pdf"]
+aliases = ["AIR FORCE OSI"]
+[source.page]
+title = "U.S. Air Force Office of Special Investigations – Site search (child)"
+about = "AFOSI press releases on child exploitation material and related investigations."
+links = [{ label = "Child search" }]
+
+[[source]]
+label = "NCIS"
+name = "Naval Criminal Investigative Service"
+country = "US"
+federal = true
+files = ["ncis child"]
+web = [
+  { site = '\bncis\.navy\.mil\b', about = '\bNCIS\b|Naval Criminal Investigative Service|child (?:exploitation|pornography|sexual abuse)' },
+]
+link = "https://search.usa.gov/search?query=child&affiliate=navy_ncis"
+pdfs = ["NCIS_CHILD_ALL.pdf", "NCIS_CHILD_All.pdf"]
+[source.page]
+title = "Naval Criminal Investigative Service (NCIS) – Site search (child)"
+about = "NCIS press releases on child exploitation and related investigations."
+links = [{ label = "Child search" }]
+
+[[source]]
+label = "CBP"
+name = "U.S. Customs and Border Protection"
+country = "US"
+federal = true
+files = ["cbp child"]
+web = [
+  { site = '\bcbp\.gov\b', about = 'Customs and Border Protection|\bCBP\b|child (?:sexual|exploitation|pornography|abuse)|\bCSAM\b' },
+]
+link = "https://www.cbp.gov/search?query=child+sexual#gsc.tab=0&gsc.q=child%20sexual&gsc.page=1"
+pdfs = ["CBP_CHILD_ALL.pdf", "CBP_CHILD_All.pdf"]
+[source.page]
+title = "U.S. Customs and Border Protection – Site search (child)"
+about = "CBP newsroom releases on child exploitation and related border enforcement."
+links = [{ label = "Child exploitation search" }]
+
+[[source]]
+label = "US MARSHALS"
+name = "U.S. Marshals Service"
+country = "US"
+federal = true
+files = ["usms", "marshals child"]
+web = [
+  { site = '\busmarshals\.gov\b', about = 'U\.?S\.? Marshals|\bUSMS\b|child (?:sex|predator|exploitation|pornography)|sexual assault.*minor' },
+]
+link = "https://search.usa.gov/search?affiliate=us-marshals-service&query=child+sexual"
+pdfs = ["USMS_CHILD_ALL.pdf", "USMS_CHILD_All.pdf"]
+aliases = ["USMS", "U.S. MARSHALS"]
+[source.page]
+title = "U.S. Marshals Service – Site search (child)"
+about = "U.S. Marshals press releases on child predators, fugitives wanted for crimes against children, and recovered minors."
+links = [{ label = "Child search", url = "https://search.usa.gov/search?affiliate=us-marshals-service&query=child" }]
+
+[[source]]
+label = "LVMPD"
+name = "Las Vegas Police Department"
+country = "US"
+state = "NV"
+files = ["lvmpd icac", "las vegas metro icac"]
+web = [
+  { site = '\blvmpd\.com\b', about = 'Las Vegas Metropolitan Police Department|\bLVMPD\b|Internet Crimes Against Children|\bICAC\b|child sex predator|child exploitation|Luring a Child' },
+]
+link = "https://www.lvmpd.com/services/advanced-components/misc-pages/search?q=ICAC"
+pdfs = ["LVMPD_ICAC_All.pdf", "lvmpd/LVMPD_ICAC_All.pdf"]
+[source.page]
+title = "Las Vegas Police Department – Site search (ICAC)"
+about = "LV Metro PD site search for ICAC press releases."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "SJPD"
+name = "San Jose Police Department"
+country = "US"
+state = "CA"
+files = ["sjpd icac", "san jose icac"]
+web = [
+  { site = '\bsjpd\.org\b', about = 'San Jos[eé] Police Department|\bSJPD\b|Internet Crimes Against Children|Child Exploitation Detail|\bICAC\b|child sexual abuse material|\bCSAM\b|sextortion' },
+]
+link = "https://www.sjpd.org/services/automated-services/search?q=ICAC"
+pdfs = ["SJPD_ICAC_All.pdf", "sjpd/SJPD_ICAC_All.pdf"]
+[source.page]
+title = "San Jose Police Department – Site search (ICAC)"
+about = "SJPD site search for Internet Crimes Against Children (ICAC) / Child Exploitation press releases and public notifications."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "RI AG"
+name = "Rhode Island Office of the Attorney General"
+country = "US"
+state = "RI"
+files = ["riag icac", "ri ag icac", "rhode island icac"]
+web = [
+  { site = '\briag\.ri\.gov\b', about = 'Rhode Island Attorney General|Attorney General Peter|Internet Crimes Against Children|\bICAC\b|child (?:sexual abuse material|pornography)|child sex trafficking' },
+]
+link = "https://riag.ri.gov/search?search_api_fulltext=ICAC"
+pdfs = ["RIAG_ICAC_All.pdf", "RI_AG_ICAC_All.pdf", "ri_ag/RIAG_ICAC_All.pdf"]
+[source.page]
+title = "Rhode Island Office of the Attorney General – Site search (ICAC)"
+about = "Rhode Island Attorney General site search for ICAC-related press releases (Internet Crimes Against Children Task Force)."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "FL AG"
+name = "Florida Office of the Attorney General"
+country = "US"
+state = "FL"
+files = ["flag icac", "fl ag icac", "florida ag icac"]
+web = [
+  { site = '\bmyfloridalegal\.com\b', about = 'Florida Attorney General|Attorney General James|Office of Statewide Prosecution|Internet Crimes Against Children|\bICAC\b|child predator|child pornography' },
+]
+link = "https://www.myfloridalegal.com/search/pages?keys=ICAC"
+pdfs = ["FLAG_ICAC_All.pdf", "FL_AG_ICAC_All.pdf", "fl_ag/FLAG_ICAC_All.pdf"]
+[source.page]
+title = "Florida Office of the Attorney General – Site search (ICAC)"
+about = "Florida Attorney General site search for ICAC-related news releases (statewide prosecution and multi-agency child predator operations)."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "ARKANSAS DPS"
+name = "Arkansas Department of Public Safety"
+country = "US"
+state = "AR"
+files = ["arkdps icac", "arkansas dps icac"]
+web = [
+  { site = 'dps\.arkansas\.gov', about = 'Arkansas State Police|\bASP\b|\bICAC\b|Internet Crimes Against Children|\bCSAM\b|child porn' },
+]
+link = "https://dps.arkansas.gov/?s=icac"
+pdfs = ["ARKDPS_ICAC_All.pdf", "arkansas_dps_output/ARKDPS_ICAC_All.pdf"]
+[source.page]
+title = "Arkansas Department of Public Safety – Site search (ICAC)"
+about = "Arkansas DPS search results for ICAC-related Arkansas State Police news posts."
+links = [{ label = "ICAC search" }]
+
+[[source]]
+label = "ALEA"
+name = "Alabama Law Enforcement Agency"
+country = "US"
+state = "AL"
+files = ["alea icac"]
+web = [
+  { site = '\balea\.gov\b', about = '\bALEA\b|Alabama Law Enforcement|State Bureau of Investigation|\bSBI\b|\bICAC\b|Internet Crimes Against Children|child exploitation|Child Porn|CSAM' },
+]
+link = "https://www.alea.gov/news?combine=child"
+pdfs = ["alea_icac_news.pdf", "data/ingestion/alea/alea_icac_news.pdf"]
+[source.page]
+title = "Alabama Law Enforcement Agency – News releases (ICAC / SBI)"
+about = "ALEA (child-related) news results, including State Bureau of Investigation (SBI) and Internet Crimes Against Children (ICAC) task force reports."
+links = [{ label = "News search (child)" }]
+
+[[source]]
+label = "WI DOJ"
+name = "Wisconsin Department of Justice"
+country = "US"
+state = "WI"
+files = ["widoj icac"]
+link = "https://www.wisdoj.gov/Pages/AboutUs/press-releases.aspx"
+pdfs = ["WIDOJ_ICAC_All.pdf"]
+[source.page]
+title = "Wisconsin Department of Justice – ICAC Task Force press releases"
+about = "Wisconsin DOJ Internet Crimes Against Children Task Force releases: arrests, charges, and sentences. SharePoint press archive."
+links = [{ label = "Press archive" }]
+
+[[source]]
+label = "NZ DIA"
+name = "Department of Internal Affairs"
+country = "NZ"
+files = ["nzdia csea"]
+link = "https://www.dia.govt.nz/press.nsf/index!OpenView&Start=1"
+pdfs = ["NZDIA_CSEA_All.pdf"]
+[source.page]
+title = "New Zealand Department of Internal Affairs – Digital Child Exploitation"
+about = "DIA press releases on single-person child exploitation charges, convictions, and sentences. HTML press index."
+links = [{ label = "Press index" }]
+
+[[source]]
+label = "DOJ AI CSAM"
+name = "Project Safe Childhood"
+country = "US"
+federal = true
+files = ["doj ai csam"]
+pdfs = ["DOJ_AI_CSAM_All.pdf", "collector/state/ai_csam_backfill/AI_CSAM_DOJ_batch.pdf"]
+counts_as = "DOJ SAFE CHILDHOOD"
+
+[[source]]
+label = "DOJ SAFE CHILDHOOD"
+name = "U.S. DOJ Project Safe Childhood"
+country = "US"
+federal = true
+files = ["safe childhood"]
+link = "https://www.justice.gov/psc"
+pdfs = ["DOJ_SAFE_CHILDHOOD.pdf", "DOJ_SAFE_CHILDHOOD_All.pdf"]
+[source.page]
+title = "U.S. DOJ Project Safe Childhood – USAO prosecutions"
+about = "Federal USAO/OPA press releases brought as Project Safe Childhood prosecutions (sentencing and plea/conviction stage)."
+links = [{ label = "Press room", url = "https://www.justice.gov/psc/press-room" }]
+
+[[source]]
+label = "DOJ CEOS"
+name = "U.S. DOJ CEOS"
+country = "US"
+federal = true
+files = ["doj ceos", "doj bulk"]
+web = [
+  { site = 'justice\.gov', about = 'Child Exploitation\s*&\s*Obscenity Section|CEOS|Press Release' },
+  { site = 'justice\.gov/archives/criminal', about = 'Child Exploitation|Obscenity Section|Press Release|child pornography|sexual abuse material' },
+]
+link = "https://www.justice.gov/criminal/child-exploitation-obscenity-section-news"
+pdfs = ["DOJ_CEOS_All.pdf", "DOJ_BULK.pdf", "doj_ceos_output/DOJ_CEOS_All.pdf"]
+[source.page]
+title = "U.S. DOJ CEOS – Child Exploitation & Obscenity Section"
+about = "Federal CEOS press releases: the 2002–2008 PDF archive and the news page from 2009 on."
+per_label = [["DOJ CEOS", "News", "CEOS news"], ["DOJ ARCHIVES", "PDF archive", "2002–2008 archive (PDF)"]]
+links = [{ label = "CEOS news" }, { label = "2002–2008 archive (PDF)", url = "https://www.justice.gov/archives/criminal/child-exploitation-and-obscenity-section" }]
+
+[[source]]
+label = "PA AG"
+name = "Pennsylvania Office of the Attorney General"
+country = "US"
+state = "PA"
+files = ["paag icac", "pa ag icac", "paoag icac", "pennsylvania icac"]
+web = [
+  { site = 'attorneygeneral\.gov', about = 'Child Predator|Internet Crimes Against Children|\bICAC\b|Taking Action', unless = 'illinoisattorneygeneral|texasattorneygeneral|njoag\.gov|ohioattorneygeneral|attorneygeneral\.utah\.gov' },
+]
+link = "https://www.attorneygeneral.gov/taking-action-search-results/?swpquery=child"
+pdfs = ["PAAG_ICAC_All.pdf", "PA_AG_ICAC_All.pdf", "PAOAG_ICAC_All.pdf", "pa_ag/PAAG_ICAC_All.pdf"]
+[source.page]
+title = "Pennsylvania Office of the Attorney General – ICAC"
+about = "PA OAG search (child-related releases, incl. Child Predator Section)."
+links = [{ label = "Taking Action search" }]
+
+[[source]]
+label = "ALERT ICE"
+name = "Alberta Law Enforcement Response Teams, Internet Child Exploitation Unit"
+country = "CA"
+files = ["alert ice", "alertice"]
+web = [{ site = 'alert-ab\.ca' }]
+link = "https://alert-ab.ca/category/child-exploitation/"
+pdfs = ["ALERT_ICE_CSEA_All.pdf"]
+[source.page]
+title = "Alberta Law Enforcement Response Teams, Internet Child Exploitation Unit"
+about = "Internet Child Exploitation unit releases on charges, arrests, and sentencings."
+links = [{ label = "Child exploitation" }]
+
+[[source]]
+label = "MDSP"
+name = "Maryland State Police"
+country = "US"
+state = "MD"
+files = ["mdsp csea"]
+web = [{ site = 'mdsp\.maryland\.gov' }]
+link = "https://mdsp.maryland.gov/about-us/newsroom"
+pdfs = ["MDSP_CSEA_All.pdf"]
+[source.page]
+title = "Maryland State Police – Child Exploitation Unit"
+about = "Maryland State Police arrest releases for CSAM and solicitation of a minor."
+links = [{ label = "Newsroom" }]
+
+[[source]]
+label = "SCOTLAND POLICE"
+name = "Police Scotland"
+country = "GB"
+files = ["scotland police", "scotlandpolice"]
+web = [{ site = 'scotland\.police\.uk' }]
+link = "https://www.scotland.police.uk/what-s-happening/news/"
+pdfs = ["SCOTLAND_POLICE_CSEA_All.pdf"]
+[source.page]
+title = "Police Scotland – child exploitation sentencings"
+about = "Police Scotland news on indecent images of children and offences against children. 2020 and 2021 archives are not collected."
+links = [{ label = "News" }]
+
+[[source]]
+label = "NOVA ICAC"
+name = "Northern Virginia–DC Internet Crimes Against Children Task Force"
+country = "US"
+state = "VA"
+files = ["nova icac", "novaicac"]
+web = [{ site = 'novadcicac\.vsp\.virginia\.gov' }]
+link = "https://novadcicac.vsp.virginia.gov/category/press-release/"
+pdfs = ["NOVA_ICAC_All.pdf"]
+[source.page]
+title = "Northern Virginia–DC Internet Crimes Against Children Task Force – press releases"
+about = "Task force press releases hosted on the task force site."
+links = [{ label = "Press releases" }]
+
+[[source]]
+label = "VA AG"
+name = "Virginia Office of the Attorney General"
+country = "US"
+state = "VA"
+files = ["vaag icac"]
+web = [{ site = 'oag\.state\.va\.us' }]
+pdfs = ["VAAG_ICAC_All.pdf"]
+
+[[source]]
+label = "SPF"
+name = "Singapore Police Force"
+country = "SG"
+files = ["spf csea"]
+web = [{ site = 'police\.gov\.sg' }]
+pdfs = ["SPF_CSEA_All.pdf"]
+
+[[source]]
+label = "CO CBI"
+name = "Colorado Bureau of Investigation"
+country = "US"
+state = "CO"
+files = ["cocbi", "co cbi"]
+web = [{ site = 'cbi\.colorado\.gov' }]
+pdfs = ["COCBI_CSEA_All.pdf"]
+
+[[source]]
+label = "MN BCA"
+name = "Minnesota Bureau of Criminal Apprehension"
+country = "US"
+state = "MN"
+files = ["mnbca", "mn bca"]
+web = [{ site = 'dps\.mn\.gov' }]
+link = "https://dps.mn.gov/news"
+pdfs = ["MNBCA_CSEA_All.pdf"]
+[source.page]
+title = "Minnesota Bureau of Criminal Apprehension – predatory crimes"
+about = "Predatory-crimes and Internet Crimes Against Children investigations."
+links = [{ label = "News" }]
+
+[[source]]
+label = "NBI"
+name = "Philippines National Bureau of Investigation"
+country = "PH"
+files = ["nbi csea"]
+web = [{ site = 'nbi\.gov\.ph' }]
+link = "https://nbi.gov.ph/press_releases/"
+pdfs = ["NBI_CSEA_All.pdf"]
+[source.page]
+title = "Philippines National Bureau of Investigation – child exploitation"
+about = "Press releases on child abuse and exploitation arrests."
+links = [{ label = "Press releases" }]
+
+[[source]]
+label = "GARDA"
+name = "An Garda Síochána"
+country = "IE"
+files = ["garda csea"]
+web = [{ site = 'garda\.ie' }]
+link = "https://www.garda.ie/en/about-us/our-departments/office-of-corporate-communications/press-releases/"
+pdfs = ["GARDA_CSEA_All.pdf"]
+[source.page]
+title = "An Garda Síochána – child exploitation prosecutions"
+about = "An Garda Síochána releases from the Online Child Exploitation Unit and under the Child Trafficking and Pornography Act 1998."
+links = [{ label = "Press releases" }]
+
+[[source]]
+label = "SAN BERNARDINO DA"
+name = "San Bernardino County District Attorney's Office"
+country = "US"
+state = "CA"
+files = ["sanbernardinoda icac"]
+web = [
+  { site = '\bsbcountyda\.org\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://sbcountyda.org/?s=child+exploitation"
+pdfs = ["SANBERNARDINODA_ICAC_All.pdf"]
+[source.page]
+title = "San Bernardino County District Attorney's Office – News"
+about = "San Bernardino County (CA) District Attorney's Office releases on child sexual abuse material and online solicitation prosecutions."
+links = [{ label = "News" }]
+
+[[source]]
+label = "SACRAMENTO DA"
+name = "Sacramento County District Attorney's Office"
+country = "US"
+state = "CA"
+files = ["sacramentoda icac"]
+web = [
+  { site = '\bsacda\.org\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://www.sacda.org/?s=child+exploitation"
+pdfs = ["SACRAMENTODA_ICAC_All.pdf"]
+[source.page]
+title = "Sacramento County District Attorney's Office – News"
+about = "Sacramento County (CA) District Attorney's Office releases on child sexual abuse material and child sexual assault prosecutions."
+links = [{ label = "News" }]
+
+[[source]]
+label = "TULARE DA"
+name = "Tulare County District Attorney's Office"
+country = "US"
+state = "CA"
+files = ["tulareda icac"]
+web = [
+  { site = '\btulareda\.org\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://tulareda.org/?s=child+exploitation"
+pdfs = ["TULAREDA_ICAC_All.pdf"]
+[source.page]
+title = "Tulare County District Attorney's Office – News"
+about = "Tulare County (CA) District Attorney's Office releases on child sexual abuse material and child sexual assault prosecutions."
+links = [{ label = "News" }]
+
+[[source]]
+label = "FAIRFAX PD"
+name = "Fairfax County Police Department"
+country = "US"
+state = "VA"
+files = ["fairfaxpd icac"]
+web = [
+  { site = '\bfcpdnews\.(?:wordpress\.com|org)\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://fcpdnews.wordpress.com/?s=child+exploitation"
+pdfs = ["FAIRFAXPD_ICAC_All.pdf"]
+[source.page]
+title = "Fairfax County Police Department – News"
+about = "Fairfax County (VA) Police Department releases on child exploitation arrests, many of them by its Child Exploitation Squad."
+links = [{ label = "News" }]
+
+[[source]]
+label = "ECPO"
+name = "Essex County Prosecutor's Office"
+country = "US"
+state = "NJ"
+files = ["ecpo icac"]
+web = [
+  { site = '\bnjecpo\.org\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://njecpo.org/?s=child+exploitation"
+pdfs = ["ECPO_ICAC_All.pdf"]
+[source.page]
+title = "Essex County Prosecutor's Office – News"
+about = "Essex County (NJ) Prosecutor's Office releases on child sexual abuse material and child sexual abuse prosecutions."
+links = [{ label = "News" }]
+
+[[source]]
+label = "MI AG"
+name = "Michigan Department of Attorney General"
+country = "US"
+state = "MI"
+files = ["miag icac"]
+web = [
+  { site = '\bmichigan\.gov/ag\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://www.michigan.gov/ag/news/press-releases"
+pdfs = ["MIAG_ICAC_All.pdf"]
+[source.page]
+title = "Michigan Department of Attorney General – Press releases"
+about = "Michigan Attorney General releases on child sexual abuse material, child sexual abuse and trafficking of minors."
+links = [{ label = "News" }]
+
+[[source]]
+label = "CHARLES SO"
+name = "Charles County Sheriff's Office"
+country = "US"
+state = "MD"
+files = ["charlesso icac"]
+web = [
+  { site = '\bccso\.us\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://www.ccso.us/press-releases/"
+pdfs = ["CHARLESSO_ICAC_All.pdf"]
+[source.page]
+title = "Charles County Sheriff's Office – Press releases"
+about = "Charles County (MD) Sheriff's Office releases on child sexual abuse material and online solicitation arrests."
+links = [{ label = "News" }]
+
+[[source]]
+label = "LAFOURCHE SO"
+name = "Lafourche Parish Sheriff's Office"
+country = "US"
+state = "LA"
+files = ["lafourcheso icac"]
+web = [
+  { site = '\blpso\.net\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://www.lpso.net/?s=juvenile"
+pdfs = ["LAFOURCHESO_ICAC_All.pdf"]
+[source.page]
+title = "Lafourche Parish Sheriff's Office – News"
+about = "Lafourche Parish (LA) Sheriff's Office releases on sexual offenses against juveniles, online and offline."
+links = [{ label = "News" }]
+
+[[source]]
+label = "PALM BEACH SO"
+name = "Palm Beach County Sheriff's Office"
+country = "US"
+state = "FL"
+files = ["palmbeachso icac"]
+web = [
+  { site = '\bpbso\.org\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://www.pbso.org/"
+pdfs = ["PALMBEACHSO_ICAC_All.pdf"]
+[source.page]
+title = "Palm Beach County Sheriff's Office – News"
+about = "Palm Beach County (FL) Sheriff's Office releases on child sexual abuse material arrests."
+links = [{ label = "News" }]
+
+[[source]]
+label = "PLYMOUTH DA"
+name = "Plymouth County District Attorney's Office"
+country = "US"
+state = "MA"
+files = ["plymouthda icac"]
+web = [
+  { site = '\bplymouthda\.com\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://plymouthda.com/news/"
+pdfs = ["PLYMOUTHDA_ICAC_All.pdf"]
+[source.page]
+title = "Plymouth County District Attorney's Office – News"
+about = "Plymouth County (MA) District Attorney's Office releases on child sexual abuse material and child sexual abuse prosecutions."
+links = [{ label = "News" }]
+
+[[source]]
+label = "BOSTON PD"
+name = "Boston Police Department"
+country = "US"
+state = "MA"
+files = ["bostonpd icac"]
+web = [
+  { site = '\bpolice\.boston\.gov\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://police.boston.gov/"
+pdfs = ["BOSTONPD_ICAC_All.pdf"]
+[source.page]
+title = "Boston Police Department – News"
+about = "Boston Police Department releases on child sexual abuse material arrests."
+links = [{ label = "News" }]
+
+[[source]]
+label = "DOUGLAS SO"
+name = "Douglas County Sheriff's Office"
+country = "US"
+state = "CO"
+files = ["douglasso icac"]
+web = [
+  { site = '\bdcsheriff\.net\b', about = 'child (?:sexual(?:ly)? (?:abuse|exploit|assault|molest)|porn|exploit|molest)|sexual exploitation of a (?:child|minor)|\bCSAM\b|\bICAC\b|Internet Crimes Against Children|\bminors?\b|\bjuveniles?\b' },
+]
+link = "https://dcsheriff.net/"
+pdfs = ["DOUGLASSO_ICAC_All.pdf"]
+[source.page]
+title = "Douglas County Sheriff's Office – News"
+about = "Douglas County (CO) Sheriff's Office releases on sexual exploitation of a child."
+links = [{ label = "News" }]
+
+[[source]]
+label = "DOJ ARCHIVES"
+name = "U.S. DOJ CEOS"
+country = "US"
+federal = true
+files = ["doj archive", "doj archives"]
+pdfs = ["DOJ_ARCHIVES_All.pdf", "doj_archives_output/DOJ_ARCHIVES_All.pdf"]
+counts_as = "DOJ CEOS"
+
+[[source]]
+label = "FBI"
+name = "Federal Bureau of Investigation"
+country = "US"
+federal = true
+files = ["fbi"]

@@ -49,7 +49,7 @@ flowchart LR
 | `/search` | [`search.html`](search.html) | Facet tree, cohort members, a copyable cohort SPARQL query | `/api/facet-*`, `/api/cohort-sparql` |
 | `/lifecycle` | [`lifecycle.html`](lifecycle.html) | Two tabs of cases, court cases as dated offenses and legal stages, and the AfH 2.0 trajectories, plus the formal model | `/api/lifecycle/cases`, `/api/lifecycle/analysis` |
 | `/visualization` | [`visualization.html`](visualization.html) | Platform affordances and harm analysis | `/ontology/platform-affordance-evidence/` |
-| `/sources` | [`sources.html`](sources.html) | Per-source counts and date spans | `/api/sources-stats` |
+| `/sources` | [`sources.html`](sources.html) | Per-source counts and date spans | `/api/sources`, `/api/sources-stats` |
 | `/audit` | [`audit.html`](audit.html) | Case review and tag removal | `/api/case-count`, case APIs |
 | `/under-the-hood` | [`under-the-hood.html`](under-the-hood.html) | Architecture: corpus → graphs → SPARQL → clients | `/api/stats` |
 | `/crash-course` | [`crash-course.html`](crash-course.html) | Slides and an atlas of the repo | `/api/stats`, `/sparql` |

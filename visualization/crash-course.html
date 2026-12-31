@@ -449,11 +449,11 @@
           <h1>Crash course into CaseLinker and its tools.</h1>
           <p>CaseLinker is a project designed to group and visualize statistical and contextual information from cases involving Internet Crimes Against Children.</p>
           <div class="stats">
-            <div class="stat"><b>14,564</b><span>case reports</span></div>
-            <div class="stat"><b>446</b><span>court cases</span></div>
-            <div class="stat"><b>352,389</b><span>extracted features</span></div>
+            <div class="stat"><b>18,354</b><span>case reports</span></div>
+            <div class="stat"><b>1243</b><span>court cases</span></div>
+            <div class="stat"><b>460,142</b><span>extracted features</span></div>
             <div class="stat"><b>4,000+</b><span>agencies</span></div>
-            <div class="stat"><b>76</b><span>sources</span></div>
+            <div class="stat"><b>89</b><span>sources</span></div>
           </div>
         </div>
         <div class="flow" aria-label="Pipeline schematic">
@@ -535,7 +535,7 @@
         title: "What CaseLinker is",
         lede: "CaseLinker is a project designed to group and visualize statistical and contextual information from cases involving Internet Crimes Against Children.",
         points: [
-          ["Corpus (documentation)", "14,564 case narratives, 446 court cases, 352,389 extracted features, 4,000+ distinct law-enforcement agencies, 76 sources. Per-source coverage is on Sources."],
+          ["Corpus (documentation)", "18,354 case narratives, 1243 court cases, 460,142 extracted features, 4,000+ distinct law-enforcement agencies, 89 sources. Per-source coverage is on Sources."],
           ["Emphasis", "Feature extraction; clustering and linking; visualization — with particular attention to tasteful presentation of case content."],
           ["Architecture", "Five layers: Ingestion, Processing, Storage, Clustering & Analysis, Visualization."]
         ],
@@ -584,7 +584,7 @@
           ["Two things to notice", "Discovery and PDF conversion are separate. Empty or wrong inputs produce empty or wrong PDFs."]
         ],
         figure: "Agency listing  →  fetch_source_urls.py  →  urls.txt  →  build_press_pdf.py  →  merged PDF  →  ingest",
-        links: [repo("collector/README.md"), repo("collector/PRESS_RELEASE_COLLECTION.md"), repo("README.md#agency--pdf-in-house-collector", "README.md · Agency → PDF")]
+        links: [repo("collector/README.md"), repo("collector/PRESS_RELEASE_COLLECTION.md"), repo("README.md#collecting-pdfs", "README.md · Agency → PDF")]
       },
       {
         id: "ingest",
@@ -598,7 +598,7 @@
           ["Then", "Batch cases, extract features, assign case IDs, store in SQLite (local) or PostgreSQL (production), pre-compute clusters."],
           ["Storage", "Database-agnostic. Cases in rawish form: original structure plus normalized fields. Tables include cases, victim_demographics, perpetrator_demographics, prosecution_outcomes, precomputed_clusters."]
         ],
-        links: [repo("README.md#process-your-own-pdf-files", "README.md · Process Your Own PDF Files"), repo("ARCHITECTURE.md#4-ingestion-and-batching", "ARCHITECTURE.md · Ingestion"), repo("src/Ingestion Layer/ingestion.py", "ingestion.py")]
+        links: [repo("README.md#process-your-own-data", "README.md · Process Your Own PDF Files"), repo("ARCHITECTURE.md#4-ingestion-and-batching", "ARCHITECTURE.md · Ingestion"), repo("src/ingestion/ingestion.py", "ingestion.py")]
       },
       {
         id: "schema",
@@ -629,10 +629,10 @@
         ],
         links: [
           repo("collector/README.md#after-the-merge-quality-gates", "collector/README.md · After the merge"),
-          repo("collector/README.md#adding-a-new-source", "collector/README.md · Adding a new source"),
+          repo("collector/README.md#can-caselinker-take-a-new-source", "collector/README.md · Adding a new source"),
           repo("scripts/verify/verify_cac.py", "verify_cac.py"),
           repo("ontology/pipeline/noise_filter.py", "noise_filter.py"),
-          repo("src/Processing Layer/agency_context_gate.py", "agency_context_gate.py")
+          repo("src/processing/agency_context_gate.py", "agency_context_gate.py")
         ]
       },
       {
@@ -770,7 +770,7 @@
           ["ICAC / CAC corpus", "check_expand_novelty.py then verify_cac.py --all-failures --default-fail-csv. Remove failures before ingest."],
           ["Any other topic", "Skip verify_cac.py (harvest_doj_press.py --skip-cac). Still drop grants, rollups, speeches; collapse arrest vs sentencing; novelty-check against existing merged PDFs. build_press_pdf.py is topic-agnostic."]
         ],
-        links: [repo("collector/README.md#output--caching", "Output & caching"), repo("collector/README.md#adding-a-new-source", "Adding a new source"), repo("collector/check_expand_novelty.py", "check_expand_novelty.py"), repo("scripts/verify/verify_cac.py", "verify_cac.py")]
+        links: [repo("collector/README.md#output--caching", "Output & caching"), repo("collector/README.md#can-caselinker-take-a-new-source", "Adding a new source"), repo("collector/check_expand_novelty.py", "check_expand_novelty.py"), repo("scripts/verify/verify_cac.py", "verify_cac.py")]
       },
       {
         id: "pacer",
@@ -815,7 +815,7 @@
           ["IDs", "Assigned after the split. Form: org_name_year_month_number."]
         ],
         figure: "Source: https://  →  cases  →  org_name_year_month_number",
-        links: [repo("ARCHITECTURE.md#4-ingestion-and-batching", "Case Batching"), repo("src/Processing Layer/batching.py", "batching.py"), repo("collector/PRESS_RELEASE_COLLECTION.md#build_press_pdfpy-internals-what-agents-may-extend", "Source line")]
+        links: [repo("ARCHITECTURE.md#4-ingestion-and-batching", "Case Batching"), repo("src/processing/batching.py", "batching.py"), repo("collector/PRESS_RELEASE_COLLECTION.md#build_press_pdfpy-internals-what-agents-may-extend", "Source line")]
       },
       {
         id: "extract",
@@ -846,10 +846,10 @@
           ["Agency context gate", "Program-context DOJ/AG mentions vs case-level involvement. Same gate named on crash slide 07."]
         ],
         links: [
-          repo("src/Processing Layer/merge_processing.py", "merge_processing.py"),
-          repo("src/Processing Layer/agency_possessive_repair.py", "agency_possessive_repair.py"),
-          repo("src/Processing Layer/agency_label_normalize.py", "agency_label_normalize.py"),
-          repo("src/Processing Layer/agency_context_gate.py", "agency_context_gate.py")
+          repo("src/processing/merge_processing.py", "merge_processing.py"),
+          repo("src/processing/agency_possessive_repair.py", "agency_possessive_repair.py"),
+          repo("src/processing/agency_label_normalize.py", "agency_label_normalize.py"),
+          repo("src/processing/agency_context_gate.py", "agency_context_gate.py")
         ]
       },
       {
@@ -865,7 +865,7 @@
           ["Tool citation", "Named Gen AI tools land on the platform / technology side when the narrative cites them. Distinct from the offense-product tag."],
           ["Merge rule", "Lexical only for ai_csam. Semantic scores can reinforce other topics (possession, grooming) at documented thresholds."]
         ],
-        links: [repo("src/Processing Layer/Pattern Processing Layer/ai_extraction_patterns.py", "ai_extraction_patterns.py"), repo("src/Processing Layer/merge_processing.py", "merge_processing.py")]
+        links: [repo("src/processing/pattern/ai_extraction_patterns.py", "ai_extraction_patterns.py"), repo("src/processing/merge_processing.py", "merge_processing.py")]
       },
       {
         id: "provenance",
@@ -880,7 +880,7 @@
           ["Extraction runs", "extraction_runs tokens for pattern layer, NER backend, semantic model, victim-age gate version."],
           ["Stdlib-only", "provenance.py is stdlib-only. Optional; no migrations directory."]
         ],
-        links: [repo("src/Storage Layer/provenance.py", "provenance.py"), repo("src/Storage Layer/storage.py", "storage.py")]
+        links: [repo("src/storage/provenance.py", "provenance.py"), repo("src/storage/storage.py", "storage.py")]
       },
       {
         id: "sanitization",
@@ -895,7 +895,7 @@
           ["Scope", "A processing helper for cleaner case views. Live pages still gate raw_data; trusted CaseLinker-Key unlocks full narratives."],
           ["Why it exists", "Cross-case work concentrates disturbing text. Features, graphs, and cohorts are the primary analysis surface."]
         ],
-        links: [repo("src/Processing Layer/ML Processing Layer/content_sanitization.py", "content_sanitization.py"), repo("src/Processing Layer/ML Processing Layer/ml_models.py", "ml_models.py")]
+        links: [repo("src/processing/ml/content_sanitization.py", "content_sanitization.py"), repo("src/processing/ml/ml_models.py", "ml_models.py")]
       },
       {
         id: "import",
@@ -911,7 +911,7 @@
           ["What a clone already has", "Ontology graphs, the state-machine code, case studies, triage bundle — even with an empty SQLite file."]
         ],
         figure: "PDFs → src/main.py    or    CASELINKER_KEY → import_corpus_from_api.py",
-        links: [repo("README.md#option-2-local-setup-works-out-of-the-box", "README.md · Reproduce the local corpus"), repo("scripts/run/import_corpus_from_api.py", "import_corpus_from_api.py"), repo("scripts/run/ingest_all_pdfs.sh", "ingest_all_pdfs.sh")]
+        links: [repo("README.md#option-3-local-setup-works-out-of-the-box", "README.md · Reproduce the local corpus"), repo("scripts/run/import_corpus_from_api.py", "import_corpus_from_api.py"), repo("scripts/run/ingest_all_pdfs.sh", "ingest_all_pdfs.sh")]
       },
       {
         id: "graph",
@@ -938,7 +938,7 @@
         title: "Pools, PACER overlay, rebuild",
         lede: "Case graphs for the whole corpus, and the coded graphs of the 30 AfH cases.",
         points: [
-          ["Case graphs", "14,564 press and 446 court case graphs, one named graph per case, from ontology/graph_output/. Wholesale reload: python3 scripts/oxigraph/rebuild_oxigraph.py (PUT /store). Remap-and-overwrite, not incremental."],
+          ["Case graphs", "18,354 press and 1243 court case graphs, one named graph per case, from ontology/graph_output/. Wholesale reload: python3 scripts/oxigraph/rebuild_oxigraph.py (PUT /store). Remap-and-overwrite, not incremental."],
           ["AfH 2.0 graphs", "urn:caselinker:pacer:<case>:evidence and :trajectories, from a PACER release (state_machines/graphs/release.py). rebuild_oxigraph.py --pacer-release loads them with the corpus and --verify checks the store against the release manifest."],
           ["Viz pools", "Viz pools and Big Bang are accessible on Ontology & Graphs."],
         ],
@@ -1012,7 +1012,7 @@
           ["Counts", "Any-tag semantics: a node counts every case that has that value anywhere in the field, not only the primary bucket. Prune filters restrict allowed values."],
           ["IDs", "Click a node for cohort case IDs. Cohorts smaller than three are gated behind a demo access key."]
         ],
-        links: [repo("src/Storage Layer/facet_tree.py", "facet_tree.py"), app("/search", "/search"), repo("README.md#using-search", "README.md · Using Search")]
+        links: [repo("src/storage/facet_tree.py", "facet_tree.py"), app("/search", "/search"), repo("README.md#using-search", "README.md · Using Search")]
       },
       {
         id: "clusters",
@@ -1028,7 +1028,7 @@
           ["tag_threader", "POST /api/tag-threader — co-occurrence threads across selected tags, not only strict intersection."]
         ],
         links: [
-          repo("src/Clustering & Analysis Layer/analysis.py", "analysis.py"),
+          repo("src/analysis/analysis.py", "analysis.py"),
           app("/analysis", "/analysis"),
           app("/patterns", "/patterns"),
           app("/sources", "/sources")
@@ -1207,7 +1207,7 @@
           ["Already decided", "justice.gov sits behind Akamai Bot Manager. Use the public News API. Do not attempt to solve the challenge."],
           ["PACER money", "Court records run $3–5 each (41 records collected for $154). cases2records.py will not purchase PACER documents unless you pass --charge-pacer. Default is free RECAP only."]
         ],
-        links: [repo("collector/README.md#when-to-stop-and-ask-a-human", "When to ask a human"), repo("collector/PRESS_RELEASE_COLLECTION.md"), repo("ontology/PACER/cases2records.py", "cases2records.py")]
+        links: [repo("collector/README.md#when-to-stop-and-ask-a-human", "When to ask a human"), repo("collector/PRESS_RELEASE_COLLECTION.md"), repo("collector/pacer/cases2records.py", "cases2records.py")]
       }
     ];
 
@@ -1485,7 +1485,7 @@
       const f = (n) => Number(n).toLocaleString("en-US");
       const line = SLIDES.find((x) => x.id === "what").points[0];
       const court = (st.corpus || {}).pacer;
-      line[1] = `${f(st.total_cases)} case narratives, ${court ? `${f(court)} court cases, ` : ""}${f(st.unique_features)} extracted features, ${f(st.unique_organizations)} distinct law-enforcement agencies, ${f(st.source_count)} sources. Per-source coverage is on Sources.`;
+      line[1] = `${f((st.corpus || {}).press || st.total_cases)} case narratives, ${court ? `${f(court)} court cases, ` : ""}${f(st.unique_features)} extracted features, ${f(st.unique_organizations)} distinct law-enforcement agencies, ${f(st.source_count)} sources. Per-source coverage is on Sources.`;
       if (SLIDES[state.i] && SLIDES[state.i].id === "what") renderSlide();
     }).catch(() => {});
   </script>

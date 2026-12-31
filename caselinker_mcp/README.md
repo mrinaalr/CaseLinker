@@ -198,7 +198,7 @@ Add `.cursor/mcp.json` to `.gitignore` if it contains secrets.
 
 ## Local corpus
 
-Useful once you are pointing MCP at localhost. The live corpus is **14,564 case reports**, **446 court cases**, **352,389 extracted features**, and **4,000+ distinct law-enforcement agencies** (**76** sources).
+Useful once you are pointing MCP at localhost. The live corpus is **18,354 case reports**, **1243 court cases**, **460,142 extracted features**, and **4,000+ distinct law-enforcement agencies** (**89** sources).
 
 - **Railway:** same deployed snapshot, public rate limits. Set `CASELINKER_API_URL=https://caselinker.up.railway.app`.
 - **Localhost:** set `CASELINKER_API_URL=http://localhost:8000` after `python3 run/main.py`. The local DB starts empty unless you populate it.

@@ -75,7 +75,7 @@ Novelty is **URL vs existing DOJ PDFs** (`DOJ_CEOS_All.pdf`, `DOJ_ARCHIVES_All.p
 
 `--max-keep` counts **kept** records, newest first. The first PSC ingest capped at 2,200 (2,192 novel vs then-existing DOJ PDFs). Raising/removing the cap is how you pull older years.
 
-After the PDF: wire a new source like CEOS (`ingestion.py`, `batching.py`, `src/main.py` `DOJ_SOURCES`, `agency_context_gate.py`, `visualization/sources.html`) if it is a new CaseLinker source key. Reuse `DOJ SAFE CHILDHOOD` only when appending more PSC.
+After the PDF: if it is a new CaseLinker source key, add it to `data/sources.toml` and to the list in `tests/collection/test_source_table.py`. A DOJ source also goes into `src/main.py` `DOJ_SOURCES` and `agency_context_gate.py`. Reuse `DOJ SAFE CHILDHOOD` only when appending more PSC.
 
 ---
 
@@ -537,4 +537,4 @@ python3 build_press_pdf.py --doj-file sources/doj_psc_resolved_novel.json \
 
 For the suite-level "what does what, how do I use all of this" onboarding doc, see `README.md` in this directory.
 
-Pipeline wiring (`ingestion.py`, `batching.py`, `sources.html`) is **out of scope** for this guide.
+Pipeline wiring (`data/sources.toml`) is **out of scope** for this guide.
