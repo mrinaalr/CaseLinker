@@ -257,6 +257,7 @@ def bulk_load_nquads(
     retries: int = 4,
     retry_wait_s: float = 20.0,
     timeout_s: float = 1800.0,
+    pause_s: float = 0.0,
     client: Any = None,
 ) -> Dict[str, int]:
     """Load N-Quads into an empty Oxigraph store through its bulk loader.
@@ -272,6 +273,10 @@ def bulk_load_nquads(
     compaction. Each file is sent in ``chunk_lines`` slices so a dropped
     connection costs one slice, not the whole load. A slice is posted again after
     a failure; reposting quads already stored is harmless, a store is a set.
+
+    After a slice the store merges its files and holds the old and the new ones
+    until that is done. ``pause_s`` waits that long before the next slice, so the
+    copies of several slices never fill the disk together.
 
     Holds the rebuild lock so ``/sparql`` answers 503 while the store is partial,
     and keeps it when the load fails. Returns lines sent and the store's quad
@@ -312,6 +317,7 @@ def bulk_load_nquads(
                     headers={"Content-Type": "application/n-quads"},
                 )
                 if response.status_code < 400:
+                    time.sleep(pause_s)
                     return
                 error = f"HTTP {response.status_code} {response.text[:300]}"
                 if response.status_code < 500:
@@ -378,6 +384,7 @@ def graph_load(
     retries: int = 4,
     retry_wait_s: float = 20.0,
     timeout_s: float = 1800.0,
+    pause_s: float = 0.0,
     client: Any = None,
 ) -> Dict[str, int]:
     """Load N-Quads into the Oxigraph at ``oxigraph_url``.
@@ -395,6 +402,7 @@ def graph_load(
         retries=retries,
         retry_wait_s=retry_wait_s,
         timeout_s=timeout_s,
+        pause_s=pause_s,
         client=client,
     )
 

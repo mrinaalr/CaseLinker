@@ -242,6 +242,17 @@ def test_bulk_load_uses_the_no_transaction_bulk_path_in_slices(tmp_path, lock_en
     assert not lock_env.exists()          # lock released
 
 
+def test_bulk_load_waits_after_every_slice(tmp_path, lock_env, monkeypatch):
+    import time
+
+    from caselinker.graphs.oxigraph_rebuild import graph_load
+
+    waits = []
+    monkeypatch.setattr(time, "sleep", waits.append)
+    graph_load("http://ox", [_nq(tmp_path / "c.nq", 25)], chunk_lines=10, pause_s=8, client=_FakeOxigraph().client())
+    assert waits == [8, 8, 8]
+
+
 def test_bulk_load_refuses_a_store_that_is_not_empty(tmp_path, lock_env):
     from caselinker.graphs.oxigraph_rebuild import bulk_load_nquads
 
