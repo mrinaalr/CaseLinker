@@ -12,11 +12,11 @@ import json
 import re
 from typing import Any, Dict, List
 
+from caselinker.sources import international_labels
+
 JURISDICTIONS = ("federal", "state", "unknown")
 
-NON_US_SOURCES = frozenset({
-    "NZ DIA", "BRAZIL PF", "SCOTLAND POLICE", "EUROPOL", "NBI", "AFP", "NCA", "QPS", "GARDA", "ALERT ICE",
-})
+NON_US_SOURCES = international_labels()
 DOJ_USAO_SOURCES = frozenset({"DOJ SAFE CHILDHOOD", "DOJ CEOS", "DOJ ARCHIVES", "DOJ AI CSAM"})
 
 _US = r"(?:U\.\s?S\.|United\s+States)"

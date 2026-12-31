@@ -24,13 +24,12 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, Iterable
 
+from caselinker.sources import count_family
+
 _UNSTATED = frozenset({"", "unknown", "null", "none", "n/a", "na", "unspecified"})
 
 # Publishing families for /api/stats `source_count` (NSources): these source labels fold into one family.
-SOURCE_COUNT_FAMILY = {
-    "DOJ AI CSAM": "DOJ SAFE CHILDHOOD",
-    "DOJ ARCHIVES": "DOJ CEOS",
-}
+SOURCE_COUNT_FAMILY = count_family()
 
 
 def source_count_key(source: str) -> str:

@@ -532,6 +532,7 @@ Corpus reads take `scope=all` (default; a release and its court case count once)
 - `POST /api/cases-summaries-by-ids` - Public batched summaries (max 500 ids per request, more is a 400) for cluster membership and similar flows; `not_found` lists ids that match no case
 - `GET /api/cases/{case_id}` - Single case. Public responses omit `raw_data` and `case_text` and serve the release as `case_text_redacted` with every person masked; localhost and trusted keys get the raw text
 - `GET /api/case-count` - Total case count (public, rate limited)
+- `GET /api/sources` - The cards of the Sources page from `data/sources.toml`: name, link and stored labels of each source (public)
 - `GET /api/sources-stats` - Per-source case counts, first and last year, and per-year counts for every stored source key, plus corpus totals and `source_count` (public, cached; drives the Sources page)
 - `GET /api/case-ids-by-filter` - Case IDs matching filter query params (public, rate limited)
 - `GET /api/tags` - Distinct tag values across the corpus (public, rate limited)

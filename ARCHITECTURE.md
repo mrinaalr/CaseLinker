@@ -178,7 +178,7 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 - Kind: [`document_kinds`](src/processing/document_kinds/__init__.py) asks the file name, then the first page. A court filing takes the [court route](#court-filings); every other file is a press release and is read as before.
 - Text: PyMuPDF first; pdfplumber when PyMuPDF returns under 50 characters.
-- Source: `detect_source_from_content` from filename and content cues (AZICAC, NCMEC, state AG, DOJ, international feeds).
+- Source: `detect_source_from_content` from filename and content cues, with one entry per source in `data/sources.toml` (AZICAC, NCMEC, state AG, DOJ, international feeds).
 - International feeds: [`international_text.py`](src/ingestion/international_text.py) translates Portuguese locally with a CTranslate2 model under `models/`; English feeds pass through. No translation API is ever called.
 
 **Batching** ([`src/processing/batching.py`](src/processing/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/processing/source_url_continuations.py).

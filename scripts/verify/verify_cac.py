@@ -29,6 +29,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from caselinker.sources import detect_source
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO_ROOT / "caselinker.db"
 
@@ -384,26 +386,10 @@ def _print_report(
         )
 
 
-_PDF_SOURCE_BY_PREFIX: List[Tuple[str, str]] = [
-    ("KYSP", "KY SP"),
-    ("SCAG", "SCAG ICAC"),
-    ("FRESNO", "FRESNO SO"),
-    ("ILLNOIS", "ILLINOIS AG"),
-    ("ILLINOIS", "ILLINOIS AG"),
-    ("NJOAG", "NJ AG"),
-    ("TBI", "TBI ICAC"),
-    ("NYSP", "NEWYORK SP"),
-    ("ANCHORAGE", "ANCHORAGE PD"),
-    ("LAPD", "LAPD"),
-    ("SJPD", "SJPD"),
-]
-
-
 def _source_from_pdf_name(name: str) -> str:
-    upper = name.upper()
-    for prefix, label in _PDF_SOURCE_BY_PREFIX:
-        if prefix in upper:
-            return label
+    label = detect_source("", name)
+    if label:
+        return label
     stem = Path(name).stem.replace("_ICAC_All", "").replace("_All", "")
     return stem.replace("_", " ").strip() or "Unknown"
 

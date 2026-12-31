@@ -260,6 +260,7 @@ logger = logging.getLogger(__name__)
 # was incorrectly folded into DOJ CEOS). 3: unique_features counts every value read from the
 # case text and stored (run/feature_count.py), not the March 2026 list.
 _STATS_TAXONOMY_VER = 5
+from caselinker.sources import page_cards  # noqa: E402
 from feature_count import SOURCE_COUNT_FAMILY as _SOURCE_COUNT_FAMILY  # noqa: E402  (shared with the AfH numbers)
 from feature_count import source_count_key as _source_count_key  # noqa: E402
 
@@ -2060,6 +2061,13 @@ def _build_sources_stats() -> Dict[str, Any]:
         "sources": per,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+
+
+@app.get("/api/sources")
+@limiter.limit("120/minute")
+def source_cards(request: Request):
+    """The cards of the Sources page, from data/sources.toml. /api/sources-stats has the counts for their labels."""
+    return JSONResponse({"sources": page_cards()}, headers={"Cache-Control": "public, max-age=300"})
 
 
 @app.get("/api/sources-stats")

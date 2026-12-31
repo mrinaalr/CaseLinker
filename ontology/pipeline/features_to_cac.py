@@ -71,6 +71,7 @@ from caselinker.processing.terms import csam  # noqa: E402
 from caselinker.graphs import court_graph  # noqa: E402
 from caselinker.processing.court.case import states as court_states  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
+from caselinker.sources import international_labels  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
 _SHACL_NS = Namespace("http://www.w3.org/ns/shacl#")
@@ -972,10 +973,7 @@ _US_FEDERAL_LABEL_RE = re.compile(r"Department of Homeland Security")
 
 # Publishers outside the U.S.: an agency they name is non-U.S. unless it is a
 # U.S. federal agency (an HSI attaché, the FBI).
-_NON_US_SOURCES = frozenset({
-    "NZ DIA", "BRAZIL PF", "SCOTLAND POLICE", "EUROPOL", "ALERT ICE", "NBI",
-    "AFP", "NCA", "QPS", "GARDA",
-})
+_NON_US_SOURCES = international_labels()
 
 # Non-U.S. forces named in any source. Case-sensitive: "ALERT" is Alberta's
 # Law Enforcement Response Teams, whose ICE unit is Internet Child Exploitation.

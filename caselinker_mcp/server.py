@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
+from caselinker.sources import all_sources
 from caselinker_mcp.client import BULK_TIMEOUT, DEFAULT_TIMEOUT, api_get, api_post, require_caselinker_key
 from caselinker_mcp.tag_categories import (
     UnknownTagError,
@@ -88,41 +89,7 @@ _MCP_STREAMABLE_HTTP_PATH = "/"
 _MCP_SSE_PATH = "/sse"
 
 _SOURCES: list[dict[str, str]] = [
-    {"code": "AZICAC", "name": "Arizona ICAC", "description": "Annual case reports and arrests"},
-    {"code": "NCMEC", "name": "National Center for Missing & Exploited Children", "description": "Case summaries and CyberTipline-related publications"},
-    {"code": "GBI", "name": "Georgia Bureau of Investigation", "description": "CEACC / Georgia ICAC press releases"},
-    {"code": "IDAHO ICAC", "name": "Idaho Office of the Attorney General", "description": "ICAC newsroom press releases"},
-    {"code": "TEXAS AG", "name": "Texas Office of the Attorney General", "description": "Cyber Crimes / ICAC-related press releases"},
-    {"code": "MICHIGAN ICAC", "name": "Michigan State Police", "description": "MSP newsroom ICAC releases"},
-    {"code": "SVICAC", "name": "Silicon Valley ICAC", "description": "Regional In The News articles"},
-    {"code": "TBI ICAC", "name": "Tennessee Bureau of Investigation", "description": "TBI newsroom ICAC search results"},
-    {"code": "SCAG ICAC", "name": "South Carolina Attorney General", "description": "ICAC-tagged news releases"},
-    {"code": "NEWYORK SP", "name": "New York State Police", "description": "NYSP newsroom ICAC keyword search"},
-    {"code": "ILLINOIS AG", "name": "Illinois Attorney General", "description": "ICAC press release search"},
-    {"code": "PA AG", "name": "Pennsylvania Office of the Attorney General", "description": "Child Predator / ICAC-related releases"},
-    {"code": "NJ AG", "name": "New Jersey Office of the Attorney General", "description": "ICAC site search"},
-    {"code": "WCSO", "name": "Washoe County Sheriff's Office", "description": "Nevada ICAC newsroom search"},
-    {"code": "DOJ CEOS", "name": "U.S. DOJ CEOS", "description": "Child Exploitation and Obscenity Section press releases (includes CEOS archives harvest)"},
-    {"code": "DOJ SAFE CHILDHOOD", "name": "U.S. DOJ Project Safe Childhood", "description": "USAO/OPA Project Safe Childhood prosecutions (includes AI-CSAM topic harvest under PSC)"},
-    {"code": "USSS", "name": "U.S. Secret Service", "description": "ICAC-related newsroom press releases"},
-    {"code": "US MARSHALS", "name": "U.S. Marshals Service", "description": "Press releases on child predators and recovered minors"},
-    {"code": "NCIS", "name": "Naval Criminal Investigative Service", "description": "Child exploitation investigation press releases"},
-    {"code": "ICE", "name": "U.S. Immigration and Customs Enforcement", "description": "HSI child-exploitation press releases"},
-    {"code": "CBP", "name": "U.S. Customs and Border Protection", "description": "Child sexual exploitation border enforcement releases"},
-    {"code": "ARMY CID", "name": "U.S. Army Criminal Investigation Division", "description": "ICAC releases"},
-    {"code": "AF OSI", "name": "U.S. Air Force Office of Special Investigations", "description": "CSAM and exploitation press releases"},
-    {"code": "AFP", "name": "Australian Federal Police", "description": "Child exploitation media releases"},
-    {"code": "QPS", "name": "Queensland Police Service", "description": "Child exploitation news posts"},
-    {"code": "BRAZIL PF", "name": "Brazil Federal Police", "description": "Child sexual abuse operation press releases, translated locally from Portuguese"},
-    {"code": "EUROPOL", "name": "Europol", "description": "Child sexual exploitation operation press releases"},
-    {"code": "NCA", "name": "National Crime Agency", "description": "Child sexual abuse prosecution press releases"},
-    {"code": "ALERT ICE", "name": "Alberta Law Enforcement Response Teams, Internet Child Exploitation Unit", "description": "Charge, arrest, and sentencing releases"},
-    {"code": "MDSP", "name": "Maryland State Police", "description": "Child Exploitation Unit arrest releases"},
-    {"code": "SCOTLAND POLICE", "name": "Police Scotland", "description": "Child sexual abuse and indecent-image sentencing releases"},
-    {"code": "NOVA ICAC", "name": "Northern Virginia–DC Internet Crimes Against Children Task Force", "description": "Task force press releases"},
-    {"code": "MN BCA", "name": "Minnesota Bureau of Criminal Apprehension", "description": "Predatory-crimes and ICAC releases"},
-    {"code": "NBI", "name": "Philippines National Bureau of Investigation", "description": "Child sexual abuse and exploitation arrest releases"},
-    {"code": "GARDA", "name": "An Garda Síochána", "description": "Online Child Exploitation Unit and Child Trafficking and Pornography Act releases"},
+    {"code": s.label.upper(), "name": s.name, "description": s.page["about"]} for s in all_sources() if s.page
 ]
 
 
@@ -1097,7 +1064,7 @@ async def list_sources() -> dict[str, Any]:
     No JSON API exists at /sources (HTML page only); returns the documented source catalog.
     """
     try:
-        return {"sources": _SOURCES, "count": len(_SOURCES), "note": "Static catalog from project documentation; /sources is HTML only."}
+        return {"sources": _SOURCES, "count": len(_SOURCES), "note": "From data/sources.toml. The Sources page shows the same list with live counts."}
     except Exception as e:
         logger.exception("list_sources failed")
         return {"error": str(e)}

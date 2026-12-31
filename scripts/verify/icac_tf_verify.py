@@ -23,6 +23,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Sequence, Set, Tuple
 
+from caselinker.sources import all_sources
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # 61 geographic ICAC contact “lead” rows + 1 military row = 62.
@@ -157,64 +159,10 @@ def _tf_text_hit(label: str, needles: Sequence[str | re.Pattern], hay: str, sour
 AGGREGATOR_SOURCES = frozenset({"NCMEC", "DOJ CEOS", "DOJ ARCHIVES", "DOJ SAFE CHILDHOOD"})
 
 # Any CaseLinker source we treat as a state / regional ICAC-style ingest (excludes NCMEC + DOJ).
-ICAC_LIKE_SOURCES = frozenset(
-    {
-        "ALEA",
-        "ARKANSAS DPS",
-        "AZICAC",
-        "GBI",
-        "HI AG",
-        "CCSAO",
-        "CSPD",
-        "DE AG",
-        "FL AG",
-        "FRESNO SO",
-        "OSCEOLA SO",
-        "ILLINOIS AG",
-        "IA DCI",
-        "Idaho ICAC",
-        "KY SP",
-        "NE SP",
-        "LA AG",
-        "LAPD",
-        "LVMPD",
-        "SJPD",
-        "Michigan ICAC",
-        "MS AG",
-        "MT DOJ",
-        "NC SBI",
-        "NEWYORK SP",
-        "NJ AG",
-        "NM AG",
-        "OHIO AG",
-        "OREGON DOJ",
-        "PA AG",
-        "RI AG",
-        "SCAG ICAC",
-        "SD AG",
-        "ANCHORAGE PD",
-        "NASHVILLE PD",
-        "LA SP",
-        "OCPO",
-        "KY AG",
-        "MCAO",
-        "SACRAMENTO SO",
-        "ARMY CID",
-        "SEDGWICK SO",
-        "SOUTH FLORIDA ICAC",
-        "SPD",
-        "SDPD",
-        "SVICAC",
-        "TBI ICAC",
-        "Texas AG",
-        "UT AG",
-        "VT AG",
-        "WA AG",
-        "WCSO",
-        "WY DCI",
-        "MA ICAC",  # legacy rows in older DBs
-    }
-)
+ICAC_LIKE_SOURCES = frozenset(s.label for s in all_sources() if s.country == "US" and s.page and not s.federal) | {
+    "ARMY CID",
+    "MA ICAC",  # legacy rows in older DBs
+}
 
 # ICAC contact-row label → CaseLinker ``source`` values that count as explicit pipeline
 # for that row (exact strings as stored in SQLite). Empty set = no dedicated ingest
