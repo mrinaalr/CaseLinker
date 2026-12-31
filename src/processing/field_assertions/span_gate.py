@@ -579,6 +579,19 @@ _SENTENCED_TO_UP_TO = re.compile(
 _SUPERVISED_AFTER = re.compile(r"^\W{0,3}(?:[\w-]+\W+){0,3}?(?:supervised\s+releases?|supervision)\b", re.IGNORECASE)
 _PROBATION_NEAR = re.compile(r"^\W{0,3}(?:\w+\W+){0,2}?probation\b", re.IGNORECASE)
 _PROBATION_BEFORE = re.compile(r"\bprobation\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$", re.IGNORECASE)
+_SUSPENDED_AFTER = re.compile(
+    r"^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b",
+    re.IGNORECASE,
+)
+_SUSPENDED_BEFORE = re.compile(
+    r"\bsuspended\s+(?:sentence|jail\s+term|prison\s+term|term)\s+of\s+$",
+    re.IGNORECASE,
+)
+_ALL_BUT_BEFORE = re.compile(r"\ball\s+but\s+$", re.IGNORECASE)
+_LICENSE_SUSPENDED_BEFORE = re.compile(
+    r"\b(?:driver['\u2019]?s\s+)?licen[cs]e\b[^.]{0,30}\bsuspended\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$",
+    re.IGNORECASE,
+)
 # UK "six years on licence" / "five years on an extended licence" is supervision, not a prison term.
 _LICENCE_AFTER = re.compile(
     r"^\W{0,8}on\s+(?:an?\s+)?(?:extended\s+)?licen[cs]e\b",
@@ -674,6 +687,12 @@ def sentence_kind(text: str, start: int, end: int) -> str:
         return "supervised_release"
     if _PROBATION_NEAR.match(after) or _PROBATION_BEFORE.search(before):
         return "probation"
+    if _LICENSE_SUSPENDED_BEFORE.search(before):
+        return "not_sentence"
+    if not _ALL_BUT_BEFORE.search(before) and (
+        _SUSPENDED_AFTER.match(after) or _SUSPENDED_BEFORE.search(before)
+    ):
+        return "suspended"
     if _LICENCE_AFTER.match(after):
         return "supervised_release"
     # "starting point of 4 years" and "starting point for sentencing, 18 months"
@@ -703,7 +722,7 @@ def sentence_kind(text: str, start: int, end: int) -> str:
     return "unknown"
 
 
-SENTENCE_KINDS = ("imposed", "exposure", "supervised_release", "probation", "fine", "custody", "prior")
+SENTENCE_KINDS = ("imposed", "exposure", "supervised_release", "probation", "suspended", "fine", "custody", "prior")
 
 
 def sentence_support(text: str, start: Optional[int], end: Optional[int]) -> Tuple[bool, str, Dict]:

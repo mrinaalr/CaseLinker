@@ -79,6 +79,30 @@ class TestStatutoryMaxSentences(unittest.TestCase):
         self.assertTrue(any("15" in s for s in sents))
 
 
+class TestSuspendedSentences(unittest.TestCase):
+    def test_suspended_portion_is_dropped_and_full_term_kept(self):
+        text = "The defendant was sentenced to 100 years in prison with 80 years suspended."
+        sents = pp._extract_sentence_durations(text)
+        self.assertTrue(any("100" in s for s in sents), sents)
+        self.assertFalse(any("80" in s for s in sents), sents)
+
+    def test_all_but_x_suspended_keeps_term_to_serve(self):
+        text = "He was sentenced to 40 years in prison with all but 10 years suspended."
+        sents = pp._extract_sentence_durations(text)
+        self.assertTrue(any("40" in s for s in sents), sents)
+        self.assertTrue(any("10" in s for s in sents), sents)
+
+    def test_fully_suspended_jail_term_is_dropped(self):
+        text = "He was sentenced to a 3 months suspended jail term."
+        sents = pp._extract_sentence_durations(text)
+        self.assertFalse(any("3" in s for s in sents), sents)
+
+    def test_license_suspension_is_not_a_sentence(self):
+        text = "He was sentenced to probation and his license was suspended for 2 years."
+        sents = pp._extract_sentence_durations(text)
+        self.assertFalse(any("2" in s for s in sents), sents)
+
+
 class TestAgeRangeParse(unittest.TestCase):
     def test_helper_rejects_garbage(self):
         # Import from run.main would boot FastAPI; mirror the small helper here.
