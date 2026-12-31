@@ -80,7 +80,7 @@ _MONTHS = {
 _MONTH_ABBR = {k[:3]: v for k, v in _MONTHS.items()} | {"sept": 9}
 _MONTH_RE = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 _DATE_RES = (
-    (re.compile(rf"\b({_MONTH_RE})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+((?:19|20)\d{{2}})\b"), "mdy"),
+    (re.compile(rf"\b((?i:{_MONTH_RE}))\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+((?:19|20)\d{{2}})\b"), "mdy"),
     (re.compile(r"\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b"), "iso"),
     (re.compile(rf"\b({_MONTH_RE})\.?\s+((?:19|20)\d{{2}})\b"), "my"),
     (re.compile(r"\b(?:in|since|during|from|until|by|of)\s+((?:19|20)\d{2})\b", re.I), "y"),  # "In 2008, …"
