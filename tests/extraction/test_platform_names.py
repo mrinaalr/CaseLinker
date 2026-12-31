@@ -130,3 +130,45 @@ def test_live_me_in_a_sentence_is_not_liveme():
 
 def test_musically_adverb_is_not_musical_ly():
     assert "Musical.ly" not in platforms("The film had a musically upbeat soundtrack.")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # anchorage_pd_2022_009, doj_safe_childhood_2026_392
+        "The case was brought as part of Project Safe Neighborhoods (PSN), a program that reduces violent crime.",
+        "PSN brings together all levels of law enforcement and the communities they serve.",
+        "The Pennsylvania State Police (PSP) arrested him after a CyberTip.",
+        "The daycare had a play station, a sandbox and a slide.",
+    ],
+)
+def test_psn_and_psp_are_not_playstation(text):
+    assert platforms(text) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "He met the boy on the PlayStation Network.",
+        "He met the boy on the PlayStation\nNetwork.",
+        "He sent messages through PlayStation systems and a phone.",  # doj_safe_childhood_2020_127
+        "He played Playstation 2 online with the boy.",  # doj_archives_2009_421
+        "Agents seized a Play Station Game Console.",  # doj_archives_2009_377
+        "They talked over his PlayStation5. He then asked for photos.",  # south_florida_icac_2025_032
+        "Agents seized two PlayStations.",
+    ],
+)
+def test_playstation_is_a_platform(text):
+    assert "PlayStation Network" in platforms(text)
+
+
+def test_a_safe_neighborhoods_release_that_names_a_playstation_keeps_it():
+    assert platforms("Agents seized a PlayStation. The case is part of Project Safe Neighborhoods (PSN).") == ["PlayStation Network"]
+
+
+def test_a_move_to_playstation_is_a_pathway_and_psn_is_not():
+    from caselinker.processing.pattern.pattern_processing import extract_platform_pathway
+
+    named = lambda text: [event["platform"] for event in extract_platform_pathway(text)["platform_events"]]
+    assert named("They met on Snapchat and moved to PlayStation.") == ["Snapchat", "PlayStation Network"]
+    assert named("They met on Snapchat. The case is part of PSN.") == ["Snapchat"]
