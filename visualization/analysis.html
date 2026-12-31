@@ -215,6 +215,27 @@
 
   /* ---------- vocabulary for slot filling ---------- */
   var PLATFORMS = {"the internet":"internet","internet":"internet","online":"online","social media":"social-media","chat":"chat","Kik":"kik","Snapchat":"snapchat","Facebook":"facebook","Twitter / X":"twitter-x","Twitter":"twitter-x","X":null,"Instagram":"instagram","Dropbox":"dropbox","Discord":"discord","dark web":"dark-web","YouTube":"youtube","Gen AI":"gen-ai","generative AI":"gen-ai","Telegram":"telegram","Google Drive":"google-drive","WhatsApp":"whatsapp","webcam":"webcam-platform","Mega.nz":"meganz","Mega":"meganz","Facebook Messenger":"facebook-messenger","Messenger":"facebook-messenger","BitTorrent":"bittorrent","Reddit":"reddit","TikTok":"tiktok","Skype":"skype","Tumblr":"tumblr","iCloud":"icloud","Omegle":"omegle","Tor":"tor","IRC":"irc","Craigslist":"craigslist","Whisper":"whisper","Grindr":"grindr","cryptocurrency":"cryptocurrency","Wickr":"wickr","MeWe":"mewe","Xbox Live":"xbox-live","Xbox":"xbox-live","PlayStation":"playstation-network","Skout":"skout","LimeWire":"limewire","Kazaa":"kazaa","Roblox":"roblox","Minecraft":"minecraft","Fortnite":"fortnite","Twitch":"twitch","AOL":"aol-instant-messenger","OneDrive":"onedrive","Chat Avenue":"chat-avenue","MySpace":"myspace","Chatroulette":"chatroulette","Yubo":"yubo","Yahoo":"yahoo-chat","Steam":"steam","Oculus":"oculus","IMVU":"imvu","Gigatribe":"gigatribe","Stable Diffusion":"stable-diffusion","Monkey":"monkey"};
+  function slugPlatform(name) {
+    var s = String(name || '').toLowerCase().trim()
+      .replace(/[^a-z0-9_\s-]/g, '')
+      .replace(/[\s_]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return s || 'unknown';
+  }
+  function mergePlatforms(names) {
+    if (!Array.isArray(names)) return;
+    var known = {};
+    Object.keys(PLATFORMS).forEach(function (k) { known[k.toLowerCase()] = true; });
+    names.forEach(function (name) {
+      if (typeof name !== 'string') return;
+      var label = name.trim();
+      if (!label || known[label.toLowerCase()]) return;
+      var slug = slugPlatform(label);
+      if (slug === 'unknown') return;
+      PLATFORMS[label] = slug;
+      known[label.toLowerCase()] = true;
+    });
+  }
   var STATES = {"alabama":"al","alaska":"ak","arizona":"az","arkansas":"ar","california":"ca","colorado":"co","connecticut":"ct","delaware":"de","florida":"fl","georgia":"ga","hawaii":"hi","idaho":"id","illinois":"il","indiana":"in","iowa":"ia","kansas":"ks","kentucky":"ky","louisiana":"la","maine":"me","maryland":"md","massachusetts":"ma","michigan":"mi","minnesota":"mn","mississippi":"ms","missouri":"mo","montana":"mt","nebraska":"ne","nevada":"nv","new hampshire":"nh","new jersey":"nj","new mexico":"nm","new york":"ny","north carolina":"nc","north dakota":"nd","ohio":"oh","oklahoma":"ok","oregon":"or","pennsylvania":"pa","rhode island":"ri","south carolina":"sc","south dakota":"sd","tennessee":"tn","texas":"tx","utah":"ut","vermont":"vt","virginia":"va","washington":"wa","west virginia":"wv","wisconsin":"wi","wyoming":"wy","district of columbia":"dc"};
 
   /* Platform nodes that are not a named app (AfH platforms.yaml: generic, technology, ambiguous alias). */
@@ -861,6 +882,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     setScope(CL.qs('scope') || 'all');
     CL.json('/api/case-count').then(function (c) { if (c && 'pacer' in c) { counts = c; $('scope-note').textContent = scopeNote(); } }).catch(function () {});
+    CL.json('/api/facet-distinct').then(function (d) { var vals = d && d.facets && d.facets.platforms_used && d.facets.platforms_used.values; if (Array.isArray(vals)) mergePlatforms(vals); }).catch(function () {});
     var q = CL.qs('q');
     if (q) { $('q').value = q; ask(); }
   });
