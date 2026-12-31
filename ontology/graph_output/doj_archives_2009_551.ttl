@@ -1,0 +1,121 @@
+@prefix cac-core: <https://cacontology.projectvic.org/core#> .
+@prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
+@prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-identity: <https://ontology.unifiedcyberontology.org/uco/identity/> .
+@prefix uco-location: <https://ontology.unifiedcyberontology.org/uco/location/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/evidence-volume> a uco-core:Annotation ;
+    rdfs:label "evidence volume" ;
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_archives_2009_551> ;
+    uco-core:statement "images=676" ;
+    uco-core:tag "evidence_volume" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/role/offender/1/has-role> a uco-core:Relationship ;
+    rdfs:label "Relationship · role/offender/1/has-role" ;
+    uco-core:isDirectional true ;
+    uco-core:kindOfRelationship "Has_Role" ;
+    uco-core:source <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/person/offender/1> ;
+    uco-core:target <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/role/offender/1> .
+
+<https://w3id.org/caselinker/resource/agency/doj> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:FederalAgency ;
+    rdfs:label "U.S. Department of Justice" ;
+    uco-core:name "U.S. Department of Justice" .
+
+<https://w3id.org/caselinker/resource/agency/west-virginia-state-police-wv> a cac-core:OrganizationLikeEntity,
+        cacontology-multi:StateAgency ;
+    rdfs:label "West Virginia State Police" ;
+    uco-core:name "West Virginia State Police" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551> a cacontology:CACInvestigation,
+        cac-core:EnduringEntity ;
+    rdfs:label "Case doj_archives_2009_551" ;
+    dcterms:created "2026-12-30T23:59:30.889724"^^xsd:dateTime ;
+    dcterms:date "2009-10-27"^^xsd:date ;
+    dcterms:identifier "doj_archives_2009_551" ;
+    dcterms:modified "2026-12-30T23:59:30.889724"^^xsd:dateTime ;
+    dcterms:provenance <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/provenance> ;
+    dcterms:publisher "DOJ ARCHIVES" ;
+    dcterms:source <https://www.justice.gov/archive/usao/wvn/news/2009/october/gamber.html> ;
+    dcterms:spatial <https://w3id.org/caselinker/resource/location/charles-town-city-wv>,
+        <https://w3id.org/caselinker/resource/location/martinsburg-city-wv>,
+        <https://w3id.org/caselinker/resource/location/virginia-va>,
+        <https://w3id.org/caselinker/resource/location/west-virginia-wv> ;
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/event/possession>,
+        <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/event/project-safe-childhood>,
+        <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/legal-proceeding>,
+        <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/step/forensic-exam> ;
+    cacontology-multi:involvesAgency <https://w3id.org/caselinker/resource/agency/doj>,
+        <https://w3id.org/caselinker/resource/agency/west-virginia-state-police-wv> ;
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/internet> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/charge/1> a cacontology-legal-outcomes:CSAM_Possession,
+        cacontology-legal-outcomes:CriminalCharge ;
+    rdfs:label "possession of CSAM" ;
+    skos:altLabel "possession of child pornography" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/event/project-safe-childhood> a cac-core:Event,
+        cacontology-multi:ProjectSafeChildhoodOperation ;
+    rdfs:label "Project Safe Childhood Operation · event/project-safe-childhood" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/legal-proceeding> a cac-core:Event,
+        cac-core:LegalEvent,
+        cacontology-legal-outcomes:LegalProceeding ;
+    rdfs:label "Event · legal-proceeding" ;
+    cacontology-legal-outcomes:chargeCount "1"^^xsd:nonNegativeInteger ;
+    cacontology-legal-outcomes:hasCharge <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/charge/1> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
+    rdfs:label "Defendant Role · role/offender/1" ;
+    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_archives_2009_551/event/possession> .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/step/forensic-exam> a cac-core:Event,
+        cac-core:InvestigativeAction ;
+    rdfs:label "forensic examination" .
+
+<https://w3id.org/caselinker/resource/location/charles-town-city-wv> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Charles Town city" ;
+    dcterms:identifier "fips:5414610" ;
+    skos:altLabel "Charles Town" ;
+    uco-core:name "Charles Town city" .
+
+<https://w3id.org/caselinker/resource/location/martinsburg-city-wv> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Martinsburg city" ;
+    dcterms:identifier "fips:5452060" ;
+    skos:altLabel "Martinsburg" ;
+    uco-core:name "Martinsburg city" .
+
+<https://w3id.org/caselinker/resource/location/virginia-va> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "Virginia" ;
+    dcterms:identifier "fips:51" ;
+    uco-core:name "Virginia" .
+
+<https://w3id.org/caselinker/resource/location/west-virginia-wv> a cac-core:PlaceLikeEntity,
+        uco-location:Location ;
+    rdfs:label "West Virginia" ;
+    dcterms:identifier "fips:54" ;
+    uco-core:name "West Virginia" .
+
+<https://w3id.org/caselinker/resource/platform/internet> a cac-core:DigitalSystemEntity ;
+    rdfs:label "internet" ;
+    cacontology-platforms:platformType "generic-tag" ;
+    uco-core:name "internet" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" .
+
+<https://w3id.org/caselinker/resource/case/doj_archives_2009_551/person/offender/1> a uco-identity:Person ;
+    rdfs:label "Person · person/offender/1" .
+

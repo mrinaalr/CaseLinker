@@ -1,8 +1,10 @@
 @prefix cac-core: <https://cacontology.projectvic.org/core#> .
 @prefix cacontology: <https://cacontology.projectvic.org#> .
+@prefix cacontology-ai: <https://cacontology.projectvic.org/ai-csam#> .
 @prefix cacontology-legal: <https://cacontology.projectvic.org/legal-harmonization#> .
 @prefix cacontology-legal-outcomes: <https://cacontology.projectvic.org/legal-outcomes#> .
 @prefix cacontology-multi: <https://cacontology.projectvic.org/multi-jurisdiction#> .
+@prefix cacontology-platforms: <https://cacontology.projectvic.org/platforms#> .
 @prefix cacontology-temporal: <https://cacontology.projectvic.org/temporal#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -28,7 +30,8 @@
         <https://w3id.org/caselinker/resource/location/will-county-il> ;
     cacontology:currentPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/phase/charged> ;
     cacontology:hasPhase <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/phase/charged> ;
-    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/multi-jurisdiction>,
+    cacontology:hasStep <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/ai-csam>,
+        <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/multi-jurisdiction>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/possession>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/project-safe-childhood>,
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/legal-proceeding> ;
@@ -38,7 +41,8 @@
         <https://w3id.org/caselinker/resource/agency/hsi>,
         <https://w3id.org/caselinker/resource/agency/justice-departments-criminal-division>,
         <https://w3id.org/caselinker/resource/agency/usao> ;
-    uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/person/offender/1> .
+    uco-core:object <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/person/offender/1>,
+        <https://w3id.org/caselinker/resource/platform/gen-ai> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/person/offender/1/age> a cacontology-temporal:AgeAtTimeSituation ;
     rdfs:label "Age At Time Situation · person/offender/1/age" ;
@@ -92,10 +96,19 @@
     rdfs:label "child exploitation" ;
     dcterms:subject cacontology:ChildSexualAbuseEvent .
 
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/ai-csam> a cacontology:DigitallyGeneratedCSAMIncident,
+        cacontology-ai:AIGeneratedCSAM,
+        cac-core:Event ;
+    rdfs:label "Digitally Generated CSAMIncident · event/ai-csam" .
+
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/multi-jurisdiction> a cac-core:Event,
         cacontology-multi:MultiJurisdictionalInvestigation ;
     rdfs:label "Multi Jurisdictional Investigation · event/multi-jurisdiction" ;
     cacontology-multi:crossesBorders true .
+
+<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/possession> a cacontology:CSAMIncident,
+        cac-core:Event ;
+    rdfs:label "CSAMIncident · event/possession" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/project-safe-childhood> a cac-core:Event,
         cacontology-multi:ProjectSafeChildhoodOperation ;
@@ -112,8 +125,7 @@
         <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/charge/2> .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/role/offender/1> a cacontology-legal-outcomes:DefendantRole ;
-    rdfs:label "Defendant Role · role/offender/1" ;
-    cacontology:participatesInEvent <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/possession> .
+    rdfs:label "Defendant Role · role/offender/1" .
 
 <https://w3id.org/caselinker/resource/jurisdiction/district-of-new-jersey> a cacontology-multi:FederalJurisdiction ;
     rdfs:label "District of New Jersey" ;
@@ -150,10 +162,11 @@
     dcterms:identifier "fips:17197" ;
     uco-core:name "Will County" .
 
-<https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/event/possession> a cacontology:CSAMIncident,
-        cac-core:Event ;
-    rdfs:label "CSAMIncident · event/possession" ;
-    cacontology:severityLevel 3 .
+<https://w3id.org/caselinker/resource/platform/gen-ai> a cac-core:DigitalSystemEntity,
+        cacontology-platforms:FileHostingService ;
+    rdfs:label "Gen AI" ;
+    cacontology-platforms:platformType "generative-ai" ;
+    uco-core:name "Gen AI" .
 
 <https://w3id.org/caselinker/resource/case/doj_safe_childhood_2026_624/phase/charged> a cacontology:LegalProcessPhase,
         cac-core:Phase ;
