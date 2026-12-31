@@ -85,6 +85,11 @@ def test_the_audit_page_gets_passages_and_no_filing_text(client):
     assert [link["case_id"] for link in client.get(f"/api/cases/{PRESS}").json()["linked_cases"]] == [COURT]
 
 
+def test_a_court_case_is_federal_and_says_which_court(client):
+    case = client.get(f"/api/cases/{COURT}").json()
+    assert (case["jurisdiction"], case["jurisdiction_basis"]) == ("federal", ["federal:us_district_court (Western District of Texas)"])
+
+
 def test_the_graph_page_lists_court_cases_when_no_coded_release_is_installed(client, monkeypatch):
     import state_machines.trajectories.payload as payload
 

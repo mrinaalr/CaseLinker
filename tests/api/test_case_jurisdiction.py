@@ -86,6 +86,39 @@ def test_unknown_basis_says_why():
     assert derive_jurisdiction({"source": "NZ DIA", "case_text": ""})["jurisdiction_basis"] == ["non_us_source"]
 
 
+def court_case(*districts, kind="pacer"):
+    return {"id": "pacer_x_case_001", "source": "PACER", "document_kind": kind, "extracted_features": {"legal_context": {"federal_districts": list(districts)}}}
+
+
+@pytest.mark.parametrize("court", ["District of New Jersey", "Western District of Texas", "District of Columbia", "District of the Northern Mariana Islands"])
+def test_a_court_case_from_a_us_district_court_is_federal_and_names_it(court):
+    out = derive_jurisdiction(court_case(court))
+    assert out == {"jurisdiction": "federal", "jurisdiction_basis": [f"federal:us_district_court ({court})"]}
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        court_case(),
+        {**court_case(), "extracted_features": {"legal_context": None}},
+        {**court_case(), "extracted_features": None},
+        court_case("Superior Court of Fulton County"),
+        court_case("Middle District of Texas"),  # Texas has no such district
+        # A word in a court case's own fields is not its court.
+        {**court_case(), "case_text": FEDERAL},
+    ],
+)
+def test_a_court_case_without_a_us_district_court_stays_unknown(case):
+    assert derive_jurisdiction(case) == {"jurisdiction": "unknown", "jurisdiction_basis": ["no_court_in_filings"]}
+
+
+@pytest.mark.parametrize("kind", [None, "", "press_release"])
+def test_a_district_a_press_release_names_does_not_decide_its_forum(kind):
+    release = {**court_case("District of New Jersey", kind=kind), "source": "NCMEC", "case_text": STATE}
+    assert derive_jurisdiction(release)["jurisdiction"] == "state"
+    assert derive_jurisdiction({**release, "case_text": NEITHER}) == {"jurisdiction": "unknown", "jurisdiction_basis": ["no_signal"]}
+
+
 @pytest.fixture
 def db(tmp_path: Path, monkeypatch) -> Path:
     path = tmp_path / "j.db"
