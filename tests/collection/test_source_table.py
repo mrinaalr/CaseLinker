@@ -89,6 +89,18 @@ STORED = [
     ("MN BCA", "MNBCA_CSEA_All.pdf", "mn_bca"),
     ("NBI", "NBI_CSEA_All.pdf", "nbi"),
     ("GARDA", "GARDA_CSEA_All.pdf", "garda"),
+    ("SAN BERNARDINO DA", "SANBERNARDINODA_ICAC_All.pdf", "san_bernardino_da"),
+    ("SACRAMENTO DA", "SACRAMENTODA_ICAC_All.pdf", "sacramento_da"),
+    ("TULARE DA", "TULAREDA_ICAC_All.pdf", "tulare_da"),
+    ("FAIRFAX PD", "FAIRFAXPD_ICAC_All.pdf", "fairfax_pd"),
+    ("ECPO", "ECPO_ICAC_All.pdf", "ecpo"),
+    ("MI AG", "MIAG_ICAC_All.pdf", "mi_ag"),
+    ("CHARLES SO", "CHARLESSO_ICAC_All.pdf", "charles_so"),
+    ("LAFOURCHE SO", "LAFOURCHESO_ICAC_All.pdf", "lafourche_so"),
+    ("PALM BEACH SO", "PALMBEACHSO_ICAC_All.pdf", "palm_beach_so"),
+    ("PLYMOUTH DA", "PLYMOUTHDA_ICAC_All.pdf", "plymouth_da"),
+    ("BOSTON PD", "BOSTONPD_ICAC_All.pdf", "boston_pd"),
+    ("DOUGLAS SO", "DOUGLASSO_ICAC_All.pdf", "douglas_so"),
     ("DOJ ARCHIVES", "DOJ_ARCHIVES_All.pdf", "doj_archives"),
 ]
 # Recognized, but no case has come from them yet.
@@ -159,4 +171,4 @@ def test_each_label_with_cases_is_counted_by_one_card():
 
 def test_the_source_count_folds_two_doj_labels():
     assert count_family() == {"DOJ AI CSAM": "DOJ SAFE CHILDHOOD", "DOJ ARCHIVES": "DOJ CEOS"}
-    assert len(page_cards()) == len(STORED) - 2 == 76
+    assert len(page_cards()) == len(STORED) - 2 == 88

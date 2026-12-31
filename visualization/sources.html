@@ -230,7 +230,7 @@
             sel.addEventListener('change', () => renderSourceCards());
         }
 
-        // Court cases have one card beside the press sources. They stay out of the source and case totals.
+        // Federal court filings are one source with a card of its own. Court cases stay out of the total of case reports.
         async function loadCourtCard() {
             try {
                 const res = await caselinkerFetch('/api/stats?scope=pacer');
@@ -250,8 +250,8 @@
             } catch (e) { /* the press cards stand on their own */ }
         }
 
-        // How many sources the API counts. The number of press cards until it answers.
-        const srcCount = (sources) => srcState.count || sources.length;
+        // How many sources the API counts. The number of cards until it answers.
+        const srcCount = (sources) => srcState.count || sources.length + (srcState.court ? 1 : 0);
 
         function srcUpdateStats(sources, pending, totalCasesHint, error) {
             const set = (id, text, isPending) => {
@@ -279,17 +279,15 @@
             set('stat-span', span ? span.replace('-', '–') : '—', false);
         }
 
-        function srcUpdateStatus(shown, total, pending, totalCasesHint, error, withCourt) {
+        function srcUpdateStatus(shown, total, pending, totalCasesHint, error) {
             const el = document.getElementById('src-status');
             if (!el) return;
             if (error) {
                 el.textContent = `Counts unavailable: ${error}`;
             } else if (pending) {
                 el.innerHTML = `<span class="cl-spinner" aria-hidden="true"></span> Loading ${totalCasesHint != null ? srcFmt(totalCasesHint) + ' ' : ''}case summaries…`;
-            } else if (shown === srcState.sources.length) {
+            } else if (shown === srcState.sources.length + (srcState.court ? 1 : 0)) {
                 el.textContent = `${srcFmt(total)} sources, sorted by case count`;
-            } else if (withCourt) {
-                el.textContent = shown ? `${srcFmt(shown)} of ${srcFmt(total)} sources, and court filings` : 'Court filings';
             } else {
                 el.textContent = `${srcFmt(shown)} of ${srcFmt(total)} sources`;
             }
@@ -353,8 +351,7 @@
             });
             srcPaintGhost(q, visible[0] || null);
 
-            const press = visible.filter(s => !s.court).length;
-            srcUpdateStatus(press, press === sources.length ? srcCount(sources) : sources.length, pending, totalCasesHint, options.error, press < visible.length);
+            srcUpdateStatus(visible.length, srcCount(sources), pending, totalCasesHint, options.error);
 
             if (visible.length === 0) {
                 container.innerHTML = `<div class="cl-empty" style="grid-column:1/-1">No sources match “${srcEsc(q)}”${typeKey ? ' in that type' : ''}.</div>`;

@@ -39,3 +39,13 @@ def test_a_court_case_with_no_year_in_its_id_is_a_cited_case():
     payload = {"case_groups": [{"size": 2, "cases": ["pacer_kiosk", "pacer_harbor_2"]}]}
     assert cc.payload_matches_corpus(payload, {"pacer_kiosk", "pacer_harbor_2"}) is True
     assert cc.payload_matches_corpus(payload, {"pacer_kiosk"}) is False
+
+
+def test_a_release_may_cite_its_court_case_and_a_group_may_not_count_it_again():
+    ids, linked = {"tx_ag_2021_001"}, {"pacer_harbor_2"}
+    cites = {"triaged_cases": [{"id": "tx_ag_2021_001", "court_case_ids": ["pacer_harbor_2"]}]}
+    assert cc.payload_matches_corpus(cites, ids, linked) is True
+    assert cc.payload_matches_corpus(cites, ids) is False
+    assert cc.payload_matches_corpus(cites, ids, {"pacer_kiosk"}) is False
+    twice = {"case_groups": [{"size": 2, "cases": ["tx_ag_2021_001", "pacer_harbor_2"]}]}
+    assert cc.payload_matches_corpus(twice, ids, linked) is False
