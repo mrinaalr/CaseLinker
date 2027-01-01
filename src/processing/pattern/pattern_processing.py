@@ -2057,7 +2057,9 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("CS:GO", r"\bCS:GO\b|\bCSGO\b|Counter[- ]Strike(?:\s*:\s*Global\s+Offensive|\s+Global\s+Offensive)?"),
     ("Steam", r"\bSteam\b"),
     ("Xbox Live", r"\bXbox\s+Live\b|\bXbox\b"),
-    ("PlayStation Network", r"\bPSN\b|PlayStation\s+Network"),
+    # Not "PSN": in press releases that is Project Safe Neighborhoods. "PSP" is the Pennsylvania State Police.
+    # As two words it needs its capitals: "a play station" is also a toy.
+    ("PlayStation Network", r"\bPlayStations?(?![A-Za-z])|(?-i:\bPlay[ -]Station(?![A-Za-z]))"),
     ("Fortnite", r"\bFortnite\b"),
     ("Oculus", r"\bOculus\b|\bMeta\s+Quest\b"),
     ("VRChat", r"\bVRChat\b"),
