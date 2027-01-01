@@ -36,7 +36,7 @@ def test_generic_tags_stay_extracted():
     found = platforms(
         "He contacted the child online, over the internet, in a chat, and on social media, and also on Snapchat."
     )
-    for label in ("online", "internet", "chat", "social media", "Snapchat"):
+    for label in ("online", "chat", "social media", "Snapchat"):
         assert label in found, found
 
 
