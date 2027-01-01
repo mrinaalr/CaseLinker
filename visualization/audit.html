@@ -1953,11 +1953,18 @@
             return html;
         }
 
+        /** One entry of a list as text. A charge gives its count above 1: a stored 1 can also mean that the release names no number. */
+        function entryText(item) {
+            if (item === null || typeof item !== 'object') return item;
+            if (!('charge' in item)) return JSON.stringify(item);
+            return item.charge && item.count > 1 ? `${item.charge} (${item.count} counts)` : item.charge;
+        }
+
         function formatValue(value) {
             if (value === null || value === undefined) return '<span class="feature-value-null">null</span>';
             if (Array.isArray(value)) {
                 // Filter out empty/null/whitespace values
-                const filtered = value.filter(item => {
+                const filtered = value.map(entryText).filter(item => {
                     if (item === null || item === undefined) return false;
                     const str = String(item).trim();
                     if (str.length === 0) return false;
