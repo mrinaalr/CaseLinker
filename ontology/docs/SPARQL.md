@@ -241,7 +241,6 @@ An agency is one register number, one federal agency, or one name in one state. 
 - A name with no known state counts once, even when several agencies share it, and not at all when an agency of that name is already counted.
 - Misspelled and broken names still count. A separate check, which also placed agencies by the court district in the release's link and dropped such names, gave about 4,400. So the number is about 300 too high.
 - Task forces and units (ICAC, fugitive task forces, a department's cyber unit) are counted by name in `unique_task_forces`.
-- Until January 2027 the count was of names: 5,868.
 
 ## Limits
 
