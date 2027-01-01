@@ -312,8 +312,8 @@ def test_district_table_matches_the_extractor():
 
 def test_district_case_counts_candidates_that_lack_one():
     from caselinker.linkage.engine import default_db, links_for_case
-    if not default_db().is_file():
-        pytest.skip("no local caselinker.db")
+    from tests.corpus import skip_unless_cases
+    skip_unless_cases(default_db(), "doj_safe_childhood_2024_433")
     result = links_for_case("doj_safe_childhood_2024_433")
     missing = result["candidates_without_district"]
     # Pin the live 14,564-case corpus. A changed count is a linker or corpus change.
@@ -326,10 +326,12 @@ def test_district_case_counts_candidates_that_lack_one():
 
 def test_pinned_gold_groups_match_the_extractor():
     from caselinker.linkage.engine import GOLD_PATH, default_db, gold_groups, load_records_with_text
+    from tests.corpus import skip_unless_cases
     db = default_db()
-    if not db.is_file() or not GOLD_PATH.is_file():
-        pytest.skip("local corpus or pinned gold list is absent")
+    if not GOLD_PATH.is_file():
+        pytest.skip("pinned gold list is absent")
     pinned = json.loads(GOLD_PATH.read_text(encoding="utf-8"))
+    skip_unless_cases(db, *(cid for group in pinned["groups"] for cid in group))
     groups = [list(group) for group in gold_groups(load_records_with_text(db))]
     assert pinned["extractor"] == "office-prefixed-docket-v1"
     assert pinned["groups"] == groups
