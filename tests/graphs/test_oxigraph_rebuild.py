@@ -399,3 +399,9 @@ def test_preview_loads_only_into_local_stores(url, local, tmp_path, capsys):
     assert code == 1
     refused = "loads only into a local store" in capsys.readouterr().err
     assert refused is (not local)
+
+
+def test_oxigraph_rebuild_prefers_packaged_lock_import():
+    source = (Path(__file__).resolve().parents[2] / "ontology" / "pipeline" / "oxigraph_rebuild.py").read_text(encoding="utf-8")
+    assert "from caselinker.site.sparql_rebuild_lock import acquire_rebuild_lock, release_rebuild_lock" in source
+    assert "except ImportError:" in source
