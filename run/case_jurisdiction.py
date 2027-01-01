@@ -4,6 +4,9 @@
 court and charging language. Investigating agencies are not used: FBI, HSI and
 NCMEC appear on state prosecutions all the time. Both or neither → ``unknown``;
 unknown is never folded into either side. ``basis`` lists signal names only.
+
+A court case has no release text. Its filings name their court, so a U.S. district
+court there means ``federal`` and ``basis`` names it. No court → ``unknown``.
 """
 
 from __future__ import annotations
@@ -12,11 +15,16 @@ import json
 import re
 from typing import Any, Dict, List
 
+from caselinker.linkage.districts import FEDERAL_DISTRICTS, canonical_district
+from caselinker.processing.document_kinds import is_press_release
 from caselinker.sources import international_labels
 
 JURISDICTIONS = ("federal", "state", "unknown")
 
 NON_US_SOURCES = international_labels()
+US_DISTRICT_COURTS = frozenset(
+    canonical_district(division, state) for state, divisions in FEDERAL_DISTRICTS.items() for division in divisions or (None,)
+)
 DOJ_USAO_SOURCES = frozenset({"DOJ SAFE CHILDHOOD", "DOJ CEOS", "DOJ ARCHIVES", "DOJ AI CSAM"})
 
 _US = r"(?:U\.\s?S\.|United\s+States)"
@@ -124,8 +132,19 @@ def _case_text(case: Dict[str, Any]) -> str:
     return str((raw or {}).get("case_text") or "") if isinstance(raw, dict) else ""
 
 
+def _from_filings(case: Dict[str, Any]) -> Dict[str, Any]:
+    """The answer for a court case: the court its filings name."""
+    legal = (case.get("extracted_features") or {}).get("legal_context") or {}
+    courts = [name for name in legal.get("federal_districts") or () if name in US_DISTRICT_COURTS]
+    if not courts:
+        return {"jurisdiction": "unknown", "jurisdiction_basis": ["no_court_in_filings"]}
+    return {"jurisdiction": "federal", "jurisdiction_basis": [f"federal:us_district_court ({name})" for name in courts]}
+
+
 def derive_jurisdiction(case: Dict[str, Any]) -> Dict[str, Any]:
     """``{"jurisdiction": federal|state|unknown, "jurisdiction_basis": [signal names]}``."""
+    if not is_press_release(case):
+        return _from_filings(case)
     source = str(case.get("source") or "").strip().upper()
     if source in NON_US_SOURCES:
         return {"jurisdiction": "unknown", "jurisdiction_basis": ["non_us_source"]}
