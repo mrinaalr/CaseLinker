@@ -78,6 +78,28 @@ class TestStatutoryMaxSentences(unittest.TestCase):
         sents = pp._extract_sentence_durations(text)
         self.assertTrue(any("15" in s for s in sents))
 
+    def test_half_year_and_hundred_and_word_durations(self):
+        from caselinker.processing.field_assertions import span_gate
+
+        for phrase, expected in [
+            ("17.5 years", 210),
+            ("17 \u00bd years", 210),
+            ("17 1/2 years", 210),
+            ("87.5 months", 87.5),
+            ("two hundred and forty months", 240),
+            ("5 years", 60),
+            ("175 years", 2100),
+            ("10 to 20 years", 240),
+        ]:
+            matches = list(span_gate.DURATION_RE.finditer(phrase))
+            self.assertEqual(len(matches), 1, phrase)
+            self.assertEqual(span_gate.duration_months(matches[0]), expected, phrase)
+
+        for phrase in ("17.5 years", "17 \u00bd years", "17 1/2 years"):
+            text = f"The defendant was sentenced to {phrase} in federal prison."
+            sents = pp._extract_sentence_durations(text)
+            self.assertTrue(any(phrase in s for s in sents), (phrase, sents))
+
 
 class TestAgeRangeParse(unittest.TestCase):
     def test_helper_rejects_garbage(self):

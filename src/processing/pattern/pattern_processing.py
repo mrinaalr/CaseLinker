@@ -2735,8 +2735,8 @@ _SENTENCE_DURATION_RES: Tuple[re.Pattern, ...] = (
     re.compile(r'\bsentenced\s+to\s+[^.\n]{0,80}?\blife\b', re.I),
     re.compile(r'\blife\s+(?:in\s+)?prison(?:ment)?\b', re.I),
     re.compile(r'\bmandatory\s+minimum(?:\s+sentence)?\b', re.I),
-    re.compile(r'\b\d{1,3}\s+(?:years?|yrs?)\b', re.I),
-    re.compile(r'\b\d{1,3}\s+months?\b', re.I),
+    re.compile(r'\b\d{1,3}(?:\.5|\s*\u00bd|\s+1/2)?\s+(?:years?|yrs?)\b', re.I),
+    re.compile(r'\b\d{1,3}(?:\.5|\s*\u00bd|\s+1/2)?\s+months?\b', re.I),
     re.compile(
         r'\$\s*\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?',
         re.I,

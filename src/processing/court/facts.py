@@ -290,7 +290,7 @@ _FOUND = re.compile(r"\b(?:was|were)\s+found\s+guilty\s+(?:on|of|as\s+to)\s+coun
 _A_COUNT = re.compile(rf"^\W*(?:{_COUNT})\b", re.I)
 _CUSTODY = re.compile(r"committed\s+to\s+the\s+custody[\s\S]{0,900}", re.I)
 _AFTER_TERM = re.compile(r"\n\W*(?:(?:☐|☒|[xX]\s)?\s*The\s+court\s+(?:makes|recommends)|(?:☐|☒|[xX]\s)?\s*The\s+defendant\s+(?:is\s+remanded|shall\s+surrender))", re.I)
-_TERM = re.compile(r"\(?\b(\d[\d,]{0,4})\)?\s*[-–]?\s*(months?|years?|days?)\b|\b(LIFE)\b", re.I)
+_TERM = re.compile(r"(?<![\d.,/])\(?\b(\d[\d,]{0,4}(?:\.5|\s*\u00bd|\s+1/2)?)\)?\s*[-–]?\s*(months?|years?|days?)\b|\b(LIFE)\b", re.I)
 _SUPERVISED = re.compile(r"\bsupervised\s+release\s+for\s+a\s+(?:total\s+)?term\s+of\s*:?(?P<rest>[\s\S]{0,260})", re.I)
 _PROBATION = re.compile(r"\bsentenced\s+to\s+probation\s+for\s+a\s+(?:total\s+)?term\s+of\s*:?(?P<rest>[\s\S]{0,200})", re.I)
 
@@ -315,10 +315,16 @@ def _judgment_offenses(filing: Dict[str, Any]) -> List[Fact]:
 def _months(found: "re.Match[str]") -> Dict[str, Any]:
     if found[3]:
         return {"life": True}
-    amount, unit = int(found[1].replace(",", "")), found[2].lower()
+    raw = found[1].replace(",", "").strip()
+    half = re.fullmatch(r"(\d+)(?:\.5|\s*\u00bd|\s+1/2)", raw)
+    amount = int(half.group(1)) + 0.5 if half else int(raw)
+    unit = found[2].lower()
     if unit.startswith("day"):
         return {"days": amount}
-    return {"months": amount * 12 if unit.startswith("year") else amount}
+    total = amount * 12 if unit.startswith("year") else amount
+    if isinstance(total, float) and total.is_integer():
+        total = int(total)
+    return {"months": total}
 
 
 def _length(value: Dict[str, Any]) -> float:
