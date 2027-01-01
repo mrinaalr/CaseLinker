@@ -116,6 +116,19 @@ if (!negPlace("tx").test(notTx.sparql)) throw new Error("not in Texas did not ex
 if (!posPlat("snapchat").test(notTx.sparql) || negPlat("snapchat").test(notTx.sparql)) throw new Error("Snapchat was negated with Texas:\n" + notTx.sparql);
 if (!/not Texas/.test(notTx.how)) throw new Error("excluded state is not labeled 'not Texas': " + notTx.how);
 
+// "Washington, D.C." is the district, a city is not the state it is named after, and "not" stays with its own word.
+for (const q of ["How many cases in Washington, D.C.?", "How many cases in Washington DC?"]) {
+  const dc = sparql(q);
+  if (!posPlace("dc").test(dc) || posPlace("wa").test(dc)) throw new Error("D.C. was read as Washington State:\n" + dc);
+}
+if (!negPlace("dc").test(sparql("Cases not in Washington, D.C."))) throw new Error("not in D.C. did not exclude D.C.");
+if (!posPlace("wa").test(sparql("How many cases in Washington State?"))) throw new Error("Washington State was lost");
+if (build("How many cases in Kansas City?")) throw new Error("Kansas City was answered as a state");
+const nyc = build("Sextortion cases in New York City");
+if (posPlace("ny").test(nyc.sparql) || !/Read as New York City/.test(nyc.how)) throw new Error("New York City was read as the state:\n" + nyc.how);
+const indiana = sparql("Cases in Indiana, not Indianapolis");
+if (!posPlace("in").test(indiana) || negPlace("in").test(indiana)) throw new Error("not Indianapolis excluded Indiana:\n" + indiana);
+
 const ranked = sparql("Which platforms appear most often");
 for (const slug of ["online", "internet", "social-media", "chat"]) {
   if (!ranked.includes("platform/" + slug)) {
