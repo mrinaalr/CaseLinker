@@ -952,6 +952,23 @@ _STATE_ATTORNEY_PATTERN = re.compile(
     re.I,
 )
 
+# State-level investigative/corrections agencies whose names do not contain "Attorney General"
+# or "State Police". Local county/city/metro/tribal departments share these suffixes.
+_STATE_AGENCY_PATTERN = re.compile(
+    r"Bureau of (?:Criminal )?Investigation|"
+    r"Division of Criminal Investigation|"
+    r"Bureau of Criminal Apprehension|"
+    r"Department of Law Enforcement|"
+    r"Department of Corrections",
+    re.I,
+)
+
+_LOCAL_AGENCY_QUALIFIER_PATTERN = re.compile(
+    r"\b(?:county|city|metro|tribe|tribal|navajo|cherokee|sioux|chippewa|"
+    r"apache|hopi|zuni|pueblo|osage|muscogee|seminole|chickasaw|choctaw)\b",
+    re.I,
+)
+
 _FEDERAL_PATTERNS: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\bFBI\b|Federal Bureau of Investigation", re.I), "fbi"),
     (re.compile(r"\bHSI\b|Homeland Security Investigations?", re.I), "hsi"),
@@ -2424,6 +2441,9 @@ class CaseToCAC:
             return _slug(name), CAC_TASKFORCE.StateICACtaskForce
 
         if _STATE_ATTORNEY_PATTERN.search(name):
+            return _slug(name), CAC_MULTI.StateAgency
+
+        if _STATE_AGENCY_PATTERN.search(name) and not _LOCAL_AGENCY_QUALIFIER_PATTERN.search(name):
             return _slug(name), CAC_MULTI.StateAgency
 
         return _slug(name), CAC_MULTI.LocalAgency

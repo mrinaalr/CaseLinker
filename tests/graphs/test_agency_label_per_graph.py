@@ -69,3 +69,35 @@ def test_second_case_keeps_label_after_registry_hit():
     label = Literal("Federal Bureau of Investigation")
     assert (fbi, RDFS.label, label) in g1.get_context(GRAPH_DETERMINISTIC)
     assert (fbi, RDFS.label, label) in g2.get_context(GRAPH_DETERMINISTIC)
+
+
+def test_state_investigative_and_correctional_agencies_are_state_agencies():
+    """State-level bureau/division/department names must not be typed as LocalAgency."""
+    from caselinker.graphs.features_to_cac import CAC_MULTI
+
+    mapper = CaseToCAC()
+    state_names = [
+        "Florida Department of Law Enforcement",
+        "Department of Law Enforcement",
+        "Iowa Division of Criminal Investigation",
+        "Division of Criminal Investigation",
+        "Georgia Bureau of Investigation",
+        "Bureau of Criminal Investigation",
+        "Minnesota Bureau of Criminal Apprehension",
+        "Bureau of Criminal Apprehension",
+        "Illinois Department of Corrections",
+        "Department of Corrections",
+    ]
+    for name in state_names:
+        _slug, class_uri = mapper._classify_agency(name)
+        assert class_uri == CAC_MULTI.StateAgency, name
+
+    local_names = [
+        "Hillsborough County Department of Corrections",
+        "Louisville Metro Department of Corrections",
+        "Navajo Department of Law Enforcement",
+    ]
+    for name in local_names:
+        _slug, class_uri = mapper._classify_agency(name)
+        assert class_uri == CAC_MULTI.LocalAgency, name
+
