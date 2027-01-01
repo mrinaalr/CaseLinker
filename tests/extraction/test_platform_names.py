@@ -78,6 +78,40 @@ def test_facetime_reaches_the_case_graph_as_a_messaging_service():
     assert PLATFORM_MAP["FaceTime"][0] == PLATFORM_MAP["Skype"][0] == "MessagingService"
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("He posted an ad on Craig's List.", "Craigslist"),
+        ("He posted an ad on Craig\u2019s List.", "Craigslist"),
+        ("He messaged the minor on X-box.", "Xbox Live"),
+        ("He used X-box Live to contact the child.", "Xbox Live"),
+        ("He sent photos through Snap Chat.", "Snapchat"),
+        ("He contacted the victim on Snap-Chat.", "Snapchat"),
+        ("He shared videos on Tik Tok.", "TikTok"),
+        ("He shared videos on Tik-Tok.", "TikTok"),
+        ("He downloaded files using Bit Torrent.", "BitTorrent"),
+        ("He downloaded files using Bit-Torrent.", "BitTorrent"),
+        ("He stored images in One Drive.", "OneDrive"),
+        ("He stored images in One-Drive.", "OneDrive"),
+        ("He shared links via Drop Box.", "Dropbox"),
+        ("He shared links via Drop-Box.", "Dropbox"),
+    ],
+)
+def test_split_platform_spellings_match_canonical_label(text, expected):
+    assert expected in platforms(text), (text, platforms(text))
+
+
+@pytest.mark.parametrize(
+    ("text", "unexpected"),
+    [
+        ("one drive was seized from the bedroom.", "OneDrive"),
+        ("he left it in a drop box outside the office.", "Dropbox"),
+    ],
+)
+def test_lowercase_one_drive_and_drop_box_are_not_platforms(text, unexpected):
+    assert unexpected not in platforms(text), (text, platforms(text))
+
+
 # Issue #194: names added to the platform lexicon. Sentences are made up, with no person names.
 ADDED_PLATFORM_CASES = [
     ("Google Photos", "He uploaded the images to Google Photos and shared a link with others."),
