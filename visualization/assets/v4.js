@@ -40,7 +40,9 @@
     host.innerHTML =
       '<div class="cl-nav__inner">' +
         '<a class="cl-brand" href="/"><span class="cl-brand__case">Case</span><span class="cl-brand__linker">Linker</span></a>' +
+        '<button type="button" class="cl-nav__menu" aria-expanded="false" aria-controls="cl-nav-menu">Menu</button>' +
         '<nav class="cl-nav__links" aria-label="Primary">' + links + '</nav>' +
+        '<nav class="cl-nav__panel" id="cl-nav-menu" aria-label="All pages">' + links + '</nav>' +
         '<span class="cl-nav__spacer"></span>' +
         '<div class="cl-nav__right"><a href="/docs" title="OpenAPI">API</a><a href="https://github.com/mrinaalr/CaseLinker/blob/main/ontology/docs/SPARQL.md" rel="noopener" title="SPARQL guide">SPARQL</a><a class="cl-nav__gh" href="https://github.com/mrinaalr/CaseLinker" rel="noopener" title="GitHub" aria-label="GitHub">' + GH + '</a></div>' +
       '</div>';
@@ -323,6 +325,26 @@
     caseText: caseText, narrativeHtml: narrativeHtml, narrativePanel: narrativePanel, locate: locate,
     get graphBase() { return graphBase; }
   };
+
+  /* Narrow screens: the Menu button opens every page as a list. Escape or a click outside the nav closes it;
+     Escape also returns focus to the button. */
+  function setMenu(host, open) {
+    var btn = host.querySelector('.cl-nav__menu');
+    host.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    return btn;
+  }
+  document.addEventListener('click', function (e) {
+    var host = document.getElementById('cl-nav');
+    if (!host) return;
+    if (!host.contains(e.target)) { if (host.classList.contains('is-open')) setMenu(host, false); return; }
+    if (e.target.closest && e.target.closest('.cl-nav__menu')) setMenu(host, !host.classList.contains('is-open'));
+  });
+  document.addEventListener('keydown', function (e) {
+    var host = document.getElementById('cl-nav');
+    if (!host || e.key !== 'Escape' || !host.classList.contains('is-open')) return;
+    setMenu(host, false).focus();
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderNav); else renderNav();
 })();

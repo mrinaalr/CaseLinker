@@ -118,6 +118,29 @@ body::before {
 .cl-nav__gh svg { display: block; }
 @media (max-width: 1080px) { .cl-nav__right { display: none; } .cl-nav__inner { gap: 16px; } }
 .cl-nav__kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2); border-radius: 4px; padding: 1px 5px; color: var(--ink-3); }
+/* Narrow screens: the link row scrolls sideways, so the Menu button opens every page as a list instead. */
+.cl-nav__menu, .cl-nav__panel { display: none; }
+@media (max-width: 900px) {
+  .cl-nav__links, .cl-nav__spacer { display: none; }
+  .cl-nav__menu {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 10px; margin-left: auto;
+    border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); color: var(--ink-2);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .cl-nav__menu:hover { color: var(--ink); background: var(--surface-2); }
+  .cl-nav__menu[aria-expanded="true"] { color: var(--ink); border-color: var(--ink-3); }
+  .cl-nav__panel {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
+    flex-direction: column; gap: 2px; max-height: calc(100vh - var(--nav-h)); overflow-y: auto;
+    padding: 8px var(--gutter) 14px; background: var(--surface); border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-2);
+  }
+  .cl-nav.is-open .cl-nav__panel { display: flex; }
+  .cl-nav__panel a { color: var(--ink-2); font-size: 15px; padding: 10px 8px; border-radius: 6px; text-decoration: none; }
+  .cl-nav__panel a:hover { color: var(--ink); background: rgba(20,20,15,.05); }
+  .cl-nav__panel a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--accent-soft); }
+  .cl-nav__panel .sep { width: auto; height: 1px; margin: 6px 8px; background: var(--line); }
+}
 
 /* ---------- Layout ---------- */
 .cl-page { max-width: var(--maxw); margin: 0 auto; padding: 18px var(--gutter) 48px; }
