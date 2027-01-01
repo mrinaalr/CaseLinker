@@ -105,6 +105,9 @@ def test_lifetime_supervised_release_is_not_a_life_sentence():
     assert match("10 years supervised release") == CAC_LEGAL.SupervisedRelease
     assert match("sentenced to life") == CAC_LEGAL.LifeImprisonmentSentence
     assert match("life in prison") == CAC_LEGAL.LifeImprisonmentSentence
+    assert match("up to life") == CAC_LEGAL.LifeImprisonmentSentence
+    assert match("25 years to life") == match("10-to-life") == CAC_LEGAL.PrisonSentence
+    assert match("three years to life supervised release") == CAC_LEGAL.SupervisedRelease
     assert match("120 months") == CAC_LEGAL.PrisonSentence
 
 

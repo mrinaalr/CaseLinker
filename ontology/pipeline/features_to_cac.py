@@ -66,6 +66,7 @@ logger = logging.getLogger(__name__)
 _THIS_DIR = Path(__file__).parent.parent  # ontology/
 _REPO_ROOT = _THIS_DIR.parent
 _PATTERN_DIR = _REPO_ROOT / "src" / "processing" / "pattern"
+from caselinker.processing.field_assertions.span_gate import OPEN_LIFE_RE  # noqa: E402
 from caselinker.processing.pattern.platform_kinds import is_generic_platform_tag  # noqa: E402
 from caselinker.processing.terms import csam  # noqa: E402
 from caselinker.graphs import court_graph  # noqa: E402
@@ -2966,6 +2967,9 @@ class CaseToCAC:
         lower = sent_str.lower()
         for pattern, class_uri in SENTENCE_PATTERN_MAP:
             if re.search(pattern, lower):
+                # "25 years to life" can end after 25 years: a prison term, not a life sentence.
+                if class_uri == CAC_LEGAL.LifeImprisonmentSentence and OPEN_LIFE_RE.search(lower):
+                    return CAC_LEGAL.PrisonSentence
                 return class_uri
         return CAC_LEGAL.PrisonSentence  # safe default
 

@@ -36,7 +36,8 @@ INTERPRETATION_NOTE = (
     "judgment is counted once however many releases are about it (judgment_already_counted). The value is the "
     "longest single imposed custodial term, nominal as written. Life is counted, not given "
     "months. Dropped and counted, never guessed: spans the resolver left unlabelled or under "
-    "review (kind_unknown), multi-defendant, split/suspended or indeterminate terms, several "
+    "review (kind_unknown), multi-defendant or split/suspended terms, terms without one fixed "
+    "length (indeterminate_term: '10 to 20 years', '25 years to life', 'up to life'), several "
     "imposed terms that differ twofold or more (multiple_terms_ambiguous), imposed "
     "spans without sentencing context (plea terms, recommendations, what the law provides, "
     "earlier sentences, restitution and payments), exposure-only and statutory fines "
@@ -184,7 +185,7 @@ _INDETERMINATE_LIFE_RE = re.compile(r"\bup\s+to\s+life\b|\b(?:years?|yrs?|months
 def parse_term(value: str) -> Dict[str, Any]:
     """{'kind': 'months'|'life'|'indeterminate'|'unparseable', 'months', 'list_form'}."""
     v = sg.normalize_surface(str(value)).strip()
-    if _INDETERMINATE_LIFE_RE.search(v):
+    if _INDETERMINATE_LIFE_RE.search(v) or sg.OPEN_LIFE_RE.fullmatch(v):
         return {"kind": "indeterminate", "months": None, "list_form": False}
     if sg.LIFE_RE.fullmatch(v) or v.lower() in ("life", "lifetime"):
         return {"kind": "life", "months": None, "list_form": False}

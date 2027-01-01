@@ -335,3 +335,11 @@ def test_pinned_gold_groups_match_the_extractor():
     groups = [list(group) for group in gold_groups(load_records_with_text(db))]
     assert pinned["extractor"] == "office-prefixed-docket-v1"
     assert pinned["groups"] == groups
+
+
+def test_an_open_ended_term_is_compared_by_its_minimum():
+    from caselinker.linkage.engine import sentence_months
+
+    assert sentence_months(["25 years to life"]) == {300}
+    assert sentence_months(["sentenced to life", "90 months to life"]) == {12000, 90}
+    assert sentence_months(["20 years", "to life without parole"]) == {240, 12000}

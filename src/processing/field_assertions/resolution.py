@@ -502,10 +502,15 @@ def _equivalent(a: Dict, b: Dict) -> bool:
 
 
 def _representative(group: List[Dict]) -> Dict:
-    """Court-precise first: months over years (2.x Fix A), exact over approximate."""
+    """Court-precise first: months over years (2.x Fix A), exact over approximate.
+
+    A prison term of "25 years to life" goes before its "25 years". Not so for supervision, where "5 years to life"
+    is what the statute allows beside the five years imposed.
+    """
     def rank(a):
         ex = a.get("extras") or {}
-        return (bool(ex.get("approx")), "month" not in str(a.get("value")).lower(), a.get("span_start") or 0)
+        open_prison_term = bool(ex.get("to_life")) and a.get("role") == "imposed"
+        return (not open_prison_term, bool(ex.get("approx")), "month" not in str(a.get("value")).lower(), a.get("span_start") or 0)
     return min(group, key=rank)
 
 

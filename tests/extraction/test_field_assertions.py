@@ -557,6 +557,76 @@ def test_life_without_parole_is_imposed_and_conduct_spans_are_not_terms():
     assert sentence_final(res)["imposed"] == ["to life without parole"]
 
 
+@pytest.mark.parametrize(
+    ("text", "term", "months"),
+    [
+        ("He was sentenced to 25 years to life in state prison.", "25 years to life", 300),  # ncmec_2025_078
+        ("He was sentenced to 25-years-to-life in state prison.", "25-years-to-life", 300),
+        ("The judge imposed a 10-to-life sentence.", "10-to-life", 120),
+        ("He was sentenced to a 10-to-life prison term.", "10-to-life", 120),
+        ("He was sentenced this morning to 20½ years to life in prison.", "20½ years to life", 246),  # ohio_ag_2024_007
+        ("He was sentenced to 36 years and 8 months to life in prison.", "36 years and 8 months to life", 440),  # sacramento_da_2025_001
+        ("She was sentenced to a range of 90 months to life in prison.", "90 months to life", 90),  # wa_ag_2026_001
+        ("He was sentenced to twenty-five years to life.", "twenty-five years to life", 300),
+    ],
+)
+def test_a_term_that_ends_in_life_is_kept_whole(text, term, months):
+    case, res = run(text)
+    assert sentence_final(res)["imposed"] == [term]
+    assert case["prosecution_outcome"]["sentences"] == [term]
+    said, = [a for a in case["assertions"] if a["field"] == "sentence"]
+    assert (said["extras"]["months"], said["extras"]["to_life"]) == (months, True)
+
+
+def test_a_repeat_of_the_minimum_is_the_same_term():
+    _, res = run("Man Gets 25 Years\n\nHe was sentenced to 25 years to life in prison. He was sentenced to 25 years on Monday.")
+    assert sentence_final(res)["imposed"] == ["25 years to life"]
+
+
+def test_a_quote_about_the_term_does_not_leave_it_unlabelled():
+    # ohio_ag_2021_004
+    _, res = run(
+        "\"This man deserves the 'life' end of his 10-to-life prison sentence,\" the attorney general said. "
+        "The man, of Eaton, was sentenced to 10 years to life in prison by a county court."
+    )
+    assert sentence_final(res)["imposed"] == ["10 years to life"]
+    assert res["sentence"]["disagreement"]["unknown_spans"] == []
+
+
+def test_a_possible_term_that_ends_in_life_is_not_imposed():
+    _, res = run("If convicted, he faces 25 years to life in prison.")
+    assert sentence_final(res)["imposed"] == [] and sentence_final(res)["exposure"] == ["25 years to life"]
+
+
+def test_supervision_that_ends_in_life_is_not_a_prison_term():
+    # illinois_ag_2023_029
+    _, res = run("He was sentenced to nine years in prison with three years to life of mandatory supervised release to follow.")
+    assert sentence_final(res)["imposed"] == ["nine years"] and sentence_final(res)["supervised_release"] == ["three years to life"]
+
+
+def test_the_supervision_a_statute_allows_does_not_replace_the_years_imposed():
+    # doj_archives_2009_535
+    _, res = run(
+        "The judge sentenced him to 180 months in prison. After his release he will begin a five-year term of supervised release. "
+        "The penalty is a $250,000 fine and not less than 5 years to life supervised release."
+    )
+    assert sentence_final(res)["supervised_release"] == ["five-year"]
+
+
+@pytest.mark.parametrize(
+    ("text", "imposed"),
+    [
+        ("He was sentenced to life in prison.", ["sentenced to life"]),
+        ("The judge sentenced the two to life in prison.", ["sentenced the two to life"]),
+        ("He was sentenced to 10 to 20 years in prison.", ["10 to 20 years"]),
+        ("He was sentenced to 25 years in prison and must register for life.", ["25 years"]),
+    ],
+)
+def test_other_terms_are_read_as_before(text, imposed):
+    _, res = run(text)
+    assert sentence_final(res)["imposed"] == imposed
+
+
 def test_nz_starting_point_is_not_the_imposed_sentence():
     text = (
         "He was sentenced to 12 months home detention for distributing objectionable material. "
