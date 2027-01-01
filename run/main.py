@@ -2051,7 +2051,8 @@ def _build_sources_stats() -> Dict[str, Any]:
             all_years.append(year)
             entry["min_year"] = year if entry["min_year"] is None else min(entry["min_year"], year)
             entry["max_year"] = year if entry["max_year"] is None else max(entry["max_year"], year)
-        m = _CASE_ID_YEAR_RE.search(str(case_id or ""))
+        # The id of an undated case can hold the year it was first read in (#303), so it counts for no year.
+        m = _CASE_ID_YEAR_RE.search(str(case_id or "")) if year is not None else None
         if m:
             entry["years_by_id"][m.group(1)] = entry["years_by_id"].get(m.group(1), 0) + 1
     return {
@@ -2076,7 +2077,7 @@ def source_cards(request: Request):
 def sources_stats(request: Request):
     """
     Public per-source aggregate for the Sources page and external callers: case count,
-    first/last year and per-year counts (year parsed from the case id) for every stored
+    first/last year and per-year counts (year parsed from the case id, dated cases only) for every stored
     source key, plus corpus totals. source_count is the number of sources, as in /api/stats: federal court filings
     are one, DOJ archives count under CEOS and DOJ AI CSAM under Project Safe Childhood. A few KB instead of the full summaries stream.
     Cached in memory and Redis, keyed by case count so new ingests invalidate it.

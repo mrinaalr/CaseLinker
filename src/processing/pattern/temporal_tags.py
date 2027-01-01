@@ -240,6 +240,14 @@ def publication_year(text: str, mentions: List[Dict], fallback: Optional[int]) -
     return fallback
 
 
+def latest_year_named(text: str, mentions: Optional[List[Dict]] = None) -> Optional[int]:
+    """The latest year among the dates in the text. An undated release is from that year or later (#303).
+
+    Only for comparing: a conviction years before it is an earlier case. It is not the release's year.
+    """
+    return max((d["year"] for d in (date_mentions(text) if mentions is None else mentions)), default=None)
+
+
 def _raw(field, value, role, s, e, confidence, **extras):
     return {
         "field": field, "method": "temporal", "method_version": TEMPORAL_VERSION, "value": value,
@@ -320,7 +328,8 @@ def temporal_assertions(
     age_mentions: Iterable[Tuple[int, int, int, str]] = (),
 ) -> List[Dict]:
     mentions = date_mentions(text)
-    pub_year = publication_year(text, mentions, batch_year)
+    stated_year = publication_year(text, mentions, batch_year)
+    pub_year = stated_year or latest_year_named(text, mentions)
     out: List[Dict] = []
     pub_value: Optional[str] = None
     for d in mentions:
@@ -338,7 +347,7 @@ def temporal_assertions(
             role = "prior_case"
         else:
             role = "event"
-        extras = {"publication_year": pub_year}
+        extras = {"publication_year": stated_year}
         if role == "event":
             extras["event_kind"] = event_kind(text, ss, se, d["start"], d["end"])
         out.append(_raw("date", d["value"], role, d["start"], d["end"], 0.8, **extras))
@@ -350,12 +359,11 @@ def temporal_assertions(
     def sentence_index(pos: int) -> Optional[int]:
         return next((i for i, (ss, se) in enumerate(spans) if ss <= pos < se), None)
 
-    anchor_year = pub_year or batch_year
     for cand in sentence_candidates:
         before = sg.normalize_surface(text[max(0, cand["span_start"] - 60) : cand["span_start"]])
         year_hit = _JAILED_IN_YEAR_BEFORE.search(before)
         earlier_year = bool(
-            year_hit and anchor_year and int(year_hit.group(1)) <= anchor_year - PRIOR_CONVICTION_YEARS
+            year_hit and pub_year and int(year_hit.group(1)) <= pub_year - PRIOR_CONVICTION_YEARS
         )
         if sentence_index(cand["span_start"]) in prior or _LOCAL_PRIOR_BEFORE.search(before) or earlier_year:
             out.append(_raw("sentence", cand["value"], "prior", cand["span_start"], cand["span_end"], 0.8, prior_cue=True))

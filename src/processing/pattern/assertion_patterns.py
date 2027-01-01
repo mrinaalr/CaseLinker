@@ -937,6 +937,9 @@ def prior_history_assertions(text: str, batch_year=None, persons=None) -> List[D
     year, whether the clause names a sex offense, and the defendant the sentence names
     (pseudonymised to a per-case token before storage).
     """
+    from caselinker.processing.pattern.temporal_tags import latest_year_named
+
+    batch_year = batch_year or latest_year_named(text)
     out: List[Dict] = []
     for s, e, kind, why in _prior_matches(text, batch_year):
         ss, se = sg.sentence_at(text, s, e)

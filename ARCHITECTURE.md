@@ -183,7 +183,7 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 **Batching** ([`src/processing/batching.py`](src/processing/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/processing/source_url_continuations.py).
 
-**Identity.** The readable id stays `{org}_{year}_{NNN}`. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Two gates keep an article from being stored twice:
+**Identity.** The readable id stays `{org}_{year}_{NNN}`. A release that states no date has `0000` as its year and no date in any field. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Two gates keep an article from being stored twice:
 
 | Gate | Where | Rule |
 |---|---|---|

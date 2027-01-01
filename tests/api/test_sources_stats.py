@@ -77,8 +77,8 @@ class SourcesStatsTest(unittest.TestCase):
         nc = self.stats["sources"]["NCMEC"]
         self.assertEqual((nc["min_year"], nc["max_year"]), (2024, 2024))
 
-    def test_per_year_counts_come_from_the_case_id(self):
-        self.assertEqual(self.stats["sources"]["NCMEC"]["years_by_id"], {"2024": 2})
+    def test_per_year_counts_come_from_the_case_id_and_skip_undated_cases(self):
+        self.assertEqual(self.stats["sources"]["NCMEC"]["years_by_id"], {"2024": 1})
         self.assertEqual(self.stats["sources"]["NEWYORK SP"]["years_by_id"], {"2023": 1, "2025": 1})
         self.assertEqual(self.stats["sources"]["UNKNOWN"]["years_by_id"], {})
 
