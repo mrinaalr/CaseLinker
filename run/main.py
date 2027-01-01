@@ -84,7 +84,7 @@ from platform_affordance_evidence_freshness import (
 from caselinker.storage.facet_tree import ( DEFAULT_FACET_ORDER, ERA_PERIOD_BUCKETS, build_facet_tree, cohort_members_for_path, count_nodes, distinct_field_values, enrich_cases_with_era_period, facet_order_subset, filter_cases_by_constraints, infer_case_year, max_tree_depth, )
 from caselinker.storage.case_storage_utils import investigation_types_for_case
 from caselinker.processing.field_assertions import people_mask
-from caselinker.processing.agency_label_normalize import distinct_named_agencies
+from caselinker.processing.agency_count import count_agencies
 from caselinker.analysis.analysis import tag_threader, return_tagged_cases, run_automated_analysis
 # Import Redis cache helper
 try:
@@ -259,7 +259,7 @@ logger = logging.getLogger(__name__)
 # even if case_count is unchanged (stale cache previously reported 55 when PSC
 # was incorrectly folded into DOJ CEOS). 3: unique_features counts every value read from the
 # case text and stored (run/feature_count.py), not the March 2026 list.
-_STATS_TAXONOMY_VER = 6
+_STATS_TAXONOMY_VER = 7
 from caselinker.sources import page_cards  # noqa: E402
 from feature_count import SOURCE_COUNT_FAMILY as _SOURCE_COUNT_FAMILY  # noqa: E402  (shared with the AfH numbers)
 from feature_count import source_count_key as _source_count_key  # noqa: E402
@@ -2693,6 +2693,8 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
                 "source_count": 0,
                 "unique_features": 0,
                 "unique_organizations": 0,
+                "unique_organizations_by": {},
+                "unique_task_forces": 0,
                 "date_range": {"start": None, "end": None}
             }
             set_cached(cache_key, result, ttl=3600)
@@ -2722,14 +2724,14 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
                     return []
             return field if field else []
         
-        agency_labels: List[str] = []
+        agency_mentions: List[Tuple[str, Any]] = []
         for case in cases:
             agencies = parse_field(case.get('agencies_involved', []))
+            # By name, because an agency only the court record names has no ground here.
+            grounds = {g.get("mention"): g for g in parse_field(case.get("agency_grounds")) if isinstance(g, dict)}
             if isinstance(agencies, list):
-                for org in agencies:
-                    if org and isinstance(org, str) and org.strip():
-                        agency_labels.append(org.strip())
-            
+                agency_mentions.extend((org, grounds.get(org)) for org in agencies if isinstance(org, str))
+        agency_count = count_agencies(agency_mentions)
 
         # Prefer publication starts for corpus bounds. Year-only rows historically
         # stored end=YYYY-12-31 (#23); ignore those synthetic Dec 31 ends so
@@ -2759,7 +2761,9 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
             # Federal court filings are one source, also when every court case is counted as part of its release.
             "source_count": len({_source_count_key(s) for s in sources} | ({"PACER"} if court else set())),
             "unique_features": total_features,
-            "unique_organizations": len(distinct_named_agencies(agency_labels)),
+            "unique_organizations": agency_count["agencies"],
+            "unique_organizations_by": agency_count["agencies_by"],
+            "unique_task_forces": agency_count["task_forces"],
             "date_range": {
                 "start": min(pub_starts) if pub_starts else None,
                 "end": corpus_end,

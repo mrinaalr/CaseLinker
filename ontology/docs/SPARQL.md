@@ -215,7 +215,7 @@ LIMIT 50
 | Fact | How to read it |
 |---|---|
 | Relational case count | `GET https://caselinker.up.railway.app/api/case-count` (**18,354**; `press`, `pacer` and `linked` count each kind) |
-| Extracted features / agencies | `GET /api/stats` → `unique_features` **460,142** (press **449,979**, court **10,163**), `unique_organizations` **5,868** distinct LE agencies after ingest normalize, variant merge (PD/SO, Sheriff's Department/Office, state abbreviations, possessives, punctuation) and LE-only filter (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
+| Extracted features / agencies | `GET /api/stats` → `unique_features` **460,142** (press **449,979**, court **10,163**), `unique_organizations` **4,705** agencies and `unique_task_forces` **935** task forces and units. [How agencies are counted](#how-agencies-are-counted) (`source_count` **76** = 74 non-DOJ + `DOJ CEOS` + `DOJ SAFE CHILDHOOD`; `DOJ ARCHIVES` folds into CEOS; `DOJ AI CSAM` folds into Safe Childhood) |
 | Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/")) }` (**19,597**: 18,354 press + 1243 court) |
 | Graph case count | `SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { GRAPH ?g { ?s a cac:CACInvestigation } FILTER(STRSTARTS(STR(?g), "https://w3id.org/caselinker/resource/case/") && !STRENDS(STR(?g), "/provenance")) }` (**19,597**: 18,354 press + 1243 court) |
 | Named graphs (press release) | one per case + one provenance graph; **18,354** cases |
@@ -226,6 +226,22 @@ LIMIT 50
 | Reload | bulk load into an empty store, `python3 scripts/oxigraph/rebuild_oxigraph.py` ([Reloading the store](#reloading-the-store)) |
 
 Platform/agency extra facts can vary by generation batch order ([issue #10](https://github.com/mrinaalr/CaseLinker/issues/10)).
+
+### How agencies are counted
+
+An agency is one register number, one federal agency, or one name in one state. `unique_organizations_by` in `GET /api/stats` says how many there are of each, and the parts add up to `unique_organizations`.
+
+| Part | Agencies | What tells them apart |
+|---|---:|---|
+| `register_number` | 1,322 | the agency's number (ORI) in the FBI Crime Data Explorer register |
+| `federal` | 16 | the federal agency, whatever the field office |
+| `name_and_state` | 220 | the name and the state: attorneys general, state police, prosecutors, corrections |
+| `name_only` | 3,147 | the name. No state is known, or the register has no such police force there |
+
+- A name with no known state counts once, even when several agencies share it, and not at all when an agency of that name is already counted.
+- Misspelled and broken names still count. A separate check, which also placed agencies by the court district in the release's link and dropped such names, gave about 4,400. So the number is about 300 too high.
+- Task forces and units (ICAC, fugitive task forces, a department's cyber unit) are counted by name in `unique_task_forces`.
+- Until January 2027 the count was of names: 5,868.
 
 ## Limits
 

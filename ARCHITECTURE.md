@@ -6,7 +6,7 @@
 |---|---|
 | Corpus | **18,354** case reports from **89** public sources, 2002–2026: ICAC task forces, state attorneys general, state police, NCMEC, DOJ, federal and international agencies |
 | Court cases | **1243** federal prosecutions read from 2,233 PACER and RECAP filings, **543** of them linked to the press release about the same case ([5. Court filings](#court-filings)) |
-| Extracted | **460,142** structured features; **4,000+** distinct law-enforcement agencies (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
+| Extracted | **460,142** structured features; **4,705** law-enforcement agencies, and 935 task forces and units (live count on [`/sources`](https://caselinker.up.railway.app/sources)) |
 | Graphs | 18,354 press and 1243 court case graphs, a provenance graph for each, 82 PACER graphs for the 30 AfH cases, and the pacer-v2 release graph: **39,276** named graphs, about **13.2 million** quads |
 | Lifecycles | Federal court records coded as evidence, read as documented trajectories; a separate theory layer implements the AfH transition-system model they can be checked against |
 | Analysis | Platform harm (Q1 affordance → misuse → harm evidence), similarity clusters and automated insights, rule and model triage, 11-dimension facet cohorts |
