@@ -2814,6 +2814,35 @@ _SENTENCE_IMPOSED_ANCHOR_RE = re.compile(
 
 _SENTENCE_URL_JUNK_RE = re.compile(r'[#%]|%20|://|crime#', re.I)
 _SENTENCE_AGE_AFTER_RE = re.compile(r'^\s*old\b', re.I)
+_SENTENCE_ALL_BUT_BEFORE_RE = re.compile(r'\ball\s+but\s+$', re.I)
+_SENTENCE_SUSPENDED_AFTER_RE = re.compile(
+    r'^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b'
+    r'(?!\s+(?:upon|after|to)\s+(?:(?:he|she|they)\s+)?(?:serv\w+|[\w-]+\s+years?\s+(?:in\s+prison|active)))',
+    re.I,
+)
+_SENTENCE_SUSPENDED_BEFORE_RE = re.compile(
+    r'\bsuspended\s+(?:sentence|jail\s+term|prison\s+term|term)\s+of\s+$',
+    re.I,
+)
+_SENTENCE_LICENSE_SUSPENDED_BEFORE_RE = re.compile(
+    r"\b(?:driver['\u2019]?s\s+)?licen[cs]e\b[^.\n]{0,30}\bsuspended\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$",
+    re.I,
+)
+
+
+def _sentence_match_is_suspended_or_license(case_text: str, start: int, end: int) -> bool:
+    """True when a duration is a suspended term (not 'all but X suspended') or license suspension."""
+    before = case_text[max(0, start - 60) : start]
+    after = case_text[end : min(len(case_text), end + 50)]
+    if _SENTENCE_LICENSE_SUSPENDED_BEFORE_RE.search(before):
+        return True
+    if _SENTENCE_ALL_BUT_BEFORE_RE.search(before):
+        return False
+    if _SENTENCE_SUSPENDED_AFTER_RE.match(after):
+        return True
+    if _SENTENCE_SUSPENDED_BEFORE_RE.search(before):
+        return True
+    return False
 
 
 def victim_age_span(case_demo: Any) -> Optional[Dict[str, int]]:
@@ -3132,6 +3161,8 @@ def _extract_sentence_durations(case_text: str) -> List[str]:
             return
         phrase = _normalize_prosecution_charge_text(raw)
         if _sentence_match_is_statutory_exposure(case_text, start, end):
+            return
+        if _sentence_match_is_suspended_or_license(case_text, start, end):
             return
         if _sentence_duration_requires_anchor(phrase) and not _sentence_match_in_sentencing_clause(
             case_text, start, end
