@@ -960,11 +960,11 @@ _FEDERAL_PATTERNS: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\bUSAO\b|U\.?S\.? Attorney", re.I), "usao"),
     (re.compile(r"\bDEA\b|Drug Enforcement Administration", re.I), "dea"),
     (re.compile(r"\bATF\b", re.I), "atf"),
-    (re.compile(r"\bNCMEC\b|National Center for Missing", re.I), "ncmec"),
     (re.compile(r"\bCEOS\b|Child Exploitation and Obscenity", re.I), "ceos"),
     (re.compile(r"\bDOJ\b|Department of Justice", re.I), "doj"),
 ]
 
+_NCMEC_PATTERN = re.compile(r"\bNCMEC\b|National Center for Missing", re.I)
 _ICAC_PATTERN = re.compile(r"ICAC\b|Internet Crimes Against Children", re.I)
 
 # Not agencies: a fund ("Federal Crime Victims Fund" in restitution text) or a court.
@@ -2132,13 +2132,20 @@ class CaseToCAC:
             )
             gnd = ground_by_mention.get(str(agency_name).strip()) or {}
             status = (gnd.get("status") or "").strip() or "ungrounded"
+            agency_kind = str(gnd.get("agency_kind") or "").strip().lower()
             display = (gnd.get("agency_name") or agency_name).strip()
             # A mention grounded in the federal table names a federal agency,
             # whatever the mention's own wording (e.g. "Justice Department").
             # Non-U.S. forces are InternationalAgency, though their names may read
             # like U.S. ones ("Federal Police", "ALERT's ICE", "NBI").
+            # NCMEC is a nonprofit hotline organization and ICAC task forces are
+            # task force nodes, not FederalAgency (#382).
             if _NON_US_AGENCY_RE.search(str(agency_name)):
                 class_uri = CAC_MULTI.InternationalAgency
+            elif agency_kind == "nonprofit" or _NCMEC_PATTERN.search(str(agency_name)):
+                class_uri = CAC_HOTLINES.HotlineOrganization
+            elif agency_kind == "task_force" or _ICAC_PATTERN.search(str(agency_name)):
+                class_uri = CAC_TASKFORCE.ICACtaskForce
             elif _US_FEDERAL_LABEL_RE.search(str(agency_name)):
                 class_uri = CAC_MULTI.FederalAgency
             elif status == "grounded" and gnd.get("hint_source") == "federal":
@@ -2148,7 +2155,14 @@ class CaseToCAC:
             elif case.get("source") in _NON_US_SOURCES and class_uri != CAC_MULTI.FederalAgency:
                 class_uri = CAC_MULTI.InternationalAgency
             case_scope = None
-            if status == "grounded" and gnd.get("slug"):
+            if agency_kind == "task_force" or _ICAC_PATTERN.search(str(agency_name)):
+                icac_state = self._source_default_state(case.get("source"))
+                if icac_state:
+                    slug = f"icac-{icac_state.lower()}"
+                else:
+                    slug = _slug(agency_name)
+                    case_scope = str(case_id)
+            elif status == "grounded" and gnd.get("slug"):
                 slug = str(gnd["slug"]).strip()
             elif status == "grounded":
                 slug = self._readable_agency_slug(
@@ -2211,6 +2225,11 @@ class CaseToCAC:
                 raise
             warnings.append(f"agency_grounding failed: {exc}")
             return []
+
+    @staticmethod
+    def _source_default_state(source: Any) -> Optional[str]:
+        import caselinker.processing.location_grounding as mod
+        return mod.source_default_state(str(source) if source else None)
 
     def _ungrounded_agency_scope(
         self, agency_name: str, gnd: Dict[str, Any], *, federal: bool
@@ -2420,8 +2439,11 @@ class CaseToCAC:
                     return fixed_slug, CAC_MULTI.FederalAgency
             return _slug(name), CAC_MULTI.FederalAgency
 
+        if _NCMEC_PATTERN.search(name):
+            return "ncmec", CAC_HOTLINES.HotlineOrganization
+
         if _ICAC_PATTERN.search(name):
-            return _slug(name), CAC_TASKFORCE.StateICACtaskForce
+            return _slug(name), CAC_TASKFORCE.ICACtaskForce
 
         if _STATE_ATTORNEY_PATTERN.search(name):
             return _slug(name), CAC_MULTI.StateAgency

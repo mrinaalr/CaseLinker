@@ -181,8 +181,7 @@ _PATHWAY_FEDERAL_AGENCY_RE = re.compile(
     r"CBP|Customs and Border Protection|"
     r"CEOS|Child Exploitation and Obscenity Section|"
     r"U\.?S\.?\s*Attorneys?(?:\s*['\u2019]s)?(?:\s+Office)?|"
-    r"United States Attorneys?(?:\s*['\u2019]s)?(?:\s+Office)?|"
-    r"NCMEC|National Center for Missing"
+    r"United States Attorneys?(?:\s*['\u2019]s)?(?:\s+Office)?"
     r")\b",
     re.IGNORECASE,
 )
