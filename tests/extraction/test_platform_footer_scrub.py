@@ -122,6 +122,8 @@ class TestAgencyFooterScrub(unittest.TestCase):
             "Additional information is available online at Twitter: @SampleDistrictOffice.",
             "Photos are available online at Facebook: @ExampleTaskForce and Instagram: @ExampleTaskForce.",
             "Video of the briefing is available on the Attorney General's Twitter page.",
+            "Photos are available on the attorney general's Twitter page.",
+            "Photos are available on the attorney general\u2019s Twitter page.",
             "The release is also available on the U.S. Attorney's Office's Facebook page.",
             "Media assets:\n1. Download video\n2. Watch on YouTube",
             "Follow the Director of the Example Field Office on Twitter at ExampleFO.",

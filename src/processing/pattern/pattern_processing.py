@@ -2154,7 +2154,7 @@ _AGENCY_SOCIAL_FOOTER_RES: List[re.Pattern] = [
     # "available on the Attorney General's Twitter page" (ohio_ag_2020_003).
     # Keep the office phrase capitalized so "available on the defendant's Twitter page" survives.
     re.compile(
-        rf"\b(?i:available\s+on\s+the)\s+(?:(?:U\.S\.\s+)?[A-Z][A-Za-z.'\u2019-]*\s+){{1,6}}"
+        rf"\b(?i:available\s+on\s+the)\s+(?:(?:(?:U\.S\.\s+)?[A-Z][A-Za-z.'\u2019-]*\s+){{1,6}}|(?i:attorney\s+general['\u2019]s)\s+)"
         rf"(?i:{_FOOTER_BRANDS})\s+(?i:page|account|feed|channel|profile)\b"
     ),
     # "1. Download video 2. Watch on YouTube" (qps_2024_001).
