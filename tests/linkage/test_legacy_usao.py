@@ -1,6 +1,6 @@
 """Legacy /usao/<office>/ URLs: district parsing and 2010 archive year cap."""
 
-from caselinker.linkage.districts import district_from_url
+from caselinker.linkage.districts import district_from_url, state_from_url
 from caselinker.processing.batching import _resolve_doj_archives_batch_year
 
 
@@ -36,3 +36,11 @@ def test_non_usao_archive_stays_capped_at_2008():
     assert _resolve_doj_archives_batch_year(
         "https://www.justice.gov/archive/criminal/ceos/2007/doc.pdf", "2007"
     ) == "2007"
+
+
+def test_state_from_url():
+    assert state_from_url("https://www.justice.gov/usao-edky/pr/made-up") == "KY"
+    assert state_from_url("https://www.justice.gov/usao-dc/pr/made-up") == "DC"
+    assert state_from_url("https://www.justice.gov/archive/usao/gan/pr/2009/01.html") == "GA"
+    assert state_from_url("https://www.justice.gov/opa/pr/made-up") is None
+    assert state_from_url("") is None

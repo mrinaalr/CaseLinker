@@ -237,3 +237,62 @@ def test_county_sheriffs_from_an_nj_partner_list_ground(ag):
 def test_secretary_of_state_police_does_not_ground_to_the_state_police(ag):
     row = ag.ground_case_agencies(["Secretary of State Police"], source="ILLINOIS AG", case_id="sos")[0]
     assert row.get("ori") != "ILISP0000" and row.get("agency_name") != "Illinois State Police", row
+
+
+EDKY = "https://www.justice.gov/usao-edky/pr/made-up-release"
+
+
+def _doj(ag, mention, url=EDKY, **kwargs):
+    return ag.ground_case_agencies([mention], source="DOJ SAFE CHILDHOOD", source_url=url, case_id="doj", **kwargs)[0]
+
+
+def test_the_district_in_the_link_places_a_local_agency(ag):
+    row = _doj(ag, "Madison County Sheriff's Office")
+    assert (row["status"], row["state_hint"], row["hint_source"]) == ("grounded", "KY", "usao"), row
+    assert row["ori"].startswith("KY")
+    assert _doj(ag, "State Police")["agency_name"] == "Kentucky State Police"
+
+
+@pytest.mark.parametrize("mention", [
+    "Cincinnati Police Department",  # Ohio, across the river
+    "Sheriff's Department",
+    "Madison County Commonwealth's Attorney",
+])
+def test_an_agency_the_district_does_not_have_stays_as_it_was(ag, mention):
+    assert _doj(ag, mention) == _doj(ag, mention, url=None)
+    assert _doj(ag, mention)["state_hint"] is None
+
+
+@pytest.mark.parametrize("url", [None, "", "https://www.justice.gov/opa/pr/made-up-release"])
+def test_a_link_without_a_district_changes_nothing(ag, url):
+    row = _doj(ag, "Madison County Sheriff's Office", url=url)
+    assert (row["status"], row["reason"]) == ("ungrounded", "no_state_hint")
+
+
+def test_a_state_in_the_name_or_the_source_wins_over_the_district(ag):
+    assert _doj(ag, "Indiana State Police")["state_hint"] == "IN"
+    row = ag.ground_case_agencies(["Toms River PD"], source="NJ AG", source_url=EDKY, case_id="nj")[0]
+    assert (row["ori"], row["hint_source"]) == ("NJ0150700", "source")
+
+
+def test_a_county_the_release_puts_in_another_state_wins_over_the_district(ag):
+    """Georgia and Florida both have a Walton County."""
+    url = "https://www.justice.gov/usao-mdga/pr/made-up-release"
+    place = {"mention": "Walton County", "status": "grounded", "entity_kind": "county"}
+    florida, georgia, unstated = ([{**place, "state_hint": state}] for state in ("FL", "GA", None))
+    assert _doj(ag, "Walton County Sheriff's Office", url=url, location_grounds=florida)["status"] == "ungrounded"
+    assert _doj(ag, "Walton County Sheriff's Office", url=url, location_grounds=georgia)["state_hint"] == "GA"
+    assert _doj(ag, "Walton County Sheriff's Office", url=url, location_grounds=unstated)["state_hint"] == "GA"
+
+
+def test_ingest_and_graph_build_pass_the_link_along(ag):
+    """A stored case without grounds is matched again when its graph is built."""
+    from caselinker.graphs.features_to_cac import CaseToCAC
+    from caselinker.processing.processing import MergeProcessing
+
+    case = {"id": "doj", "source": "DOJ SAFE CHILDHOOD", "agencies_involved": ["Madison County Sheriff's Office"],
+            "raw_data": {"source_url": EDKY}}
+    merged = MergeProcessing()._apply_agency_grounds(dict(case))
+    assert merged["agency_grounds"][0]["hint_source"] == "usao"
+    again = CaseToCAC()._ground_agencies_for_case(case, case["agencies_involved"], [])
+    assert again == merged["agency_grounds"]

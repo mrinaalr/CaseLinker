@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 
 from caselinker.processing.agency_label_normalize import ( dedupe_generic_state_police, drop_non_le_agencies, normalize_agency_label_for_ingest, )
+from caselinker.storage.provenance import resolve_case_source_url
 
 _agency_gate_mod = None
 _gender_extraction_mod = None
@@ -357,6 +358,7 @@ class MergeProcessing:
         merged["agency_grounds"] = mod.ground_case_agencies(
             agencies,
             source=merged.get("source"),
+            source_url=resolve_case_source_url(merged),
             case_id=merged.get("id") or merged.get("case_id"),
             location_grounds=merged.get("location_grounds"),
         )
