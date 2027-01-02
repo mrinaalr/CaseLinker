@@ -10,6 +10,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 PROC = REPO / "src" / "processing"
 PATTERN = PROC / "pattern" / "pattern_processing.py"
+SPAN_GATE = PROC / "field_assertions" / "span_gate.py"
 
 
 def _load_processing():
@@ -26,7 +27,18 @@ def _load_processing():
     return mod
 
 
+def _load_span_gate():
+    name = "span_gate_under_test_dates_sentences"
+    spec = importlib.util.spec_from_file_location(name, SPAN_GATE)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 pp = _load_processing()
+sg = _load_span_gate()
 
 
 class TestYearOnlyDates(unittest.TestCase):
@@ -101,6 +113,38 @@ class TestSuspendedSentences(unittest.TestCase):
         text = "He was sentenced to probation and his license was suspended for 2 years."
         sents = pp._extract_sentence_durations(text)
         self.assertFalse(any("2" in s for s in sents), sents)
+
+    def test_all_but_six_months_suspended_keeps_term_to_serve(self):
+        text = "He was sentenced to 5 years in prison, with all but six months suspended."
+        start = text.index("six months")
+        self.assertEqual(sg.sentence_kind(text, start, start + len("six months")), "unknown")
+        self.assertFalse(
+            pp._sentence_match_is_suspended_or_license(text, start, start + len("six months"))
+        )
+
+    def test_suspended_upon_serving_keeps_full_term(self):
+        text = "He was sentenced to 10 years, suspended upon serving six years."
+        sents = pp._extract_sentence_durations(text)
+        self.assertTrue(any("10" in s for s in sents), sents)
+        start = text.index("10 years")
+        self.assertEqual(sg.sentence_kind(text, start, start + len("10 years")), "imposed")
+        self.assertFalse(
+            pp._sentence_match_is_suspended_or_license(text, start, start + len("10 years"))
+        )
+
+    def test_sentence_kind_for_existing_suspended_and_license_cases(self):
+        cases = [
+            ("The defendant was sentenced to 100 years in prison with 80 years suspended.", "100 years", "imposed"),
+            ("The defendant was sentenced to 100 years in prison with 80 years suspended.", "80 years", "suspended"),
+            ("He was sentenced to a three-month suspended jail term.", "three-month", "suspended"),
+            ("He was sentenced to probation and his license was suspended for two years.", "two years", "not_sentence"),
+            ("He was sentenced to 5 years in prison, with all but six months suspended.", "six months", "unknown"),
+            ("He was sentenced to 10 years, suspended upon serving six years.", "10 years", "imposed"),
+        ]
+        for text, span, expected in cases:
+            with self.subTest(span=span, text=text):
+                start = text.index(span)
+                self.assertEqual(sg.sentence_kind(text, start, start + len(span)), expected)
 
 
 class TestAgeRangeParse(unittest.TestCase):

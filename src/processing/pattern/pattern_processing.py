@@ -2787,7 +2787,8 @@ _SENTENCE_URL_JUNK_RE = re.compile(r'[#%]|%20|://|crime#', re.I)
 _SENTENCE_AGE_AFTER_RE = re.compile(r'^\s*old\b', re.I)
 _SENTENCE_ALL_BUT_BEFORE_RE = re.compile(r'\ball\s+but\s+$', re.I)
 _SENTENCE_SUSPENDED_AFTER_RE = re.compile(
-    r'^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b',
+    r'^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b'
+    r'(?!\s+(?:upon|after|to)\s+(?:(?:he|she|they)\s+)?(?:serv\w+|[\w-]+\s+years?\s+(?:in\s+prison|active)))',
     re.I,
 )
 _SENTENCE_SUSPENDED_BEFORE_RE = re.compile(

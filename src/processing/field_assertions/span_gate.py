@@ -580,7 +580,9 @@ _SUPERVISED_AFTER = re.compile(r"^\W{0,3}(?:[\w-]+\W+){0,3}?(?:supervised\s+rele
 _PROBATION_NEAR = re.compile(r"^\W{0,3}(?:\w+\W+){0,2}?probation\b", re.IGNORECASE)
 _PROBATION_BEFORE = re.compile(r"\bprobation\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$", re.IGNORECASE)
 _SUSPENDED_AFTER = re.compile(
-    r"^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b",
+    r"^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b"
+    # "10 years, suspended upon serving six years": the ten years are the sentence.
+    r"(?!\s+(?:upon|after|to)\s+(?:(?:he|she|they)\s+)?(?:serv\w+|[\w-]+\s+years?\s+(?:in\s+prison|active)))",
     re.IGNORECASE,
 )
 _SUSPENDED_BEFORE = re.compile(
@@ -689,7 +691,7 @@ def sentence_kind(text: str, start: int, end: int) -> str:
         return "probation"
     if _LICENSE_SUSPENDED_BEFORE.search(before):
         return "not_sentence"
-    if not _ALL_BUT_BEFORE.search(before) and (
+    if not _ALL_BUT_BEFORE.search(normalize_surface(text[max(0, start - 20) : start])) and (
         _SUSPENDED_AFTER.match(after) or _SUSPENDED_BEFORE.search(before)
     ):
         return "suspended"
