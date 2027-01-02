@@ -541,7 +541,8 @@ _EXPOSURE_CUES = re.compile(
     r"|\bcarr(?:y|ies)\s+(?:a\s+)?(?:(?:maximum|minimum|potential|possible|mandatory|statutory)\s+)*"
     r"(?:penalty|penalties|sentence|term|prison\s+term|punishment|minimum|maximum)\b"
     r"|\bcarr(?:y|ies)\s+up\s+to\b"
-    r"|\b(?:statutory\s+)?maximum\s+(?:penalty|sentence|of|term)\b|\bmaximum\s+possible\b"
+    r"|\b(?:statutory\s+)?maximum\s+(?:\w+\s+){0,2}(?:penalt(?:y|ies)|sentence|sentences|of|term)\b|\bmaximum\s+possible\b"
+    r"|\bthe\s+law\s+provides\s+for\b|\bin\s+the\s+event\s+of\s+a\s+conviction\b"
     r"|\bmandatory\s+minimum\s+(?:penalty|sentence|term|of)\b|\bminimum\s+(?:of|mandatory)\b"
     r"|\bif\s+convicted\b|\bupon\s+conviction\b|\bpotential\s+(?:penalty|sentence|maximum)\b"
     r"|\bpossible\s+(?:penalty|sentence|maximum)\b|\bup\s+to\b|\bpenalt(?:y|ies)\s+(?:of|include|for)\b"
@@ -572,7 +573,8 @@ _IMPOSED_CUES = re.compile(
 _SENTENCED_TO_UP_TO = re.compile(
     r"\b(?:sentenced|ordered)\s+(?:\w+\s+){0,3}?to\s+(?:serve\s+)?up\s+to\b"
     # "ordered the maximum sentence for each offense … total sentence of 400 months" was imposed
-    r"|\b(?:ordered|imposed|gave)\s+(?:\w+\s+)?the\s+(?:statutory\s+)?maximum\b",
+    r"|\b(?:ordered|imposed|gave)\s+(?:\w+\s+)?the\s+(?:statutory\s+)?maximum\b"
+    r"|\b(?:sentenced\s+(?:[\w,]+\s+){0,4}?to|received|handed\s+down)\s+(?:an?\s+|the\s+)?(?:statutory\s+)?maximum\b",
     re.IGNORECASE,
 )
 # Hyphenated compounds ("post-incarceration") count as one word; "releases" (sic) is still release.
