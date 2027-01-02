@@ -28,6 +28,7 @@ supervised release for possession of child sexual abuse material, in violation o
 He was previously convicted in 2011 of possession of child pornography.
 The investigation began when Dropbox reported the files to the CyberTipline of the National Center for Missing & Exploited Children.
 The man contacted a 13-year-old girl over the internet on Instagram and asked her to move to Snapchat. He was her coach.
+The girl's mother found the messages and called the police.
 He used LimeWire and the dark web and admitted to investigators that he was attracted to minors. He victimized 12 children.
 Agents of the FBI executed a search warrant at his home and seized a laptop. A forensic examination found 600 images and 12 videos.
 Source: https://www.justice.gov/usao-sdoh/pr/made-up-release
