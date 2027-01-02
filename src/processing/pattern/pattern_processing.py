@@ -43,6 +43,9 @@ clean_urls_from_text = batching.clean_artifacts_from_text  # Backward compatibil
 
 _perp_adm_path = Path(__file__).parent / "perpetrator_admissions.py"
 import caselinker.processing.pattern.perpetrator_admissions as _perp_adm_mod
+from caselinker.processing.agency_context_gate import (
+    strip_ncmec_reporting_sentences as _strip_ncmec_reporting_sentences,
+)
 from caselinker.processing.field_assertions.span_gate import sentence_at as _sentence_at
 extract_perpetrator_admissions = _perp_adm_mod.extract_perpetrator_admissions
 perpetrator_admission_themes = _perp_adm_mod.perpetrator_admission_themes
@@ -2489,8 +2492,13 @@ def extract_investigation_info(case: Dict[str, Any]) -> Optional[Dict[str, Any]]
     ]
 
     for agency in agencies:
+        search_text = (
+            _strip_ncmec_reporting_sentences(case_text)
+            if agency == "NCMEC"
+            else case_text
+        )
         for alias_pat, alias_flags in _agency_aliases(agency):
-            if re.search(alias_pat, case_text, alias_flags):
+            if re.search(alias_pat, search_text, alias_flags):
                 investigation['agencies'].append(agency)
                 break
 
