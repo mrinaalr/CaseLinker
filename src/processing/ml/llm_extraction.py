@@ -31,6 +31,7 @@ _PROCESSING_LAYER = Path(__file__).resolve().parent.parent
 _FIELD_LAYER = _PROCESSING_LAYER / "field_assertions"
 
 import caselinker.processing.field_assertions.span_gate as sg  # noqa: E402
+from caselinker.resources import cache_dir  # noqa: E402
 
 PROMPT_ID = "llm_role_windows_v1"
 ROLES = {
@@ -101,9 +102,7 @@ def llm_config() -> Dict[str, Any]:
             "http://127.0.0.1:11434" if provider == "ollama" else "https://api.groq.com/openai/v1",
         ).rstrip("/"),
         "api_key": os.environ.get("CASELINKER_LLM_API_KEY") or os.environ.get("GROQ_API_KEY", ""),
-        "cache_path": os.environ.get(
-            "CASELINKER_LLM_CACHE", str(Path(__file__).resolve().parents[3] / "llm_cache.db")
-        ),
+        "cache_path": os.environ.get("CASELINKER_LLM_CACHE") or str(cache_dir() / "llm_cache.db"),
         "timeout": int(os.environ.get("CASELINKER_LLM_TIMEOUT", "300")),
     }
 

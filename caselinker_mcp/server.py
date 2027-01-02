@@ -18,6 +18,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from caselinker.sources import all_sources
 from caselinker_mcp.client import BULK_TIMEOUT, DEFAULT_TIMEOUT, api_get, api_post, require_caselinker_key
+from caselinker_mcp.paths import IN_CLONE, code_path, work_dir
 from caselinker_mcp.tag_categories import (
     UnknownTagError,
     ingest_unique_tags,
@@ -55,11 +56,10 @@ _GRAPH_TTL = 7200
 _GRAPH_KEY_PREFIX = "caselinker:mcp:graph:"
 _graph_store: dict[str, dict[str, Any]] = {}
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent
-_ONTOLOGY_DIR = _REPO_ROOT / "ontology"
-_RUN_DIR = _REPO_ROOT / "run"
-if str(_ONTOLOGY_DIR / "pipeline") not in sys.path:
-    sys.path.insert(0, str(_ONTOLOGY_DIR / "pipeline"))
+_RUN_DIR = code_path("run")
+_PIPELINE_DIR = code_path("ontology/pipeline")
+if str(_PIPELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(_PIPELINE_DIR))
 if str(_RUN_DIR) not in sys.path:
     sys.path.insert(0, str(_RUN_DIR))
 
@@ -1287,7 +1287,8 @@ async def export_case_graph_ttl(
             if pool_norm not in allowed:
                 return {"error": f"pool must be one of: {', '.join(sorted(allowed))}"}
 
-            out_dir = _ONTOLOGY_DIR / "graph_output" / pool_norm
+            base = work_dir()
+            out_dir = (base / "ontology" if IN_CLONE else base) / "graph_output" / pool_norm
             out_dir.mkdir(parents=True, exist_ok=True)
             jsonld_path = out_dir / f"{cid}.jsonld"
             ttl_path = out_dir / f"{cid}.ttl"
@@ -1299,8 +1300,8 @@ async def export_case_graph_ttl(
             result["saved"] = {
                 "case_id": cid,
                 "pool": pool_norm,
-                "jsonld_path": str(jsonld_path.relative_to(_REPO_ROOT)),
-                "ttl_path": str(ttl_path.relative_to(_REPO_ROOT)),
+                "jsonld_path": str(jsonld_path.relative_to(base)),
+                "ttl_path": str(ttl_path.relative_to(base)),
             }
 
         return result

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from caselinker.linkage.engine import PRECISION, links_for_case
+from caselinker_mcp.paths import IN_CLONE, local_db
 
 
 def record_links(case_id: str, *, limit: int = 20, db_path: Optional[str] = None) -> dict[str, Any]:
@@ -17,4 +18,6 @@ def record_links(case_id: str, *, limit: int = 20, db_path: Optional[str] = None
             "precision": PRECISION,
         }
     from pathlib import Path
-    return links_for_case(case_id.strip(), db_path=Path(db_path) if db_path else None, limit=limit)
+    # In a clone the engine finds the database, also from a worktree that has none of its own.
+    path = Path(db_path) if db_path else None if IN_CLONE else local_db()
+    return links_for_case(case_id.strip(), db_path=path, limit=limit)

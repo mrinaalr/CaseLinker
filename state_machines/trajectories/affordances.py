@@ -32,12 +32,13 @@ from datetime import date
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
+from caselinker.resources import packaged_dir
 from state_machines.evidence import vocab as V
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_ONTOLOGY = REPO_ROOT / "ontology"
 DEFAULT_SOURCES = (
-    REPO_ROOT
-    / "ontology"
+    (_ONTOLOGY if (_ONTOLOGY / "platform_affordance_evidence").is_dir() else packaged_dir("caselinker.ontology", _ONTOLOGY))
     / "platform_affordance_evidence"
     / "afh_manifest"
     / "config"

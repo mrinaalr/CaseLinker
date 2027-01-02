@@ -15,8 +15,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse, urlunparse
 
-_REPO = Path(__file__).resolve().parent.parent
-_DEFAULT_DB = _REPO / "caselinker.db"
+from caselinker_mcp.paths import IN_CLONE, REPO_ROOT, local_db
+
+
+def _pdf_folder(db_path: Path | None = None) -> Path:
+    """Where the source PDFs are: the clone, or beside the database of an installed copy."""
+    return REPO_ROOT if IN_CLONE else (db_path or local_db()).resolve().parent
+
 
 # Placeholder links NCMEC used when a clipping had no article URL.
 _FALLBACK_PATHS: dict[str, set[str]] = {
@@ -268,7 +273,7 @@ def _connect_ro(db_path: Path) -> sqlite3.Connection:
 
 
 def load_case_rows(db_path: Path | None = None) -> list[dict[str, Any]]:
-    path = Path(db_path) if db_path else _DEFAULT_DB
+    path = Path(db_path) if db_path else local_db()
     conn = _connect_ro(path)
     try:
         found = conn.execute(
@@ -397,7 +402,7 @@ def _pdf_path(repo: Path, source_file: str) -> Path | None:
 
 
 def ncmec_yearbook_paths(repo: Path | None = None) -> list[Path]:
-    root = repo or _REPO
+    root = repo or _pdf_folder()
     found = sorted(root.glob("*NCMEC.pdf"))
     return [p for p in found if p.is_file() and re.search(r"\d{4}", p.name)]
 
@@ -526,7 +531,7 @@ def verify_duplicate_pdf_pages(
     ``max_groups`` caps how many article groups are opened (0 means all).
     Listing and fallback URLs are classified without a recommendation to cut.
     """
-    repo = Path(repo_root) if repo_root else _REPO
+    repo = Path(repo_root) if repo_root else _pdf_folder(Path(db_path) if db_path else None)
     rows = load_case_rows(Path(db_path) if db_path else None)
     grouped = _group_rows(rows, match=match)
 
