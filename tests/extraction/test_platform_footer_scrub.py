@@ -116,6 +116,47 @@ class TestAgencyFooterScrub(unittest.TestCase):
         )
         self.assertNotIn("Facebook", feats["platforms_used"])
 
+    def test_additional_agency_footer_wordings_dropped(self):
+        # Synthetic agency offices and handles covering the four wordings in #352.
+        footers = [
+            "Additional information is available online at Twitter: @SampleDistrictOffice.",
+            "Photos are available online at Facebook: @ExampleTaskForce and Instagram: @ExampleTaskForce.",
+            "Video of the briefing is available on the Attorney General's Twitter page.",
+            "Photos are available on the attorney general's Twitter page.",
+            "Photos are available on the attorney general\u2019s Twitter page.",
+            "The release is also available on the U.S. Attorney's Office's Facebook page.",
+            "Media assets:\n1. Download video\n2. Watch on YouTube",
+            "Follow the Director of the Example Field Office on Twitter at ExampleFO.",
+            "Follow the Director of the Harbor Field Office on Twitter at HarborFO, on Instagram at harborfo.",
+        ]
+        for footer in footers:
+            got = _platforms(P2P_BODY + footer)
+            for brand in ("Twitter / X", "Facebook", "Instagram", "YouTube", "TikTok"):
+                self.assertNotIn(brand, got, (footer, got))
+
+    def test_accused_platform_kept_alongside_new_footers(self):
+        text = (
+            P2P_BODY
+            + "The accused contacted the minor on Twitter and told the child to follow him on Instagram. "
+            + "More information is available online at Twitter: @SampleDistrictOffice. "
+            + "Video is available on the Attorney General's Twitter page. "
+            + "1. Download video 2. Watch on YouTube. "
+            + "Follow the Director of the Example Field Office on Twitter at ExampleFO."
+        )
+        got = _platforms(text)
+        self.assertIn("Twitter / X", got)
+        self.assertIn("Instagram", got)
+        self.assertNotIn("YouTube", got)
+
+    def test_defendant_page_and_follow_him_not_scrubbed(self):
+        text = (
+            "The images were available on the defendant's Twitter page. "
+            "He told the child to follow him on Instagram."
+        )
+        got = _platforms(text)
+        self.assertIn("Twitter / X", got)
+        self.assertIn("Instagram", got)
+
 
 if __name__ == "__main__":
     unittest.main()
