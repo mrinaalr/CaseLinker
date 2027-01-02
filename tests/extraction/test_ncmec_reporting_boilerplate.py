@@ -11,7 +11,7 @@ def test_reporting_advice_alone_does_not_record_ncmec() -> None:
         "The investigation led to charges. For more information on online safety, visit the National Center for Missing and Exploited Children at www.missingkids.org.",
         "The investigation is ongoing. If you have any information, contact NCMEC or visit missingkids.org.",
         "The investigation is ongoing. Suspected exploitation may be reported to the National Center for Missing & Exploited Children at 1-800-843-5678.",
-        "Detectives arrested the suspect. Any information should be immediately reported to the National Center for Missing & Exploited Children.",
+        "Detectives conducted an investigation and arrested the suspect. Any information should be immediately reported to the National Center for Missing & Exploited Children.",
         "The defendant was charged.\nTo report suspected child exploitation,\ncall NCMEC at 1-800-843-5678.\n\nThe investigation continues.",
     ):
         info = extract_investigation_info({"case_text": text})
@@ -20,7 +20,7 @@ def test_reporting_advice_alone_does_not_record_ncmec() -> None:
 
 
 def test_lowercase_to_report_in_substantive_sentence_is_kept() -> None:
-    text = "NCMEC contacted the police to report a case involving a minor."
+    text = "FBI investigators led the investigation after NCMEC contacted the police to report a case involving a minor."
     info = extract_investigation_info({"case_text": text})
     assert info is not None
     assert "NCMEC" in info["agencies"]
