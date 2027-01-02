@@ -762,6 +762,15 @@ def resolve_supervised_release(assertions: List[Dict]) -> Dict:
     return _result(field, "resolved", {"terms": terms, "life": "life" in terms}, "imposed_terms", hits)
 
 
+def resolve_reported_by(assertions: List[Dict]) -> Dict:
+    """Relatives of the child who went to the police (#304): every role stated, never a name."""
+    field = "reported_by"
+    hits = [a for a in assertions if a.get("field") == field and a.get("span_ok")]
+    if not hits:
+        return _result(field, "empty", None, "no_assertions")
+    return _result(field, "resolved", sorted({str(a["value"]) for a in hits}), "relative_reported", hits)
+
+
 def resolve_case(
     assertions: List[Dict],
     *,
@@ -783,6 +792,7 @@ def resolve_case(
         "legal_context": resolve_legal_context(assertions),
         "investigative_steps": resolve_investigative_steps(assertions),
         "supervised_release": resolve_supervised_release(assertions),
+        "reported_by": resolve_reported_by(assertions),
     }
 
 

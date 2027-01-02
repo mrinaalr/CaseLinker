@@ -264,6 +264,7 @@ class MergeProcessing:
         merged = self._apply_resolved_legal_context(merged, resolutions.get("legal_context") or {})
         merged = self._apply_resolved_investigative_steps(merged, resolutions.get("investigative_steps") or {})
         merged = self._apply_resolved_supervised_release(merged, resolutions.get("supervised_release") or {})
+        merged = self._apply_resolved_reported_by(merged, resolutions.get("reported_by") or {})
 
         # Where the people are, never who: offsets every public surface redacts from.
         pk = _assertions().people_mask
@@ -441,6 +442,14 @@ class MergeProcessing:
             merged["supervised_release"] = res["final_value"]
         else:
             merged.pop("supervised_release", None)
+        return merged
+
+    def _apply_resolved_reported_by(self, merged: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, Any]:
+        """Relatives who went to the police (#304); absent when the release names none."""
+        if res.get("final_value"):
+            merged["reported_by"] = res["final_value"]
+        else:
+            merged.pop("reported_by", None)
         return merged
 
     def _apply_resolved_cybertip_reporter(self, merged: Dict[str, Any], res: Dict[str, Any]) -> Dict[str, Any]:

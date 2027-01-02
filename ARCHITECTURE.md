@@ -233,7 +233,7 @@ flowchart LR
 | Age student | `student` | `student` | Off unless trained. Admits only roles whose held-out precision clears a 0.99 Wilson lower bound (today: `perpetrator`, `statutory_threshold`) |
 | Human | `human` | `human` | Verdicts in `config/victim_age_overrides.json`; win outright |
 
-Fields with assertions today: `age`, `sentence`, `date`, `investigation_type` (CyberTip scope), `cybertip_reporter` (who filed the tip) and `prior_history` (earlier conviction, registration or supervision at the time, per masked defendant). Phase 4 corpus: 64,275 age, 36,798 date, 20,853 sentence, 4,885 investigation-type, 1,700 prior-history and 208 CyberTip-reporter assertions.
+Fields with assertions today: `age`, `sentence`, `date`, `investigation_type` (CyberTip scope), `cybertip_reporter` (who filed the tip), `reported_by` (a parent or another relative who went to the police) and `prior_history` (earlier conviction, registration or supervision at the time, per masked defendant). Phase 4 corpus: 64,275 age, 36,798 date, 20,853 sentence, 4,885 investigation-type, 1,700 prior-history and 208 CyberTip-reporter assertions.
 
 ### Resolution rules ([`resolution.py`](src/processing/field_assertions/resolution.py), rule set `resolve_v3.0`)
 
