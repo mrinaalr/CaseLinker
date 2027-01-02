@@ -66,3 +66,26 @@ def test_surface_records_methods_parameters_and_response_codes():
     assert "case_id" in names
     again = json.loads(json.dumps(surface, indent=2, sort_keys=True, ensure_ascii=False))
     assert again == surface
+
+
+def test_version_matches_pyproject_across_all_surfaces(monkeypatch):
+    import importlib.metadata
+    import tomllib
+
+    import caselinker
+    import caselinker.cli as cli
+
+    expected = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    app_module = load_app()
+
+    assert getattr(caselinker, "__version__", None) == expected
+    assert cli._version() == expected
+    assert app_module.app.version == expected
+    assert app_module.app.openapi()["info"]["version"] == expected
+    assert app_module.api_root()["version"] == expected
+
+    def _not_found(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", _not_found)
+    assert caselinker.get_version() == expected
