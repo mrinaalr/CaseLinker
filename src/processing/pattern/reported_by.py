@@ -1,10 +1,11 @@
-"""Who went to the police when it was a parent or another relative of the child (#304).
+"""Who went to the police when it was a parent or another relative (#304).
 
 Reads sentences such as "the victim's mother called the police" and keeps the role only,
 never a name. A relative counts when the sentence says that this person made the report.
-Being interviewed, told or notified is not a report. A relative of the accused is left
-out when the sentence says so, and so is anything unclear. ``relative`` can still be
-either side: "a family member alerted police" does not say whose.
+Being interviewed, told or notified is not a report. A wife, brother or other relative
+of the accused is stored as ``relative_of_accused``, so that ``sibling`` is always the
+child's. ``relative`` can be either side: "a family member alerted police" does not say
+whose. Anything else that is unclear is left out.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ _KINDS: Tuple[Tuple[str, str], ...] = (
     ("parent", r"parents?"),
     ("sibling", r"(?:half[- ]|step)?(?:sister|brother|sibling)s?"),
     ("relative", r"(?:aunt|uncle|cousin|relative)s?|famil(?:y|ies)(?:\s+members?)?"),
+    ("spouse", r"(?:(?:then|ex|now)[- ])?(?:wife|husband|spouse)"),   # only ever stored as relative_of_accused
 )
 _POSSESSIVE = r"(?:'s|’s|=s|s'|s’)"
 _RELATIVE_RE = re.compile(
@@ -39,7 +41,7 @@ _FRIEND_BEFORE_RE = re.compile(rf"\bfriend(?:{_POSSESSIVE}|\s+whose)\s+$", re.IG
 _FRIEND_AFTER_RE = re.compile(r"\s+of\s+(?:a|an|the|her|his|one)\s+(?:[\w'’]+\s+){0,2}?friends?\b", re.IGNORECASE)
 
 _POLICE = (
-    r"(?:police|sheriff\w*|deput(?:y|ies)|officers?|detectives?|authorities|law\s+enforcement|investigators?|911|"
+    r"(?:police|sheriff\w*|deput(?:y|ies)|officers?|detectives?|authorities|law\s+enforcement|investigators?|9-?1-?1|"
     r"FBI|Federal\s+Bureau|HSI|Homeland\s+Security|ICAC|Internet\s+Crimes|State\s+Patrol|troopers?|RCMP|NCMEC|"
     r"National\s+Center\s+for\s+Missing|cyber\s*tip\w*|public\s+safety|attorney\s+general|(?:technology|criminal)\s+investigations?|[A-Z]{2,4}PD)"
 )
@@ -82,6 +84,10 @@ _TOLD_BEFORE_RE = re.compile(   # the relative is the one being told, not the on
 _STAGED_RE = re.compile(
     r"\b(?:undercover|pos(?:ing|ed)\s+as|pretend\w*|acting\s+as|purport\w*|fictitious|should|must|urged?|encourag\w+|falsely)\b", re.IGNORECASE
 )
+_NOT_THE_ACTOR_RE = re.compile(   # "a friend of the victim's mother", "she was a family member of the man"
+    rf"(?:\b(?:friend|neighbor|co-?worker|attorney|lawyer|mother|father|brother|sister)s?\s+of\s+(?:(?:the|her|his|their|an?)\s+|[\w.-]+{_POSSESSIVE}\s+)+"
+    r"|\b(?:she|he|victim|girl|boy)\s+(?:is|was)\s+(?:an?|the)\s+(?:\w+\s+)?)$", re.IGNORECASE
+)
 _ANOTHER_SPEAKER_RE = re.compile(r"\b(?:said|says|told|that|if|whom?|which|police|officers?|detectives?|deput\w+|school|teacher|counselor|friend|therapist)\b", re.IGNORECASE)
 
 _ACCUSED_WORDS = r"(?:defendant|suspect|accused|offender|predator|perpetrator|man|woman|teacher|coach|boyfriend|girlfriend|husband|wife)"
@@ -98,6 +104,9 @@ _CHARGED_AFTER_RE = re.compile(
     rf"(?:\s+of\s+[^,.;]{{1,60}})?(?:,[^,.;]{{1,40}}){{0,2}},?\s+(?:(?:was|were|has\s+been|have\s+been|is|are)\s+(?:\w+\s+){{0,2}}?{_CHARGED}|pleaded|pled|admitted)\b",
     re.IGNORECASE,
 )
+_ACCUSED_RE = re.compile(r"(?:the|an?)\s+(?:defendant|suspect|accused|offender|predator|perpetrator|man)\b", re.IGNORECASE)
+_NAME_RE = re.compile(r"[A-Z][\w.-]+(?:\s+[A-Z][\w.-]+){0,3}")
+_TOLD_POLICE_OF_CALL_RE = re.compile(rf"told\s+(?:the\s+)?{_POLICE}\s+(?:that\s+)?(?:she|he|they)", re.IGNORECASE)
 _CHARGED_BEFORE_RE = re.compile(rf"\b{_CHARGED}\s+(?:(?:the|her|his|their)\s+|[\w-]+{_POSSESSIVE}\s+)*$", re.IGNORECASE)
 
 
@@ -125,6 +134,35 @@ def _relative_of_a_child(before: str, kind: str, after: str) -> bool:
     return kind != "sibling" and not (kind == "relative" and re.search(r"\bhis\s+(?:\w+\s+)?$", before))
 
 
+def _is_accused(who: str, text: str) -> bool:
+    """True for "the defendant", and for a name the release says was arrested, charged or sentenced."""
+    if _ACCUSED_RE.match(who):
+        return True
+    name = _NAME_RE.match(who)
+    if not name:
+        return False
+    surname = re.escape(name.group(0).split()[-1]) + r"(?:,?\s+(?:Jr|Sr|II|III)\b\.?)?"
+    return bool(re.search(
+        rf"\b{surname}(?:,[^;]{{1,90}},)?\s+(?:(?:was|were|is|has\s+been|had\s+been)\s+(?:\w+\s+){{0,2}}?{_CHARGED}|pleaded|pled|admitted|faces)\b"
+        rf"|\b{surname},?\s+(?:an?\s+|age\s+)?(?:1[89]|[2-9]\d)(?![\d-]*\s*(?:months|years\s+in))\b"
+        rf"|\b(?:{_CHARGED}|against)\s+(?:[\w.-]+\s+){{0,3}}?{surname}\b", text, re.IGNORECASE))
+
+
+def _whose_relative(before: str, kind: str, after: str, text: str) -> Optional[str]:
+    """"child" or "accused", or None when the sentence does not make it clear."""
+    if kind != "spouse" and _relative_of_a_child(before, kind, after):
+        return "child"
+    whose, of = _WHOSE_BEFORE_RE.search(before), _WHOSE_AFTER_RE.match(after)
+    who = whose.group("who") if whose else of.group("who") if of and of.group("link") == "of" else ""
+    if kind == "spouse":   # "the girl's mother and her husband" are both on the child's side
+        return None if (_name_of_a_child(who) if whose else _CHILD_RE.search(who) or _RELATIVE_RE.search(before)) else "accused"
+    if not who and re.search(r"\b(?:his|her|their)\s+(?:\w+\s+)?$", before) and not _CHILD_RE.search(before):   # "Smith was reported by his brother"
+        return "accused" if any(_is_accused(name.group(0), text) for name in _NAME_RE.finditer(before)) else None
+    if whose:
+        who = re.sub(r"^[a-z]+\s+(?=[A-Z])", "", who)   # "by Smith"
+    return "accused" if who and _is_accused(who, text) else None
+
+
 def _went_to_police(before: str, after: str) -> bool:
     """The relative is the one who acts: "her mother found the messages and called the police"."""
     for action in _ACTION_RE.finditer(after):
@@ -132,6 +170,8 @@ def _went_to_police(before: str, after: str) -> bool:
         told = _TOLD_BEFORE_RE.search(before)
         if words in ("", "who", ", who"):
             linked = bool(words or not told)
+        elif words == ",":
+            linked = bool(re.search(r"\b(?:along|together)\s+with\s+[^,]{1,40}$", before, re.IGNORECASE))
         elif not re.search(r"\b(?:and|she|he|they)$", words) and re.fullmatch(r"(?:,[^,;]{1,60},|\([^()]{1,40}\)|(?:of|to|in)\s[^;]{1,140}?)(?:\s+who)?", words):
             linked = not told and not re.search(r"\b(?:said|says|told|that|and|was|were)\b", re.sub(r"\band\s+\w+(?:-\w+)*$", "", words))
         elif re.search(r"(?:^|[\s,])and$", words):
@@ -139,7 +179,7 @@ def _went_to_police(before: str, after: str) -> bool:
         elif re.search(r"\b(?:she|he|they)$", words):
             # "told her mother, and she called" can be either of them; "discovered by her mother, and she called" cannot
             clear = not told or told.group("how").lower() == "by" or (words.endswith("they") and told.group("how").lower() != "with")
-            linked = clear and not _ANOTHER_SPEAKER_RE.search(words)
+            linked = clear and (bool(_TOLD_POLICE_OF_CALL_RE.fullmatch(words)) or not _ANOTHER_SPEAKER_RE.search(words))
         else:
             linked = False
         if not linked:
@@ -154,7 +194,7 @@ def _went_to_police(before: str, after: str) -> bool:
     return False
 
 
-def _named_as_source(before: str) -> bool:
+def _named_as_source(before: str, after: str) -> bool:
     """The report is named by who made it: "police received a complaint from the victim's mother"."""
     m = _SOURCE_RE.search(before)
     if not m:
@@ -165,7 +205,7 @@ def _named_as_source(before: str) -> bool:
     if m.group("reported"):
         return bool(_POLICE_RE.search(said)) or not _OTHERS_RE.search(said.split("by")[0])
     if m.group("noun").lower() == "information":
-        return bool(_POLICE_RE.search(lead)) and bool(re.search(r"\breceived\b", lead + m.group("between"), re.IGNORECASE))
+        return bool(_POLICE_RE.search(lead + after[:160])) and bool(re.search(r"\breceiv(?:ed|ing)\b", lead + m.group("between"), re.IGNORECASE))
     if not (_RECEIVED_RE.search(lead) or _POLICE_RE.search(lead)):
         return False
     return bool(_POLICE_RE.search(lead)) or not _OTHERS_RE.search(lead)
@@ -188,7 +228,7 @@ def reported_by_assertions(text: str) -> List[Dict]:
             if kind in ("relative", "guardian") and before.strip() and m.group(0)[0].isupper():
                 continue   # "Department of Children and Families", "Operation Hidden Guardian"
             acted = _went_to_police(before, after)
-            if not (acted or _named_as_source(before)) or _STAGED_RE.search(before):
+            if not (acted or _named_as_source(before, after)) or _STAGED_RE.search(before) or _NOT_THE_ACTOR_RE.search(before):
                 continue
             first, last, value = m.start(), m.end(), kind
             friend_before, friend_after = _FRIEND_BEFORE_RE.search(before), _FRIEND_AFTER_RE.match(after)
@@ -198,8 +238,11 @@ def reported_by_assertions(text: str) -> List[Dict]:
                 last += friend_after.end() if friend_after else 0
                 if kind not in ("mother", "father", "parent", "stepparent"):
                     continue
-            elif not _relative_of_a_child(before, kind, after):
-                continue
+            else:
+                side = _whose_relative(before, kind, after, text)
+                if side is None:
+                    continue
+                value = kind if side == "child" else "relative_of_accused"
             charged = _charged_kinds(text) if charged is None else charged
             if kind in charged:
                 continue
@@ -217,4 +260,4 @@ def reported_by_span_supports(span: str, value) -> bool:
         return False
     if value == "parent_of_friend":
         return "friend" in span.lower()
-    return bool(_RELATIVE_RE.fullmatch(span)) and _kind(found) == value
+    return bool(_RELATIVE_RE.fullmatch(span)) and value in (_kind(found), "relative_of_accused") and value != "spouse"

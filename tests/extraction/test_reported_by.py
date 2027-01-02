@@ -65,11 +65,43 @@ def test_a_relative_who_did_not_report_gives_nothing(text):
 @pytest.mark.parametrize("text", [
     "The child's mother called 911. The mother, Corin Ashcombe, 34, was arrested two days later.",
     "The girl's mother contacted police. Detectives arrested the girl's mother in May.",
-    "Ashcombe's sister contacted the police about the computer.",
-    "A relative of Corin Ashcombe filed a complaint with the sheriff's office.",
-    "The defendant's brother notified police.",
+    "The wife called the police. The wife was later charged with the same offense.",
 ])
-def test_the_accused_and_the_relatives_of_the_accused_give_nothing(text):
+def test_a_relative_who_was_charged_gives_nothing(text):
+    assert _reported_by(text) is None
+
+
+@pytest.mark.parametrize("text", [
+    "Corin Ashcombe, 34, was arrested in May. Ashcombe's sister contacted the police about the computer.",
+    "Corin Ashcombe Jr., 34, of Elmwood, was sentenced. A relative of Ashcombe filed a complaint with the sheriff's office.",
+    "Ashcombe was sentenced today. Officers went to the house following a report by Ashcombe's brother.",
+    "The defendant's brother notified police.",
+    "His wife alerted law enforcement and filed a report.",
+    "The images were found on the defendant's phone by his wife, who reported them to the Elmwood County Sheriff's Office.",
+    "Ashcombe's then-wife found two memory cards and reported it to law enforcement.",
+    "ASHCOMBE's wife told the officers she called 9-1-1 because of the files on the computer.",
+    "The charges stem from a 911 call by Ashcombe's wife in July.",
+    "Corin Ashcombe, 34, came to the attention of Elmwood police when his sister reported him.",
+])
+def test_a_relative_of_the_accused_has_a_value_of_its_own(text):
+    assert _reported_by(text) == ["relative_of_accused"]
+
+
+def test_relatives_of_the_child_and_of_the_accused_stay_apart():
+    text = "The victim's sister called police. Later the defendant's sister contacted the FBI."
+    assert _reported_by(text) == ["relative_of_accused", "sibling"]
+
+
+@pytest.mark.parametrize("text", [
+    "Elmwood's mother contacted the police about a neighbor.",
+    "The abuse was reported to police by a friend of Ashcombe's wife.",
+    "The abuse was reported to police by a friend of the girl's mother.",
+    "She was a family member of Ashcombe and reported the abuse to the police.",
+    "The girl's mother told her husband, who called the police.",
+    "Ashcombe's wife told investigators that she was at work.",
+    "Officers arrested Ashcombe and his wife after a call to police.",
+])
+def test_a_person_whose_side_is_not_clear_gives_nothing(text):
     assert _reported_by(text) is None
 
 
