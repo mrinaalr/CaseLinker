@@ -8,16 +8,15 @@ import tomllib
 
 
 def get_version() -> str:
-    """Return the installed package version, or read pyproject.toml in an uninstalled clone."""
+    """The version in pyproject.toml when running from a clone, otherwise the installed package's."""
+    pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    if pyproject.is_file():
+        project = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {})
+        if project.get("name") == "caselinker":
+            return project["version"]
     try:
         return importlib.metadata.version("caselinker")
     except importlib.metadata.PackageNotFoundError:
-        pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
-        if pyproject.is_file():
-            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-            project_version = data.get("project", {}).get("version")
-            if isinstance(project_version, str) and project_version:
-                return project_version
         return "(not installed)"
 
 
