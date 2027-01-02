@@ -401,7 +401,22 @@ def test_preview_loads_only_into_local_stores(url, local, tmp_path, capsys):
     assert refused is (not local)
 
 
-def test_oxigraph_rebuild_prefers_packaged_lock_import():
-    source = (Path(__file__).resolve().parents[2] / "ontology" / "pipeline" / "oxigraph_rebuild.py").read_text(encoding="utf-8")
-    assert "from caselinker.site.sparql_rebuild_lock import acquire_rebuild_lock, release_rebuild_lock" in source
-    assert "except ImportError:" in source
+def test_graph_load_finds_its_lock_without_the_run_folder(tmp_path):
+    """The way an installed package runs it: a fresh process with nothing from run/ on the path."""
+    import os
+    import subprocess
+
+    quads = tmp_path / "one.nq"
+    quads.write_text("<http://a> <http://b> <http://c> <http://g> .\n", encoding="utf-8")
+    code = f"""
+import sys
+from caselinker.graphs import oxigraph_rebuild
+try:
+    oxigraph_rebuild.bulk_load_nquads({str(quads)!r}, "http://127.0.0.1:9")
+except Exception as exc:
+    assert not isinstance(exc, ImportError), exc
+assert not any(p.rstrip("/").endswith("/run") for p in sys.path), sys.path
+"""
+    env = {**os.environ, "REDIS_URL": "", "SPARQL_REBUILD_LOCK": str(tmp_path / "rebuild.lock")}
+    done = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
