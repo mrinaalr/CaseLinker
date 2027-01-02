@@ -288,6 +288,9 @@ def pathway_bucket_for_label(
     if _PATHWAY_FEDERAL_AGENCY_RE.search(label):
         return "federal", "federal_agency_label"
 
+    if re.search(r"\bNCMEC\b|National Center for Missing", label, re.I):
+        return "exclude", "nonprofit"
+
     if re.search(r"\bICAC\b|Internet Crimes Against Children", label, re.I):
         return "state_local", "icac_task_force"
     if re.search(

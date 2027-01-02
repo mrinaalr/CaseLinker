@@ -6,7 +6,11 @@ from pathlib import Path
 
 from rdflib import Graph, RDF, URIRef
 
-from caselinker.processing.agency_context_gate import _PATHWAY_FEDERAL_AGENCY_RE
+from caselinker.processing.agency_context_gate import (
+    _PATHWAY_FEDERAL_AGENCY_RE,
+    build_pathway_agency_lists,
+    pathway_bucket_for_label,
+)
 from ontology.pipeline.features_to_cac import (
     CAC_HOTLINES,
     CAC_MULTI,
@@ -149,3 +153,19 @@ def test_icac_nodes_are_scoped_per_state_or_case() -> None:
     assert str(u1[0]).endswith("/agency/icac-sc")
     assert str(u2[0]).endswith("/agency/icac-az")
     assert "/case/unknown_case/agency/" in str(u3[0])
+
+
+def test_ncmec_excluded_from_federal_and_state_local_pathway_lists() -> None:
+    assert pathway_bucket_for_label("NCMEC", "SCAG ICAC", "") == ("exclude", "nonprofit")
+    assert pathway_bucket_for_label(
+        "National Center for Missing and Exploited Children", "SCAG ICAC", ""
+    ) == ("exclude", "nonprofit")
+
+    pathway = build_pathway_agency_lists(
+        "",
+        ["NCMEC", "National Center for Missing and Exploited Children", "FBI", "ICAC"],
+        "SCAG ICAC",
+        [],
+    )
+    assert pathway["federal"] == ["FBI"]
+    assert pathway["state_local"] == ["ICAC"]

@@ -342,7 +342,7 @@ Mapping the 3 fictional fixture cases of `tests/ontology_fixtures.py` (a full ca
 | `cac-detection:ContentHashingAction` | 1 |
 | `cac-grooming:OnlineGrooming` | 1 |
 | `cac-hotlines:ESPReport` | 1 |
-| `cac-hotlines:HotlineOrganization` | 1 |
+| `cac-hotlines:HotlineOrganization` | 2 |
 | `cac-hotlines:ReporterRole` | 1 |
 | `cac-legal-outcomes:CSAM_Possession` | 1 |
 | `cac-legal-outcomes:CriminalCharge` | 4 |
@@ -355,7 +355,7 @@ Mapping the 3 fictional fixture cases of `tests/ontology_fixtures.py` (a full ca
 | `cac-legal-outcomes:SentencingPhase` | 1 |
 | `cac-legal-outcomes:SextortionCharge` | 1 |
 | `cac-legal-outcomes:StateCharge` | 1 |
-| `cac-multi-jurisdiction:FederalAgency` | 3 |
+| `cac-multi-jurisdiction:FederalAgency` | 1 |
 | `cac-multi-jurisdiction:LocalAgency` | 1 |
 | `cac-multi-jurisdiction:MultiJurisdictionalInvestigation` | 1 |
 | `cac-platforms:DarkWebService` | 1 |
@@ -413,7 +413,7 @@ Mapping the 3 fictional fixture cases of `tests/ontology_fixtures.py` (a full ca
 | `dcterms:source` | 2 |
 | `dcterms:spatial` | 1 |
 | `dcterms:subject` | 7 |
-| `rdf:type` | 93 |
+| `rdf:type` | 92 |
 | `rdfs:label` | 58 |
 | `skos:altLabel` | 5 |
 | `uco-core:description` | 1 |
