@@ -142,6 +142,18 @@ def test_sparql_tool_reads_a_local_file(installed):
     assert not answer.get("error") and "http://e.org/a" in json.dumps(answer)
 
 
+def test_extraction_keeps_its_caches_outside_the_package(installed):
+    code = """
+import json
+from caselinker.processing.ml.llm_extraction import llm_config
+from caselinker.processing.ml.stanza_cache import StanzaCache, cache_path
+StanzaCache(cache_path(), "made-up model").close()
+print(json.dumps([cache_path(), llm_config()["cache_path"]]))
+"""
+    folder = installed / "home" / ".caselinker"
+    assert _run(installed, code, None) == [str(folder / "stanza_cache.db"), str(folder / "llm_cache.db")]
+
+
 def test_the_package_holds_no_cases_graphs_or_pdfs():
     names = [n for n in _package_files() if not n.startswith("caselinker/graphs/vendor/")]
     assert [n for n in names if n.endswith((".pdf", ".db", ".jsonld", ".joblib"))] == []

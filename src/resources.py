@@ -25,3 +25,13 @@ def packaged_dir(package: str, fallback: Path) -> Path:
 def user_dir() -> Path:
     """Where an installed CaseLinker writes: beside the database of ``caselinker serve``, never in site-packages."""
     return Path.home() / ".caselinker"
+
+
+def cache_dir() -> Path:
+    """Where extraction keeps results between runs: the main folder of a clone, else ``user_dir``."""
+    package = Path(__file__).resolve().parent
+    if package.name == "src":
+        return package.parent
+    folder = user_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
