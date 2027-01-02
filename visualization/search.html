@@ -715,6 +715,108 @@
         });
     }
 
+    // search-url-state:start
+    // Pure filter <-> URL conversion, extracted and round-trip tested in
+    // tests/ui/test_search_url_filters.js. Only these three parameters ever
+    // reach the address bar, so the cohort access key cannot leak into a link.
+    var SEARCH_DEFAULT_DEPTH = '3';
+    var SEARCH_DEPTHS = ['', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+
+    function searchStateToParams(state, facetCount) {
+        var params = new URLSearchParams();
+        if (state.depth === '') params.set('max_depth', 'full');
+        else if (state.depth !== SEARCH_DEFAULT_DEPTH) params.set('max_depth', state.depth);
+        if (state.constraints && Object.keys(state.constraints).length) {
+            params.set('facet_constraints', JSON.stringify(state.constraints));
+        }
+        var include = state.includeFacets || [];
+        if (include.length > 0) {
+            params.set('include_facets', include.join(','));
+        }
+        return params.toString();
+    }
+
+    function parseSearchState(search, validValues, facetFields) {
+        var params = new URLSearchParams(search || '');
+        var state = { depth: SEARCH_DEFAULT_DEPTH, constraints: {}, includeFacets: [], ignored: [] };
+        var depth = params.get('max_depth');
+        if (depth === 'full') state.depth = '';
+        else if (depth !== null && SEARCH_DEPTHS.indexOf(depth) !== -1 && depth !== '') state.depth = depth;
+        else if (depth !== null) state.ignored.push('max_depth=' + depth);
+
+        var rawConstraints = params.get('facet_constraints');
+        if (rawConstraints) {
+            var parsed = null;
+            try { parsed = JSON.parse(rawConstraints); } catch (e) { parsed = null; }
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                state.ignored.push('facet_constraints');
+            } else {
+                Object.keys(parsed).forEach(function (field) {
+                    var values = parsed[field];
+                    if (facetFields.indexOf(field) === -1 || !Array.isArray(values)) {
+                        state.ignored.push(field);
+                        return;
+                    }
+                    var allowed = (validValues && validValues[field]) || [];
+                    values.forEach(function (value) {
+                        var match = null;
+                        for (var i = 0; i < allowed.length; i++) {
+                            if (String(allowed[i]).toLowerCase() === String(value).toLowerCase()) {
+                                match = allowed[i];
+                                break;
+                            }
+                        }
+                        if (match === null) {
+                            state.ignored.push(field + '=' + value);
+                        } else {
+                            if (!state.constraints[field]) state.constraints[field] = [];
+                            if (state.constraints[field].indexOf(match) === -1) {
+                                state.constraints[field].push(match);
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        var rawInclude = params.get('include_facets');
+        if (rawInclude) {
+            rawInclude.split(',').forEach(function (field) {
+                field = field.trim();
+                if (!field) return;
+                if (facetFields.indexOf(field) === -1) state.ignored.push('include_facets=' + field);
+                else if (state.includeFacets.indexOf(field) === -1) state.includeFacets.push(field);
+            });
+        }
+        return state;
+    }
+    // search-url-state:end
+
+    function syncSearchUrl() {
+        var query = searchStateToParams({
+            depth: depthSel.value,
+            constraints: getMergedFacetConstraints(),
+            includeFacets: getCheckedSplitFields()
+        }, FACET_SCHEMA.length);
+        history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''));
+    }
+
+    function applySearchStateFromUrl() {
+        var fields = FACET_SCHEMA.map(function (step) { return step.field; });
+        var state = parseSearchState(window.location.search, sentenceFacetLists, fields);
+        depthSel.value = state.depth;
+        pruneRowsEl.querySelectorAll('.facet-prune-row').forEach(function (row) {
+            var chk = row.querySelector('.facet-prune-split');
+            if (chk) chk.checked = state.includeFacets.indexOf(row.dataset.field) !== -1;
+            row._picked = (state.constraints[row.dataset.field] || []).slice();
+            syncPruneRow(row);
+        });
+        if (state.ignored.length) {
+            pruneStatusEl.textContent += ' Ignored unknown filter values from the link: ' +
+                state.ignored.join(', ') + '.';
+        }
+    }
+
     function buildFacetTreeQuery() {
         var params = new URLSearchParams();
         var v = depthSel.value;
@@ -1063,6 +1165,7 @@
         if (zoomTools) zoomTools.classList.remove('visible');
         host.innerHTML = '<div class="tree-loading">Building the partition…</div>';
         meta.textContent = '';
+        syncSearchUrl();
         var q = buildFacetTreeQuery();
         try {
             var r = await fetch('/api/facet-tree' + q);
@@ -1118,7 +1221,10 @@
     });
 
     wireSentenceAutocomplete();
-    loadFacetDistinctOptions().then(function () { loadTree(); });
+    loadFacetDistinctOptions().then(function () {
+        applySearchStateFromUrl();
+        loadTree();
+    });
 })();
     </script>
 </body>
