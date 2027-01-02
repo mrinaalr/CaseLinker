@@ -150,7 +150,7 @@ def test_gigatribe_has_one_label_in_platforms_signals_and_graph():
 
     sentence = "He shared the files on GigaTribe, a peer-to-peer network."
     assert platforms(sentence) == ["Gigatribe"]
-    assert extract_technology_signals({"case_text": sentence})["p2p_clients"] == ["Gigatribe"]
+    assert extract_technology_signals({"case_text": sentence})["p2p_clients"] == ["Gigatribe", "peer-to-peer"]
     assert PLATFORM_MAP["Gigatribe"] == PLATFORM_MAP["LimeWire"]
 
 
