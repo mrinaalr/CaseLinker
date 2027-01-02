@@ -2778,6 +2778,7 @@ _SENTENCE_EXPOSURE_RE = re.compile(
 )
 
 _SENTENCE_IMPOSED_ANCHOR_RE = re.compile(
+    r'\b(?:sentenced\s+(?:[\w,]+\s+){0,4}?to|received|imposed|handed\s+down)\s+(?:an?\s+|the\s+)?(?:statutory\s+)?maximum\b|'
     r'\bsentenced\s+to\b|'
     r'\bwas\s+sentenced\b|'
     r'\bordered\s+(?:today\s+)?to\s+serve\b|'

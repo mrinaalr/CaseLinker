@@ -35,10 +35,14 @@ def test_statutory_maximum_wording_is_exposure_in_span_gate() -> None:
 
 
 def test_imposed_statutory_maximum_remains_imposed() -> None:
-    text = "Doe was sentenced to 20 years today, the statutory maximum for the offense."
-    outcome = extract_prosecution_outcome({"case_text": text})
-    assert outcome is not None and "20 years" in (outcome.get("sentences") or []), outcome
+    for text, duration in (
+        ("Doe was sentenced to 20 years today, the statutory maximum for the offense.", "20 years"),
+        ("Doe was sentenced to the maximum penalty of 10 years in prison.", "10 years"),
+        ("Doe was sentenced to maximum prison time of 7 years.", "7 years"),
+    ):
+        outcome = extract_prosecution_outcome({"case_text": text})
+        assert outcome is not None and duration in (outcome.get("sentences") or []), (text, outcome)
 
-    start = text.index("20 years")
-    end = start + len("20 years")
-    assert sentence_kind(text, start, end) == "imposed"
+        start = text.index(duration)
+        end = start + len(duration)
+        assert sentence_kind(text, start, end) == "imposed", text
