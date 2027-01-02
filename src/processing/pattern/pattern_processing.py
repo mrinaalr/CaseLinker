@@ -2113,10 +2113,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Google Hangouts", r"\bGoogle\s+Hangouts?\b"),
     # Generics (after named brands)
     ("online", r"\bonline\b"),
-    (
-        "internet",
-        r"\b(?:over|via|through|on)\s+(?:the\s+)?internet\b",
-    ),
+    # "internet" is how an offense was done, not a platform: see extract_technology_signals (#383).
     # Avoid tagging "Internet Relay Chat" / "...Relay Chat" as generic chat (IRC row handles IRC).
     ("chat", r"(?<![Rr]elay\s)\bchat(ting|ted|s)?\b"),
     ("social media", r"\bsocial\s+media\b"),
@@ -2176,6 +2173,16 @@ _AGENCY_SOCIAL_FOOTER_RES: List[re.Pattern] = [
         rf"(?:[ \t]*,[ \t]*(?:and\s+)?on\s+{_FOOTER_BRANDS}\s+at\s+[A-Za-z0-9_@.]+)*"
     ),
 ]
+
+# Standard Project Safe Childhood boilerplate (#383): "...individuals who exploit children via the
+# Internet". That sentence describes the program, not this offense. It is masked only for
+# technology signals (offense_technology), not for platform matching. Both the program name and
+# the boilerplate phrase must sit in the same sentence, so a case sentence is not masked.
+_SAFE_CHILDHOOD_INTERNET_RE = re.compile(
+    rf"\bProject\s+Safe\s+Childhood\b{_SENT}{{0,400}}?\bwho\s+exploit\s+children\s+"
+    rf"(?:over|via|through|on)\s+(?:the\s+)?Internet\b{_SENT}{{0,200}}",
+    re.IGNORECASE,
+)
 
 
 # "Mega" is also a dog's name, a surname and an adjective ("mega church") (#58). The bare
@@ -2252,10 +2259,11 @@ def extract_platforms(case: Dict[str, Any]) -> List[str]:
     Named brands and early-era chat surfaces map to stable labels for ``platforms_used``.
     The return value is a sorted set: it is not narrative order and it is not a pathway.
     Stated moves live in ``platform_transitions``; first-mention order lives in
-    ``platform_events``. Generic ``online`` / ``internet`` / ``chat`` / ``social media``
-    stay in this list. They are tags, not named apps: rankings, event channels, and app
+    ``platform_events``. Generic ``online`` / ``chat`` / ``social media`` stay in this list.
+    They are tags, not named apps: rankings, event channels, and app
     queries leave them out. They are last so a specific hit wins visually in the same
-    list. Agency "follow us" footers are masked first (#21).
+    list. Agency "follow us" footers are masked first (#21). ``internet`` is an offense
+    technology and lives in ``offense_technology`` (#383).
     """
     case_text = case.get("case_text", "")
     if not case_text:
@@ -2320,14 +2328,18 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
     - ``anonymization_network``: Tor, I2P, dark web phrasing, cryptocurrency as financial layer
     - ``p2p_clients``: historical P2P / file-trading clients (distinct from cloud file *hosting*
       labels in ``platforms_used`` where applicable)
+    - ``offense_technology``: how the offense was carried out, not where (e.g. "over the
+      internet"). Kept out of ``platforms_used`` (#383).
     """
     case_text = case.get("case_text", "")
     if not case_text:
         return {}
+    case_text = _SAFE_CHILDHOOD_INTERNET_RE.sub(" ", case_text)
 
     inv: List[str] = []
     anon: List[str] = []
     p2p: List[str] = []
+    offense: List[str] = []
 
     _inv_specs = [
         ("PhotoDNA", r"PhotoDNA"),
@@ -2361,9 +2373,14 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
                 bucket.append(label)
                 sset.add(label)
 
+    _offense_specs = [
+        ("internet", r"\b(?:over|via|through|on)\s+(?:the\s+)?internet\b"),
+    ]
+
     _collect(_inv_specs, inv)
     _collect(_anon_specs, anon)
     _collect(_p2p_specs, p2p)
+    _collect(_offense_specs, offense)
 
     out: Dict[str, List[str]] = {}
     if inv:
@@ -2372,6 +2389,8 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
         out["anonymization_network"] = sorted(anon)
     if p2p:
         out["p2p_clients"] = sorted(p2p)
+    if offense:
+        out["offense_technology"] = sorted(offense)
     return out
 
 
