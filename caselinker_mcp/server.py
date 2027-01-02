@@ -18,6 +18,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from caselinker.sources import all_sources
 from caselinker_mcp.client import BULK_TIMEOUT, DEFAULT_TIMEOUT, api_get, api_post, require_caselinker_key
+from caselinker_mcp.paths import IN_CLONE, code_path, work_dir
 from caselinker_mcp.tag_categories import (
     UnknownTagError,
     ingest_unique_tags,
@@ -55,11 +56,10 @@ _GRAPH_TTL = 7200
 _GRAPH_KEY_PREFIX = "caselinker:mcp:graph:"
 _graph_store: dict[str, dict[str, Any]] = {}
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent
-_ONTOLOGY_DIR = _REPO_ROOT / "ontology"
-_RUN_DIR = _REPO_ROOT / "run"
-if str(_ONTOLOGY_DIR / "pipeline") not in sys.path:
-    sys.path.insert(0, str(_ONTOLOGY_DIR / "pipeline"))
+_RUN_DIR = code_path("run")
+_PIPELINE_DIR = code_path("ontology/pipeline")
+if str(_PIPELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(_PIPELINE_DIR))
 if str(_RUN_DIR) not in sys.path:
     sys.path.insert(0, str(_RUN_DIR))
 
@@ -584,7 +584,8 @@ async def get_sentencing_stats(case_ids: list[str], by_jurisdiction: bool = True
     has no sentencing context, or is a plea term, recommendation, what the law provides, an
     earlier sentence, restitution or a payment), multi_defendant_suspected,
     split_or_suspended_term, multiple_terms_ambiguous (several imposed terms that differ
-    twofold or more), indeterminate_term, statutory_max (exposure or statutory fine
+    twofold or more), indeterminate_term (no one fixed length, as in "10 to 20 years" or
+    "25 years to life"; left out of the averages), statutory_max (exposure or statutory fine
     only), pending (pre-sentence booking_status, heuristic) or no_sentence. Returns n_used, n_dropped, the
     count per drop reason, custodial_months {n, median, mean, min, max}, per-case results
     and interpretation_kind "imposed_sentence_summary". With by_jurisdiction (default) each
@@ -1286,7 +1287,8 @@ async def export_case_graph_ttl(
             if pool_norm not in allowed:
                 return {"error": f"pool must be one of: {', '.join(sorted(allowed))}"}
 
-            out_dir = _ONTOLOGY_DIR / "graph_output" / pool_norm
+            base = work_dir()
+            out_dir = (base / "ontology" if IN_CLONE else base) / "graph_output" / pool_norm
             out_dir.mkdir(parents=True, exist_ok=True)
             jsonld_path = out_dir / f"{cid}.jsonld"
             ttl_path = out_dir / f"{cid}.ttl"
@@ -1298,8 +1300,8 @@ async def export_case_graph_ttl(
             result["saved"] = {
                 "case_id": cid,
                 "pool": pool_norm,
-                "jsonld_path": str(jsonld_path.relative_to(_REPO_ROOT)),
-                "ttl_path": str(ttl_path.relative_to(_REPO_ROOT)),
+                "jsonld_path": str(jsonld_path.relative_to(base)),
+                "ttl_path": str(ttl_path.relative_to(base)),
             }
 
         return result
@@ -2395,9 +2397,11 @@ if _LOCAL_DISK_TOOLS:
         rule: a compiled-rule candidate {id, field (age | sentence | investigation_type), role, regex,
         group?, document_kinds?, positives, negatives}; validated against its quotes, run over every
         stored case in a child process, each match span-gated, and the stored resolutions recomputed
-        with it. extension: extensions/<name> rehearsed on the frozen sample. The proposal never runs
-        in this process. Pass means the checks hold, not that the change is right: read the listed
-        cases. Admission is a commit the maintainer reviews; nothing here writes.
+        with it. extension: extensions/<name> rehearsed on the frozen sample. A zero from the sample
+        comes with a note, because rare matches can lie in the cases it skipped; sample=0 reads every
+        case. The proposal never runs in this process. Pass means the checks hold, not that the
+        change is right: read the listed cases. Admission is a commit the maintainer reviews;
+        nothing here writes.
         """
         try:
             from caselinker_mcp.repair_expand import run_gate as _gate

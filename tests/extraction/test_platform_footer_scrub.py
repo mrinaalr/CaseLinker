@@ -110,11 +110,75 @@ class TestAgencyFooterScrub(unittest.TestCase):
         self.assertIn("Snapchat", got)
         self.assertIn("Instagram", got)
 
+    def test_safe_childhood_paragraph_does_not_add_internet(self):
+        # #383: the standard Project Safe Childhood paragraph is not a platform or a technology
+        # of this offense. Made-up case text; the paragraph wording is the program's boilerplate.
+        paragraph = (
+            "This case was brought as part of Project Safe Childhood, a nationwide initiative "
+            "launched in May 2006 by the Department of Justice to combat the growing epidemic of "
+            "child sexual exploitation and abuse. Led by U.S. Attorneys’ Offices and CEOS, Project "
+            "Safe Childhood marshals federal, state and local resources to better locate, apprehend "
+            "and prosecute individuals who exploit children via the Internet, as well as to identify "
+            "and rescue victims."
+        )
+        self.assertNotIn("internet", _platforms(paragraph))
+        self.assertNotIn("internet", pp.extract_technology_signals({"case_text": paragraph}).get("offense_technology", []))
+        got = _platforms("Doe traded the files over the internet. " + paragraph)
+        self.assertNotIn("internet", got, got)
+        tech = pp.extract_technology_signals({"case_text": "Doe traded the files over the internet."})
+        self.assertEqual(tech.get("offense_technology"), ["internet"], tech)
+        self.assertNotIn("internet", _platforms("Doe traded the files over the internet."))
+        # A case sentence that names the program is not boilerplate and keeps its technology.
+        case_sentence = "Doe, arrested in a Project Safe Childhood sting, traded files over the internet."
+        tech = pp.extract_technology_signals({"case_text": case_sentence})
+        self.assertEqual(tech.get("offense_technology"), ["internet"], tech)
+
     def test_extract_features_uses_scrubbed_platforms(self):
         feats = pp.extract_features(
             {"case_id": "t", "source": "NJ AG", "case_text": P2P_BODY + NJ_AG_FOOTER}
         )
         self.assertNotIn("Facebook", feats["platforms_used"])
+
+    def test_additional_agency_footer_wordings_dropped(self):
+        # Synthetic agency offices and handles covering the four wordings in #352.
+        footers = [
+            "Additional information is available online at Twitter: @SampleDistrictOffice.",
+            "Photos are available online at Facebook: @ExampleTaskForce and Instagram: @ExampleTaskForce.",
+            "Video of the briefing is available on the Attorney General's Twitter page.",
+            "Photos are available on the attorney general's Twitter page.",
+            "Photos are available on the attorney general\u2019s Twitter page.",
+            "The release is also available on the U.S. Attorney's Office's Facebook page.",
+            "Media assets:\n1. Download video\n2. Watch on YouTube",
+            "Follow the Director of the Example Field Office on Twitter at ExampleFO.",
+            "Follow the Director of the Harbor Field Office on Twitter at HarborFO, on Instagram at harborfo.",
+        ]
+        for footer in footers:
+            got = _platforms(P2P_BODY + footer)
+            for brand in ("Twitter / X", "Facebook", "Instagram", "YouTube", "TikTok"):
+                self.assertNotIn(brand, got, (footer, got))
+
+    def test_accused_platform_kept_alongside_new_footers(self):
+        text = (
+            P2P_BODY
+            + "The accused contacted the minor on Twitter and told the child to follow him on Instagram. "
+            + "More information is available online at Twitter: @SampleDistrictOffice. "
+            + "Video is available on the Attorney General's Twitter page. "
+            + "1. Download video 2. Watch on YouTube. "
+            + "Follow the Director of the Example Field Office on Twitter at ExampleFO."
+        )
+        got = _platforms(text)
+        self.assertIn("Twitter / X", got)
+        self.assertIn("Instagram", got)
+        self.assertNotIn("YouTube", got)
+
+    def test_defendant_page_and_follow_him_not_scrubbed(self):
+        text = (
+            "The images were available on the defendant's Twitter page. "
+            "He told the child to follow him on Instagram."
+        )
+        got = _platforms(text)
+        self.assertIn("Twitter / X", got)
+        self.assertIn("Instagram", got)
 
 
 if __name__ == "__main__":

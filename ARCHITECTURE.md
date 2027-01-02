@@ -183,7 +183,7 @@ Hand-off: [`collector/README.md`](collector/README.md) (onboarding) · [`collect
 
 **Batching** ([`src/processing/batching.py`](src/processing/batching.py)) splits one merged PDF into cases. `case_batching` dispatches on source: AZICAC annual reports split on `In [Month]`; NCMEC media layouts by year; GBI, Idaho, Texas AG and SV ICAC have their own splitters; every collector-built PDF splits on its `Source: https://` line, with wrapped URLs stitched back by [`source_url_continuations.py`](src/processing/source_url_continuations.py).
 
-**Identity.** The readable id stays `{org}_{year}_{NNN}`. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Two gates keep an article from being stored twice:
+**Identity.** The readable id stays `{org}_{year}_{NNN}`. A release that states no date has `0000` as its year and no date in any field. [`case_fingerprint.py`](src/processing/case_fingerprint.py) hashes the normalized article text (normalization `fp-1`, stored with every fingerprint) and that hash decides the ordinal, so a re-ingest of the same article keeps its id and a different normalization version refuses to mint. Two gates keep an article from being stored twice:
 
 | Gate | Where | Rule |
 |---|---|---|
@@ -360,7 +360,7 @@ erDiagram
 | `document_case_links` | same | Court case, press case, and how the pair was found: `docket`, `defendant`, `codefendant` or `file_name` |
 | `cluster_groups_slim`, `automated_analysis_slim`, `technology_revolver_slim` | precompute | Durable caches per scope, keyed by what is stored, so a corpus change invalidates them |
 
-The case record as code sees it (`get_all_cases` merges `extracted_features` onto the row):
+The case record as code sees it (`get_all_cases` merges `extracted_features` onto the row). What each field means, its values and what an empty one stands for: [`data/FIELDS.md`](data/FIELDS.md).
 
 ```yaml
 id: nj_ag_2017_001                      # {org}_{year}_{NNN}, ordinal locked to a text fingerprint

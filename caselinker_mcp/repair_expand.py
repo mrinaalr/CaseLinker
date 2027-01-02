@@ -33,8 +33,10 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from caselinker_mcp.paths import IN_CLONE, code_path, local_db, work_dir
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-EXTENSIONS_DIR = _REPO_ROOT / "extensions"
+EXTENSIONS_DIR = work_dir() / "extensions"
 
 GATE_VERSION = "gate_v1"
 BASE_REF = "origin/main"
@@ -142,11 +144,11 @@ def _pipeline():
     global _pipeline_module
     if _pipeline_module is None:
         for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
-            path = str(_REPO_ROOT / sub)
+            path = str(code_path(sub))
             if path not in sys.path:
                 sys.path.insert(0, path)
         spec = importlib.util.spec_from_file_location(
-            "caselinker_processing", _REPO_ROOT / "src" / "processing" / "processing.py"
+            "caselinker_processing", code_path("src/processing/processing.py")
         )
         module = importlib.util.module_from_spec(spec)
         assert spec.loader
@@ -156,8 +158,7 @@ def _pipeline():
 
 
 def _db_path() -> Path:
-    env = os.environ.get("CASELINKER_DB", "").strip()
-    return Path(env) if env else _REPO_ROOT / "caselinker.db"
+    return local_db()
 
 
 def _connect() -> sqlite3.Connection:
@@ -443,7 +444,7 @@ _LAYERS = (
 
 
 def _ontology_pins() -> Dict[str, str]:
-    path = _REPO_ROOT / "ontology" / "CAC_ONTOLOGY_VERSION"
+    path = code_path("ontology/CAC_ONTOLOGY_VERSION")
     if not path.exists():
         return {}
     return dict(re.findall(r"^(\w[\w-]*):\n(?:[ \t].*\n)*?[ \t]+describe:[ \t]*(\S+)", path.read_text(encoding="utf-8"), re.M))
@@ -496,7 +497,7 @@ def describe_pipeline() -> Dict[str, Any]:
     legacy = _legacy_fields()
     corpus = _corpus_summary()
     return {
-        "layers": [{"layer": layer, "path": path, "exists": (_REPO_ROOT / path).exists(), "decision": decision,
+        "layers": [{"layer": layer, "path": path, "exists": code_path(path).exists(), "decision": decision,
                     "extend": extend} for layer, path, decision, extend in _LAYERS],
         "document_kinds": list(dets.DOCUMENT_KINDS),
         "detectors": sorted(registered.values(), key=lambda d: (d["order"], d["name"])),
@@ -682,7 +683,7 @@ def _shaped_spans(amod: Any, text: str, field: str) -> List[Tuple[int, int]]:
     if field == "age":
         return [(s, e) for s, e, _age, _shape in amod.patterns.age_mentions(text)]
     if field == "sentence":
-        return [m.span() for m in amod.sg.DURATION_RE.finditer(text)]
+        return amod.sg.term_spans(text)
     if field == "investigation_type":
         return [m.span() for m in amod.patterns._TIP_TOKEN_RE.finditer(text)]
     return []
@@ -824,7 +825,7 @@ def _split_source(path: Path) -> Tuple[str, List[Dict[str, Any]]]:
     """Text -> source -> cases, the way ingest does it, with nothing stored."""
     pipeline = _pipeline()
     spec = importlib.util.spec_from_file_location(
-        "caselinker_ingestion", _REPO_ROOT / "src" / "ingestion" / "ingestion.py"
+        "caselinker_ingestion", code_path("src/ingestion/ingestion.py")
     )
     ingestion = sys.modules.get("caselinker_ingestion")
     if ingestion is None:
@@ -1179,6 +1180,14 @@ def _frozen_sample(docs: List[Dict], n: int, named: Optional[Sequence[str]]) -> 
     return picked + extra, rule + (f" plus {len(extra)} named" if extra else "")
 
 
+def _sample_note(found: int, read: int, stored: int, more: str) -> Dict[str, str]:
+    """A zero from a sample is not a zero for the corpus (#118)."""
+    if found or not read or read >= stored:
+        return {}
+    return {"note": f"This check read {read} of {stored} stored cases and found nothing. Matches in fewer than about "
+                    f"1 of {stored // read} cases can be missed entirely. {more}"}
+
+
 def _impact_on_stored(amod: Any, cursor: Any, added: Dict[str, List[Dict]]) -> Dict[str, Any]:
     """Stored assertions with and without the proposal's, resolved the way reresolve_assertions.py does."""
     import caselinker.storage.assertion_store as assertion_store
@@ -1347,6 +1356,8 @@ def run_gate(rule: Optional[Dict[str, Any]] = None, extension: str = "", case_id
     ``full`` runs the replay with Stanza NER and spaCy as ingest does, so changes that act
     through NER output (agencies, locations) are measured; it is slow, so keep the sample small.
     """
+    if not IN_CLONE:
+        return {"error": "run_gate compares your code with origin/main through git, so it needs a clone of the repository.", "write": False}
     if rule and extension:
         return {"error": "pass a rule or an extension, not both", "write": False}
     amod = _pipeline().assertions_module
@@ -1392,6 +1403,8 @@ def run_gate(rule: Optional[Dict[str, Any]] = None, extension: str = "", case_id
                 )["status"] for d in picked)
                 new_fields[field] = {"status": dict(tally), "stored": False}
             out["impact"] = {"scope": how, "raised": rehearsal.get("raised", 0), "kept": len(rehearsal["kept"]),
+                             **({} if rehearsal["errors"] else _sample_note(
+                                 len(rehearsal["kept"]), len(picked), len(docs), "Pass sample=0 to read every case.")),
                              "dropped": rehearsal["dropped"], "errors": rehearsal["errors"][:10],
                              "new_fields": new_fields, **_impact_on_stored(amod, cur, core)}
             if rehearsal["errors"]:
@@ -1400,8 +1413,12 @@ def run_gate(rule: Optional[Dict[str, Any]] = None, extension: str = "", case_id
             changed = integrity.get("extraction_code_changed")
             if changed or checks:
                 picked, how = _frozen_sample(docs, sample, case_ids)
-                out["checks"]["replay"] = {"scope": how, **_replay_code(picked, integrity["base_commit"], full=full)} \
-                    if integrity.get("ran") else {"ran": False, "reason": integrity.get("reason")}
+                replay = _replay_code(picked, integrity["base_commit"], full=full) if integrity.get("ran") else None
+                out["checks"]["replay"] = {"ran": False, "reason": integrity.get("reason")} if replay is None else {
+                    "scope": how, **replay,
+                    **(_sample_note(replay["cases_changed"], len(picked), len(docs),
+                                    "Name cases in case_ids, or pass sample=0 to read every case, which is slow here.")
+                       if replay.get("ran") else {})}
             else:
                 out["checks"]["replay"] = {"ran": False, "reason": "no extraction code differs from the base"}
 

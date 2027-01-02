@@ -39,6 +39,18 @@ def test_stats_count_a_prosecution_once_and_court_filings_as_one_source(client, 
     assert stats["corpus"] == {"press": 2, "pacer": 1, "linked": 1}
 
 
+def test_stats_count_agencies_by_register_number_and_task_forces_apart(client, monkeypatch):
+    main = sys.modules["caselinker_court_views_app"]
+    name, task_force = "Madison County Sheriff's Office", "North Texas Fugitive Task Force"
+    cases = [{"id": f"made_up_{state}", "source": "TX_AG", "agencies_involved": [name, task_force],
+              "agency_grounds": [{"mention": name, "status": "grounded", "ori": f"{state}0600000", "state_hint": state}]}
+             for state in ("IL", "NY")]
+    monkeypatch.setattr(main, "join", lambda press, court: cases)
+    stats = get(client, "/api/stats", "press").json()
+    assert (stats["unique_organizations"], stats["unique_task_forces"]) == (2, 1)
+    assert stats["unique_organizations_by"] == {"register_number": 2, "federal": 0, "name_and_state": 0, "name_only": 0}
+
+
 def test_a_court_case_without_a_release_is_a_case_and_not_a_release(client, monkeypatch):
     main = sys.modules["caselinker_court_views_app"]
     alone = [{**case, "linked_cases": []} for case in main._court_cases()]

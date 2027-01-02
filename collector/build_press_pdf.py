@@ -3098,7 +3098,8 @@ def main():
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     successes: list[Path] = []
-    failures: list[str] = []
+    failures: list[tuple[str, str]] = []
+    blocked_hosts: set[str] = set()
     capture_rows: dict[str, dict] = {}
     merged_out = args.out_dir / args.out_name
     if _PROVENANCE_AVAILABLE:
@@ -3117,8 +3118,9 @@ def main():
         print(f"  [{i}/{len(work_items)}] {slug}")
 
         if url in unresolved_urls:
-            print("    [FAILED] doj: unresolved (no DOJ API match)")
-            failures.append(url)
+            reason = "doj: unresolved (no DOJ API match)"
+            print(f"    [FAILED] {reason}")
+            failures.append((url, reason))
             continue
 
         out_pdf = _per_url_cache_pdf(tmp_dir, i, url)
@@ -3130,8 +3132,9 @@ def main():
         if resolved is not None:
             title, byline, body, pub_date = resolved
             if len(body.strip()) < MIN_BODY_CHARS:
-                print("    [FAILED] doj: resolved body too thin")
-                failures.append(url)
+                reason = "doj: resolved body too thin"
+                print(f"    [FAILED] {reason}")
+                failures.append((url, reason))
                 continue
             ok = write_pdf(out_pdf, title, byline, body, url, pub_date)
             if ok:
@@ -3139,16 +3142,27 @@ def main():
                 print(f"    [ok resolved] {kb} KB - {title[:65]}")
                 successes.append(out_pdf)
             else:
-                failures.append(url)
+                failures.append((url, "pdf write failed"))
             continue  # no network call made -> no rate-limit delay needed
+
+        host = urlparse(url).netloc.lower().removeprefix("www.")
+        if host and host in blocked_hosts:
+            reason = f"host refused earlier in this run ({host})"
+            print(f"    [skip] {reason}", file=sys.stderr)
+            failures.append((url, reason))
+            continue
 
         try:
             got = resolve_url_content(url, args, verify_tls)
         except (BlockedHost, RobotsDenied) as exc:
-            print(f"    [stop] {exc}", file=sys.stderr)
-            sys.exit(2)
+            reason = str(exc) or type(exc).__name__
+            if host:
+                blocked_hosts.add(host)
+            print(f"    [stop host] {reason}", file=sys.stderr)
+            failures.append((url, reason))
+            continue
         if got is None:
-            failures.append(url)
+            failures.append((url, "fetch returned no content"))
             time.sleep(args.delay)
             continue
 
@@ -3162,7 +3176,7 @@ def main():
             if row:
                 capture_rows[url] = row
         else:
-            failures.append(url)
+            failures.append((url, "pdf write failed"))
 
         time.sleep(args.delay)
 
@@ -3184,8 +3198,9 @@ def main():
 
     if failures:
         print(f"\nFailed URLs ({len(failures)}):")
-        for u in failures:
-            print(f"  {u}")
+        for u, reason in failures:
+            print(f"  {u} - {reason}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

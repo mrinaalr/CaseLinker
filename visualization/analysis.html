@@ -240,11 +240,47 @@
   function findYears(lower) {
     var m;
     if ((m = /between\s+((?:19|20)\d\d)\s+and\s+((?:19|20)\d\d)/.exec(lower))) return { filter: 'YEAR(?caseDate) >= ' + m[1] + ' && YEAR(?caseDate) <= ' + m[2], label: m[1] + '\u2013' + m[2] };
+    if ((m = /(?:in\s+)?((?:19|20)\d\d)\s+(or|and)\s+((?:19|20)\d\d)\b/.exec(lower))) return { filter: 'YEAR(?caseDate) IN (' + m[1] + ', ' + m[3] + ')', label: 'in ' + m[1] + ' ' + m[2] + ' ' + m[3] };
     if ((m = /(?:since|from)\s+((?:19|20)\d\d)/.exec(lower))) return { filter: 'YEAR(?caseDate) >= ' + m[1], label: 'since ' + m[1] };
     if ((m = /after\s+((?:19|20)\d\d)/.exec(lower))) return { filter: 'YEAR(?caseDate) > ' + m[1], label: 'after ' + m[1] };
     if ((m = /(?:before|prior to)\s+((?:19|20)\d\d)/.exec(lower))) return { filter: 'YEAR(?caseDate) < ' + m[1], label: 'before ' + m[1] };
     if ((m = /\bin\s+((?:19|20)\d\d)\b/.exec(lower))) return { filter: 'YEAR(?caseDate) = ' + m[1], label: 'in ' + m[1] };
     return null;
+  }
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
+  function platformsJoinedByOr(lower, list) {
+    if (list.length < 2) return false;
+    var ordered = list.slice().sort(function (a, b) {
+      return lower.indexOf(a.label.toLowerCase()) - lower.indexOf(b.label.toLowerCase());
+    });
+    for (var i = 0; i < ordered.length - 1; i++) {
+      var a = escapeRe(ordered[i].label.toLowerCase());
+      var b = escapeRe(ordered[i + 1].label.toLowerCase());
+      if (new RegExp('(^|[^a-z0-9])' + a + '\\s*,?\\s*or\\s+' + b + '($|[^a-z0-9])').test(lower)) return true;
+    }
+    return false;
+  }
+  function findUnknownPlatforms(q, known) {
+    if (!known.length) return [];
+    var knownSet = {};
+    known.forEach(function (p) { knownSet[p.label.toLowerCase()] = true; });
+    var stop = { 'or': 1, 'and': 1, 'in': 1, 'the': 1, 'a': 1, 'an': 1, 'on': 1, 'with': 1, 'cases': 1, 'case': 1, 'any': 1, 'other': 1, 'more': 1, 'not': 1 };
+    var out = [];
+    known.forEach(function (p) {
+      var esc = escapeRe(p.label);
+      var afterRe = new RegExp('(?:^|[^A-Za-z0-9])' + esc + '\\s+(?:or|and)\\s+([A-Z][A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9])', 'g');
+      var beforeRe = new RegExp('(?:^|[^A-Za-z0-9])([A-Z][A-Za-z0-9._-]+)\\s+(?:or|and)\\s+' + esc + '(?=$|[^A-Za-z0-9])', 'g');
+      [afterRe, beforeRe].forEach(function (re) {
+        var m;
+        while ((m = re.exec(q))) {
+          var word = m[1], wl = word.toLowerCase();
+          if (knownSet[wl] || PLATFORMS[wl] || stop[wl] || STATES[wl]) continue;
+          if (out.indexOf(word) < 0) out.push(word);
+        }
+      });
+    });
+    return out;
   }
 
   function findPlatforms(q) {
@@ -329,7 +365,19 @@
   }
 
   /* ---------- verified query templates ---------- */
+  // A city named after a state is not that state, and no template searches by city.
+  var STATE_CITY = /\b(?:kansas|new york|oklahoma|iowa)\s+city\b/i;
+  function cityNote(q) {
+    var m = STATE_CITY.exec(q);
+    return m ? 'Read as ' + m[0].replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + '. This page can search states only.' : '';
+  }
   function build(q) {
+    var note = cityNote(q);
+    var t = template(q.replace(/\bwashington,?\s+d\.?\s?c\b\.?/gi, 'district of columbia').replace(new RegExp(STATE_CITY.source, 'gi'), ' '));
+    if (t && note) t.how += '. ' + note;
+    return t;
+  }
+  function template(q) {
     var lower = q.toLowerCase();
     var id = findCase(q), states = findStates(q), plats = findPlatforms(q);
     var district = findDistrict(lower);
@@ -337,7 +385,7 @@
     var state = (!district && states.length === 1) ? states[0] : null;
     var tip = /cyber\s?tip|tipline|ncmec report/.test(lower);
     var tipNeg = tip && clauseNegated(lower, /cyber\s?tips?|tipline|ncmec report/);
-    var stateNeg = state && clauseNegated(lower, new RegExp(state.name.replace(/ /g, '\\s+'), 'i'));
+    var stateNeg = state && clauseNegated(lower, new RegExp('\\b' + state.name.replace(/ /g, '\\s+') + '\\b', 'i'));
     var AG = { 'fbi': 'fbi', 'federal bureau of investigation': 'fbi', 'hsi': 'hsi', 'homeland security investigations': 'hsi', 'ncmec': 'ncmec', 'icac': 'icac', 'usao': 'usao', 'u.s. attorney': 'usao', 'marshals': 'usms', 'cbp': 'cbp', 'secret service': 'usss' };
     var ags = Object.keys(AG).filter(function (k) { return new RegExp('(^|[^a-z])' + k.replace(/\./g, '\\.') + '($|[^a-z])').test(lower); }).map(function (k) { return AG[k]; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     var count = /how many|count|number of/.test(lower);
@@ -391,6 +439,8 @@
       var needle = new RegExp(p.label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       (kept(p, needle) ? platPos : platNeg).push(p);
     });
+    var platOr = platPos.length > 1 && platformsJoinedByOr(lower, platPos);
+    var unknownPlatforms = findUnknownPlatforms(q, plats);
     var offPos = [], offNeg = [];
     offs.forEach(function (o) { (clauseNegated(lower, o[0]) ? offNeg : offPos).push(o); });
     function placeIn(v, abbr) { return 'REGEX(STR(' + v + '), "/location/[^/]*-' + abbr + '(-[0-9]+)?$")'; }
@@ -402,14 +452,19 @@
     if (!district && !state && states.length > 1) conds.push({ is: '?case dcterms:spatial ?anyPlace . FILTER(' + states.map(function (s) { return placeIn('?anyPlace', s.abbr); }).join(' || ') + ')' });
     if (tip && !tipNeg) conds.push({ is: '?case uco-core:object ?tip . ?tip a ncmec:NCMECCybertipReport .' });
     if (tipNeg) conds.push({ not: '?case uco-core:object ?noTip . ?noTip a ncmec:NCMECCybertipReport .' });
-    platPos.forEach(function (p) { conds.push({ is: '?case a cac:CACInvestigation . <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity .', platform: p.slug }); });
+    if (platOr) {
+      conds.push({ is: '?case a cac:CACInvestigation . VALUES ?platAny { ' + platPos.map(function (p) { return '<' + RES + 'platform/' + p.slug + '>'; }).join(' ') + ' } ?platAny a cac-core:DigitalSystemEntity .' });
+    } else {
+      platPos.forEach(function (p) { conds.push({ is: '?case a cac:CACInvestigation . <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity .', platform: p.slug }); });
+    }
     platNeg.forEach(function (p) { conds.push({ not: '?case a cac:CACInvestigation . <' + RES + 'platform/' + p.slug + '> a cac-core:DigitalSystemEntity .' }); });
     ags.forEach(function (a) { conds.push({ is: '?case cac-multi:involvesAgency <' + RES + 'agency/' + a + '> .' }); });
     offPos.forEach(function (o, i) { conds.push({ is: '?case a cac:CACInvestigation . ' + typed('off' + i, o[2]) }); });
     offNeg.forEach(function (o, i) { conds.push({ not: '?case a cac:CACInvestigation . ' + typed('noOff' + i, o[2]) }); });
     if (yr) conds.push({ own: '?case dcterms:date ?caseDate . FILTER(' + yr.filter + ')' });
     var casesQ = PREFIXES + 'SELECT DISTINCT ?caseId WHERE {\n' + where(conds) + '} ORDER BY ?caseId LIMIT 500';
-    var desc = [district ? district.label : null, state ? (stateNeg ? 'not ' + state.label : state.label) : null, states.length > 1 ? states.map(function (s) { return s.label; }).join(namedCompare ? ' vs ' : ' or ') : null, tipNeg ? 'not CyberTip' : (tip ? 'CyberTip' : null)].concat(offPos.map(function (o) { return o[1]; })).concat(offNeg.map(function (o) { return 'not ' + o[1]; })).concat(platPos.map(function (p) { return p.label; })).concat(platNeg.map(function (p) { return 'not ' + p.label; })).concat(ags.map(function (a) { return a.toUpperCase(); })).concat(yr ? [yr.label] : []).filter(Boolean).join(' · ');
+    var platDesc = platPos.length > 1 ? [platPos.map(function (p) { return p.label; }).join(platOr ? ' or ' : ' and ')] : platPos.map(function (p) { return p.label; });
+    var desc = [district ? district.label : null, state ? (stateNeg ? 'not ' + state.label : state.label) : null, states.length > 1 ? states.map(function (s) { return s.label; }).join(namedCompare ? ' vs ' : ' or ') : null, tipNeg ? 'not CyberTip' : (tip ? 'CyberTip' : null)].concat(offPos.map(function (o) { return o[1]; })).concat(offNeg.map(function (o) { return 'not ' + o[1]; })).concat(platDesc).concat(platNeg.map(function (p) { return 'not ' + p.label; })).concat(ags.map(function (a) { return a.toUpperCase(); })).concat(yr ? [yr.label] : []).filter(Boolean).join(' · ');
     var filtered = !!(district || state || stateNeg || states.length > 1 || tip || tipNeg || plats.length || ags.length || offs.length || yr);
     var byYear = /\bper year\b|\bby year\b|\beach year\b|\bover time\b|\bover the years\b|\btrend\b|\bchanged\b|\bannual(?:ly)?\b/.test(lower);
     var byState = /\bwhich states\b|\bwhat states\b|\bby state\b|\bper state\b|\beach state\b|\bstates have\b/.test(lower);
@@ -464,10 +519,10 @@
     if ((wantPlatform || wantApps) && (count || !state) && !(state && !count)) return { casesSparql: casesQ, kind: 'platforms', appsOnly: wantApps, how: 'Template: named platforms by number of cases' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
       'SELECT ?platform ?label (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds, platformOf + appsOnly) + '} GROUP BY ?platform ?label ORDER BY DESC(?cases) LIMIT 30' };
 
-    if (count && filtered) return { casesSparql: casesQ, placeNote: placeNote, how: 'Template: count of matching cases' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
+    if (count && filtered) return { casesSparql: casesQ, placeNote: placeNote, unknownPlatforms: unknownPlatforms, how: 'Template: count of matching cases' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
       'SELECT (COUNT(DISTINCT ?case) AS ?cases) WHERE {\n' + where(conds) + '}' };
 
-    if (filtered) return { casesSparql: casesQ, placeNote: placeNote, limited: 50, how: 'Template: first 50 matching cases, ordered by case id' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
+    if (filtered) return { casesSparql: casesQ, placeNote: placeNote, unknownPlatforms: unknownPlatforms, limited: 50, how: 'Template: first 50 matching cases, ordered by case id' + (desc ? ' (' + desc + ')' : ''), sparql: PREFIXES +
       'SELECT ?caseId (GROUP_CONCAT(DISTINCT ?label; separator=", ") AS ?platforms) WHERE {\n' + where(conds, platformOf, true) + '} GROUP BY ?caseId ORDER BY ?caseId LIMIT 50' };
 
     return null;
@@ -539,7 +594,7 @@
       $('sparql').value = t.sparql; lastEvidenceCase = t.evidenceCase || null; lastKind = t.kind || null; lastField = t.field || null; lastCasesSparql = t.casesSparql || null; lastTemplate = t;
       return run();
     }
-    $('query-how').innerHTML = 'No template matched; asking the language model to write SPARQL. <span class="pill-src">Groq</span>';
+    $('query-how').innerHTML = 'No template matched; asking the language model to write SPARQL. ' + CL.esc(cityNote(q)) + ' <span class="pill-src">Groq</span>';
     $('sparql').value = ''; lastEvidenceCase = findCase(q); lastKind = 'llm'; lastCasesSparql = null; lastTemplate = null;
     status($('query-status'), '<span class="cl-spinner"></span> translating…');
     CL.fetch('/api/sparql/from-nl', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q + SCHEMA_HINT + scopeHint() }) })
@@ -718,7 +773,10 @@
         : '<p class="cl-small cl-muted" style="margin-top:10px">' + ids.length + ' cases in this answer. Click a case id to see its passages.</p>';
     }
     var placeCaveat = (lastTemplate && lastTemplate.placeNote) ? '<p class="answer-note">A case counts here when the release mentions a place in that state.</p>' : '';
-    host.innerHTML = kicker + preface + placeCaveat + table + listNote;
+    var unknownCaveat = (lastTemplate && lastTemplate.unknownPlatforms && lastTemplate.unknownPlatforms.length)
+      ? '<p class="answer-note">Not in the platform list: ' + lastTemplate.unknownPlatforms.map(esc).join(', ') + '.</p>'
+      : '';
+    host.innerHTML = kicker + preface + placeCaveat + unknownCaveat + table + listNote;
     Array.prototype.forEach.call(host.querySelectorAll('button[data-ev]'), function (b) {
       b.addEventListener('click', function () { Array.prototype.forEach.call(host.querySelectorAll('button[data-ev]'), function (x) { x.classList.remove('is-on'); }); b.classList.add('is-on'); loadEvidence(b.getAttribute('data-ev'), true); $('s-evidence').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });

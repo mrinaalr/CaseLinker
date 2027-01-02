@@ -33,12 +33,17 @@ _TENS = {
     "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
     "seventy": 70, "eighty": 80, "ninety": 90,
 }
-WORD_NUMBER_RE = (
+_HUNDRED_UNITS = "|".join(k for k in _UNITS if 1 <= _UNITS[k] <= 9)
+_WORD_BELOW_HUNDRED = (
     r"(?:(?:" + "|".join(_TENS) + r")(?:[-\s](?:" + "|".join(k for k in _UNITS if _UNITS[k] < 10) + r"))?"
     r"|" + "|".join(sorted(_UNITS, key=len, reverse=True)) + r")"
 )
-# Digits or a spelled-out number, as one capture-friendly alternation.
-NUMBER_RE = rf"(?:\d{{1,3}}|{WORD_NUMBER_RE})"
+WORD_NUMBER_RE = (
+    r"(?:(?:" + _HUNDRED_UNITS + r")\s+hundred(?:\s+(?:and\s+)?" + _WORD_BELOW_HUNDRED + r")?"
+    r"|" + _WORD_BELOW_HUNDRED + r")"
+)
+# Digits (including halves like 17.5, 17 ½, 17 1/2) or a spelled-out number.
+NUMBER_RE = rf"(?:\d{{1,3}}(?:\.5|\s*\u00bd|\s+1/2)?|{WORD_NUMBER_RE})"
 
 
 def normalize_surface(s: str) -> str:
@@ -46,13 +51,28 @@ def normalize_surface(s: str) -> str:
     return s.translate(_APOSTROPHES).translate(_DASHES)
 
 
-def parse_number(token: str) -> Optional[int]:
-    """'12' / 'five' / 'twenty-one' → int; anything else → None."""
+def parse_number(token: str) -> Optional[float]:
+    """'12' / '17.5' / '17 1/2' / 'five' / 'two hundred and forty' -> number; else None."""
     if token is None:
         return None
-    t = unicodedata.normalize("NFKC", normalize_surface(str(token))).strip().casefold()
+    raw = normalize_surface(str(token)).strip().casefold()
+    m_raw_half = re.fullmatch(r"(\d{1,4})(?:\.5|\s*\u00bd|\s+1/2)", raw)
+    if m_raw_half:
+        return int(m_raw_half.group(1)) + 0.5
+    t = unicodedata.normalize("NFKC", raw)
     if re.fullmatch(r"\d{1,4}", t):
         return int(t)
+    m_half = re.fullmatch(r"(\d{1,4})(?:\.5|\s+1[/" + "\u2044" + r"]2)", t)
+    if m_half:
+        return int(m_half.group(1)) + 0.5
+    m_hundred = re.fullmatch(r"([a-z]+)\s+hundred(?:\s+(?:and\s+)?(.+))?", t)
+    if m_hundred and m_hundred.group(1) in _UNITS and 1 <= _UNITS[m_hundred.group(1)] <= 9:
+        base = _UNITS[m_hundred.group(1)] * 100
+        rest = m_hundred.group(2)
+        if not rest:
+            return base
+        sub = parse_number(rest)
+        return base + sub if sub is not None and sub < 100 else None
     if t in _UNITS:
         return _UNITS[t]
     if t in _TENS:
@@ -479,7 +499,7 @@ def age_token_in(text: str, start: int, end: int, value) -> Tuple[Optional[Tuple
 DURATION_RE = re.compile(
     # No digit or decimal point before the number: "13.3 years" must not yield "3 years".
     rf"(?<![\d.,/])\b(?P<approx>(?:over|more\s+than|nearly|almost|about|approximately)\s+)?"
-    rf"(?:(?P<low>{NUMBER_RE})\s*(?:-|to|and)\s*)?"
+    rf"(?:(?P<low>{NUMBER_RE})\s*(?:-|to|and)\s*)??"
     rf"(?P<n>{NUMBER_RE})(?P<half>[\s-]+and[\s-]+(?:a[\s-]+)?half)?\s*-?\s*"
     r"(?P<unit>years?|yrs?|months?|weeks?|days?)\b(?!\s*-?\s*olds?\b)(?!\s+of\s+age\b)"
     # One term written in two units: "five years and three months", "14 years, two months"
@@ -494,6 +514,14 @@ LIFE_RE = re.compile(
     r"|\bup\s+to\s+life\b|\byears\s+to\s+life\b|\bsentenced\s+(?:\w+\s+){0,3}?to\s+life\b",
     re.IGNORECASE,
 )
+# "25 years to life", "25-years-to-life", "10-to-life", "20½ years to life": a minimum in years or months, and life as the
+# end. One term, so the number alone ("25 years") is not it. Without a unit it needs its hyphens: "sentenced the two to life".
+OPEN_LIFE_RE = re.compile(
+    rf"(?<![\d.,/$])\b(?P<n>{NUMBER_RE})(?P<half>\s?½|[\s-]+and[\s-]+(?:a[\s-]+)?half)?"
+    rf"(?:[\s-]*(?P<unit>years?|yrs?|months?)\b(?:,?\s+(?:and\s+)?(?P<n2>{NUMBER_RE})\s*-?\s*months?\b)?"
+    r"[\s-]*\bto[\s-]+life|\s?-\s?to\s?-\s?life)\b",
+    re.IGNORECASE,
+)
 MONEY_RE = re.compile(
     r"\$\s?\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?(?:-thousand(?:-dollars)?)?",
     re.IGNORECASE,
@@ -503,11 +531,14 @@ _UNIT_MONTHS = {"year": 12, "yr": 12, "month": 1, "week": 0, "day": 0}
 
 
 def duration_months(match: re.Match) -> Optional[float]:
-    """Months for a DURATION_RE match (upper bound of ranges); weeks/days → fractional months."""
+    """Months for a DURATION_RE match (upper bound of ranges); weeks/days → fractional months.
+
+    For an OPEN_LIFE_RE match, the minimum. "10-to-life" names no unit and means years.
+    """
     n = parse_number(match.group("n"))
     if n is None:
         return None
-    unit = match.group("unit").lower().rstrip("s")
+    unit = (match.group("unit") or "years").lower().rstrip("s")
     if unit in ("week", "day"):
         return round(n / (4.345 if unit == "week" else 30.44), 2)
     months = n * _UNIT_MONTHS[unit]
@@ -516,6 +547,13 @@ def duration_months(match: re.Match) -> Optional[float]:
     if match.group("n2") and unit in ("year", "yr"):
         months += parse_number(match.group("n2")) or 0
     return months
+
+
+def term_spans(text: str) -> List[Tuple[int, int]]:
+    """Every duration in normalized text, with "25 years to life" as one span."""
+    open_ended = [m.span() for m in OPEN_LIFE_RE.finditer(text)]
+    closed = [m.span() for m in DURATION_RE.finditer(text)]
+    return sorted(open_ended + [(s, e) for s, e in closed if not any(s < oe and e > os for os, oe in open_ended)])
 
 
 def money_value(token: str) -> Optional[float]:
@@ -579,6 +617,21 @@ _SENTENCED_TO_UP_TO = re.compile(
 _SUPERVISED_AFTER = re.compile(r"^\W{0,3}(?:[\w-]+\W+){0,3}?(?:supervised\s+releases?|supervision)\b", re.IGNORECASE)
 _PROBATION_NEAR = re.compile(r"^\W{0,3}(?:\w+\W+){0,2}?probation\b", re.IGNORECASE)
 _PROBATION_BEFORE = re.compile(r"\bprobation\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$", re.IGNORECASE)
+_SUSPENDED_AFTER = re.compile(
+    r"^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b"
+    # "10 years, suspended upon serving six years": the ten years are the sentence.
+    r"(?!\s+(?:upon|after|to)\s+(?:(?:he|she|they)\s+)?(?:serv\w+|[\w-]+\s+years?\s+(?:in\s+prison|active)))",
+    re.IGNORECASE,
+)
+_SUSPENDED_BEFORE = re.compile(
+    r"\bsuspended\s+(?:sentence|jail\s+term|prison\s+term|term)\s+of\s+$",
+    re.IGNORECASE,
+)
+_ALL_BUT_BEFORE = re.compile(r"\ball\s+but\s+$", re.IGNORECASE)
+_LICENSE_SUSPENDED_BEFORE = re.compile(
+    r"\b(?:driver['\u2019]?s\s+)?licen[cs]e\b[^.]{0,30}\bsuspended\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$",
+    re.IGNORECASE,
+)
 # UK "six years on licence" / "five years on an extended licence" is supervision, not a prison term.
 _LICENCE_AFTER = re.compile(
     r"^\W{0,8}on\s+(?:an?\s+)?(?:extended\s+)?licen[cs]e\b",
@@ -674,6 +727,12 @@ def sentence_kind(text: str, start: int, end: int) -> str:
         return "supervised_release"
     if _PROBATION_NEAR.match(after) or _PROBATION_BEFORE.search(before):
         return "probation"
+    if _LICENSE_SUSPENDED_BEFORE.search(before):
+        return "not_sentence"
+    if not _ALL_BUT_BEFORE.search(normalize_surface(text[max(0, start - 20) : start])) and (
+        _SUSPENDED_AFTER.match(after) or _SUSPENDED_BEFORE.search(before)
+    ):
+        return "suspended"
     if _LICENCE_AFTER.match(after):
         return "supervised_release"
     # "starting point of 4 years" and "starting point for sentencing, 18 months"
@@ -703,7 +762,7 @@ def sentence_kind(text: str, start: int, end: int) -> str:
     return "unknown"
 
 
-SENTENCE_KINDS = ("imposed", "exposure", "supervised_release", "probation", "fine", "custody", "prior")
+SENTENCE_KINDS = ("imposed", "exposure", "supervised_release", "probation", "suspended", "fine", "custody", "prior")
 
 
 def sentence_support(text: str, start: Optional[int], end: Optional[int]) -> Tuple[bool, str, Dict]:
@@ -720,6 +779,9 @@ def sentence_support(text: str, start: Optional[int], end: Optional[int]) -> Tup
             return False, "unparseable_duration", {}
         info = {"months": months, "approx": bool(m.group("approx")), "range_low": m.group("low") is not None}
         return True, "duration", info
+    m = OPEN_LIFE_RE.fullmatch(span.strip())
+    if m:
+        return True, "open_life", {"months": duration_months(m), "to_life": True}
     if LIFE_RE.fullmatch(span.strip()) or span.strip().lower() in ("life", "lifetime"):
         return True, "life", {"months": None, "life": True}
     if MONEY_RE.fullmatch(span.strip()):
@@ -734,7 +796,7 @@ def canonical_sentence_span(text: str, start: int, end: int) -> Optional[Tuple[i
     """Narrow an asserted span to its single duration / amount / life token."""
     chunk = text[start:end]
     norm = normalize_surface(chunk)
-    hits = [(m.start(), m.end()) for m in DURATION_RE.finditer(norm)]
+    hits = term_spans(norm)
     hits += [(m.start(), m.end()) for m in MONEY_RE.finditer(norm)]
     if not hits:
         hits = [(m.start(), m.end()) for m in LIFE_RE.finditer(norm)]

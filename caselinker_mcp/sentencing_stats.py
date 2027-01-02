@@ -16,15 +16,16 @@ import statistics
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent
-_SPAN_GATE = _REPO_ROOT / "src" / "processing" / "field_assertions" / "span_gate.py"
+from caselinker_mcp.paths import code_path
+
+_SPAN_GATE = code_path("src/processing/field_assertions/span_gate.py")
 
 _spec = importlib.util.spec_from_file_location("caselinker_span_gate", _SPAN_GATE)
 sg = importlib.util.module_from_spec(_spec)
 assert _spec.loader
 _spec.loader.exec_module(sg)
 
-_spec = importlib.util.spec_from_file_location("caselinker_case_jurisdiction", _REPO_ROOT / "run" / "case_jurisdiction.py")
+_spec = importlib.util.spec_from_file_location("caselinker_case_jurisdiction", code_path("run/case_jurisdiction.py"))
 cj = importlib.util.module_from_spec(_spec)
 assert _spec.loader
 _spec.loader.exec_module(cj)
@@ -36,7 +37,8 @@ INTERPRETATION_NOTE = (
     "judgment is counted once however many releases are about it (judgment_already_counted). The value is the "
     "longest single imposed custodial term, nominal as written. Life is counted, not given "
     "months. Dropped and counted, never guessed: spans the resolver left unlabelled or under "
-    "review (kind_unknown), multi-defendant, split/suspended or indeterminate terms, several "
+    "review (kind_unknown), multi-defendant or split/suspended terms, terms without one fixed "
+    "length (indeterminate_term: '10 to 20 years', '25 years to life', 'up to life'), several "
     "imposed terms that differ twofold or more (multiple_terms_ambiguous), imposed "
     "spans without sentencing context (plea terms, recommendations, what the law provides, "
     "earlier sentences, restitution and payments), exposure-only and statutory fines "
@@ -184,7 +186,7 @@ _INDETERMINATE_LIFE_RE = re.compile(r"\bup\s+to\s+life\b|\b(?:years?|yrs?|months
 def parse_term(value: str) -> Dict[str, Any]:
     """{'kind': 'months'|'life'|'indeterminate'|'unparseable', 'months', 'list_form'}."""
     v = sg.normalize_surface(str(value)).strip()
-    if _INDETERMINATE_LIFE_RE.search(v):
+    if _INDETERMINATE_LIFE_RE.search(v) or sg.OPEN_LIFE_RE.fullmatch(v):
         return {"kind": "indeterminate", "months": None, "list_form": False}
     if sg.LIFE_RE.fullmatch(v) or v.lower() in ("life", "lifetime"):
         return {"kind": "life", "months": None, "list_form": False}

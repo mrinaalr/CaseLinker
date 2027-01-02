@@ -13,16 +13,17 @@ import json
 import os
 import sqlite3
 import sys
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence
+
+from caselinker.resources import cache_dir
 
 
 def cache_path() -> Optional[str]:
     chosen = os.environ.get("CASELINKER_STANZA_CACHE", "").strip()
     if chosen.lower() in ("0", "false", "no", "off"):
         return None
-    return chosen or str(Path(__file__).resolve().parents[3] / "stanza_cache.db")
+    return chosen or str(cache_dir() / "stanza_cache.db")
 
 
 class StanzaCache:

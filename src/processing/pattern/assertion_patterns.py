@@ -560,9 +560,21 @@ def sentence_assertions(text: str) -> List[Dict]:
     surf = sg.normalize_surface(text)
     out: List[Dict] = []
     covered: List[Tuple[int, int]] = []
-    candidates = [(m.start(), m.end(), "duration") for m in sg.DURATION_RE.finditer(surf)]
+    # "10-to-life" names no unit, so it counts only where the clause says what it is.
+    open_ended = [
+        m.span() for m in sg.OPEN_LIFE_RE.finditer(surf) if m.group("unit") or sg.sentence_kind(text, *m.span()) != "unknown"
+    ]
+    candidates = [(s, e, "open_life") for s, e in open_ended]
+    candidates += [
+        (m.start(), m.end(), "duration") for m in sg.DURATION_RE.finditer(surf)
+        if not any(m.start() < e and m.end() > s for s, e in open_ended)
+    ]
     candidates += [(m.start(), m.end(), "amount") for m in sg.MONEY_RE.finditer(surf)]
-    candidates += [(m.start(), m.end(), "life") for m in sg.LIFE_RE.finditer(surf)]
+    # "sentenced to 25 years to life" is also a life match, and it starts earlier. The term with its number wins.
+    candidates += [
+        (m.start(), m.end(), "life") for m in sg.LIFE_RE.finditer(surf)
+        if not any(m.start() < e and m.end() > s for s, e in open_ended)
+    ]
     for s, e, kind in sorted(candidates):
         if any(s < ce and e > cs for cs, ce in covered):
             continue
@@ -937,6 +949,9 @@ def prior_history_assertions(text: str, batch_year=None, persons=None) -> List[D
     year, whether the clause names a sex offense, and the defendant the sentence names
     (pseudonymised to a per-case token before storage).
     """
+    from caselinker.processing.pattern.temporal_tags import latest_year_named
+
+    batch_year = batch_year or latest_year_named(text)
     out: List[Dict] = []
     for s, e, kind, why in _prior_matches(text, batch_year):
         ss, se = sg.sentence_at(text, s, e)
@@ -1115,8 +1130,15 @@ _DEVICE_SEIZURE_RE = re.compile(
     rf"|\b(?:{_DEVICE_NOUN})(?:\s+\w+){{0,4}}\s+(?:was|were)\s+(?:seized|confiscated)\b",
     re.IGNORECASE,
 )
+_SR = r"(?:(?:federal|mandatory|court-ordered|post-imprisonment)\s+)?supervised\s+release"
+_SR_REST_OF_LIFE = r"(?:rest|remainder)\s+of\s+(?:his|her|their)\s+(?:natural\s+)?(?:life(?:time)?|lives)"
+# "lifetime of", "life term of", "for life", "for the rest of his life", "the rest of his life on".
+# "lifetime supervision" is left out: states use it for parole and probation too.
 _SR_LIFE_RE = re.compile(
-    r"\blifetime supervised release\b|\bsupervised release for life\b|\blife term of supervised release\b",
+    rf"\blife(?:[\s-]?time)?(?:[\s-]+(?:term|period))?(?:\s+(?:of|on))?\s+{_SR}\b"
+    rf"|\bsupervised\s+release\s+(?:for\s+(?:an?\s+(?:term|period)\s+of\s+)?|(?:term\s+)?of\s+)(?:a\s+)?life(?:time)?\b"
+    rf"|\bsupervised\s+release\s+for\s+(?:the\s+)?{_SR_REST_OF_LIFE}\b"
+    rf"|\b{_SR_REST_OF_LIFE}\s+(?:on|under)\s+{_SR}\b",
     re.IGNORECASE,
 )
 # The duration has to be the supervised-release term. A prison term earlier in
@@ -1129,15 +1151,71 @@ _SR_BEFORE_RE = re.compile(
     r"\bsupervised\s+release\s+(?:of|for|term\s+of)\s+$",
     re.IGNORECASE,
 )
-_SR_NOT_IMPOSED_RE = re.compile(
-    r"\b(?:faces?|facing|up to|carries|carry|carrying|maximum)\b",
+# Imposed or only possible (#177). The cue nearest before the term decides, so "faces 20 years
+# in prison, a fine, and a lifetime of ..." is possible however long the sentence is.
+_SR_ORDER_RE = re.compile(
+    r"\bsentenc(?:ed|ing\s+(?:him|her|them))\b|\bordered\b|(?<!sentence )\bimposed\b|\bhanded\s+down\b|\bplaced\s+on\b"
+    r"|\breceived\s+(?:an?\s+|the\s+)?(?:[\w-]+\s+){0,3}?(?:sentence|term|years?|months?)\b|\b(?:was|been)\s+given\b",
+    re.IGNORECASE,
+)
+_SR_POSSIBLE_RE = re.compile(
+    r"\bfac(?:es?|ing)\b|\bcarr(?:y|ies|ying)\b|\bpunishable\b|\bif\s+(?:convicted|found\s+guilty)\b"
+    r"|\bupon\s+conviction\b|\bin\s+the\s+event\s+of\s+a\s+conviction\b|\brecommend(?:s|ed|ing)?\b"
+    r"|\b(?:could|may|might|would|can)\s+(?:also\s+)?(?:be|face|receive|get|serve|include|result|sentence|order|impose|bring)\b"
+    r"|\bbe\s+(?:sentenced|imposed)\b|\bwhen\s+sentenced\b",
+    re.IGNORECASE,
+)
+# These describe an imposed term as well ("sentenced to the statutory maximum of 30 years"),
+# so they count only when nothing before the term says it was ordered.
+_SR_LIMIT_RE = re.compile(
+    r"\b(?:maximum|minimum|statutory|possible|potential)\b(?!\s+(?:of\s+)?parole)|\bpossibility\s+of\b(?!\s+parole)"
+    r"|\bup\s+to\b|\bpenalt(?:y|ies)\b|\bplea\s+agreement\b|\bagree[sd]\b(?!\s+to\s+plead)|\bprovides?\s+for\b"
+    r"|\bnot\s+more\s+than\b|\bor\s+both\b|\binnocent\s+until\b",
+    re.IGNORECASE,
+)
+_SR_SENTENCED_RE = re.compile(r"(?<!\bbe\s)\bsentenced\b", re.IGNORECASE)
+# Right before the term: a floor, a ceiling, or the low end of a range ("five years to a life term").
+_SR_BOUND_BEFORE_RE = re.compile(
+    r"(?:\bup\s+to|\bat\s+least|\b(?:not|no)\s+(?:less|more|greater)\s+than|\bm(?:in|ax)imum(?:\s+mandatory)?(?:\s+term)?(?:\s+of)?"
+    r"|\bpossible|\bpotential(?:\s+of)?|\bpossibility\s+of|\byears?\)?\s+to|\bbetween\s+[\w-]+\s+years?\s+and)\s+(?:an?\s+)?$",
+    re.IGNORECASE,
+)
+_SR_RANGE_AFTER_RE = re.compile(r"^\s*(?:years?\s+)?(?:up\s+)?to\s+(?:a\s+)?life", re.IGNORECASE)
+# A term already running for an earlier case ("while serving a lifetime of supervised release").
+_SR_RUNNING_RE = re.compile(
+    r"\b(?:while|already|currently|was|were)\s+(?:still\s+)?(?:serving|on)\s+(?:an?\s+|his\s+|her\s+|their\s+)?$",
     re.IGNORECASE,
 )
 _STEP_SPAN_MAX = 80
 
 
-def _sr_not_imposed(text: str, start: int) -> bool:
-    return _SR_NOT_IMPOSED_RE.search(text[max(0, start - 50):start]) is not None
+def _sr_only_possible(before: str) -> Optional[bool]:
+    """Whether the words before a term make it a possible penalty. ``None`` when they do not say."""
+    def last(pattern) -> int:
+        return max((m.start() for m in pattern.finditer(before)), default=-1)
+
+    possible = last(_SR_POSSIBLE_RE)
+    # "will be sentenced" and "could be placed on" order nothing.
+    conditional = [m.span() for m in _SR_POSSIBLE_RE.finditer(before)]
+    ordered = max((m.start() for m in _SR_ORDER_RE.finditer(before)
+                   if not any(s <= m.start() <= e + 1 for s, e in conditional)), default=-1)
+    if ordered >= 0:
+        return possible > ordered
+    return True if possible >= 0 or last(_SR_LIMIT_RE) >= 0 else None
+
+
+def _sr_not_imposed(text: str, start: int, end: int) -> bool:
+    sentence_start, _ = sg.sentence_at(text, start, end)
+    before = sg.normalize_surface(text[sentence_start:start])
+    if _SR_BOUND_BEFORE_RE.search(before) or _SR_RUNNING_RE.search(before) or _SR_RANGE_AFTER_RE.match(text[end:end + 24]):
+        return True
+    possible = _sr_only_possible(before)
+    if possible is None and sentence_start > 0 and not _SR_SENTENCED_RE.search(text):
+        # "He faces up to 20 years. Upon release, he will be subject to five years of ..."
+        # In a release that reports a sentencing, the same words describe the imposed term.
+        previous_start, _ = sg.sentence_at(text, sentence_start - 1, sentence_start)
+        possible = _sr_only_possible(sg.normalize_surface(text[previous_start:sentence_start]))
+    return bool(possible)
 
 
 def _sr_attached(text: str, start: int, end: int) -> bool:
@@ -1192,18 +1270,18 @@ def investigative_step_span_supports(text: str, start: int, end: int, role: str,
 
 
 def supervised_release_assertions(text: str) -> List[Dict]:
-    """Imposed supervised-release terms. Statutory ceilings ("faces", "up to", "maximum") stay out.
+    """Imposed supervised-release terms. Possible penalties ("faces", "at least", "five years to life") stay out.
 
     A lifetime phrase is the term ``life``. A numbered term is kept only when
     the duration itself is the supervised-release term.
     """
     out: List[Dict] = []
     for m in _SR_LIFE_RE.finditer(text):
-        if m.end() - m.start() > _STEP_SPAN_MAX or _sr_not_imposed(text, m.start()):
+        if m.end() - m.start() > _STEP_SPAN_MAX or _sr_not_imposed(text, m.start(), m.end()):
             continue
         out.append(_raw("supervised_release", "life", "imposed", m.start(), m.end(), 0.8))
     for m in sg.DURATION_RE.finditer(text):
-        if _sr_not_imposed(text, m.start()):
+        if _sr_not_imposed(text, m.start(), m.end()):
             continue
         if not _sr_attached(text, m.start(), m.end()):
             continue
@@ -1218,7 +1296,7 @@ def supervised_release_assertions(text: str) -> List[Dict]:
 def supervised_release_span_supports(text: str, start: int, end: int, value) -> bool:
     if start is None or end is None or not (0 <= start < end <= len(text)) or end - start > _STEP_SPAN_MAX:
         return False
-    if _sr_not_imposed(text, start):
+    if _sr_not_imposed(text, start, end):
         return False
     span = text[start:end].strip()
     if value == "life":

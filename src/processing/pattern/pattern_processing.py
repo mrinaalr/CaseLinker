@@ -1956,7 +1956,7 @@ def _states_prior_conviction(text: str, year: Any = None) -> bool:
     make it hypothetical ("if he has a prior conviction", "defendants with prior
     convictions"), or make it this case's own ("sentenced … following his previous
     conviction"). A dated conviction counts only when its year is two or more years before
-    the release's year.
+    the release's year, or before the latest year the text names when the release has no year.
     """
     for m in _PRIOR_CONVICTION_RE.finditer(text):
         if not prior_match_excluded(text, m.start()):
@@ -1965,6 +1965,10 @@ def _states_prior_conviction(text: str, year: Any = None) -> bool:
         release_year = int(str(year)[:4]) if year else None
     except ValueError:
         release_year = None
+    if not release_year:
+        from caselinker.processing.pattern.temporal_tags import latest_year_named
+
+        release_year = latest_year_named(text)
     if release_year:
         for m in _DATED_CONVICTION_RE.finditer(text):
             if int(m.group(1)) <= release_year - 2:
@@ -2024,8 +2028,8 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Facebook Messenger", r"Facebook\s+Messenger|\bFB\s+Messenger\b"),
     ("Facebook", r"\bFacebook\b"),
     ("Instagram", r"\bInstagram\b"),
-    ("Snapchat", r"\bSnapchat\b"),
-    ("TikTok", r"\bTikTok\b"),
+    ("Snapchat", r"\bSnap[\s-]?chat\b"),
+    ("TikTok", r"\bTik[\s-]?Tok\b"),
     ("Twitter / X", r"\bTwitter\b|\bX\s*\(\s*formerly\s+Twitter\s*\)|\btwitter\.com\b|\bx\.com\b"),
     ("WhatsApp", r"\bWhatsApp\b"),
     ("Telegram", r"\bTelegram\b"),
@@ -2052,25 +2056,27 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Call of Duty", r"\bCall\s+of\s+Duty\b"),
     ("CS:GO", r"\bCS:GO\b|\bCSGO\b|Counter[- ]Strike(?:\s*:\s*Global\s+Offensive|\s+Global\s+Offensive)?"),
     ("Steam", r"\bSteam\b"),
-    ("Xbox Live", r"\bXbox\s+Live\b|\bXbox\b"),
-    ("PlayStation Network", r"\bPSN\b|PlayStation\s+Network"),
+    ("Xbox Live", r"\bX[\s-]?box\s+Live\b|\bX[\s-]?box\b"),
+    # Not "PSN": in press releases that is Project Safe Neighborhoods. "PSP" is the Pennsylvania State Police.
+    # As two words it needs its capitals: "a play station" is also a toy.
+    ("PlayStation Network", r"\bPlayStations?(?![A-Za-z])|(?-i:\bPlay[ -]Station(?![A-Za-z]))"),
     ("Fortnite", r"\bFortnite\b"),
     ("Oculus", r"\bOculus\b|\bMeta\s+Quest\b"),
     ("VRChat", r"\bVRChat\b"),
     ("Monkey", r"\bapp called Monkey\b|\bMonkey\b(?=[^\n]{0,80}video chat with strangers)"),
     ("Chatroulette", r"\bChatroulette\b|\bChat\s+Roulette\b"),
     ("YouNow", r"\bYouNow\b"),
-    ("Dropbox", r"\bDropbox\b"),
+    ("Dropbox", r"\bDropbox\b|(?-i:\bDrop[\s-]Box\b)"),
     ("Google Drive", r"Google\s+Drive|\bGDrive\b"),
     # Mixed-case "Mega" needs storage context (see _mega_mentioned); handled in extract_platforms.
     ("Mega.nz", r"\bmega\.nz\b|\bMEGA\b"),
     ("MediaFire", r"\bMediaFire\b"),
-    ("OneDrive", r"\bOneDrive\b"),
+    ("OneDrive", r"\bOneDrive\b|(?-i:\bOne[\s-]Drive\b)"),
     ("iCloud", r"\biCloud\b"),
     # Financial transfer
     ("Cash App", r"\bCash\s*App\b|\bCashApp\b"),
     # P2P distribution (also in extract_technology_signals; platforms_used for Q1 table)
-    ("BitTorrent", r"\bBitTorrent\b"),
+    ("BitTorrent", r"\bBit[\s-]?Torrent\b"),
     ("LimeWire", r"\bLimeWire\b|\bLime\s*Wire\b"),
     ("Kazaa", r"\bKazaa\b"),
     ("Gigatribe", r"\bGigaTribe\b"),
@@ -2086,7 +2092,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("IRC", r"\bIRC\b|Internet\s+Relay\s+Chat"),
     ("Yahoo Chat", r"Yahoo\s+Chat|\bYahoo!\s+Messenger\b"),
     ("MySpace", r"\bMySpace\b"),
-    ("Craigslist", r"\bCraigslist\b"),
+    ("Craigslist", r"\bCraig(?:'|\u2019)?s[\s-]?list\b"),
     ("YouTube Live", r"YouTube\s+Live"),
     ("YouTube", r"\bYouTube\b"),
     ("Twitch", r"\bTwitch\b"),
@@ -2107,10 +2113,7 @@ _PLATFORM_SPECS: List[Tuple[str, str]] = [
     ("Google Hangouts", r"\bGoogle\s+Hangouts?\b"),
     # Generics (after named brands)
     ("online", r"\bonline\b"),
-    (
-        "internet",
-        r"\b(?:over|via|through|on)\s+(?:the\s+)?internet\b",
-    ),
+    # "internet" is how an offense was done, not a platform: see extract_technology_signals (#383).
     # Avoid tagging "Internet Relay Chat" / "...Relay Chat" as generic chat (IRC row handles IRC).
     ("chat", r"(?<![Rr]elay\s)\bchat(ting|ted|s)?\b"),
     ("social media", r"\bsocial\s+media\b"),
@@ -2146,7 +2149,40 @@ _AGENCY_SOCIAL_FOOTER_RES: List[re.Pattern] = [
     # USMS: "You can also follow the latest news and updates about the U.S. Marshals Service
     # on Facebook and X (formerly Twitter); @USMarshalsHQ".
     re.compile(rf"\bfollow\s+the\s+latest\s+news\b{_SENT}{{0,250}}?@\w+", re.IGNORECASE),
+    # "... is available online at Twitter: @OFFICE" (doj_safe_childhood_2022_619, _2021_135).
+    re.compile(
+        rf"\b(?:is|are)\s+available\s+online\s+at\s+{_FOOTER_BRANDS}\b\s*:?\s*@\w+{_SENT}{{0,200}}",
+        re.IGNORECASE,
+    ),
+    # "available on the Attorney General's Twitter page" (ohio_ag_2020_003).
+    # Keep the office phrase capitalized so "available on the defendant's Twitter page" survives.
+    re.compile(
+        rf"\b(?i:available\s+on\s+the)\s+(?:(?:(?:U\.S\.\s+)?[A-Z][A-Za-z.'\u2019-]*\s+){{1,6}}|(?i:attorney\s+general['\u2019]s)\s+)"
+        rf"(?i:{_FOOTER_BRANDS})\s+(?i:page|account|feed|channel|profile)\b"
+    ),
+    # "1. Download video 2. Watch on YouTube" (qps_2024_001).
+    re.compile(
+        r"\b\d+\.\s*Download\s+video[\s.,;:|/-]+\d+\.\s*Watch\s+on\s+YouTube\b",
+        re.IGNORECASE,
+    ),
+    # "Follow the Director ... on Twitter at OFFICE" with no "@" (cbp_2026_052).
+    # Requires capitalized lead-in and capitalized handle token so offender requests survive.
+    re.compile(
+        rf"\bFollow\s+(?:the\s+)?(?=[A-Z]){_SENT_LINE}{{0,120}}?\bon\s+{_FOOTER_BRANDS}\s+at\s+"
+        rf"(?=[A-Z0-9_@])[A-Za-z0-9_@.]+"
+        rf"(?:[ \t]*,[ \t]*(?:and\s+)?on\s+{_FOOTER_BRANDS}\s+at\s+[A-Za-z0-9_@.]+)*"
+    ),
 ]
+
+# Standard Project Safe Childhood boilerplate (#383): "...individuals who exploit children via the
+# Internet". That sentence describes the program, not this offense. It is masked only for
+# technology signals (offense_technology), not for platform matching. Both the program name and
+# the boilerplate phrase must sit in the same sentence, so a case sentence is not masked.
+_SAFE_CHILDHOOD_INTERNET_RE = re.compile(
+    rf"\bProject\s+Safe\s+Childhood\b{_SENT}{{0,400}}?\bwho\s+exploit\s+children\s+"
+    rf"(?:over|via|through|on)\s+(?:the\s+)?Internet\b{_SENT}{{0,200}}",
+    re.IGNORECASE,
+)
 
 
 # "Mega" is also a dog's name, a surname and an adjective ("mega church") (#58). The bare
@@ -2223,10 +2259,11 @@ def extract_platforms(case: Dict[str, Any]) -> List[str]:
     Named brands and early-era chat surfaces map to stable labels for ``platforms_used``.
     The return value is a sorted set: it is not narrative order and it is not a pathway.
     Stated moves live in ``platform_transitions``; first-mention order lives in
-    ``platform_events``. Generic ``online`` / ``internet`` / ``chat`` / ``social media``
-    stay in this list. They are tags, not named apps: rankings, event channels, and app
+    ``platform_events``. Generic ``online`` / ``chat`` / ``social media`` stay in this list.
+    They are tags, not named apps: rankings, event channels, and app
     queries leave them out. They are last so a specific hit wins visually in the same
-    list. Agency "follow us" footers are masked first (#21).
+    list. Agency "follow us" footers are masked first (#21). ``internet`` is an offense
+    technology and lives in ``offense_technology`` (#383).
     """
     case_text = case.get("case_text", "")
     if not case_text:
@@ -2291,14 +2328,18 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
     - ``anonymization_network``: Tor, I2P, dark web phrasing, cryptocurrency as financial layer
     - ``p2p_clients``: historical P2P / file-trading clients (distinct from cloud file *hosting*
       labels in ``platforms_used`` where applicable)
+    - ``offense_technology``: how the offense was carried out, not where (e.g. "over the
+      internet"). Kept out of ``platforms_used`` (#383).
     """
     case_text = case.get("case_text", "")
     if not case_text:
         return {}
+    case_text = _SAFE_CHILDHOOD_INTERNET_RE.sub(" ", case_text)
 
     inv: List[str] = []
     anon: List[str] = []
     p2p: List[str] = []
+    offense: List[str] = []
 
     _inv_specs = [
         ("PhotoDNA", r"PhotoDNA"),
@@ -2317,6 +2358,11 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
         ("BitTorrent", r"\bBitTorrent\b|\btorrent\s+file\b|\btorrenting\b"),
         ("Kazaa", r"\bKazaa\b"),
         ("Gigatribe", r"\bGigatribe\b"),
+        (
+            "peer-to-peer",
+            r"\b(?:peer[-\s]+(?:to|2)[-\s]+peer|P2P)\b"
+            r"(?!\s+(?:payments?|transactions?|transfers?|lending|banking|money|wallets?|presentations?)\b)",
+        ),
     ]
     def _collect(specs: List[Tuple[str, str]], bucket: List[str]) -> None:
         sset = set()
@@ -2327,9 +2373,14 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
                 bucket.append(label)
                 sset.add(label)
 
+    _offense_specs = [
+        ("internet", r"\b(?:over|via|through|on)\s+(?:the\s+)?internet\b"),
+    ]
+
     _collect(_inv_specs, inv)
     _collect(_anon_specs, anon)
     _collect(_p2p_specs, p2p)
+    _collect(_offense_specs, offense)
 
     out: Dict[str, List[str]] = {}
     if inv:
@@ -2338,6 +2389,8 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
         out["anonymization_network"] = sorted(anon)
     if p2p:
         out["p2p_clients"] = sorted(p2p)
+    if offense:
+        out["offense_technology"] = sorted(offense)
     return out
 
 
@@ -2735,8 +2788,8 @@ _SENTENCE_DURATION_RES: Tuple[re.Pattern, ...] = (
     re.compile(r'\bsentenced\s+to\s+[^.\n]{0,80}?\blife\b', re.I),
     re.compile(r'\blife\s+(?:in\s+)?prison(?:ment)?\b', re.I),
     re.compile(r'\bmandatory\s+minimum(?:\s+sentence)?\b', re.I),
-    re.compile(r'\b\d{1,3}\s+(?:years?|yrs?)\b', re.I),
-    re.compile(r'\b\d{1,3}\s+months?\b', re.I),
+    re.compile(r'\b\d{1,3}(?:\.5|\s*\u00bd|\s+1/2)?\s+(?:years?|yrs?)\b', re.I),
+    re.compile(r'\b\d{1,3}(?:\.5|\s*\u00bd|\s+1/2)?\s+months?\b', re.I),
     re.compile(
         r'\$\s*\d(?:[\d,]*\d)?(?:\.\d{1,2})?(?:\s*(?:billion|million|thousand)\b)?',
         re.I,
@@ -2785,6 +2838,35 @@ _SENTENCE_IMPOSED_ANCHOR_RE = re.compile(
 
 _SENTENCE_URL_JUNK_RE = re.compile(r'[#%]|%20|://|crime#', re.I)
 _SENTENCE_AGE_AFTER_RE = re.compile(r'^\s*old\b', re.I)
+_SENTENCE_ALL_BUT_BEFORE_RE = re.compile(r'\ball\s+but\s+$', re.I)
+_SENTENCE_SUSPENDED_AFTER_RE = re.compile(
+    r'^\W{0,3}(?:of\s+(?:the\s+|that\s+)?(?:sentence|term)\s+)?(?:is\s+|was\s+|were\s+)?suspended\b'
+    r'(?!\s+(?:upon|after|to)\s+(?:(?:he|she|they)\s+)?(?:serv\w+|[\w-]+\s+years?\s+(?:in\s+prison|active)))',
+    re.I,
+)
+_SENTENCE_SUSPENDED_BEFORE_RE = re.compile(
+    r'\bsuspended\s+(?:sentence|jail\s+term|prison\s+term|term)\s+of\s+$',
+    re.I,
+)
+_SENTENCE_LICENSE_SUSPENDED_BEFORE_RE = re.compile(
+    r"\b(?:driver['\u2019]?s\s+)?licen[cs]e\b[^.\n]{0,30}\bsuspended\s+for\s+(?:a\s+(?:term|period)\s+of\s+)?$",
+    re.I,
+)
+
+
+def _sentence_match_is_suspended_or_license(case_text: str, start: int, end: int) -> bool:
+    """True when a duration is a suspended term (not 'all but X suspended') or license suspension."""
+    before = case_text[max(0, start - 60) : start]
+    after = case_text[end : min(len(case_text), end + 50)]
+    if _SENTENCE_LICENSE_SUSPENDED_BEFORE_RE.search(before):
+        return True
+    if _SENTENCE_ALL_BUT_BEFORE_RE.search(before):
+        return False
+    if _SENTENCE_SUSPENDED_AFTER_RE.match(after):
+        return True
+    if _SENTENCE_SUSPENDED_BEFORE_RE.search(before):
+        return True
+    return False
 
 
 def victim_age_span(case_demo: Any) -> Optional[Dict[str, int]]:
@@ -3103,6 +3185,8 @@ def _extract_sentence_durations(case_text: str) -> List[str]:
             return
         phrase = _normalize_prosecution_charge_text(raw)
         if _sentence_match_is_statutory_exposure(case_text, start, end):
+            return
+        if _sentence_match_is_suspended_or_license(case_text, start, end):
             return
         if _sentence_duration_requires_anchor(phrase) and not _sentence_match_in_sentencing_clause(
             case_text, start, end

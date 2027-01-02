@@ -41,6 +41,13 @@ if str(_RUN_DIR) not in sys.path:
 # processing (the processing.py wrapper and its siblings).
 sys.path.insert(0, str(_REPO_ROOT / "scripts" / "run"))
 
+from caselinker.resources import packaged_dir, user_dir  # noqa: E402
+
+# In a clone this file is run/main.py and everything sits beside run/. After pip install it is
+# caselinker/site/main.py: the pages are in caselinker/pages, and files it writes go to ~/.caselinker.
+_IN_CLONE = _RUN_DIR.name == "run"
+_PAGES = _REPO_ROOT / "visualization" if _IN_CLONE else packaged_dir("caselinker.pages", _REPO_ROOT / "visualization")
+
 # Load .env from repo root and run/ (optional) so GROQ_API_KEY, GEMINI_API_KEY, DATABASE_URL, etc. work locally without export.
 try:
     from dotenv import load_dotenv
@@ -84,7 +91,7 @@ from platform_affordance_evidence_freshness import (
 from caselinker.storage.facet_tree import ( DEFAULT_FACET_ORDER, ERA_PERIOD_BUCKETS, build_facet_tree, cohort_members_for_path, count_nodes, distinct_field_values, enrich_cases_with_era_period, facet_order_subset, filter_cases_by_constraints, infer_case_year, max_tree_depth, )
 from caselinker.storage.case_storage_utils import investigation_types_for_case
 from caselinker.processing.field_assertions import people_mask
-from caselinker.processing.agency_label_normalize import distinct_named_agencies
+from caselinker.processing.agency_count import count_agencies
 from caselinker.analysis.analysis import tag_threader, return_tagged_cases, run_automated_analysis
 # Import Redis cache helper
 try:
@@ -259,7 +266,7 @@ logger = logging.getLogger(__name__)
 # even if case_count is unchanged (stale cache previously reported 55 when PSC
 # was incorrectly folded into DOJ CEOS). 3: unique_features counts every value read from the
 # case text and stored (run/feature_count.py), not the March 2026 list.
-_STATS_TAXONOMY_VER = 6
+_STATS_TAXONOMY_VER = 7
 from caselinker.sources import page_cards  # noqa: E402
 from feature_count import SOURCE_COUNT_FAMILY as _SOURCE_COUNT_FAMILY  # noqa: E402  (shared with the AfH numbers)
 from feature_count import source_count_key as _source_count_key  # noqa: E402
@@ -1242,7 +1249,7 @@ def _triage_saved_bundle_corpus_live(constraints: Dict[str, List[str]]) -> Dict[
         logger.warning("triage live corpus: import failed: %s", e)
         return {
             "corpus_predictions_available": False,
-            "corpus_error": f"Triage module unavailable: {e}",
+            "corpus_error": f"Triage module unavailable: {_triage_needs(e)}",
             "model_case_ids_by_tier": {},
             "corpus_class_names": [],
             "n_cases": 0,
@@ -1863,7 +1870,7 @@ except Exception as e:
 @app.get("/", response_class=HTMLResponse)
 async def serve_home():
     """Serve the home page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "home.html"
+    html_path = _PAGES / "home.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -2051,7 +2058,8 @@ def _build_sources_stats() -> Dict[str, Any]:
             all_years.append(year)
             entry["min_year"] = year if entry["min_year"] is None else min(entry["min_year"], year)
             entry["max_year"] = year if entry["max_year"] is None else max(entry["max_year"], year)
-        m = _CASE_ID_YEAR_RE.search(str(case_id or ""))
+        # The id of an undated case can hold the year it was first read in (#303), so it counts for no year.
+        m = _CASE_ID_YEAR_RE.search(str(case_id or "")) if year is not None else None
         if m:
             entry["years_by_id"][m.group(1)] = entry["years_by_id"].get(m.group(1), 0) + 1
     return {
@@ -2076,7 +2084,7 @@ def source_cards(request: Request):
 def sources_stats(request: Request):
     """
     Public per-source aggregate for the Sources page and external callers: case count,
-    first/last year and per-year counts (year parsed from the case id) for every stored
+    first/last year and per-year counts (year parsed from the case id, dated cases only) for every stored
     source key, plus corpus totals. source_count is the number of sources, as in /api/stats: federal court filings
     are one, DOJ archives count under CEOS and DOJ AI CSAM under Project Safe Childhood. A few KB instead of the full summaries stream.
     Cached in memory and Redis, keyed by case count so new ingests invalidate it.
@@ -2693,6 +2701,8 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
                 "source_count": 0,
                 "unique_features": 0,
                 "unique_organizations": 0,
+                "unique_organizations_by": {},
+                "unique_task_forces": 0,
                 "date_range": {"start": None, "end": None}
             }
             set_cached(cache_key, result, ttl=3600)
@@ -2722,14 +2732,14 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
                     return []
             return field if field else []
         
-        agency_labels: List[str] = []
+        agency_mentions: List[Tuple[str, Any]] = []
         for case in cases:
             agencies = parse_field(case.get('agencies_involved', []))
+            # By name, because an agency only the court record names has no ground here.
+            grounds = {g.get("mention"): g for g in parse_field(case.get("agency_grounds")) if isinstance(g, dict)}
             if isinstance(agencies, list):
-                for org in agencies:
-                    if org and isinstance(org, str) and org.strip():
-                        agency_labels.append(org.strip())
-            
+                agency_mentions.extend((org, grounds.get(org)) for org in agencies if isinstance(org, str))
+        agency_count = count_agencies(agency_mentions)
 
         # Prefer publication starts for corpus bounds. Year-only rows historically
         # stored end=YYYY-12-31 (#23); ignore those synthetic Dec 31 ends so
@@ -2759,7 +2769,9 @@ def get_stats(request: Request, scope: CorpusScope = Query("all", description="a
             # Federal court filings are one source, also when every court case is counted as part of its release.
             "source_count": len({_source_count_key(s) for s in sources} | ({"PACER"} if court else set())),
             "unique_features": total_features,
-            "unique_organizations": len(distinct_named_agencies(agency_labels)),
+            "unique_organizations": agency_count["agencies"],
+            "unique_organizations_by": agency_count["agencies_by"],
+            "unique_task_forces": agency_count["task_forces"],
             "date_range": {
                 "start": min(pub_starts) if pub_starts else None,
                 "end": corpus_end,
@@ -4111,7 +4123,7 @@ async def favicon():
 @app.get("/visualization", response_class=HTMLResponse)
 async def serve_visualization():
     """Serve the HTML visualization page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "visualization.html"
+    html_path = _PAGES / "visualization.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4120,7 +4132,7 @@ async def serve_visualization():
 @app.get("/analysis", response_class=HTMLResponse)
 async def serve_analysis():
     """Serve the HTML analysis page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "analysis.html"
+    html_path = _PAGES / "analysis.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4214,7 +4226,7 @@ def get_location_stats(request: Request, scope: CorpusScope = Query("all", descr
 @app.get("/search", response_class=HTMLResponse)
 async def serve_search():
     """Serve the HTML search page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "search.html"
+    html_path = _PAGES / "search.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4407,7 +4419,7 @@ def _lifecycle_payload_html_snippet() -> str:
 @app.get("/lifecycle", response_class=HTMLResponse)
 def serve_lifecycle():
     """Lifecycle analysis page (public; data embedded server-side)."""
-    viz_dir = Path(__file__).parent.parent / "visualization"
+    viz_dir = _PAGES
     html_path = viz_dir / "lifecycle.html"
     if not html_path.exists():
         return HTMLResponse(content="<h1>Lifecycle page not found</h1>", status_code=404)
@@ -4487,6 +4499,13 @@ def get_lifecycle_anchors(request: Request):
 
 
 
+def _triage_needs(error: ImportError) -> str:
+    """Why triage cannot run. The model and its training script are not in the installed package."""
+    if error.name == "train_triage_model":
+        return "the trained model and its script come with a clone of the repository, not with pip install."
+    return str(error)
+
+
 @app.get("/api/triage-eval")
 def api_triage_eval(
     model: str = Query("rf", description="rf or tree"),
@@ -4512,7 +4531,7 @@ def api_triage_eval(
             train_pipeline,
         )
     except ImportError as e:
-        raise HTTPException(status_code=503, detail=f"Triage eval unavailable: {e}") from e
+        raise HTTPException(status_code=503, detail=f"Triage eval unavailable: {_triage_needs(e)}") from e
 
     if model not in ("rf", "tree"):
         raise HTTPException(status_code=400, detail="model must be rf or tree")
@@ -4650,7 +4669,7 @@ def api_triage_live(body: LiveTriageRequest):
     try:
         from caselinker.analysis.triage import run_live_triage
     except ImportError as e:
-        raise HTTPException(status_code=503, detail=f"Live triage unavailable: {e}") from e
+        raise HTTPException(status_code=503, detail=f"Live triage unavailable: {_triage_needs(e)}") from e
 
     try:
         out = run_live_triage(body.raw)
@@ -4685,7 +4704,7 @@ _PLATFORM_AFFORDANCE_EVIDENCE_PATH = Path(__file__).parent.parent / "ontology" /
 _PLATFORM_AFFORDANCE_EVIDENCE_VALID_TIERS = frozenset({"stated", "inferred", "named_only"})
 
 _CASE_STUDIES_CONTENT_PATH = Path(__file__).parent.parent / "data" / "case_studies.json"
-_CASE_STUDIES_NOTES_PATH = Path(__file__).parent.parent / "data" / "case_study_notes.json"
+_CASE_STUDIES_NOTES_PATH = (_REPO_ROOT / "data" if _IN_CLONE else user_dir()) / "case_study_notes.json"
 _CASE_STUDIES_NOTES_MAX_NAME = 80
 _CASE_STUDIES_NOTES_MAX_TEXT = 1500
 
@@ -4727,7 +4746,7 @@ def _live_platform_affordance_corpus() -> Optional[Dict[str, Any]]:
 
 def _load_platform_affordance_evidence() -> Dict[str, Any]:
     if not _PLATFORM_AFFORDANCE_EVIDENCE_PATH.exists():
-        raise HTTPException(status_code=404, detail="platform affordance evidence data not available")
+        raise HTTPException(status_code=404, detail="The platform evidence comes with a clone of the repository, not with pip install.")
     try:
         data = json.loads(read_utf8_text_file(_PLATFORM_AFFORDANCE_EVIDENCE_PATH))
     except (json.JSONDecodeError, OSError) as e:
@@ -4945,7 +4964,7 @@ def api_case_studies_notes_post(request: Request, case_id: str, body: CaseStudyN
 @app.get("/sources", response_class=HTMLResponse)
 async def serve_sources():
     """Serve the HTML sources page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "sources.html"
+    html_path = _PAGES / "sources.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4954,7 +4973,7 @@ async def serve_sources():
 @app.get("/audit", response_class=HTMLResponse)
 async def serve_audit():
     """Serve the HTML audit page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "audit.html"
+    html_path = _PAGES / "audit.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4964,7 +4983,7 @@ async def serve_audit():
 @app.get("/under-the-hood", response_class=HTMLResponse)
 async def serve_under_the_hood():
     """Serve the HTML under-the-hood architecture page"""
-    html_path = Path(__file__).parent.parent / "visualization" / "under-the-hood.html"
+    html_path = _PAGES / "under-the-hood.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4974,7 +4993,7 @@ async def serve_under_the_hood():
 @app.get("/explore", response_class=HTMLResponse)
 async def serve_explore():
     """Walk a case graph by hand: case id or IRI → nodes → provenance → passages."""
-    html_path = Path(__file__).parent.parent / "visualization" / "explore.html"
+    html_path = _PAGES / "explore.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     return HTMLResponse(content="<h1>Explore</h1><p>Page not found</p>", status_code=404)
@@ -4983,7 +5002,7 @@ async def serve_explore():
 @app.get("/crash-course", response_class=HTMLResponse)
 async def serve_crash_course():
     """Serve the crash-course briefing (slides + atlas). Linked from Under the Hood."""
-    html_path = Path(__file__).parent.parent / "visualization" / "crash-course.html"
+    html_path = _PAGES / "crash-course.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -4992,7 +5011,7 @@ async def serve_crash_course():
 @app.get("/patterns", response_class=HTMLResponse)
 async def serve_patterns():
     """Serve the graph-first Patterns / ontology explorer."""
-    html_path = Path(__file__).parent.parent / "visualization" / "patterns-graph.html"
+    html_path = _PAGES / "patterns-graph.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     else:
@@ -5023,19 +5042,19 @@ async def serve_patterns_question(question_id: str):
     if not re.fullmatch(r"q0[1-3]", q):
         return HTMLResponse(content="<h1>Question page not found</h1>", status_code=404)
 
-    html_path = Path(__file__).parent.parent / "visualization" / "questions" / f"{q}.html"
+    html_path = _PAGES / "questions" / f"{q}.html"
     if html_path.exists():
         return HTMLResponse(content=read_utf8_text_file(html_path))
     return HTMLResponse(content="<h1>Question page not found</h1>", status_code=404)
 
 
-_viz_assets = Path(__file__).resolve().parent.parent / "visualization" / "assets"
+_viz_assets = _PAGES / "assets"
 if _viz_assets.is_dir():
     app.mount("/viz-assets", StaticFiles(directory=str(_viz_assets)), name="viz_assets")
 
 # Serve ontology/graph_output/ (staging root + universe/ + big_bang/ + analysis/).
 # Find/load/compare use staging (pool=full, ~10k). Secret merge modes use subdirs.
-_graph_output = Path(__file__).resolve().parent.parent / "ontology" / "graph_output"
+_graph_output = (_REPO_ROOT / "ontology" if _IN_CLONE else user_dir()) / "graph_output"
 _graph_output.mkdir(parents=True, exist_ok=True)
 app.mount(
     "/ontology/graph_output",

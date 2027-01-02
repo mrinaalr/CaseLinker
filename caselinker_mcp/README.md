@@ -282,7 +282,7 @@ flowchart LR
 | extension | `extension="<name>"` | its `detect_*` functions on a frozen sample | candidates kept and dropped, status counts for new fields, stored resolutions it would move for core fields |
 | replay | checkout, when `src/` differs from `origin/main` (or `checks=["replay"]`) | the deterministic pipeline of the base commit and of the checkout on the same stored texts | every case whose columns, assertions or resolutions differ |
 
-The frozen sample is every k-th case id in sorted order (`sample`, default 200) plus any `case_ids` passed, so the same corpus gives the same cases on every run.
+The frozen sample is every k-th case id in sorted order (`sample`, default 200) plus any `case_ids` passed, so the same corpus gives the same cases on every run. When it finds nothing, the answer says how rare a match can be and still be missed; `sample=0` reads every case.
 
 **A pass is not a verdict.** The gate has no labelled answers. It says the fixed checks hold and lists the cases a change moves; reading those cases against their text is the review. Every response carries `interpretation_kind: regression_evidence` and says so.
 

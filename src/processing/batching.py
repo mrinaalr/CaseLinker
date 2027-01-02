@@ -10,7 +10,6 @@ Both layers can ingest the batched cases and process them independently.
 
 import json
 import re
-from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
@@ -19,6 +18,14 @@ from caselinker.processing.source_url_continuations import (
     try_append_source_url_continuation,
 )
 from caselinker.sources import find_source
+
+
+def _case_id(org_name: str, year: Optional[str], number: int) -> str:
+    """``org_year_number``. The year part is 0000 when the release states no date (#303).
+
+    Every reader of case ids expects four digits there, and none takes 0000 for a year.
+    """
+    return f"{org_name}_{year or '0000'}_{number:03d}"
 
 
 def clean_artifacts_from_text(text: str, remove_urls: bool = True) -> str:
@@ -228,17 +235,15 @@ def _batch_external_cases(
     Used for source ``Other`` / ``External``: heterogeneous narratives in one PDF where you
     control the boundary format. If no markers match, returns a single case with the full text.
     """
-    from datetime import datetime
 
-    year = str(datetime.now().year)
     if not text or not text.strip():
         return [
             {
                 "case_text": "",
                 "month_year": None,
                 "month": None,
-                "year": year,
-                "case_id": f"{org_name}_{year}_001",
+                "year": None,
+                "case_id": _case_id(org_name, None, 1),
             }
         ]
 
@@ -250,8 +255,8 @@ def _batch_external_cases(
                 "case_text": cleaned,
                 "month_year": None,
                 "month": None,
-                "year": year,
-                "case_id": f"{org_name}_{year}_001",
+                "year": None,
+                "case_id": _case_id(org_name, None, 1),
             }
         ]
 
@@ -265,13 +270,13 @@ def _batch_external_cases(
         if len(case_text) < 1:
             continue
         seq += 1
-        case_id = f"{org_name}_{year}_{seq:03d}"
+        case_id = _case_id(org_name, None, seq)
         cases.append(
             {
                 "case_text": case_text,
                 "month_year": None,
                 "month": None,
-                "year": year,
+                "year": None,
                 "case_id": case_id,
             }
         )
@@ -283,8 +288,8 @@ def _batch_external_cases(
                 "case_text": cleaned,
                 "month_year": None,
                 "month": None,
-                "year": year,
-                "case_id": f"{org_name}_{year}_001",
+                "year": None,
+                "case_id": _case_id(org_name, None, 1),
             }
         ]
 
@@ -374,9 +379,7 @@ def _batch_azicac_cases(text: str, org_name: str) -> List[Dict[str, Any]]:
     unique_matches.sort(key=lambda x: x['pos'])
     
     if not unique_matches:
-        from datetime import datetime
-        year = str(datetime.now().year)
-        return [{'case_text': text, 'month_year': None, 'case_id': f'{org_name}_{year}_001'}]
+        return [{'case_text': text, 'month_year': None, 'case_id': _case_id(org_name, None, 1)}]
     
     # Track cases per year for proper numbering (resets each year)
     year_case_counts = {}
@@ -407,9 +410,7 @@ def _batch_azicac_cases(text: str, org_name: str) -> List[Dict[str, Any]]:
             if year_match:
                 year = year_match.group(0)
             else:
-                # Fallback: use current year if no year found
-                from datetime import datetime
-                year = str(datetime.now().year)
+                year = None
         
         # Track case number per year (resets each year)
         if year not in year_case_counts:
@@ -417,11 +418,11 @@ def _batch_azicac_cases(text: str, org_name: str) -> List[Dict[str, Any]]:
         year_case_counts[year] += 1
         case_number = year_case_counts[year]
         
-        case_id = f"{org_name}_{year}_{case_number:03d}"
+        case_id = _case_id(org_name, year, case_number)
         
         cases.append({
             'case_text': case_text,
-            'month_year': f"{month} {year}",
+            'month_year': f"{month} {year}" if year else month,
             'month': month,
             'year': year,
             'case_id': case_id
@@ -625,8 +626,7 @@ def _batch_ncmec_2024_cases(text: str, org_name: str, source_file: str = None) -
     lines = text.split('\n')
     heads = _ncmec_article_heads(lines)
     if not heads:
-        y = report_year or str(datetime.now().year)
-        return [{'case_text': text, 'month_year': None, 'month': None, 'year': y, 'case_id': f'{org_name}_{y}_001'}]
+        return [{'case_text': text, 'month_year': None, 'month': None, 'year': report_year, 'case_id': _case_id(org_name, report_year, 1)}]
 
     def starts(h: int) -> int:  # include a state line printed just above the headline
         k = h - 1
@@ -656,7 +656,7 @@ def _batch_ncmec_2024_cases(text: str, org_name: str, source_file: str = None) -
             month, year, month_year = m.group(1), m.group(3), f"{m.group(1)} {m.group(3)}"
         else:
             ym = re.search(r'\b(19|20)\d{2}\b', case_text)
-            year = ym.group(0) if ym else (report_year or str(datetime.now().year))
+            year = ym.group(0) if ym else report_year
             month, month_year = None, year
         case = {'case_text': case_text, 'month_year': month_year, 'month': month, 'year': year,
                 'case_id': '', 'state': state_at.get(h)}
@@ -667,9 +667,9 @@ def _batch_ncmec_2024_cases(text: str, org_name: str, source_file: str = None) -
         if url:
             case['source_url'] = url
         cases.append(case)
-    id_year = report_year or (cases[0]['year'][:4] if cases else str(datetime.now().year))
+    id_year = report_year or (cases[0]['year'] if cases else None)
     for idx, c in enumerate(cases, start=1):
-        c['case_id'] = f"{org_name}_{id_year}_{idx:03d}"
+        c['case_id'] = _case_id(org_name, id_year, idx)
     return cases
 
 
@@ -707,14 +707,12 @@ def _batch_ncmec_media_cases(text: str, org_name: str, source_file: str = None) 
     
     if not url_matches:
         # No URLs found - return entire text as one case
-        from datetime import datetime
-        year = report_year if report_year else str(datetime.now().year)
         return [{
             'case_text': clean_artifacts_from_text(text),
             'month_year': None,
             'month': None,
-            'year': year,
-            'case_id': f'{org_name}_{year}_001'
+            'year': report_year,
+            'case_id': _case_id(org_name, report_year, 1)
         }]
     
     # Track case numbers per year
@@ -767,11 +765,7 @@ def _batch_ncmec_media_cases(text: str, org_name: str, source_file: str = None) 
                     month = None
                     month_year = case_date_year
                 else:
-                    # Fallback: use current year
-                    from datetime import datetime
-                    case_date_year = str(datetime.now().year)
-                    month = None
-                    month_year = case_date_year
+                    case_date_year = month = month_year = None
         
         # Use report year for ID generation to ensure uniqueness across different report files
         # This prevents conflicts when cases from different report years have the same case date year
@@ -784,7 +778,7 @@ def _batch_ncmec_media_cases(text: str, org_name: str, source_file: str = None) 
         case_number = year_case_counts[id_year]
         
         # Generate case ID using report year: org_reportyear_number
-        case_id = f"{org_name}_{id_year}_{case_number:03d}"
+        case_id = _case_id(org_name, id_year, case_number)
         
         # Use case_date_year for case metadata (not ID)
         year = case_date_year
@@ -835,11 +829,7 @@ def _batch_ncmec_media_cases(text: str, org_name: str, source_file: str = None) 
                         month = None
                         month_year = year
                     else:
-                        # Fallback: use current year
-                        from datetime import datetime
-                        year = str(datetime.now().year)
-                        month = None
-                        month_year = year
+                        year = month = month_year = None
             
             # Track case number per year
             if year not in year_case_counts:
@@ -849,7 +839,7 @@ def _batch_ncmec_media_cases(text: str, org_name: str, source_file: str = None) 
             
             # Generate case ID
             month_str = month.lower() if month else 'unknown'
-            case_id = f"{org_name}_{year}_{month_str}_{case_number:03d}"
+            case_id = _case_id(org_name, f"{year or '0000'}_{month_str}", case_number)
             
             cases.append({
                 'case_text': case_text,
@@ -956,9 +946,7 @@ def _batch_gbi_cases(text: str, org_name: str, source_file: str = None) -> List[
     """
     cases: List[Dict[str, Any]] = []
     if not text or not text.strip():
-        from datetime import datetime
-        y = str(datetime.now().year)
-        return [{"case_text": "", "month_year": None, "month": None, "year": y, "case_id": f"{org_name}_{y}_001"}]
+        return [{"case_text": "", "month_year": None, "month": None, "year": None, "case_id": _case_id(org_name, None, 1)}]
 
     sections = _GBI_SECTION_SPLIT_RE.split(text)
     year_case_counts: Dict[str, int] = {}
@@ -987,7 +975,7 @@ def _batch_gbi_cases(text: str, org_name: str, source_file: str = None) -> List[
                 year_case_counts[year] = 0
             year_case_counts[year] += 1
             case_number = year_case_counts[year]
-            case_id = f"{org_name}_{year}_{case_number:03d}"
+            case_id = _case_id(org_name, year, case_number)
 
             case_text = _clean_gbi_case_text(case_text_raw)
             if len(case_text) < 50:
@@ -1004,15 +992,13 @@ def _batch_gbi_cases(text: str, org_name: str, source_file: str = None) -> List[
             )
 
     if not cases:
-        from datetime import datetime
-        y = str(datetime.now().year)
         return [
             {
                 "case_text": _clean_gbi_case_text(text),
                 "month_year": None,
                 "month": None,
-                "year": y,
-                "case_id": f"{org_name}_{y}_001",
+                "year": None,
+                "case_id": _case_id(org_name, None, 1),
             }
         ]
 
@@ -1128,11 +1114,12 @@ def _four_digit_years_in_string_bounded(s: str, y_min: int, y_max: int) -> List[
     return out
 
 
-def _resolve_doj_archives_batch_year(url: str, dateline_year: str) -> str:
+def _resolve_doj_archives_batch_year(url: str, dateline_year: Optional[str]) -> Optional[str]:
     """
     If masthead dateline exceeds the archive era, prefer a year embedded in the Source URL
     (common on justice.gov paths), else clamp to the archive ceiling.
     Legacy /usao/ office archives run through 2010; other archives stay capped at 2008.
+    With no dateline and no year in the URL the release is undated.
     """
     cap = (
         _DOJ_USAO_ARCHIVES_MAX_PUBLICATION_YEAR
@@ -1145,9 +1132,7 @@ def _resolve_doj_archives_batch_year(url: str, dateline_year: str) -> str:
     url_years = _four_digit_years_in_string_bounded(url or "", 1990, cap)
     if url_years:
         return str(max(url_years))
-    if ds.isdigit():
-        return str(cap)
-    return str(cap)
+    return str(cap) if ds.isdigit() else None
 
 
 _MERGED_NEWS_DATELINE_RE = re.compile(
@@ -1551,7 +1536,6 @@ def _batch_merged_icac_news_cases(
 
     ``source_key`` selects which repo PDF filenames to try (``pdfs`` in ``data/sources.toml``).
     """
-    from datetime import datetime
 
     corpus = (text or "").strip()
     need_pdf = len(corpus) < 80 or not re.search(r"^\s*Source:\s*https?://", corpus, re.MULTILINE)
@@ -1577,7 +1561,6 @@ def _batch_merged_icac_news_cases(
     lines = _merge_merged_news_wrapped_source_url_lines(corpus.splitlines())
     sources = [i for i, ln in enumerate(lines) if re.match(r"^\s*Source:\s*https?://", ln)]
     if not sources:
-        year_fb = str(datetime.now().year)
         ct_fb = clean_artifacts_from_text(corpus.strip())
         if len(ct_fb) < 200 and corpus:
             ct_fb = clean_artifacts_from_text(corpus.strip(), remove_urls=False)
@@ -1586,8 +1569,8 @@ def _batch_merged_icac_news_cases(
                 "case_text": ct_fb,
                 "month_year": None,
                 "month": None,
-                "year": year_fb,
-                "case_id": f"{org_name}_{year_fb}_001",
+                "year": None,
+                "case_id": _case_id(org_name, None, 1),
             }
         ]
 
@@ -1613,8 +1596,6 @@ def _batch_merged_icac_news_cases(
             case_date_year = _merged_news_default_year_from_source_file(source_file)
         if not case_date_year:
             case_date_year = _merged_news_year_from_source_url(url)
-        if not case_date_year:
-            case_date_year = str(datetime.now().year)
 
         if source_key == "DOJ ARCHIVES":
             case_date_year = _resolve_doj_archives_batch_year(url, case_date_year)
@@ -1622,7 +1603,7 @@ def _batch_merged_icac_news_cases(
         year_case_counts.setdefault(case_date_year, 0)
         year_case_counts[case_date_year] += 1
         num = year_case_counts[case_date_year]
-        case_id = f"{org_name}_{case_date_year}_{num:03d}"
+        case_id = _case_id(org_name, case_date_year, num)
 
         cases.append(
             {
@@ -1636,7 +1617,6 @@ def _batch_merged_icac_news_cases(
         )
 
     if not cases:
-        year_fb = str(datetime.now().year)
         ct_fb = clean_artifacts_from_text(corpus.strip())
         if len(ct_fb) < 200 and corpus:
             ct_fb = clean_artifacts_from_text(corpus.strip(), remove_urls=False)
@@ -1645,8 +1625,8 @@ def _batch_merged_icac_news_cases(
                 "case_text": ct_fb,
                 "month_year": None,
                 "month": None,
-                "year": year_fb,
-                "case_id": f"{org_name}_{year_fb}_001",
+                "year": None,
+                "case_id": _case_id(org_name, None, 1),
             }
         ]
     return cases
@@ -1677,14 +1657,12 @@ def _batch_idaho_icac_cases(text: str, org_name: str, source_file: str = None) -
     
     if not end_matches:
         # No end markers found - return entire text as one case
-        from datetime import datetime
-        year = str(datetime.now().year)
         return [{
             'case_text': clean_artifacts_from_text(text),
             'month_year': None,
             'month': None,
-            'year': year,
-            'case_id': f'{org_name}_{year}_001'
+            'year': None,
+            'case_id': _case_id(org_name, None, 1)
         }]
     
     # Track case numbers per year
@@ -1759,11 +1737,7 @@ def _batch_idaho_icac_cases(text: str, org_name: str, source_file: str = None) -
                 month = None
                 month_year = case_date_year
             else:
-                # Fallback: use current year
-                from datetime import datetime
-                case_date_year = str(datetime.now().year)
-                month = None
-                month_year = case_date_year
+                case_date_year = month = month_year = None
         
         # Track case number per year
         if case_date_year not in year_case_counts:
@@ -1772,7 +1746,7 @@ def _batch_idaho_icac_cases(text: str, org_name: str, source_file: str = None) -
         case_number = year_case_counts[case_date_year]
         
         # Generate case ID: idaho_icac_2026_001
-        case_id = f"{org_name}_{case_date_year}_{case_number:03d}"
+        case_id = _case_id(org_name, case_date_year, case_number)
         
         cases.append({
             'case_text': case_text,
@@ -1808,9 +1782,7 @@ def _batch_texas_ag_cases(text: str, org_name: str, source_file: str = None) -> 
     """
     cases: List[Dict[str, Any]] = []
     if not text or not text.strip():
-        from datetime import datetime
-        y = str(datetime.now().year)
-        return [{"case_text": "", "month_year": None, "month": None, "year": y, "case_id": f"{org_name}_{y}_001"}]
+        return [{"case_text": "", "month_year": None, "month": None, "year": None, "case_id": _case_id(org_name, None, 1)}]
 
     starts = list(_TX_DATE_LINE_RE.finditer(text))
     if not starts:
@@ -1831,13 +1803,12 @@ def _batch_texas_ag_cases(text: str, org_name: str, source_file: str = None) -> 
                 month = dm.group(1)
                 year = dm.group(3)
             else:
-                from datetime import datetime
                 month = None
-                year = str(datetime.now().year)
+                year = None
             if year not in year_case_counts:
                 year_case_counts[year] = 0
             year_case_counts[year] += 1
-            case_id = f"{org_name}_{year}_{year_case_counts[year]:03d}"
+            case_id = _case_id(org_name, year, year_case_counts[year])
             cases.append(
                 {
                     "case_text": chunk,
@@ -1868,7 +1839,7 @@ def _batch_texas_ag_cases(text: str, org_name: str, source_file: str = None) -> 
         if year not in year_case_counts:
             year_case_counts[year] = 0
         year_case_counts[year] += 1
-        case_id = f"{org_name}_{year}_{year_case_counts[year]:03d}"
+        case_id = _case_id(org_name, year, year_case_counts[year])
 
         cases.append(
             {

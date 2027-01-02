@@ -33,8 +33,11 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
+from caselinker.resources import user_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ONTOLOGY = REPO_ROOT / "ontology"
+# ontology/pipeline in a clone, caselinker/graphs after pip install, which reads and writes in ~/.caselinker.
+ONTOLOGY = REPO_ROOT / "ontology" if Path(__file__).resolve().parent.name == "pipeline" else user_dir()
 GRAPH_ROOT = ONTOLOGY / "graph_output"
 UNIVERSE_DIR = GRAPH_ROOT / "universe"
 BIG_BANG_DIR = GRAPH_ROOT / "big_bang"
