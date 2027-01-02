@@ -882,9 +882,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     setScope(CL.qs('scope') || 'all');
     CL.json('/api/case-count').then(function (c) { if (c && 'pacer' in c) { counts = c; $('scope-note').textContent = scopeNote(); } }).catch(function () {});
-    CL.json('/api/facet-distinct').then(function (d) { var vals = d && d.facets && d.facets.platforms_used && d.facets.platforms_used.values; if (Array.isArray(vals)) mergePlatforms(vals); }).catch(function () {});
     var q = CL.qs('q');
-    if (q) { $('q').value = q; ask(); }
+    if (q) $('q').value = q;
+    CL.json('/api/facet-distinct').then(function (d) { var vals = d && d.facets && d.facets.platforms_used && d.facets.platforms_used.values; if (Array.isArray(vals)) mergePlatforms(vals); }).catch(function () {}).then(function () { if (q) ask(); });
   });
 })();
 </script>
