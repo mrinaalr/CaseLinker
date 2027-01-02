@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from rdflib import Graph, Literal
-from rdflib.namespace import RDF, RDFS, SKOS, XSD
+from rdflib import Graph, Literal, Namespace
+from rdflib.namespace import DCTERMS, PROV, RDF, RDFS, SKOS, XSD
 
 REPO = Path(__file__).resolve().parents[2]
 for sub in ("tests", "tests/graphs", "ontology/pipeline"):
@@ -20,7 +20,7 @@ for sub in ("tests", "tests/graphs", "ontology/pipeline"):
 
 import ontology_fixtures as FX  # noqa: E402
 from caselinker.graphs.features_to_cac import (  # noqa: E402
-    CAC, CAC_CUSTODIAL, CAC_LEGAL, CAC_PLATFORMS, CAC_UNDERCOVER, PLATFORM_MAP, UCO_CORE, CaseToCAC,
+    BASE, CAC, CAC_CORE, CAC_CUSTODIAL, CAC_LEGAL, CAC_PLATFORMS, CAC_UNDERCOVER, PLATFORM_MAP, UCO_CORE, CaseToCAC,
 )
 from caselinker.graphs.shacl_validation import full_validate  # noqa: E402
 from caselinker.graphs.term_resolution import undeclared_terms  # noqa: E402
@@ -188,3 +188,57 @@ def test_a_parent_case_on_boolean_platforms_passes_every_cac_shape():
         assert len(list(g.subjects(CAC_PLATFORMS[prop], Literal(True)))) == count
     assert len(list(g.subjects(CAC_PLATFORMS.identityVerificationRequired, Literal(False)))) == 1
     assert not full_validate(g).get("caselinker")
+
+
+def test_all_referenced_extractors_have_provenance():
+    g = _graph("extractor_provenance_001")
+
+    methods = set(g.objects(None, CAC_CORE.usesMethod))
+
+    expected_methods = {
+        BASE["extractor/semantic-embedding"],
+        BASE["extractor/perpetrator-admissions"],
+    }
+
+    assert expected_methods <= methods, (
+        f"Missing expected method references: "
+        f"{expected_methods - methods}"
+    )
+
+    cl = Namespace("https://w3id.org/caselinker/ns/provenance#")
+
+    missing = []
+
+    for method in sorted(methods, key=str):
+        if (method, RDF.type, PROV.SoftwareAgent) not in g:
+            missing.append(f"{method}: missing SoftwareAgent type")
+
+        for predicate in (
+            RDFS.label,
+            DCTERMS.identifier,
+            cl.evidenceFamily,
+        ):
+            if (method, predicate, None) not in g:
+                missing.append(f"{method}: missing {predicate}")
+
+    assert not missing, (
+        "Missing extractor provenance:\n" + "\n".join(missing)
+    )
+    semantic = BASE["extractor/semantic-embedding"]
+    admissions = BASE["extractor/perpetrator-admissions"]
+
+    assert (semantic, cl.evidenceFamily, Literal("embedding")) in g
+    assert (admissions, cl.evidenceFamily, Literal("surface_pattern")) in g
+
+    assert (
+        semantic,
+        DCTERMS.hasVersion,
+        Literal("all-MiniLM-L6-v2"),
+    ) in g
+
+    assert (admissions, DCTERMS.hasVersion, None) not in g
+
+    for method in ("semantic-embedding", "perpetrator-admissions"):
+        node = BASE[f"extractor/{method}"]
+        assert (node, RDFS.label, Literal(method)) in g
+        assert (node, DCTERMS.identifier, Literal(method)) in g

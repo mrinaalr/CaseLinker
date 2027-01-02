@@ -55,7 +55,7 @@ from rdflib import (
 # rdflib 7.x: ConjunctiveGraph is deprecated; Dataset is the replacement.
 # Keep the alias for backward-compatibility in type hints.
 ConjunctiveGraph = Dataset
-from rdflib.namespace import DCTERMS, SKOS
+from rdflib.namespace import DCTERMS, PROV, SKOS
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +72,7 @@ from caselinker.graphs import court_graph  # noqa: E402
 from caselinker.processing.court.case import states as court_states  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
 from caselinker.sources import international_labels  # noqa: E402
+from caselinker.storage.provenance import SEMANTIC_MODEL_NAME  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
 _SHACL_NS = Namespace("http://www.w3.org/ns/shacl#")
@@ -140,6 +141,7 @@ _CAC_ONTOLOGY_DIR = get_cac_ontology_dir()
 # ---------------------------------------------------------------------------
 
 BASE = Namespace("https://w3id.org/caselinker/resource/")
+CL = Namespace("https://w3id.org/caselinker/ns/provenance#")
 
 CAC = Namespace("https://cacontology.projectvic.org#")
 CAC_CORE = Namespace("https://cacontology.projectvic.org/core#")
@@ -162,9 +164,8 @@ CAC_TEMPORAL = Namespace("https://cacontology.projectvic.org/temporal#")
 CAC_REGISTRY = Namespace("https://cacontology.projectvic.org/sex-offender-registry#")
 CAC_PHYSICAL = Namespace("https://cacontology.projectvic.org/physical#")
 
-# Every term below is declared in ontology/vendor (tests/graphs/test_term_resolution.py).
-# CaseLinker mints no vocabulary of its own in case graphs; grounding and
-# extraction facts live in the provenance graph (caselinker-provenance.ttl).
+# CAC and UCO terms are declared in ontology/vendor.
+# CaseLinker provenance terms are declared in caselinker-provenance.ttl.
 
 UCO_CORE = Namespace("https://ontology.unifiedcyberontology.org/uco/core/")
 UCO_ACTION = Namespace("https://ontology.unifiedcyberontology.org/uco/action/")
@@ -2507,6 +2508,27 @@ class CaseToCAC:
             networks.append(self._get_or_create_platform(g, _slug(net), net, class_uri))
         return networks
 
+    @staticmethod
+    def _describe_extractor(
+        g: Graph,
+        method: str,
+        family: str,
+        version: Optional[str] = None,
+    ) -> URIRef:
+        """Describe an extractor referenced by a case assessment."""
+        node = BASE[f"extractor/{method}"]
+
+        g.add((node, RDF.type, PROV.SoftwareAgent))
+        g.add((node, RDFS.label, Literal(method)))
+        g.add((node, DCTERMS.identifier, Literal(method)))
+        g.add((node, CL.evidenceFamily, Literal(family)))
+
+        if version is not None:
+            g.add((node, DCTERMS.hasVersion, Literal(version)))
+
+        return node
+
+
     # ------------------------------------------------------------------
     # Step 9: NLP features (separate named graph)
     # ------------------------------------------------------------------
@@ -2551,7 +2573,13 @@ class CaseToCAC:
             g.add((node_uri, CAC_CORE.assesses, narrative))
             g.add((node_uri, DCTERMS.subject, class_uri))
             g.add((node_uri, CAC_CORE.hasConfidence, Literal(Decimal(str(round(float(score), 4))))))
-            g.add((node_uri, CAC_CORE.usesMethod, BASE["extractor/semantic-embedding"]))
+            method_uri = self._describe_extractor(
+                g,
+                method="semantic-embedding",
+                family="embedding",
+                version=SEMANTIC_MODEL_NAME,
+            )
+            g.add((node_uri, CAC_CORE.usesMethod, method_uri))
 
     # ------------------------------------------------------------------
     # Step 10: Perpetrator admissions (regex extraction → CAC artifact)
@@ -2621,7 +2649,12 @@ class CaseToCAC:
             g.add((result_uri, RDF.type, CAC_CORE.AssessmentResult))
             g.add((result_uri, CAC_CORE.hasConfidence, Literal(Decimal(str(round(confidence_score, 4))))))
             g.add((result_uri, CAC_CORE.assesses, adm_uri))
-            g.add((result_uri, CAC_CORE.usesMethod, BASE["extractor/perpetrator-admissions"]))
+            method_uri = self._describe_extractor(
+                g,
+                method="perpetrator-admissions",
+                family="surface_pattern",
+            )
+            g.add((result_uri, CAC_CORE.usesMethod, method_uri))
 
     # ------------------------------------------------------------------
     # Helpers
