@@ -2762,12 +2762,14 @@ _SENTENCING_CLAUSE_RE = re.compile(
     re.I,
 )
 
-# Statutory exposure / charged-with language — not an imposed term (#24).
+# Statutory exposure / charged-with language — not an imposed term (#24, #375).
 _SENTENCE_EXPOSURE_RE = re.compile(
     r'\bfaces\s+up\s+to\b|'
     r'\bcould\s+face\b|'
     r'\bpunishable\s+by\b|'
-    r'\bmaximum\s+(?:of|sentence)\b|'
+    r'\bmaximum\s+(?:\w+\s+){0,2}(?:of|sentence|sentences|penalt(?:y|ies)|term)\b|'
+    r'\bthe\s+law\s+provides\s+for\b|'
+    r'\bin\s+the\s+event\s+of\s+a\s+conviction\b|'
     r'\bcarries?\s+a\s+sentence\s+of\b|'
     r'\bcarry\s+a\s+sentence\s+of\b|'
     r'\bwill\s+face\s+a\s+(?:state\s+)?prison\s+term\b|'
