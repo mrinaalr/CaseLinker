@@ -2489,12 +2489,44 @@ def extract_investigation_info(case: Dict[str, Any]) -> Optional[Dict[str, Any]]
     ]
 
     for agency in agencies:
+        search_text = (
+            _strip_ncmec_reporting_sentences(case_text)
+            if agency == "NCMEC"
+            else case_text
+        )
         for alias_pat, alias_flags in _agency_aliases(agency):
-            if re.search(alias_pat, case_text, alias_flags):
+            if re.search(alias_pat, search_text, alias_flags):
                 investigation['agencies'].append(agency)
                 break
 
     return investigation
+
+
+# Sentences that only tell the reader where to report tips or seek information
+# should not cause NCMEC to be recorded as an agency involved in the case (#380).
+_NCMEC_REPORTING_SENTENCE_RE = re.compile(
+    r"(?:"
+    r"\bto\s+report\b|"
+    r"\breport\s+(?:tips?|suspected|incidents?|cases?|abuse|exploitation|crimes?|any\s+information|online|it)\b|"
+    r"\bfor\s+(?:more|additional)\s+information\b|"
+    r"\bif\s+you\s+(?:have\s+(?:any\s+)?information|suspect|know|believe|see)\b|"
+    r"\bplease\s+(?:contact|call|report|visit)\b|"
+    r"\bcall\s+(?:1[-\s]?)?8\d{2}[-\s]\d{3}[-\s]\d{4}\b|"
+    r"\bvisit\s+(?:www\.|https?://|missingkids|cybertipline)\b|"
+    r"\bsubmit\s+(?:a\s+)?tip\b|"
+    r"\bmake\s+(?:a\s+)?report\b"
+    r")",
+    re.I,
+)
+
+
+def _strip_ncmec_reporting_sentences(text: str) -> str:
+    """Drop reader-facing reporting or helpline sentences before matching NCMEC."""
+    if not text:
+        return text
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
+    kept = [s for s in sentences if not _NCMEC_REPORTING_SENTENCE_RE.search(s)]
+    return " ".join(kept)
 
 
 # Spelled-out / alternate forms → canonical regex agency label
