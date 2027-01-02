@@ -2,7 +2,8 @@
 Role-aware gender extraction (victim vs perpetrator).
 
 - victim_gender: sentence-scoped, tied to gate-kept victim ages only; no victim names.
-- perpetrator_gender: from perp-age windows (man/woman/male/female tokens); no name inference.
+- perpetrator_gender: from perp-age windows (man/woman/male/female tokens), then from the
+  headline and opening lines ("Man Sentenced ..."); no name or pronoun inference.
 
 Wired from merge_processing after victim_age_gate; pattern layer sets perpetrator_gender
 at extract time. No doc-wide gender field.
@@ -12,6 +13,8 @@ from __future__ import annotations
 
 import re
 from typing import FrozenSet, Iterable, List, Optional, Set, Tuple
+
+from caselinker.processing.pattern.headline_gender import gender_in_opening
 
 # Reuse decoy detection aligned with victim_age_gate
 _DECOY_CTX_RE = re.compile(
@@ -287,9 +290,13 @@ def extract_victim_gender(
 def extract_perpetrator_gender(
     case_text: str,
     perp_ages: Optional[Iterable[int]] = None,
+    *,
+    one_case: bool = True,
 ) -> Optional[str]:
     """
-    Perpetrator gender from offender age windows (man/woman/male/female).
+    Perpetrator gender from offender age windows (man/woman/male/female), and from
+    the headline and opening lines when no age window states it. Those lines are
+    skipped (``one_case=False``) for a page of many cases or more than three accused.
 
     Rejects investigator/agent/prosecutor/decoy windows. No name inference.
     """
@@ -352,4 +359,6 @@ def extract_perpetrator_gender(
                         votes.append("female")
                     break
 
-    return _majority(votes)
+    if votes or not one_case:
+        return _majority(votes)
+    return gender_in_opening(text)
