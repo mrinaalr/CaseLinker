@@ -2319,8 +2319,8 @@ def extract_technology_signals(case: Dict[str, Any]) -> Dict[str, List[str]]:
         ("Gigatribe", r"\bGigatribe\b"),
         (
             "peer-to-peer",
-            r"\b(?:peer[-\s]+to[-\s]+peer|P2P)\b"
-            r"(?!\s+(?:payments?|transfers?|lending|banking|money|wallets?)\b)",
+            r"\b(?:peer[-\s]+(?:to|2)[-\s]+peer|P2P)\b"
+            r"(?!\s+(?:payments?|transactions?|transfers?|lending|banking|money|wallets?|presentations?)\b)",
         ),
     ]
     def _collect(specs: List[Tuple[str, str]], bucket: List[str]) -> None:

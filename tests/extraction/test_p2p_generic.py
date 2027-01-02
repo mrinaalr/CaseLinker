@@ -33,3 +33,10 @@ def test_p2p_payment_phrases_are_excluded() -> None:
     ):
         out = extract_technology_signals({"case_text": text})
         assert "p2p_clients" not in out, text
+def test_peer_2_peer_matches_and_payment_phrases_excluded():
+    assert extract_technology_signals(
+        {"case_text": "He shared files over a peer-2-peer network."}
+    )["p2p_clients"] == ["peer-to-peer"]
+    assert "p2p_clients" not in extract_technology_signals(
+        {"case_text": "The investigation tracked peer-to-peer transactions and presentations."}
+    )
