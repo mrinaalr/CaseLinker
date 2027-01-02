@@ -654,6 +654,39 @@ def evaluate_ag_label(
     }
 
 
+# NCMEC label matcher shared with pattern_processing.py (#380).
+_NCMEC_LABEL_RE = re.compile(
+    r"\bNCMEC\b|National\s+Center\s+for\s+Missing", re.I
+)
+
+# Sentences that only tell the reader where to report tips or seek information
+# should not cause NCMEC to be recorded as an agency involved in the case (#380).
+_NCMEC_REPORTING_SENTENCE_RE = re.compile(
+    r"(?:"
+    r"(?-i:\bTo\s+report\b)|"
+    r"\breport\s+(?:tips?|suspected|incidents?|cases?|abuse|exploitation|crimes?|any\s+information|online|it)\b|"
+    r"\b(?:may|should)\s+be\s+(?:immediately\s+)?reported\s+to\s+(?:the\s+)?(?:National\s+Center\s+for\s+Missing(?:\s+(?:&|and)\s+Exploited\s+Children)?|NCMEC)\b|"
+    r"\bfor\s+(?:more|additional)\s+information\b|"
+    r"\bif\s+you\s+(?:have\s+(?:any\s+)?information|suspect|know|believe|see)\b|"
+    r"\bplease\s+(?:contact|call|report|visit)\b|"
+    r"\bcall\s+(?:1[-\s]?)?8\d{2}[-\s]\d{3}[-\s]\d{4}\b|"
+    r"\bvisit\s+(?:www\.|https?://|missingkids|cybertipline)\b|"
+    r"\bsubmit\s+(?:a\s+)?tip\b|"
+    r"\bmake\s+(?:a\s+)?report\b"
+    r")",
+    re.I,
+)
+
+
+def strip_ncmec_reporting_sentences(text: str) -> str:
+    """Drop reader-facing reporting or helpline sentences before matching NCMEC."""
+    if not text:
+        return text
+    sentences = re.split(r"(?<=[.!?])\s+|\n\s*\n", text)
+    kept = [s for s in sentences if not _NCMEC_REPORTING_SENTENCE_RE.search(s)]
+    return " ".join(kept)
+
+
 def evaluate_agency_label(
     case_text: str, label: str, source: Optional[str] = None
 ) -> Dict[str, Any]:
@@ -665,6 +698,15 @@ def evaluate_agency_label(
             "template": None,
             "anchors": [],
         }
+    # NCMEC mentioned only in reader-facing reporting/helpline advice is not case involvement.
+    if _NCMEC_LABEL_RE.search(label) and case_text:
+        if not _NCMEC_LABEL_RE.search(strip_ncmec_reporting_sentences(case_text)):
+            return {
+                "decision": "reject",
+                "reason": "ncmec_reporting_boilerplate",
+                "template": "ncmec_reporting_advice",
+                "anchors": [],
+            }
     if is_state_doj_label(label):
         return {
             "decision": "keep",

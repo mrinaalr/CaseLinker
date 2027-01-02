@@ -43,6 +43,9 @@ clean_urls_from_text = batching.clean_artifacts_from_text  # Backward compatibil
 
 _perp_adm_path = Path(__file__).parent / "perpetrator_admissions.py"
 import caselinker.processing.pattern.perpetrator_admissions as _perp_adm_mod
+from caselinker.processing.agency_context_gate import (
+    strip_ncmec_reporting_sentences as _strip_ncmec_reporting_sentences,
+)
 from caselinker.processing.field_assertions.span_gate import sentence_at as _sentence_at
 extract_perpetrator_admissions = _perp_adm_mod.extract_perpetrator_admissions
 perpetrator_admission_themes = _perp_adm_mod.perpetrator_admission_themes
@@ -2500,33 +2503,6 @@ def extract_investigation_info(case: Dict[str, Any]) -> Optional[Dict[str, Any]]
                 break
 
     return investigation
-
-
-# Sentences that only tell the reader where to report tips or seek information
-# should not cause NCMEC to be recorded as an agency involved in the case (#380).
-_NCMEC_REPORTING_SENTENCE_RE = re.compile(
-    r"(?:"
-    r"\bto\s+report\b|"
-    r"\breport\s+(?:tips?|suspected|incidents?|cases?|abuse|exploitation|crimes?|any\s+information|online|it)\b|"
-    r"\bfor\s+(?:more|additional)\s+information\b|"
-    r"\bif\s+you\s+(?:have\s+(?:any\s+)?information|suspect|know|believe|see)\b|"
-    r"\bplease\s+(?:contact|call|report|visit)\b|"
-    r"\bcall\s+(?:1[-\s]?)?8\d{2}[-\s]\d{3}[-\s]\d{4}\b|"
-    r"\bvisit\s+(?:www\.|https?://|missingkids|cybertipline)\b|"
-    r"\bsubmit\s+(?:a\s+)?tip\b|"
-    r"\bmake\s+(?:a\s+)?report\b"
-    r")",
-    re.I,
-)
-
-
-def _strip_ncmec_reporting_sentences(text: str) -> str:
-    """Drop reader-facing reporting or helpline sentences before matching NCMEC."""
-    if not text:
-        return text
-    sentences = re.split(r"(?<=[.!?])\s+|\n+", text)
-    kept = [s for s in sentences if not _NCMEC_REPORTING_SENTENCE_RE.search(s)]
-    return " ".join(kept)
 
 
 # Spelled-out / alternate forms → canonical regex agency label
