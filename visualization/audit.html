@@ -1289,6 +1289,12 @@
                 searchPatterns.push(/\bregistered\s+sex\s+offender\b/gi);
             }
             
+            // Gender of the accused: releases say "man" or "woman". Only the first one, usually the headline
+            if (label === 'Gender') {
+                const word = searchValue === 'female' ? /\bwom[ae]n\b/i : /\bm[ae]n\b/i;
+                if (word.test(currentCaseText)) searchPatterns.push(word);
+            }
+            
             // Relationship
             if (label.includes('Relationship')) {
                 const relMap = {

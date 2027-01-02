@@ -489,7 +489,7 @@ class MergeProcessing:
             case_demo["victim_gender"] = vg
         else:
             case_demo.pop("victim_gender", None)
-        pg = gender_mod.extract_perpetrator_gender(case_text, perps or None)
+        pg = gender_mod.extract_perpetrator_gender(case_text, perps or None, one_case=not (digest_pollution or multi_defendant))
         if pg:
             merged["perpetrator_gender"] = pg
         else:
