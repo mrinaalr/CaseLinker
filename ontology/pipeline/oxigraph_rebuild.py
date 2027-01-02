@@ -288,10 +288,13 @@ def bulk_load_nquads(
 
     import httpx
 
-    _run = Path(__file__).resolve().parents[2] / "run"
-    if str(_run) not in sys.path:
-        sys.path.insert(0, str(_run))
-    from sparql_rebuild_lock import acquire_rebuild_lock, release_rebuild_lock
+    try:
+        from caselinker.site.sparql_rebuild_lock import acquire_rebuild_lock, release_rebuild_lock
+    except ImportError:
+        _run = Path(__file__).resolve().parents[2] / "run"
+        if str(_run) not in sys.path:
+            sys.path.insert(0, str(_run))
+        from sparql_rebuild_lock import acquire_rebuild_lock, release_rebuild_lock
 
     if chunk_lines < 1:
         raise ValueError(f"chunk_lines must be at least 1, got {chunk_lines}")
