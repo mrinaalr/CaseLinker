@@ -3145,7 +3145,7 @@ def main():
                 failures.append((url, "pdf write failed"))
             continue  # no network call made -> no rate-limit delay needed
 
-        host = urlparse(url).netloc.lower()
+        host = urlparse(url).netloc.lower().removeprefix("www.")
         if host and host in blocked_hosts:
             reason = f"host refused earlier in this run ({host})"
             print(f"    [skip] {reason}", file=sys.stderr)

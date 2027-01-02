@@ -140,6 +140,39 @@ class TestRefusedHostContinues(unittest.TestCase):
         self.assertIn("https://broken.example/b", out)
         self.assertIn("fetch returned no content", out)
 
+    def test_www_and_bare_host_share_refusal_state(self):
+        calls: list[str] = []
+
+        def resolver(url: str, _args, _verify_tls):
+            calls.append(url)
+            if "agency.example" in url or "other.example" in url:
+                raise bpp.BlockedHost(url, 403)
+            return (("Sample Title", "", "Body text " * 20, date(2025, 1, 1)), None)
+
+        urls = [
+            "https://www.agency.example/a",
+            "https://agency.example/b",
+            "https://other.example/c",
+            "https://WWW.other.example/d",
+            "https://good.example/e",
+        ]
+        code, pdf_exists, merged, out, _err = self._run_with_urls(urls, resolver)
+
+        self.assertNotEqual(code, 0)
+        self.assertTrue(pdf_exists)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(
+            calls,
+            [
+                "https://www.agency.example/a",
+                "https://other.example/c",
+                "https://good.example/e",
+            ],
+        )
+        self.assertIn("https://agency.example/b", out)
+        self.assertIn("https://WWW.other.example/d", out)
+        self.assertIn("host refused earlier", out)
+
 
 if __name__ == "__main__":
     unittest.main()
