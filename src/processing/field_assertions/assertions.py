@@ -18,6 +18,7 @@ import caselinker.processing.field_assertions.detectors as detectors
 import caselinker.processing.field_assertions.compiled_rules as compiled_rules
 import caselinker.processing.field_assertions.people_mask as people_mask
 import caselinker.processing.pattern.assertion_patterns as patterns
+import caselinker.processing.pattern.reported_by as reported_by
 import caselinker.processing.pattern.statute_lookup as statute_lookup
 import caselinker.processing.pattern.temporal_tags as temporal_tags
 import caselinker.processing.ml.spacy_patterns as spacy_patterns
@@ -97,6 +98,9 @@ def gate_assertion(text: str, a: Dict) -> Dict:
         elif field == "investigative_steps":
             ok = patterns.investigative_step_span_supports(text, s, e, a.get("role"), a.get("value"))
             reason = "investigative_step" if ok else "span_does_not_state_step"
+        elif field == "reported_by":
+            ok = reported_by.reported_by_span_supports(text[s:e], a.get("value"))
+            reason = "relative_named_in_span" if ok else "span_does_not_name_relative"
         elif field == "supervised_release":
             ok = patterns.supervised_release_span_supports(text, s, e, a.get("value"))
             reason = "imposed_supervised_release" if ok else "not_an_imposed_supervised_release_term"
@@ -206,6 +210,10 @@ def _press_supervised_release(ctx: detectors.DetectorContext) -> List[Dict]:
     return patterns.supervised_release_assertions(ctx.text)
 
 
+def _press_reported_by(ctx: detectors.DetectorContext) -> List[Dict]:
+    return reported_by.reported_by_assertions(ctx.text)
+
+
 def _press_statute(ctx: detectors.DetectorContext) -> List[Dict]:
     gated = [gate_assertion(ctx.text, a) for a in ctx.sentence_raw if a.get("role") != "custody"]
     durations = [a for a in gated if a["span_ok"]]
@@ -265,6 +273,7 @@ def _register_builtin_detectors() -> None:
     detectors.register_detector("press_legal_context", press, _press_legal_context, order=43)
     detectors.register_detector("press_investigative_steps", press, _press_investigative_steps, order=44)
     detectors.register_detector("press_supervised_release", press, _press_supervised_release, order=45)
+    detectors.register_detector("press_reported_by", press, _press_reported_by, order=46)
     detectors.register_detector("press_statute", press, _press_statute, order=50)
     detectors.register_detector("press_temporal", press, _press_temporal, order=60)
     detectors.register_detector("press_spacy", press, _press_spacy, order=70)

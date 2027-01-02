@@ -2531,7 +2531,7 @@ def get_case(request: Request, case_id: str):
 
 
 _ASSERTION_FIELDS = ("age", "sentence", "investigation_type", "cybertip_reporter", "date", "prior_history",
-                      "legal_context", "investigative_steps", "supervised_release")
+                      "legal_context", "investigative_steps", "supervised_release", "reported_by")
 _REVIEW_STATUSES = ("needs_review", "disagreement", "partial")
 
 

@@ -707,7 +707,8 @@
                     features: {
                         'Victim Count': caseData.victim_count,
                         'Victim Gender': (caseData.case_demographics && caseData.case_demographics.victim_gender) || null,
-                        'Case Demographics': cleanCaseDemographics(caseData.case_demographics || caseData.victim_demographics)
+                        'Case Demographics': cleanCaseDemographics(caseData.case_demographics || caseData.victim_demographics),
+                        'Reported to Police By': (caseData.reported_by || []).map(v => v.replace(/_/g, ' '))
                     }
                 },
                 {

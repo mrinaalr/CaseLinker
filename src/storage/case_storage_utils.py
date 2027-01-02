@@ -122,6 +122,7 @@ EXTRACTED_FEATURE_FIELDS = (
     "platform_transitions",
     "investigative_steps",
     "supervised_release",
+    "reported_by",
 )
 
 
