@@ -360,7 +360,7 @@ erDiagram
 | `document_case_links` | same | Court case, press case, and how the pair was found: `docket`, `defendant`, `codefendant` or `file_name` |
 | `cluster_groups_slim`, `automated_analysis_slim`, `technology_revolver_slim` | precompute | Durable caches per scope, keyed by what is stored, so a corpus change invalidates them |
 
-The case record as code sees it (`get_all_cases` merges `extracted_features` onto the row):
+The case record as code sees it (`get_all_cases` merges `extracted_features` onto the row). What each field means, its values and what an empty one stands for: [`data/FIELDS.md`](data/FIELDS.md).
 
 ```yaml
 id: nj_ag_2017_001                      # {org}_{year}_{NNN}, ordinal locked to a text fingerprint
