@@ -830,6 +830,10 @@
           fetch("/ontology/platform-affordance-evidence/platform_affordance_evidence_harm_analysis.json", { cache: "no-store" }),
         ]);
 
+        if (evidenceRes.status === 404) {
+          setStatus("danger", "The platform evidence comes with a clone of the repository, not with pip install.");
+          return;
+        }
         if (!evidenceRes.ok) throw new Error("Q1 evidence data unavailable (" + evidenceRes.status + ")");
         const evidence = await evidenceRes.json();
         const harmRaw = harmRes.ok ? await harmRes.json() : {};

@@ -29,6 +29,8 @@ import sys
 from pathlib import Path
 from typing import Any, Coroutine, TypeVar
 
+from caselinker_mcp.paths import IN_CLONE, code_path, work_dir
+
 
 def collector_disk_write_enabled() -> bool:
     """Same gate as ``caselinker_mcp.server.collector_disk_write_enabled``."""
@@ -55,9 +57,9 @@ def _write_disabled_error() -> dict[str, Any]:
 
 _T = TypeVar("_T")
 
-_REPO = Path(__file__).resolve().parent.parent
-# On-disk path: repo-root collector/.
-_COLLECTOR = _REPO / "collector"
+_REPO = work_dir()
+# On-disk path: collector/ of the repo, or the installed package.
+_COLLECTOR = code_path("collector")
 _DEFAULT_OUT = _REPO / "collector_output" / "mcp_collect"
 
 
@@ -182,7 +184,7 @@ def harvest_doj_press_topic(
     if not title_term:
         return {"error": "title_term is required", "write": True}
 
-    out = _ensure_out(out_dir) if out_dir else (_COLLECTOR / "sources")
+    out = _ensure_out(out_dir) if out_dir or not IN_CLONE else (_COLLECTOR / "sources")
     out.mkdir(parents=True, exist_ok=True)
     slug_s = _safe_slug(slug or f"doj_{title_term}")
     require = require_regex.strip() or re.escape(title_term.split()[0])
@@ -632,7 +634,7 @@ def drop_collected_pdf_pages(
     repo = _REPO.resolve()
     if not resolved.is_relative_to(repo):
         return {
-            "error": "pdf must stay inside the CaseLinker repo",
+            "error": f"pdf must stay inside {'the CaseLinker repo' if IN_CLONE else repo}",
             "write": True,
             "mutated": False,
         }

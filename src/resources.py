@@ -1,4 +1,4 @@
-"""Directories the package ships, with the repo tree as the fallback."""
+"""Directories the package ships, with the repo tree as the fallback, and where an installed copy writes."""
 
 from __future__ import annotations
 
@@ -20,3 +20,8 @@ def packaged_dir(package: str, fallback: Path) -> Path:
     if path.is_dir():
         return path
     return fallback
+
+
+def user_dir() -> Path:
+    """Where an installed CaseLinker writes: beside the database of ``caselinker serve``, never in site-packages."""
+    return Path.home() / ".caselinker"

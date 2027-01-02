@@ -16,15 +16,16 @@ import statistics
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent
-_SPAN_GATE = _REPO_ROOT / "src" / "processing" / "field_assertions" / "span_gate.py"
+from caselinker_mcp.paths import code_path
+
+_SPAN_GATE = code_path("src/processing/field_assertions/span_gate.py")
 
 _spec = importlib.util.spec_from_file_location("caselinker_span_gate", _SPAN_GATE)
 sg = importlib.util.module_from_spec(_spec)
 assert _spec.loader
 _spec.loader.exec_module(sg)
 
-_spec = importlib.util.spec_from_file_location("caselinker_case_jurisdiction", _REPO_ROOT / "run" / "case_jurisdiction.py")
+_spec = importlib.util.spec_from_file_location("caselinker_case_jurisdiction", code_path("run/case_jurisdiction.py"))
 cj = importlib.util.module_from_spec(_spec)
 assert _spec.loader
 _spec.loader.exec_module(cj)

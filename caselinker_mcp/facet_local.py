@@ -17,6 +17,7 @@ if str(_STORAGE_LAYER) not in sys.path:
 from caselinker.analysis.scope import cases_in_scope, court_cases  # noqa: E402
 from caselinker.storage.facet_tree import DEFAULT_FACET_ORDER, FacetTreeNode, build_facet_tree, cohort_members_for_path, count_nodes, distinct_field_values, enrich_cases_with_era_period, facet_order_subset, filter_cases_by_constraints, max_tree_depth  # noqa: E402
 from caselinker.storage.storage import CaseStorage  # noqa: E402
+from caselinker_mcp.paths import local_db  # noqa: E402
 
 PACER_CASES_JSON = _REPO_ROOT / "ontology" / "PACER" / "pacer_cases.json"
 
@@ -27,10 +28,7 @@ SEARCH_UI_FACET_ORDER: Sequence[Tuple[str, str]] = tuple(
 
 
 def _db_path() -> Path:
-    env = os.environ.get("CASELINKER_DB", "").strip()
-    if env:
-        return Path(env)
-    return _REPO_ROOT / "caselinker.db"
+    return local_db()
 
 
 def _parse_constraints(raw: str | Dict[str, List[str]] | None) -> Dict[str, List[str]]:
@@ -285,7 +283,10 @@ def _targeted_sample(
             }
         )
 
-    while len(picked_ids) < n and leaves:
+    # A cohort can hold fewer cases than asked for, so stop trying at some point.
+    attempts = 0
+    while len(picked_ids) < n and leaves and attempts < n * 100:
+        attempts += 1
         leaf = rng.choice(leaves)
         path = list(leaf.facet_signature)
         members = cohort_members_for_path(cases, path)

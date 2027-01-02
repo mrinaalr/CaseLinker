@@ -42,13 +42,18 @@ def _load(name: str, path: Path):
     return mod
 
 
+def _src(root: Path) -> Path:
+    """``src`` of a tree. After pip install that folder is the ``caselinker`` package."""
+    return root / "src" if (root / "src" / "processing").is_dir() else root / "caselinker"
+
+
 def _digest(value: Any) -> str:
     blob = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
 def _rule_candidates(root: Path, payload: Dict) -> Dict:
-    field_layer = root / "src" / "processing" / "field_assertions"
+    field_layer = _src(root) / "processing" / "field_assertions"
     compiled_rules = _load("caselinker_compiled_rules", field_layer / "compiled_rules.py")
     rule = payload["rule"]
     # Validation compiles and runs the proposed regex, so it runs here too, never in the parent.
@@ -64,7 +69,7 @@ def _rule_candidates(root: Path, payload: Dict) -> Dict:
 
 
 def _extension_candidates(root: Path, payload: Dict) -> Dict:
-    field_layer = root / "src" / "processing" / "field_assertions"
+    field_layer = _src(root) / "processing" / "field_assertions"
     sys.path.insert(0, str(field_layer))
     import caselinker.processing.field_assertions.detectors as detectors  # the real registry: an unknown kind or a duplicate name fails here as it would in core
 
@@ -101,9 +106,9 @@ def _replay(root: Path, payload: Dict) -> Dict:
     Default: no spaCy, no NER, no human file. With ``full``, Stanza NER and spaCy run as at
     ingest, and NER output reaches the assertions and the merge (agencies, locations, …).
     """
-    for sub in ("src", "src/processing", "src/storage", "src/ingestion"):
-        sys.path.insert(0, str(root / sub))
-    processing = _load("caselinker_processing", root / "src" / "processing" / "processing.py")
+    for sub in ("", "processing", "storage", "ingestion"):
+        sys.path.insert(0, str(_src(root) / sub))
+    processing = _load("caselinker_processing", _src(root) / "processing" / "processing.py")
     amod = processing.assertions_module
     merger = processing.MergeProcessing()
     full = bool(payload.get("full"))
