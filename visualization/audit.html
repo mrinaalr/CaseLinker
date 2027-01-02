@@ -54,8 +54,10 @@
         .audit-head-case .sep { color: var(--line-2); }
 
         /* ---------- Case list ---------- */
-        .cases-list { padding: 4px 0; }
+        .cases-rows { position: relative; }
         .case-item {
+            position: absolute; left: 0; right: 0;
+            box-sizing: border-box; overflow: hidden;
             padding: 10px 16px;
             border-bottom: 1px solid var(--line);
             border-left: 2px solid transparent;
@@ -64,7 +66,10 @@
         }
         .case-item:hover { background: #fbfaf7; }
         .case-item.active { background: var(--accent-soft); border-left-color: var(--accent); }
-        .case-item-id { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+        .case-item-id {
+            font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
         .case-item-date { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
         .case-item-preview {
             font-size: 12px; color: var(--ink-3); margin-top: 4px;
@@ -536,6 +541,8 @@
                     listContainer.innerHTML =
                         '<div class="audit-status">Loading case summaries…</div>';
                 }
+                const linkedId = auditLinkedCaseId();
+                if (linkedId) openLinkedCase(linkedId);
                 const loadCases =
                     typeof caselinkerLoadAllSummariesSequential === 'function'
                         ? caselinkerLoadAllSummariesSequential
@@ -547,21 +554,17 @@
                     loadCases(),
                     caselinkerLoadCourtSummaries(),
                 ]);
-                allCases = casesData.concat(courtData);
+                const all = casesData.concat(courtData);
+                buildCasesList(all);
+                // A case opened from a link is already here with its text. It is not fetched again.
+                const open = allCases.find((c) => c.id === selectedCaseId);
+                allCases = open ? all.map((c) => (c.id === open.id ? open : c)) : all;
                 const n =
                     typeof countData.count === 'number' ? countData.count : allCases.length;
                 caselinkerWriteStoredCaseCount(allCases.length || n);
-                renderCasesList();
                 initAuditToolbar();
-                try {
-                    const q = new URLSearchParams(window.location.search || '');
-                    const cid = (q.get('case') || '').trim();
-                    if (cid && Array.isArray(allCaseIdsAudit) && allCaseIdsAudit.includes(cid)) {
-                        const input = document.getElementById('audit-case-id-input');
-                        if (input) input.value = cid;
-                        selectCase(cid);
-                    }
-                } catch (e) { /* ignore */ }
+                if (selectedCaseId) scrollAuditCaseListTo(selectedCaseId);
+                else if (linkedId && allCaseIdsAudit.includes(linkedId)) selectCase(linkedId);
             } catch (error) {
                 console.error('Error loading cases:', error);
                 if (casesCountElement) casesCountElement.textContent = 'Cases';
@@ -569,6 +572,25 @@
                     listContainer.innerHTML =
                         '<div class="audit-status audit-status--error">Could not load the case list. Refresh to retry.</div>';
                 }
+            }
+        }
+
+        /** The case in a link such as /audit?case=ncmec_2024_001, or ''. */
+        function auditLinkedCaseId() {
+            return (new URLSearchParams(window.location.search || '').get('case') || '').trim();
+        }
+
+        /** Open the case of a link with one small request, while the list is still loading. */
+        async function openLinkedCase(caseId) {
+            const input = document.getElementById('audit-case-id-input');
+            if (input) input.value = caseId;
+            try {
+                const [summary] = await caselinkerPostSummariesByIdsBatched([caseId]);
+                if (!summary || selectedCaseId) return;
+                if (!allCases.some((c) => c.id === caseId)) allCases = allCases.concat(summary);
+                await selectCase(caseId);
+            } catch (e) {
+                console.error('Error opening the linked case:', e);  // loadCases opens it once the list is there
             }
         }
 
@@ -580,98 +602,87 @@
         }
 
         async function ensureAuditCaseFull(caseId) {
-            const idx = allCases.findIndex((x) => x.id === caseId);
-            if (idx < 0) return;
-            const c = allCases[idx];
-            if (auditCaseHasFullNarrative(c)) return;
+            const c = allCases.find((x) => x.id === caseId);
+            if (!c || auditCaseHasFullNarrative(c)) return;
             delete c._audit_raw_error;
+            let full;
             try {
                 const r = await caselinkerFetchCase(caseId);
                 if (!r.ok) throw new Error('fetch failed');
-                const full = await r.json();
+                full = await r.json();
                 full._audit_full_loaded = true;
-                allCases[idx] = full;
             } catch (e) {
                 console.error('Error loading full case:', e);
-                if (e && e.code === 'CASELINKER_DAILY_LIMIT') {
-                    allCases[idx] = { ...allCases[idx], _audit_daily_limit: true };
-                } else {
-                    allCases[idx] = { ...allCases[idx], _audit_raw_error: true };
-                }
+                full = { ...c, [e && e.code === 'CASELINKER_DAILY_LIMIT' ? '_audit_daily_limit' : '_audit_raw_error']: true };
             }
+            // Looked up again: the list may have arrived in the meantime and moved the case.
+            allCases = allCases.map((x) => (x.id === caseId ? full : x));
         }
 
-        function renderCasesList() {
-            const listContainer = document.getElementById('cases-list');
-            const casesCountElement = document.getElementById('cases-count');
-            
-            // Update case count
-            if (casesCountElement) {
-                casesCountElement.textContent = `Cases (${allCases.length})`;
-            }
-            
-            // Sort cases: alphabetically by source (AZICAC first, then NCMEC), then by year, then by case number
-            const sortedCases = [...allCases].sort((a, b) => {
-                const idA = a.id || '';
-                const idB = b.id || '';
-                
-                // Parse case ID: org_year_number (e.g., "azicac_2011_001", "ncmec_2022_003")
-                const parseCaseId = (id) => {
-                    const parts = id.split('_');
-                    if (parts.length === 3) {
-                        return {
-                            org: parts[0].toLowerCase(),
-                            year: parseInt(parts[1]) || 0,
-                            number: parseInt(parts[2]) || 0
-                        };
-                    }
-                    return { org: id.toLowerCase(), year: 0, number: 0 };
+        /* ---------- Case list: only the rows in view are on the page ---------- */
+        const AUDIT_ROW_HEIGHT = 83;  // pixels, the same for every row
+        const AUDIT_ROWS_EXTRA = 10;  // rows drawn above and below the view
+        let auditRows = [];           // one { id, date, preview } per case, in list order
+        let auditDrawn = '';          // the rows and the open case last drawn
+
+        /** The rows to draw for a scroll position: the first one, and the one after the last. */
+        function auditRowsInView(scrollTop, viewHeight, total) {
+            const first = Math.floor(scrollTop / AUDIT_ROW_HEIGHT) - AUDIT_ROWS_EXTRA;
+            const last = Math.ceil((scrollTop + viewHeight) / AUDIT_ROW_HEIGHT) + AUDIT_ROWS_EXTRA;
+            return [Math.min(Math.max(first, 0), total), Math.min(Math.max(last, 0), total)];
+        }
+
+        /** Put the cases in list order: by source, then year, then number. */
+        function auditSortCases(cases) {
+            // "azicac_2011_001" is source, year, number. Every other id is sorted as a whole.
+            const key = (c) => {
+                const id = c.id || '';
+                const parts = id.split('_');
+                return parts.length === 3
+                    ? { c, org: parts[0].toLowerCase(), year: parseInt(parts[1]) || 0, number: parseInt(parts[2]) || 0 }
+                    : { c, org: id.toLowerCase(), year: 0, number: 0 };
+            };
+            return cases.map(key)
+                .sort((a, b) => a.org.localeCompare(b.org) || a.year - b.year || a.number - b.number)
+                .map((k) => k.c);
+        }
+
+        function buildCasesList(cases) {
+            const list = document.getElementById('cases-list');
+            document.getElementById('cases-count').textContent = `Cases (${cases.length})`;
+            auditRows = auditSortCases(cases).map((c) => {
+                const range = c.date_range || {};
+                return {
+                    id: c.id,
+                    date: range.start || (range.end ? String(range.end).slice(0, 10) : '') || 'Unknown date',
+                    preview: c.source ? `Source: ${c.source}` : '—',
                 };
-                
-                const parsedA = parseCaseId(idA);
-                const parsedB = parseCaseId(idB);
-                
-                // First sort by source (alphabetically: azicac comes before ncmec)
-                if (parsedA.org !== parsedB.org) {
-                    return parsedA.org.localeCompare(parsedB.org);
-                }
-                
-                // Then sort by year (ascending: 2022, 2023, 2024)
-                if (parsedA.year !== parsedB.year) {
-                    return parsedA.year - parsedB.year;
-                }
-                
-                // Finally sort by case number (ascending: 001, 002, 003)
-                return parsedA.number - parsedB.number;
             });
-            
-            listContainer.innerHTML = '';
+            auditDrawn = '';
+            list.innerHTML = `<div class="cases-rows" style="height:${auditRows.length * AUDIT_ROW_HEIGHT}px"></div>`;
+            drawCaseRows();
+            list.onscroll = drawCaseRows;
+            window.addEventListener('resize', drawCaseRows);
+            list.onclick = (e) => {
+                const row = e.target.closest('.case-item');
+                if (row) selectCase(auditRows[Number(row.dataset.row)].id);
+            };
+        }
 
-            sortedCases.forEach((caseData, index) => {
-                const caseItem = document.createElement('div');
-                caseItem.className = 'case-item';
-                caseItem.onclick = () => selectCase(caseData.id);
-
-                const dateRange = caseData.date_range || {};
-                const dateStr =
-                    dateRange.start ||
-                    caseData.raw_data?.month_year ||
-                    (dateRange.end ? String(dateRange.end).slice(0, 10) : '') ||
-                    'Unknown date';
-                const previewSrc = (caseData.raw_data?.case_text || caseData.case_text || caseData.case_text_redacted || '').substring(0, 80);
-                const preview =
-                    previewSrc.length > 0
-                        ? `${previewSrc}…`
-                        : (caseData.source ? `Source: ${caseData.source}` : '—');
-
-                caseItem.innerHTML = `
-                    <div class="case-item-id">${caseData.id}</div>
-                    <div class="case-item-date">${dateStr}</div>
-                    <div class="case-item-preview">${preview}</div>
-                `;
-
-                listContainer.appendChild(caseItem);
-            });
+        function drawCaseRows() {
+            const list = document.getElementById('cases-list');
+            const rows = list.querySelector('.cases-rows');
+            if (!rows) return;  // the list is still loading
+            const [from, to] = auditRowsInView(list.scrollTop, list.clientHeight, auditRows.length);
+            const drawn = `${from} ${to} ${selectedCaseId}`;
+            if (drawn === auditDrawn) return;
+            auditDrawn = drawn;
+            rows.innerHTML = auditRows.slice(from, to).map((row, i) => `
+                <div class="case-item${row.id === selectedCaseId ? ' active' : ''}" data-row="${from + i}" style="top:${(from + i) * AUDIT_ROW_HEIGHT}px;height:${AUDIT_ROW_HEIGHT}px">
+                    <div class="case-item-id" title="${escapeAttr(row.id)}">${escapeHtml(row.id)}</div>
+                    <div class="case-item-date">${escapeHtml(row.date)}</div>
+                    <div class="case-item-preview">${escapeHtml(row.preview)}</div>
+                </div>`).join('');
         }
 
         /**
@@ -926,13 +937,17 @@
             auditSelectedAutocompleteIndex = -1;
         }
 
+        /** Bring the row of a case into view, by the shortest way, and mark it. */
         function scrollAuditCaseListTo(caseId) {
-            document.querySelectorAll('.case-item').forEach(item => {
-                const idEl = item.querySelector('.case-item-id');
-                if (idEl && idEl.textContent === caseId) {
-                    item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                }
-            });
+            const list = document.getElementById('cases-list');
+            const index = auditRows.findIndex((row) => row.id === caseId);
+            if (index >= 0) {
+                const top = index * AUDIT_ROW_HEIGHT;
+                const bottom = top + AUDIT_ROW_HEIGHT - list.clientHeight;
+                if (list.scrollTop > top) list.scrollTop = top;
+                else if (list.scrollTop < bottom) list.scrollTop = bottom;
+            }
+            drawCaseRows();
         }
 
         async function selectCase(caseId) {
@@ -944,21 +959,11 @@
             // Store current case data for highlighting
             currentCaseData = caseData;
 
-            // Update active state
-            document.querySelectorAll('.case-item').forEach(item => {
-                item.classList.remove('active');
-                if (item.querySelector('.case-item-id').textContent === caseId) {
-                    item.classList.add('active');
-                }
-            });
             scrollAuditCaseListTo(caseId);
 
             // Structured fields from list; raw narrative is fetched once per case when missing
             const hadNarrative = auditCaseHasFullNarrative(caseData);
-            if (!hadNarrative) {
-                const ix = allCases.findIndex((c) => c.id === caseId);
-                if (ix >= 0) delete allCases[ix]._audit_raw_error;
-            }
+            if (!hadNarrative) delete caseData._audit_raw_error;
             renderFeatures(caseData);
 
             if (hadNarrative) return;
