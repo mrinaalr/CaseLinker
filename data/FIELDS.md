@@ -24,7 +24,7 @@ One row per field of a stored case: what it means, which values it has, and what
 
 | Field | Meaning | Type and values | Example | When empty | Filled by |
 |---|---|---|---|---|---|
-| `perpetrator_age` | Age of each accused person, one entry per person | list of numbers | `[34, 52]` | `null` | `resolve_age` in [`resolution.py`](../src/processing/field_assertions/resolution.py) |
+| `perpetrator_age` | Ages of the accused, each age once. Two people of the same age give one entry | list of numbers | `[34, 52]` | `null` | `resolve_age` in [`resolution.py`](../src/processing/field_assertions/resolution.py) |
 | `perpetrator_gender` | Gender of the accused, only when it stands right beside their age ("34-year-old man") | `male` or `female` | `male` | missing | `extract_perpetrator_gender` in [`gender_extraction.py`](../src/processing/gender_extraction.py) |
 | `perpetrator_registered_sex_offender` | The report calls the accused a registered offender | `true` or `false` | `true` | `false` | `extract_perpetrator_demographics` in [`pattern_processing.py`](../src/processing/pattern/pattern_processing.py) |
 | `previous_conviction` | Short form of an earlier record, for the whole report | `has_prior_conviction`, `is_registered`, `age_at_first_offense` | `{"has_prior_conviction": true, "is_registered": false, "age_at_first_offense": null}` | `null` | `extract_previous_conviction` in [`pattern_processing.py`](../src/processing/pattern/pattern_processing.py) |
