@@ -1180,6 +1180,14 @@ def _frozen_sample(docs: List[Dict], n: int, named: Optional[Sequence[str]]) -> 
     return picked + extra, rule + (f" plus {len(extra)} named" if extra else "")
 
 
+def _sample_note(found: int, read: int, stored: int, more: str) -> Dict[str, str]:
+    """A zero from a sample is not a zero for the corpus (#118)."""
+    if found or not read or read >= stored:
+        return {}
+    return {"note": f"This check read {read} of {stored} stored cases and found nothing. Matches in fewer than about "
+                    f"1 of {stored // read} cases can be missed entirely. {more}"}
+
+
 def _impact_on_stored(amod: Any, cursor: Any, added: Dict[str, List[Dict]]) -> Dict[str, Any]:
     """Stored assertions with and without the proposal's, resolved the way reresolve_assertions.py does."""
     import caselinker.storage.assertion_store as assertion_store
@@ -1395,6 +1403,8 @@ def run_gate(rule: Optional[Dict[str, Any]] = None, extension: str = "", case_id
                 )["status"] for d in picked)
                 new_fields[field] = {"status": dict(tally), "stored": False}
             out["impact"] = {"scope": how, "raised": rehearsal.get("raised", 0), "kept": len(rehearsal["kept"]),
+                             **({} if rehearsal["errors"] else _sample_note(
+                                 len(rehearsal["kept"]), len(picked), len(docs), "Pass sample=0 to read every case.")),
                              "dropped": rehearsal["dropped"], "errors": rehearsal["errors"][:10],
                              "new_fields": new_fields, **_impact_on_stored(amod, cur, core)}
             if rehearsal["errors"]:
@@ -1403,8 +1413,12 @@ def run_gate(rule: Optional[Dict[str, Any]] = None, extension: str = "", case_id
             changed = integrity.get("extraction_code_changed")
             if changed or checks:
                 picked, how = _frozen_sample(docs, sample, case_ids)
-                out["checks"]["replay"] = {"scope": how, **_replay_code(picked, integrity["base_commit"], full=full)} \
-                    if integrity.get("ran") else {"ran": False, "reason": integrity.get("reason")}
+                replay = _replay_code(picked, integrity["base_commit"], full=full) if integrity.get("ran") else None
+                out["checks"]["replay"] = {"ran": False, "reason": integrity.get("reason")} if replay is None else {
+                    "scope": how, **replay,
+                    **(_sample_note(replay["cases_changed"], len(picked), len(docs),
+                                    "Name cases in case_ids, or pass sample=0 to read every case, which is slow here.")
+                       if replay.get("ran") else {})}
             else:
                 out["checks"]["replay"] = {"ran": False, "reason": "no extraction code differs from the base"}
 

@@ -261,6 +261,42 @@ def test_bad_rules_fail_the_gate_without_running(corpus, rule, reason):
     assert "impact" not in out
 
 
+def test_a_zero_from_a_sample_says_that_it_can_be_a_miss(corpus, ext_dir):
+    """The match is in the second of three cases, and a sample of one reads the first (#118)."""
+    _extension(ext_dir, "paid", '''
+        FIELDS = {"paid": "money"}
+
+        def detect_paid(ctx):
+            at = ctx.text.find("$4,000")
+            return [{"field": "paid", "role": "ordered", "span_start": at, "span_end": at + 6, "confidence": 0.9}] if at >= 0 else []
+    ''')
+    missed = R.run_gate(extension="paid", sample=1, checks=["integrity"])["impact"]
+    assert missed["kept"] == 0
+    assert "read 1 of 3 stored cases" in missed["note"] and "sample=0" in missed["note"]
+    for everything in (0, 3):
+        found = R.run_gate(extension="paid", sample=everything, checks=["integrity"])["impact"]
+        assert found["kept"] == 1 and "note" not in found
+
+
+def test_a_reader_that_failed_gets_no_note_about_the_sample(corpus, ext_dir):
+    _extension(ext_dir, "raises", '''
+        def detect_boom(ctx):
+            raise ValueError(ctx.text)
+    ''')
+    out = R.run_gate(extension="raises", sample=1, checks=["integrity"])
+    assert out["passed"] is False and out["impact"]["errors"] and "note" not in out["impact"]
+
+
+def test_a_replay_without_changes_says_the_same(corpus, monkeypatch):
+    monkeypatch.setattr(R, "_integrity", lambda: {"ran": True, "ok": True, "base_commit": "abc", "extraction_code_changed": ["x.py"]})
+    monkeypatch.setattr(R, "_replay_code", lambda docs, base, full=False: {"ran": True, "cases_changed": changed})
+    changed = 0
+    assert "read 1 of 3 stored cases" in R.run_gate(sample=1, checks=["replay"])["checks"]["replay"]["note"]
+    assert "note" not in R.run_gate(sample=0, checks=["replay"])["checks"]["replay"]
+    changed = 1
+    assert "note" not in R.run_gate(sample=1, checks=["replay"])["checks"]["replay"]
+
+
 def _repo(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     for rel in (*R.GRADER, *R.TEST_TIER, "src/x.py"):

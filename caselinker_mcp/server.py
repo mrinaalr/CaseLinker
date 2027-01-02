@@ -2397,9 +2397,11 @@ if _LOCAL_DISK_TOOLS:
         rule: a compiled-rule candidate {id, field (age | sentence | investigation_type), role, regex,
         group?, document_kinds?, positives, negatives}; validated against its quotes, run over every
         stored case in a child process, each match span-gated, and the stored resolutions recomputed
-        with it. extension: extensions/<name> rehearsed on the frozen sample. The proposal never runs
-        in this process. Pass means the checks hold, not that the change is right: read the listed
-        cases. Admission is a commit the maintainer reviews; nothing here writes.
+        with it. extension: extensions/<name> rehearsed on the frozen sample. A zero from the sample
+        comes with a note, because rare matches can lie in the cases it skipped; sample=0 reads every
+        case. The proposal never runs in this process. Pass means the checks hold, not that the
+        change is right: read the listed cases. Admission is a commit the maintainer reviews;
+        nothing here writes.
         """
         try:
             from caselinker_mcp.repair_expand import run_gate as _gate
