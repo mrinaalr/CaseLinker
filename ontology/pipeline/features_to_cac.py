@@ -72,6 +72,7 @@ from caselinker.graphs import court_graph  # noqa: E402
 from caselinker.processing.court.case import states as court_states  # noqa: E402
 from caselinker.resources import packaged_dir  # noqa: E402
 from caselinker.sources import international_labels  # noqa: E402
+from caselinker.storage.provenance import resolve_case_source_url  # noqa: E402
 _OUTPUT_DIR = _THIS_DIR / "output"
 _TEST_OUTPUT_DIR = _THIS_DIR / "graph_output"
 _SHACL_NS = Namespace("http://www.w3.org/ns/shacl#")
@@ -2202,6 +2203,7 @@ class CaseToCAC:
             return mod.ground_case_agencies(
                 agencies_raw,
                 source=case.get("source"),
+                source_url=resolve_case_source_url(case),
                 case_id=case.get("id"),
                 location_grounds=case.get("location_grounds"),
             )

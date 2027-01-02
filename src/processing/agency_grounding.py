@@ -17,6 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from caselinker.linkage.districts import state_from_url
 from caselinker.resources import packaged_dir
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -676,10 +677,30 @@ def match_agency(
     }
 
 
+def _placed_elsewhere(mention: str, state: str, location_grounds: list | None) -> bool:
+    """True when the release puts the agency's own county or city in other states only.
+
+    "Walton County, Florida Sheriff's Office" in a release from Georgia, which has a Walton County too.
+    A place without a state has a name that only one place in the country has, so it says nothing here.
+    """
+    place = re.split(r"\s+(?:police|sheriff)", mention, maxsplit=1, flags=re.I)[0].strip().lower()
+    states = {
+        gnd["state_hint"].upper()
+        for gnd in location_grounds or []
+        if isinstance(gnd, dict)
+        and gnd.get("status") == "grounded"
+        and gnd.get("state_hint")
+        and gnd.get("entity_kind") in ("county", "place")
+        and str(gnd.get("mention") or "").strip().lower() == place
+    }
+    return bool(states) and state not in states
+
+
 def ground_case_agencies(
     agencies: List[Any],
     *,
     source: Optional[str] = None,
+    source_url: Optional[str] = None,
     case_id: Optional[str] = None,
     reg_dir: Path | None = None,
     location_grounds: list | None = None,
@@ -692,6 +713,7 @@ def ground_case_agencies(
     version = str(meta.get("version") or "unknown")
     federal_by_alias, cde_by_state, _ = _load_registry_cached(str(d.resolve()))
     state_hint = _state_hint_from_source(source)
+    district_state = None if state_hint else state_from_url(source_url or "")
     out: List[Dict[str, Any]] = []
     used_slugs: set[str] = set()
     for mention in clean:
@@ -702,6 +724,18 @@ def ground_case_agencies(
             cde_by_state=cde_by_state,
             location_grounds=location_grounds,
         )
+        if district_state and gnd["reason"] == "no_state_hint" and not _placed_elsewhere(mention, district_state, location_grounds):
+            # The office that published a release works with agencies of other states too, so its
+            # state counts only when the register has this agency there.
+            placed = match_agency(
+                mention,
+                state_hint=district_state,
+                federal_by_alias=federal_by_alias,
+                cde_by_state=cde_by_state,
+                location_grounds=location_grounds,
+            )
+            if placed["status"] == "grounded":
+                gnd = {**placed, "hint_source": "usao"}
         gnd["registry_version"] = version
         gnd["case_id"] = case_id
         if gnd.get("status") == "grounded" and gnd.get("slug"):

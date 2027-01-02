@@ -127,6 +127,12 @@ def district_from_url(url: str) -> Optional[str]:
     return None
 
 
+def state_from_url(url: str) -> Optional[str]:
+    """``KY`` for a ``usao-edky`` link. None if the link does not name one district."""
+    state = (district_from_url(url) or "").rpartition("District of ")[2]
+    return next((code.upper() for code, name in _POSTAL.items() if name == state), None)
+
+
 def districts_in_text(text: str) -> Tuple[str, ...]:
     """Unique district phrases in the text, in order, canonicalised."""
     found = []
